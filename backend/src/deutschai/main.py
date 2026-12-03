@@ -1,0 +1,69 @@
+"""FastAPI application factory.
+
+Run locally with:  uv run uvicorn --factory deutschai.main:create_app --reload
+"""
+
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+import httpx
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from deutschai import __version__
+from deutschai.platform.auth import JwtVerifier
+from deutschai.platform.config import Settings, get_settings
+from deutschai.platform.db import Database
+from deutschai.platform.errors import register_error_handlers
+from deutschai.platform.health import router as health_router
+from deutschai.platform.logging import configure_logging, get_logger
+from deutschai.platform.redis import create_redis
+from deutschai.platform.request_context import RequestContextMiddleware
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings or get_settings()
+    configure_logging(
+        service=settings.service_name,
+        environment=settings.environment.value,
+        level=settings.log_level,
+        fmt=settings.log_format,
+    )
+    log = get_logger("deutschai.app")
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        app.state.database = Database(settings)
+        app.state.redis = create_redis(settings)
+        app.state.http = httpx.AsyncClient(timeout=10)
+        app.state.jwt_verifier = JwtVerifier(settings, app.state.http)
+        log.info("app.started", version=__version__)
+        try:
+            yield
+        finally:
+            await app.state.http.aclose()
+            await app.state.redis.aclose()
+            await app.state.database.dispose()
+            log.info("app.stopped")
+
+    app = FastAPI(
+        title="DeutschAI API",
+        version=__version__,
+        lifespan=lifespan,
+        docs_url=None if settings.is_production else "/docs",
+        redoc_url=None,
+    )
+    app.state.settings = settings
+    register_error_handlers(app)
+    if settings.cors_allowed_origins:
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=settings.cors_allowed_origins,
+            allow_credentials=True,
+            allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+            allow_headers=["Authorization", "Content-Type", "Idempotency-Key", "X-Request-ID"],
+            expose_headers=["X-Request-ID"],
+        )
+    app.add_middleware(RequestContextMiddleware)  # outermost: wraps CORS and error handling
+    app.include_router(health_router)
+    return app

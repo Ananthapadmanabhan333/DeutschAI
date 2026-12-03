@@ -1,0 +1,37 @@
+{
+  "name": "deutschai",
+  "private": true,
+  "description": "DeutschAI monorepo: web, admin, mobile, backend, infrastructure and docs",
+  "packageManager": "pnpm@12.15.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "turbo run dev --filter=@deutschai/web --filter=@deutschai/admin",
+    "dev:mobile": "pnpm --filter @deutschai/mobile start",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
+    "api-client:generate": "pnpm --filter @deutschai/api-client generate",
+    "services:up": "docker compose -f infrastructure/docker/compose.yaml up -d postgres redis",
+    "services:down": "docker compose -f infrastructure/docker/compose.yaml down",
+    "stack:up": "docker compose -f infrastructure/docker/compose.yaml up -d --build",
+    "supabase:start": "supabase start --workdir infrastructure",
+    "supabase:stop": "supabase stop --workdir infrastructure",
+    "supabase:status": "supabase status --workdir infrastructure",
+    "backend:dev": "uv run --directory backend uvicorn --factory deutschai.main:create_app --reload --port 8000",
+    "backend:migrate": "uv run --directory backend alembic upgrade head",
+    "backend:lint": "uv run --directory backend ruff check . && uv run --directory backend ruff format --check . && uv run --directory backend mypy",
+    "backend:test": "uv run --directory backend pytest -m \"not integration\"",
+    "backend:test:integration": "uv run --directory backend --env-file .env pytest -m integration"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.1",
+    "supabase": "^3.5.0",
+    "turbo": "2.11.13"
+  }
+}

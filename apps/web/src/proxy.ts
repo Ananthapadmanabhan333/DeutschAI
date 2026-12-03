@@ -1,0 +1,51 @@
+import { createServerClient } from "@supabase/ssr";
+import { NextResponse, type NextRequest } from "next/server";
+
+import { readPublicEnv } from "./lib/env";
+import { resolveRequestId } from "./lib/request-id";
+
+/**
+ * Runs before every page request:
+ *  1. assigns an X-Request-ID that is passed to Server Components and echoed to the browser,
+ *     so web logs and API logs can be correlated;
+ *  2. refreshes the Supabase session cookie when Supabase is configured.
+ */
+export async function proxy(request: NextRequest) {
+  const requestId = resolveRequestId(request.headers.get("x-request-id"));
+  const forwardHeaders = () => {
+    const headers = new Headers(request.headers);
+    headers.set("x-request-id", requestId);
+    return headers;
+  };
+  let response = NextResponse.next({ request: { headers: forwardHeaders() } });
+
+  const { supabase } = readPublicEnv();
+  if (supabase) {
+    const client = createServerClient(supabase.url, supabase.publishableKey, {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(cookiesToSet, headers) {
+          for (const { name, value } of cookiesToSet) request.cookies.set(name, value);
+          response = NextResponse.next({ request: { headers: forwardHeaders() } });
+          for (const { name, value, options } of cookiesToSet) {
+            response.cookies.set(name, value, options);
+          }
+          for (const [key, value] of Object.entries(headers)) response.headers.set(key, value);
+        },
+      },
+    });
+    // Validates the JWT and refreshes an expired session before any page renders.
+    await client.auth.getClaims();
+  }
+
+  response.headers.set("x-request-id", requestId);
+  return response;
+}
+
+export const config = {
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+  ],
+};

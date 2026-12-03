@@ -1,0 +1,12 @@
+pnpm-lock.yaml
+node_modules
+.next
+.expo
+.turbo
+dist
+coverage
+backend
+docs
+packages/api-client/src/schema.d.ts
+packages/api-client/openapi.json
+infrastructure/supabase/.temp

@@ -1,0 +1,95 @@
+# Local development environment.
+#   docker compose -f infrastructure/docker/compose.yaml up -d          # everything
+#   docker compose -f infrastructure/docker/compose.yaml up -d postgres redis   # services only
+# Credentials here are for local development only.
+
+name: deutschai
+
+x-backend-env: &backend-env
+  DEUTSCHAI_ENVIRONMENT: local
+  DEUTSCHAI_LOG_FORMAT: json
+  DEUTSCHAI_DATABASE_URL: postgresql+asyncpg://deutschai:deutschai@postgres:5432/deutschai
+  DEUTSCHAI_REDIS_URL: redis://redis:6379/0
+  DEUTSCHAI_TEST_DATABASE_URL: postgresql+asyncpg://deutschai:deutschai@postgres:5432/deutschai_test
+  DEUTSCHAI_TEST_REDIS_URL: redis://redis:6379/15
+  DEUTSCHAI_CORS_ALLOWED_ORIGINS: '["http://localhost:3000","http://localhost:3001","http://localhost:8081"]'
+
+services:
+  postgres:
+    # Same major version and extension set as Supabase (pgvector included).
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: deutschai
+      POSTGRES_PASSWORD: deutschai
+      POSTGRES_DB: deutschai
+    ports:
+      - "55432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U deutschai -d deutschai"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "56379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build:
+      context: ../../backend
+      target: dev
+    command: ["alembic", "upgrade", "head"]
+    environment: *backend-env
+    env_file:
+      - path: ../../backend/.env
+        required: false
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build:
+      context: ../../backend
+      target: dev
+    environment: *backend-env
+    env_file:
+      - path: ../../backend/.env
+        required: false
+    ports:
+      - "8000:8000"
+    volumes:
+      - ../../backend/src:/app/src
+      - ../../backend/alembic:/app/alembic
+      - ../../backend/tests:/app/tests
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=2)",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres-data:

@@ -1,0 +1,150 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  TURBO_TELEMETRY_DISABLED: "1"
+
+jobs:
+  backend:
+    name: Backend (lint, types, tests)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: deutschai
+          POSTGRES_PASSWORD: deutschai
+          POSTGRES_DB: deutschai_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U deutschai -d deutschai_test"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:8-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      DEUTSCHAI_TEST_DATABASE_URL: postgresql+asyncpg://deutschai:deutschai@localhost:5432/deutschai_test
+      DEUTSCHAI_TEST_REDIS_URL: redis://localhost:6379/15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.21"
+          enable-cache: true
+      - name: Install dependencies
+        run: uv sync --frozen
+      - name: Lint
+        run: uv run ruff check .
+      - name: Format
+        run: uv run ruff format --check .
+      - name: Type check
+        run: uv run mypy
+      - name: Tests (unit and integration)
+        run: uv run pytest --cov --cov-report=term-missing
+
+  backend-image:
+    name: Backend Docker image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build runtime image
+        uses: docker/build-push-action@v6
+        with:
+          context: backend
+          target: runtime
+          push: false
+          tags: deutschai-api:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  javascript:
+    name: Web, admin and packages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Format
+        run: pnpm format:check
+      - name: Lint
+        run: pnpm turbo run lint --filter=!@deutschai/mobile
+      - name: Type check
+        run: pnpm turbo run typecheck --filter=!@deutschai/mobile
+      - name: Tests
+        run: pnpm turbo run test --filter=!@deutschai/mobile
+      - name: Build
+        run: pnpm turbo run build --filter=@deutschai/web --filter=@deutschai/admin
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:8000
+
+  mobile:
+    name: Mobile (lint, types, tests, bundle)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Dependency versions match the Expo SDK
+        working-directory: apps/mobile
+        run: pnpm exec expo install --check
+      - name: Lint
+        run: pnpm --filter @deutschai/mobile lint
+      - name: Type check
+        run: pnpm --filter @deutschai/mobile typecheck
+      - name: Tests
+        run: pnpm --filter @deutschai/mobile test --ci
+      - name: Android bundle (Metro)
+        working-directory: apps/mobile
+        run: pnpm exec expo export --platform android --output-dir dist/android
+        env:
+          EXPO_PUBLIC_API_URL: http://10.0.2.2:8000
+
+  api-contract:
+    name: API client matches the backend schema
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.21"
+          enable-cache: true
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: uv sync --frozen --directory backend
+      - name: Regenerate the OpenAPI schema and TypeScript types
+        run: pnpm api-client:generate
+      - name: Fail if the committed client is out of date
+        run: git diff --exit-code -- packages/api-client

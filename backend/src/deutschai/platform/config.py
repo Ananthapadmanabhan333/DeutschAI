@@ -1,0 +1,106 @@
+"""Typed application settings loaded from environment variables (prefix ``DEUTSCHAI_``)."""
+
+import json
+from enum import StrEnum
+from functools import lru_cache
+from typing import Annotated, Any, Literal
+
+from pydantic import (
+    AnyHttpUrl,
+    Field,
+    PostgresDsn,
+    RedisDsn,
+    SecretStr,
+    field_validator,
+    model_validator,
+)
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+
+class Environment(StrEnum):
+    LOCAL = "local"
+    TEST = "test"
+    STAGING = "staging"
+    PRODUCTION = "production"
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_prefix="DEUTSCHAI_",
+        env_file=".env",
+        env_file_encoding="utf-8",
+        # "KEY=" in an .env file means "not set" (the templates leave optional values blank).
+        env_ignore_empty=True,
+        extra="ignore",
+    )
+
+    environment: Environment = Environment.LOCAL
+    service_name: str = "deutschai-api"
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+    log_format: Literal["json", "console"] = "json"
+
+    # PostgreSQL (Supabase-managed in staging and production). Must use the asyncpg driver.
+    database_url: PostgresDsn
+    database_pool_size: int = Field(default=10, ge=1, le=100)
+    database_max_overflow: int = Field(default=10, ge=0, le=100)
+    # True when connecting through Supavisor/PgBouncer in transaction mode: server-side
+    # prepared statements cannot be reused across transactions, so caching is disabled.
+    database_uses_transaction_pooler: bool = False
+
+    redis_url: RedisDsn
+
+    # Supabase Auth. Production uses asymmetric signing keys verified through JWKS.
+    supabase_url: AnyHttpUrl | None = None
+    supabase_jwt_audience: str = "authenticated"
+    # Legacy shared secret (HS256). Accepted only outside staging and production,
+    # for example with the local Supabase CLI stack.
+    supabase_jwt_secret: SecretStr | None = None
+    jwks_cache_seconds: int = Field(default=600, ge=30)
+
+    # Either a JSON array or a comma-separated list: different .env parsers treat quotes
+    # differently, so the plain form is the most portable.
+    cors_allowed_origins: Annotated[list[str], NoDecode] = Field(default_factory=list)
+
+    @field_validator("cors_allowed_origins", mode="before")
+    @classmethod
+    def _parse_origins(cls, value: Any) -> Any:
+        if isinstance(value, str):
+            text = value.strip()
+            if text.startswith("["):
+                return json.loads(text)
+            return [item.strip() for item in text.split(",") if item.strip()]
+        return value
+
+    @model_validator(mode="after")
+    def _check_consistency(self) -> "Settings":
+        if self.database_url.scheme != "postgresql+asyncpg":
+            raise ValueError("DEUTSCHAI_DATABASE_URL must use the 'postgresql+asyncpg://' scheme")
+        if self.environment in (Environment.STAGING, Environment.PRODUCTION):
+            if self.supabase_url is None:
+                raise ValueError("DEUTSCHAI_SUPABASE_URL is required in staging and production")
+            if self.supabase_jwt_secret is not None:
+                raise ValueError(
+                    "HS256 JWT secrets are not allowed in staging and production; "
+                    "use Supabase asymmetric signing keys (JWKS)"
+                )
+        return self
+
+    @property
+    def supabase_issuer(self) -> str | None:
+        if self.supabase_url is None:
+            return None
+        return f"{str(self.supabase_url).rstrip('/')}/auth/v1"
+
+    @property
+    def supabase_jwks_url(self) -> str | None:
+        issuer = self.supabase_issuer
+        return f"{issuer}/.well-known/jwks.json" if issuer else None
+
+    @property
+    def is_production(self) -> bool:
+        return self.environment is Environment.PRODUCTION
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()  # type: ignore[call-arg]  # values come from the environment

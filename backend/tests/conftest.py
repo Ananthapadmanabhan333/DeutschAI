@@ -1,0 +1,67 @@
+import time
+import uuid
+from collections.abc import Iterator
+from typing import Any
+
+import jwt
+import pytest
+from fastapi.testclient import TestClient
+
+from deutschai.main import create_app
+from deutschai.platform.config import Environment, Settings
+
+TEST_SECRET = "test-only-hs256-secret-with-at-least-32-bytes!!"
+SUPABASE_URL = "https://example-project.supabase.co"
+
+# Ports nothing listens on, so dependency checks fail fast in unit tests.
+UNREACHABLE_DB = "postgresql+asyncpg://user:pw@127.0.0.1:1/none"
+UNREACHABLE_REDIS = "redis://127.0.0.1:1/0"
+
+
+def make_settings(**overrides: Any) -> Settings:
+    values: dict[str, Any] = {
+        "environment": Environment.TEST,
+        "database_url": UNREACHABLE_DB,
+        "redis_url": UNREACHABLE_REDIS,
+        "supabase_url": SUPABASE_URL,
+        "supabase_jwt_secret": TEST_SECRET,
+        "log_level": "INFO",
+        "log_format": "json",
+    }
+    values.update(overrides)
+    return Settings(**values)
+
+
+def make_token(
+    *,
+    secret: str = TEST_SECRET,
+    sub: str | None = None,
+    aud: str = "authenticated",
+    iss: str = f"{SUPABASE_URL}/auth/v1",
+    expires_in: int = 3600,
+    **claims: Any,
+) -> str:
+    now = int(time.time())
+    payload = {
+        "sub": sub or str(uuid.uuid4()),
+        "aud": aud,
+        "iss": iss,
+        "iat": now,
+        "exp": now + expires_in,
+        "role": "authenticated",
+        "aal": "aal1",
+        **claims,
+    }
+    return jwt.encode(payload, secret, algorithm="HS256")
+
+
+@pytest.fixture
+def settings() -> Settings:
+    return make_settings()
+
+
+@pytest.fixture
+def client(settings: Settings) -> Iterator[TestClient]:
+    app = create_app(settings)
+    with TestClient(app, raise_server_exceptions=False) as test_client:
+        yield test_client
