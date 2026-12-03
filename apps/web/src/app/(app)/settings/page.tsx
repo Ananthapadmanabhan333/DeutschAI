@@ -1,0 +1,203 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
+import { useTheme } from "next-themes";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+
+import { PageSkeleton } from "@/components/app-shell/app-shell";
+import { PageHeader } from "@/components/app-shell/page-header";
+import { SignOutButton, useSignOut } from "@/components/app-shell/sign-out-button";
+import { useAuthUser } from "@/components/app-shell/use-auth-user";
+import { NewPasswordForm } from "@/components/auth/new-password-form";
+import { ChoiceCard } from "@/components/profile/choice-card";
+import {
+  ExamFields,
+  LevelFields,
+  PreferenceFields,
+  RouteField,
+} from "@/components/profile/profile-fields";
+import { fromProfile, profileSchema, toProfileInput, type ProfileValues } from "@deutschai/domain";
+import { errorMessage } from "@deutschai/ui/error-state";
+import { Spinner } from "@deutschai/ui/spinner";
+import { useMounted } from "@deutschai/ui/theme-toggle";
+import { Button } from "@deutschai/ui/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@deutschai/ui/dialog";
+import { Form } from "@deutschai/ui/form";
+import { RadioGroup } from "@deutschai/ui/radio-group";
+import { useMe, useSaveProfile, type Profile } from "@/lib/api/queries";
+
+function SettingsSection({
+  id,
+  title,
+  description,
+  children,
+}: {
+  id: string;
+  title: string;
+  description?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section
+      aria-labelledby={id}
+      className="grid gap-6 border-t py-10 first:border-t-0 first:pt-0 lg:grid-cols-[16rem_minmax(0,1fr)]"
+    >
+      <div className="space-y-1">
+        <h2 id={id} className="text-lg font-semibold">
+          {title}
+        </h2>
+        {description && <p className="text-sm text-muted-foreground">{description}</p>}
+      </div>
+      <div className="min-w-0">{children}</div>
+    </section>
+  );
+}
+
+export default function SettingsPage() {
+  const { data: me } = useMe();
+  if (!me?.profile) return <PageSkeleton />;
+  return (
+    <>
+      <PageHeader title="Settings" />
+      <SettingsSection
+        id="goal"
+        title="Goal and level"
+        description="Changing your route doesn't delete any progress."
+      >
+        <ProfileForm profile={me.profile} />
+      </SettingsSection>
+      <SettingsSection
+        id="appearance"
+        title="Appearance"
+        description="Dark mode follows your device unless you choose otherwise."
+      >
+        <AppearanceField />
+      </SettingsSection>
+      <SettingsSection id="account" title="Account">
+        <AccountSection />
+      </SettingsSection>
+    </>
+  );
+}
+
+function ProfileForm({ profile }: { profile: Profile }) {
+  const save = useSaveProfile();
+  const form = useForm<ProfileValues>({
+    resolver: zodResolver(profileSchema),
+    defaultValues: fromProfile(profile),
+  });
+  return (
+    <Form {...form}>
+      <form
+        noValidate
+        className="space-y-10"
+        onSubmit={form.handleSubmit(async (values) => {
+          try {
+            const saved = await save.mutateAsync(toProfileInput(values, profile));
+            form.reset(fromProfile(saved));
+            toast.success("Changes saved");
+          } catch (e) {
+            toast.error(errorMessage(e));
+          }
+        })}
+      >
+        <RouteField />
+        <LevelFields />
+        <ExamFields />
+        <PreferenceFields />
+        <Button type="submit" disabled={save.isPending || !form.formState.isDirty}>
+          {save.isPending && <Spinner label="Saving" />}
+          Save changes
+        </Button>
+      </form>
+    </Form>
+  );
+}
+
+function AppearanceField() {
+  const { theme, setTheme } = useTheme();
+  const mounted = useMounted();
+  const options = [
+    { value: "light", label: "Light", icon: SunIcon },
+    { value: "dark", label: "Dark", icon: MoonIcon },
+    { value: "system", label: "Match device", icon: MonitorIcon },
+  ];
+  return (
+    <RadioGroup
+      aria-label="Appearance"
+      value={mounted ? theme : undefined}
+      onValueChange={setTheme}
+      className="grid max-w-lg grid-cols-1 gap-2 sm:grid-cols-3"
+    >
+      {options.map((option) => (
+        <ChoiceCard
+          key={option.value}
+          id={`theme-${option.value}`}
+          value={option.value}
+          title={option.label}
+          selected={mounted && theme === option.value}
+        />
+      ))}
+    </RadioGroup>
+  );
+}
+
+function AccountSection() {
+  const { data: user } = useAuthUser();
+  const { signOut, pending } = useSignOut();
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  return (
+    <div className="space-y-10">
+      <dl>
+        <dt className="text-sm text-muted-foreground">Email</dt>
+        <dd className="font-medium">{user?.email ?? "…"}</dd>
+      </dl>
+      <div className="max-w-sm">
+        <h3 className="mb-4 font-semibold">Change password</h3>
+        <NewPasswordForm submitLabel="Change password" />
+      </div>
+      <div className="flex flex-wrap gap-3">
+        <SignOutButton variant="outline" />
+        <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+          <DialogTrigger asChild>
+            <Button variant="ghost">Sign out of all devices</Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Sign out of all devices?</DialogTitle>
+              <DialogDescription>
+                You&apos;ll be signed out here and on every phone and browser where you use
+                DeutschAI. Your progress is kept.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button variant="ghost">Cancel</Button>
+              </DialogClose>
+              <Button
+                variant="destructive"
+                disabled={pending}
+                onClick={() => void signOut("global")}
+              >
+                {pending && <Spinner label="Signing out" />}
+                Sign out everywhere
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
+    </div>
+  );
+}

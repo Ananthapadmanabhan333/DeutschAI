@@ -1,5 +1,4 @@
-"""Feature modules (identity, content, learning, ...) are added here, one package each.
+"""Feature modules. Each owns one PostgreSQL schema and exposes routers plus a small public API.
 
-No feature module exists yet. See docs/SYSTEM_ARCHITECTURE.md section 3 for the module map
-and the boundary rules each module must follow.
+See docs/SYSTEM_ARCHITECTURE.md section 3 for the boundary rules.
 """

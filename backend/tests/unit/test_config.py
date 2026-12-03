@@ -28,6 +28,15 @@ def test_derives_supabase_issuer_and_jwks_url() -> None:
     assert settings.supabase_jwks_url == f"{SUPABASE_URL}/auth/v1/.well-known/jwks.json"
 
 
+def test_internal_url_changes_only_where_keys_are_fetched() -> None:
+    settings = make_settings(supabase_internal_url="http://host.docker.internal:58321")
+    assert settings.supabase_issuer == f"{SUPABASE_URL}/auth/v1"
+    assert (
+        settings.supabase_jwks_url
+        == "http://host.docker.internal:58321/auth/v1/.well-known/jwks.json"
+    )
+
+
 def test_reads_environment_variables(monkeypatch: pytest.MonkeyPatch) -> None:
     from deutschai.platform.config import Settings
 

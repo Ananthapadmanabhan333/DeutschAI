@@ -5,6 +5,7 @@ from typing import Any
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import IntegrityError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from deutschai.platform.logging import get_logger
@@ -32,6 +33,34 @@ class AppError(Exception):
         self.title = title
         self.detail = detail
         self.extra = extra or {}
+
+
+def must_exist[T](value: T | None, what: str) -> T:
+    """For values that must exist because this request just created or verified them."""
+    if value is None:
+        raise RuntimeError(f"{what} unexpectedly missing")
+    return value
+
+
+def not_found(resource: str) -> AppError:
+    """404 for missing resources. Also used for other users' data, so existence never leaks."""
+    return AppError(status=404, code="not_found", title=f"{resource} not found")
+
+
+def forbidden(detail: str | None = None) -> AppError:
+    return AppError(
+        status=403, code="forbidden", title="You are not allowed to do this", detail=detail
+    )
+
+
+def conflict(code: str, title: str, detail: str | None = None) -> AppError:
+    return AppError(status=409, code=code, title=title, detail=detail)
+
+
+# PostgreSQL SQLSTATE codes for integrity errors.
+_UNIQUE_VIOLATION = "23505"
+_FOREIGN_KEY_VIOLATION = "23503"
+_CHECK_VIOLATIONS = {"23514", "23502"}  # check, not-null
 
 
 def problem(
@@ -96,6 +125,28 @@ def register_error_handlers(app: FastAPI) -> None:
             detail=detail,
             headers=getattr(exc, "headers", None),
         )
+
+    @app.exception_handler(IntegrityError)
+    async def _integrity(_: Request, exc: IntegrityError) -> JSONResponse:
+        # Request validation catches almost everything first; this is the database backstop.
+        cause = getattr(exc.orig, "__cause__", None)
+        sqlstate = getattr(exc.orig, "sqlstate", None) or getattr(cause, "sqlstate", None)
+        constraint = getattr(cause, "constraint_name", None)
+        log.info("db.integrity_error", sqlstate=sqlstate, constraint=constraint)
+        if sqlstate == _UNIQUE_VIOLATION:
+            return problem(status=409, code="conflict", title="This already exists")
+        if sqlstate == _FOREIGN_KEY_VIOLATION:
+            return problem(
+                status=409,
+                code="reference_conflict",
+                title="This refers to something that does not exist or is still in use",
+            )
+        if sqlstate in _CHECK_VIOLATIONS:
+            return problem(
+                status=400, code="constraint_violation", title="The data breaks a database rule"
+            )
+        log.exception("db.unexpected_integrity_error")
+        return problem(status=500, code="internal_error", title="Something went wrong")
 
     @app.exception_handler(Exception)
     async def _unhandled(_: Request, exc: Exception) -> JSONResponse:

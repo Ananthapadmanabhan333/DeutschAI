@@ -11,13 +11,12 @@ from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import create_async_engine
 
+from deutschai.modules.registry import SCHEMAS  # also registers every module's models
 from deutschai.platform.config import Settings
 from deutschai.platform.logging import configure_logging
 from deutschai.platform.models import Base
 
-# Import each module's models here as they are added, so autogenerate can see them.
-
-APPLICATION_SCHEMAS = {"platform"}
+APPLICATION_SCHEMAS = {"platform", *SCHEMAS}
 config = context.config
 target_metadata = Base.metadata
 

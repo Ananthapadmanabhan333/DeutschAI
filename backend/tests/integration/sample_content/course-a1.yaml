@@ -1,0 +1,31 @@
+slug: smoke-course
+title: "Smoke course"
+level: A1
+chapters:
+  - title: "Chapter"
+    lessons:
+      - title: "Lesson"
+        objective: "I can test."
+        grammar: [smoke-sein]
+        blocks:
+          - text: "Hello."
+          - example: { de: "Hallo!", en: "Hello!" }
+          - words: [Tisch, Lampe, wohnen]
+          - grammar: smoke-sein
+        exercise:
+          title: "Check"
+          questions:
+            - choice: "Wie ___ du?"
+              options: [heiße, heißt]
+              answer: heißt
+              explain: "du heißt"
+            - multi: "Greetings?"
+              options: [Hallo, Danke, Tschüss]
+              answers: [Hallo, Tschüss]
+            - gap: "Complete."
+              text: "Ich ___ in Kochi."
+              answers: [wohne]
+            - order: "Order."
+              words: "Ich wohne in Kochi"
+              also: ["In Kochi wohne ich"]
+            - article: Tisch

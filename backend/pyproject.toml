@@ -10,9 +10,11 @@ dependencies = [
     "httpx>=0.29.0",
     "pydantic-settings>=2.16.4",
     "pyjwt[crypto]>=2.15.1",
+    "pyyaml>=6.0.2",
     "redis>=8.2.0",
     "sqlalchemy[asyncio]>=2.1.9",
     "structlog>=26.1.0",
+    "tzdata>=2026.6",
     "uvicorn[standard]>=0.55.0",
 ]
 
@@ -28,6 +30,7 @@ dev = [
     "pytest-asyncio>=1.5.0",
     "pytest-cov>=7.1.0",
     "ruff>=0.17.6",
+    "types-pyyaml>=6.0.12.20261122",
 ]
 
 [tool.ruff]
@@ -44,6 +47,8 @@ known-third-party = ["alembic"]
 known-first-party = ["deutschai", "tests"]
 
 [tool.ruff.lint.per-file-ignores]
+# SQLAlchemy declares __table_args__ as a class attribute by convention.
+"src/deutschai/modules/*/models.py" = ["RUF012"]
 "tests/**" = ["S101", "S105", "S106"]
 "alembic/**" = ["N999"]
 
@@ -70,3 +75,4 @@ markers = [
 [tool.coverage.run]
 source = ["deutschai"]
 branch = true
+concurrency = ["thread", "greenlet"]  # SQLAlchemy async switches greenlets; trace through them

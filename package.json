@@ -17,6 +17,7 @@
     "format:check": "prettier --check .",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
     "api-client:generate": "pnpm --filter @deutschai/api-client generate",
+    "tokens:generate": "pnpm --filter @deutschai/design-tokens generate",
     "services:up": "docker compose -f infrastructure/docker/compose.yaml up -d postgres redis",
     "services:down": "docker compose -f infrastructure/docker/compose.yaml down",
     "stack:up": "docker compose -f infrastructure/docker/compose.yaml up -d --build",

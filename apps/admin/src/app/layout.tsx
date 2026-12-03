@@ -1,17 +1,35 @@
 import type { Metadata } from "next";
+import { Archivo } from "next/font/google";
+
+import { Providers } from "@/components/providers";
 
 import "./globals.css";
 
+const archivo = Archivo({
+  subsets: ["latin", "latin-ext"],
+  axes: ["wdth"],
+  variable: "--font-archivo",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "DeutschAI Admin",
-  description: "Internal content and operations console (in development).",
+  title: { default: "DeutschAI Admin", template: "%s | DeutschAI Admin" },
+  description: "Content management for DeutschAI courses, grammar and vocabulary.",
   robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en">
-      <body className="min-h-screen bg-slate-50 text-slate-900 antialiased">{children}</body>
+    <html lang="en" className={archivo.variable} suppressHydrationWarning>
+      <body className="min-h-dvh">
+        <a
+          href="#main"
+          className="sr-only z-50 rounded-md bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        >
+          Skip to content
+        </a>
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }

@@ -68,6 +68,9 @@ services:
         required: false
     ports:
       - "8000:8000"
+    # Lets the API reach services on the host, such as the Supabase CLI stack (Linux needs it).
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - ../../backend/src:/app/src
       - ../../backend/alembic:/app/alembic

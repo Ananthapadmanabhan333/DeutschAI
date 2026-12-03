@@ -25,6 +25,7 @@ def make_settings(**overrides: Any) -> Settings:
         "redis_url": UNREACHABLE_REDIS,
         "supabase_url": SUPABASE_URL,
         "supabase_jwt_secret": TEST_SECRET,
+        "supabase_internal_url": None,  # never inherit a local .env value
         "log_level": "INFO",
         "log_format": "json",
     }

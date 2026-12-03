@@ -1,0 +1,74 @@
+import uuid
+from datetime import UTC, datetime, timedelta
+
+from sqlalchemy import delete, select, update
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from deutschai.modules.identity.models import LearnerProfile, User, UserRole, UserStatus
+from deutschai.modules.identity.permissions import Role
+from deutschai.platform.errors import must_exist
+
+LAST_SEEN_RESOLUTION = timedelta(minutes=5)
+
+
+class IdentityRepository:
+    def __init__(self, session: AsyncSession) -> None:
+        self.session = session
+
+    async def ensure_user(self, user_id: uuid.UUID) -> User:
+        """Create the user row on first sight (idempotent) and refresh ``last_seen_at``."""
+        now = datetime.now(UTC)
+        await self.session.execute(
+            insert(User)
+            .values(id=user_id, status=UserStatus.ACTIVE, last_seen_at=now)
+            .on_conflict_do_nothing(index_elements=[User.id])
+        )
+        await self.session.execute(
+            update(User)
+            .where(User.id == user_id)
+            .where((User.last_seen_at.is_(None)) | (User.last_seen_at < now - LAST_SEEN_RESOLUTION))
+            .values(last_seen_at=now)
+        )
+        user = await self.session.get(User, user_id, populate_existing=True)
+        return must_exist(user, "user")
+
+    async def get_user(self, user_id: uuid.UUID) -> User | None:
+        return await self.session.get(User, user_id)
+
+    async def roles_of(self, user_id: uuid.UUID) -> list[Role]:
+        rows = await self.session.scalars(
+            select(UserRole.role).where(UserRole.user_id == user_id).order_by(UserRole.role)
+        )
+        return list(rows.all())
+
+    async def grant_role(
+        self, user_id: uuid.UUID, role: Role, granted_by: uuid.UUID | None
+    ) -> None:
+        await self.session.execute(
+            insert(UserRole)
+            .values(user_id=user_id, role=role, granted_by=granted_by)
+            .on_conflict_do_nothing(index_elements=[UserRole.user_id, UserRole.role])
+        )
+
+    async def revoke_role(self, user_id: uuid.UUID, role: Role) -> bool:
+        result = await self.session.execute(
+            delete(UserRole).where(UserRole.user_id == user_id, UserRole.role == role)
+        )
+        return bool(result.rowcount)  # type: ignore[attr-defined]
+
+    async def set_status(self, user_id: uuid.UUID, status: UserStatus) -> None:
+        await self.session.execute(update(User).where(User.id == user_id).values(status=status))
+
+    async def get_profile(self, user_id: uuid.UUID) -> LearnerProfile | None:
+        return await self.session.get(LearnerProfile, user_id)
+
+    async def upsert_profile(self, user_id: uuid.UUID, values: dict[str, object]) -> LearnerProfile:
+        stmt = insert(LearnerProfile).values(user_id=user_id, **values)
+        stmt = stmt.on_conflict_do_update(
+            index_elements=[LearnerProfile.user_id],
+            set_={**values, "updated_at": datetime.now(UTC)},
+        )
+        await self.session.execute(stmt)
+        profile = await self.session.get(LearnerProfile, user_id, populate_existing=True)
+        return must_exist(profile, "profile")

@@ -2,9 +2,9 @@
 
 import uuid
 from collections.abc import AsyncIterator
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import Request
+from fastapi import Depends, Request
 from sqlalchemy import text
 from sqlalchemy.engine import URL, make_url
 from sqlalchemy.ext.asyncio import (
@@ -64,3 +64,8 @@ async def get_db_session(request: Request) -> AsyncIterator[AsyncSession]:
         except Exception:
             await session.rollback()
             raise
+
+
+# Handlers that change data call ``await session.commit()`` explicitly before returning, so
+# database errors surface as proper HTTP responses instead of after the response is sent.
+DbSession = Annotated[AsyncSession, Depends(get_db_session)]

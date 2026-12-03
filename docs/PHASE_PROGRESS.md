@@ -1,0 +1,145 @@
+# Phase progress
+
+Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, with the evidence.
+"Done" means built, run and tested, not just written. Last updated 4 December 2026.
+
+| # | Phase | Status | Evidence |
+| --- | --- | --- | --- |
+| 0 | Research, PRD, validation plan | Done (documents) | `docs/BUSINESS_MARKET_RESEARCH.md`, `PRODUCT_REQUIREMENTS.md`, `VALIDATION_STRATEGY.md`. Interviews are planned, not held. |
+| 1 | Architecture | Done (documents) | `SYSTEM_ARCHITECTURE.md`, `TECH_STACK.md`, `ARCHITECTURE_DECISIONS.md` |
+| 2 | Foundation | Done | commit `78939cd`; Docker stack and CI config |
+| 3 | Core backend and database | Done, not committed | 24 tables, `/v1` API, isolation tests |
+| 4 | Design systems, auth, onboarding, dashboards | Done, not committed | web and mobile apps on real Supabase auth |
+| 5 | Core learning engine, A1–A2 curriculum | **Done, not committed; curriculum awaits teacher review** | see below |
+| 6–20 | AI, tutor, intelligence, writing, benchmark, speaking, listening, exams, mobile completion, gamification, admin, monetisation, analytics, audit, launch | Not started | [roadmap](DEVELOPMENT_ROADMAP.md) |
+
+Phases 3, 4 and 5 are in the working tree but not yet committed (the last commit is
+`78939cd`).
+
+## Phase 5: core learning engine
+
+### What was built
+
+- **Backend.** CEFR course structure; lesson detail with blocks, words and grammar; quizzes
+  answered and checked one question at a time; server-side scoring for five question types;
+  lesson completion gated on passing every exercise; spaced repetition (SM-2 variant) with
+  meaning and der/die/das cards; vocabulary search in German and English; collections;
+  learning history with streaks; grammar topic pages; a submit → review → publish workflow
+  with review notes; a YAML curriculum importer.
+- **Curriculum.** Original A1 and A2 content: 2 courses, 24 lessons, 49 exercises,
+  317 questions, 25 grammar topics, 301 words. **Not reviewed by a qualified German teacher.**
+- **Web.** Course catalogue, course pages, lesson player, quizzes, completion, Grammar Academy,
+  vocabulary search and collections, flashcard and article reviews, history, dashboard
+  reviews card.
+- **Mobile.** Course pages, lesson player, quizzes, completion, and a Review tab with meaning
+  and article cards.
+- **Admin.** Review queue; editors for courses, chapters, lessons, blocks, exercises, every
+  question type, grammar topics and vocabulary; submit, publish with a note, archive.
+- **Shared.** Quiz answer logic in `@deutschai/domain`, used by web and mobile.
+
+Details: [LEARNING_ENGINE.md](LEARNING_ENGINE.md).
+
+### Database changes
+
+Migration `0003_learning_engine`: `learning.review_cards`, `learning.review_logs`,
+`learning.vocabulary_collections`, `learning.collection_items` (deny-all RLS, owner-checked
+composite keys), plus review fields on content tables, grammar examples and question
+explanations. `alembic check` reports no drift.
+
+Integrity checks on the local database all returned 0: published lessons in unpublished
+chapters, published exercises without questions, cards for unpublished words, article cards
+for words without an article, review logs owned by another learner's card, published items
+without a review note, and tables without row-level security.
+
+### Review findings and fixes
+
+An independent review of the backend found 13 issues. All were checked against the code. The
+first 12 were confirmed and fixed, each with a regression test; number 13 is open.
+
+| # | Severity | Problem | Fix |
+| --- | --- | --- | --- |
+| 1 | High | `PUT /v1/progress/lessons/{id}` could mark a lesson completed without passing it | the endpoint now refuses `completed`; only `POST /lessons/{id}/complete` completes |
+| 2 | Medium | a pending free-text answer counted as passing even when the rest failed | the result stays open only if full marks on the pending answers could reach the pass mark |
+| 3 | Medium | the word-order shuffle compared case-sensitively and could show a correct order | compared ignoring case, like the scorer; fallback checked too |
+| 4 | Medium | very long answers caused a 500 | answer items are capped at 200 characters; stored mistake text is clipped |
+| 5 | Medium | cards for archived words could fill the review queue's limit and block it | filtered in SQL before the limit; counts exclude them |
+| 6 | Medium | published content (and lesson blocks) could be edited without review | only drafts can change (`409 not_draft`); the admin editor is read-only for non-drafts |
+| 7 | Low–medium | a draft could be published without being submitted | publishing needs submission (`409 not_submitted`); the button appears only then |
+| 8 | Medium | the importer's "local only" guard passed when the environment variable was missing | needs an explicit local/test environment **and** a local database host |
+| 9 | Low | the streak was capped at the history window (30 days) | computed from all active days |
+| 10 | Low | two simultaneous "start attempt" calls could return a generic 409 | the second resumes the first attempt |
+| 11 | Low | a forged pagination cursor caused a 500 | cursor values are type-checked (400) |
+| 12 | Low | cards could be answered before they were due | refused with `409 card_not_due` |
+| 13 | Low (performance) | N+1 queries in the attempts list, the admin lesson list and history | **open**, see known issues |
+
+The browser walkthrough also found and fixed: the navigation reading the URL outside a
+Suspense boundary on dynamic routes, nested text sizing on mobile, ambiguous button names in
+the admin editor (two "Submit for review" buttons), checkboxes used for single-choice answers,
+identical labels on the per-chapter "new lesson" inputs, and a review stat that counted cards
+as "words".
+
+### Tests run (4 December 2026, all on this machine)
+
+| Suite | Result |
+| --- | --- |
+| Backend lint: Ruff, Ruff format, mypy strict (59 files) | clean |
+| Backend unit tests | 145 passed |
+| Backend integration tests (real Postgres and Redis) | 74 passed |
+| Alembic model/migration drift check | no drift |
+| Prettier, ESLint, TypeScript across the monorepo | clean |
+| `@deutschai/domain` | 45 passed |
+| `@deutschai/design-tokens` | 43 passed |
+| `@deutschai/web` (includes axe accessibility checks) | 35 passed |
+| `@deutschai/mobile` (Jest) | 27 passed |
+| `@deutschai/admin` | 12 passed |
+| `@deutschai/api-client` | 9 passed |
+| `@deutschai/logger` | 6 passed |
+| Production builds: web and admin (Next.js 16) | succeeded |
+| Android bundle export (Hermes, 4,197 modules, 8.4 MB) | succeeded |
+| API probe: all 120 routes without a token | 118 return 401; only `/health/live` and `/health/ready` are open |
+
+Manual end-to-end runs in a browser against the real API and database:
+
+- **Web learner.** Catalogue → A1 course → lesson → 8-question quiz (one answer deliberately
+  wrong) → 88 %, passed → completing the lesson before passing was refused, after passing it
+  added 15 cards → meaning and article reviews by keyboard → collection created from a search →
+  "Study all" → history showed the lesson, quiz and reviews → grammar topic with practice.
+- **Mobile (Expo web at phone size).** Course → lesson → quiz with all five input types → 100 %
+  → completion → Review tab with a meaning card and an article card.
+- **Admin.** Learner without a staff role sees "no content access" → roles granted → new
+  lesson, text block, exercise and question created → submitted → review queue → published with
+  a note → the learner saw it → archived again.
+
+### Known issues and limits
+
+- **The curriculum has not been reviewed by a qualified German teacher.** In the local
+  database it is published with a note saying so. The reviewer's list of specific doubts is in
+  [LEARNING_ENGINE.md](LEARNING_ENGINE.md#the-a1-and-a2-curriculum).
+- **Free-text questions can't be graded yet.** Editors can create them (the curriculum has
+  none), but nobody can grade the answers until the writing-evaluation phase (9) adds teacher
+  or AI grading.
+- **Mobile was tested on Expo web and by Jest, not on an Android device or emulator, and not on
+  iOS.** iOS needs a Mac or EAS Build (phase 14).
+- **Mobile has no grammar, vocabulary or history screens yet.** The API serves them; phase 14
+  adds them.
+- **Performance (finding 13).** The attempts list and the admin lesson list issue several
+  queries per row, and history loads every submission in the window to count them. Fine at
+  current scale; to fix before load testing (phase 19).
+- **Published content can't be corrected in place.** By design for now: archive and publish a
+  corrected copy. A revision workflow belongs to the admin phase (16).
+- **On web, pressing Enter on a radio answer doesn't submit the quiz**; Check must be pressed.
+- **The local database has one archived test lesson** ("At the pharmacy"), left over from the
+  admin walkthrough, and the local test learner account holds editor and reviewer roles.
+
+### Outstanding dependencies
+
+- A qualified German-language reviewer for the A1–A2 curriculum.
+- Android device or emulator testing; a Mac or EAS Build for iOS.
+- A decision to commit phases 3–5 (nothing has been committed since `78939cd`).
+
+### Next recommended task
+
+Commit phases 3–5, then start **phase 6, the AI service layer** (see the
+[roadmap](DEVELOPMENT_ROADMAP.md#next-phase-6-the-ai-service-layer)). It needs Gemini and/or
+OpenAI API keys in `backend/.env` to run the provider integration tests against real APIs;
+without keys those tests are skipped, not faked.

@@ -1,0 +1,42 @@
+"""Imports every module's models (so the metadata is complete) and collects the routers."""
+
+from fastapi import APIRouter
+
+from deutschai.modules.billing import api as billing_api
+from deutschai.modules.billing import models as billing_models
+from deutschai.modules.content import admin_api as content_admin_api
+from deutschai.modules.content import api as content_api
+from deutschai.modules.content import models as content_models
+from deutschai.modules.engagement import api as engagement_api
+from deutschai.modules.engagement import models as engagement_models
+from deutschai.modules.identity import api as identity_api
+from deutschai.modules.identity import models as identity_models
+from deutschai.modules.learning import api as learning_api
+from deutschai.modules.learning import engine_api as learning_engine_api
+from deutschai.modules.learning import models as learning_models
+from deutschai.modules.tutor import api as tutor_api
+from deutschai.modules.tutor import models as tutor_models
+
+MODEL_MODULES = (
+    identity_models,
+    content_models,
+    learning_models,
+    tutor_models,
+    billing_models,
+    engagement_models,
+)
+SCHEMAS = tuple(module.SCHEMA for module in MODEL_MODULES)
+
+ROUTERS: tuple[APIRouter, ...] = (
+    identity_api.router,
+    content_api.router,
+    learning_api.router,
+    learning_engine_api.router,
+    tutor_api.router,
+    billing_api.router,
+    engagement_api.router,
+    identity_api.admin_router,
+    billing_api.admin_router,
+    content_admin_api.admin_router,
+    engagement_api.admin_router,
+)

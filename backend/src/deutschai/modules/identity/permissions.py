@@ -1,0 +1,44 @@
+"""Roles and permissions.
+
+Every signed-in, active user is a learner and may act on their own data. Staff roles add
+permissions on top. Roles are read from ``identity.user_roles`` on every request (not from the
+token), so granting or revoking a role takes effect immediately.
+"""
+
+from collections.abc import Iterable
+from enum import StrEnum
+
+
+class Role(StrEnum):
+    CONTENT_EDITOR = "content_editor"
+    CONTENT_REVIEWER = "content_reviewer"
+    SUPPORT = "support"
+    FINANCE = "finance"
+    ADMIN = "admin"
+
+
+class Permission(StrEnum):
+    CONTENT_READ_ALL = "content:read_all"  # includes drafts and archived items
+    CONTENT_WRITE = "content:write"  # create, edit and delete drafts
+    CONTENT_PUBLISH = "content:publish"  # publish and archive
+    USERS_READ = "users:read"
+    USERS_MANAGE = "users:manage"  # suspend and reactivate accounts
+    ROLES_MANAGE = "roles:manage"
+    BILLING_READ = "billing:read"  # any user's subscriptions and payments
+    ACHIEVEMENTS_MANAGE = "achievements:manage"
+
+
+ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {
+    Role.CONTENT_EDITOR: frozenset({Permission.CONTENT_READ_ALL, Permission.CONTENT_WRITE}),
+    Role.CONTENT_REVIEWER: frozenset({Permission.CONTENT_READ_ALL, Permission.CONTENT_PUBLISH}),
+    Role.SUPPORT: frozenset({Permission.USERS_READ, Permission.BILLING_READ}),
+    Role.FINANCE: frozenset({Permission.BILLING_READ}),
+    Role.ADMIN: frozenset(Permission),
+}
+
+
+def permissions_for(roles: Iterable[Role]) -> frozenset[Permission]:
+    granted: set[Permission] = set()
+    for role in roles:
+        granted |= ROLE_PERMISSIONS[role]
+    return frozenset(granted)

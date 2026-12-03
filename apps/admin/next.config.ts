@@ -8,7 +8,13 @@ const nextConfig: NextConfig = {
   ...(process.env.NEXT_OUTPUT_STANDALONE === "true" ? { output: "standalone" as const } : {}),
   poweredByHeader: false,
   // Workspace packages are shipped as TypeScript source.
-  transpilePackages: ["@deutschai/api-client", "@deutschai/logger"],
+  transpilePackages: [
+    "@deutschai/api-client",
+    "@deutschai/design-tokens",
+    "@deutschai/domain",
+    "@deutschai/logger",
+    "@deutschai/ui",
+  ],
   turbopack: {
     rules: {
       "*.css": {

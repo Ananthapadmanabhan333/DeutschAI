@@ -1,0 +1,18 @@
+topics:
+  - slug: smoke-sein
+    title: "Smoke: sein"
+    level: A1
+    summary: "Forms of sein."
+    explanation: |
+      First paragraph.
+
+      Second paragraph.
+    examples:
+      - { de: "Ich bin Anju.", en: "I am Anju." }
+    practice:
+      title: "Practice: sein"
+      questions:
+        - choice: "Ich ___ müde."
+          options: [bin, bist, ist]
+          answer: bin
+        - article: Lampe

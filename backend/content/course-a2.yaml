@@ -1,0 +1,877 @@
+slug: a2-deutsch-fuer-alltag-und-beruf
+title: "A2: German for everyday life and work"
+level: A2
+description: "Talk about your experiences, your job, your health, shopping, your home and offices in Germany, with the grammar you need for the A2 level. Every lesson ends with a short check, and together they prepare you for the Goethe-Zertifikat A2 and telc Deutsch A2."
+chapters:
+  - title: "Erlebnisse"
+    description: "Talk about your weekend and your journeys with the Perfekt."
+    lessons:
+      - title: "Last weekend: Was hast du gemacht?"
+        objective: "I can say what I did last weekend using the Perfekt with haben."
+        minutes: 20
+        grammar: [perfect-with-haben]
+        blocks:
+          - text: |
+              When Germans talk about the past in conversation, they mostly use the Perfekt: a form of haben in position 2 and the past participle at the end of the sentence.
+              Ich habe am Samstag gekocht. (I cooked on Saturday.)
+              Was hast du am Wochenende gemacht? (What did you do at the weekend?)
+          - text: |
+              How to build the participle:
+              Regular verbs: machen → gemacht, kochen → gekocht.
+              Irregular verbs: sehen → gesehen, treffen → getroffen.
+              Separable verbs: einkaufen → eingekauft, aufräumen → aufgeräumt.
+              No ge- with -ieren and be-, er-, ver-: fotografieren → fotografiert, besichtigen → besichtigt, erleben → erlebt.
+          - example:
+              de: "Anju, was hast du am Wochenende gemacht?"
+              en: "Anju, what did you do at the weekend?"
+          - example:
+              de: "Wir haben den Kölner Dom besichtigt und viele Fotos gemacht."
+              en: "We visited Cologne Cathedral and took lots of photos."
+          - example:
+              de: "Am Sonntag haben wir Freunde eingeladen und zusammen gekocht."
+              en: "On Sunday we invited friends and cooked together."
+          - example:
+              de: "Das klingt toll! Ich habe nur lange geschlafen und meine Wohnung aufgeräumt."
+              en: "That sounds great! I just slept in and tidied my flat."
+          - words: [Erlebnis, Ausflug, Ausstellung, Feier, Gast, besichtigen, erleben, unternehmen, fotografieren, spannend]
+          - grammar: perfect-with-haben
+        exercise:
+          title: "Check: last weekend"
+          instructions: "Choose or write the right answer."
+          pass_mark: 70
+          questions:
+            - choice: "Am Samstag ___ ich mit meiner Schwester telefoniert."
+              options: ["habe", "bin", "hat"]
+              answer: "habe"
+              category: conjugation
+              explain: "telefonieren forms the Perfekt with haben, and with ich the form is habe."
+            - gap: "Write the past participle of kochen."
+              text: "Wir haben am Sonntag Biryani ___."
+              answers: ["gekocht"]
+              category: conjugation
+              explain: "kochen is regular: ge- + koch + -t = gekocht."
+            - gap: "Write the past participle of einkaufen."
+              text: "Rahul hat am Freitag im Supermarkt ___."
+              answers: ["eingekauft"]
+              category: conjugation
+              explain: "einkaufen is separable, so -ge- goes in the middle: ein-ge-kauft."
+            - choice: "What is the past participle of besichtigen?"
+              options: ["gebesichtigt", "besichtigt", "besichtigen"]
+              answer: "besichtigt"
+              category: conjugation
+              explain: "Verbs with the prefix be- have no ge- in the participle."
+            - order: "Put the words in the right order."
+              words: "Wir haben gestern viele Fotos gemacht"
+              also: ["Gestern haben wir viele Fotos gemacht", "Viele Fotos haben wir gestern gemacht"]
+              category: verb_position
+              explain: "haben stays in position 2 and the participle gemacht goes to the end."
+            - multi: "Which participles have no ge-?"
+              options: ["fotografiert", "besichtigt", "gekauft", "erlebt", "gearbeitet"]
+              answers: ["fotografiert", "besichtigt", "erlebt"]
+              category: conjugation
+              explain: "Verbs ending in -ieren and verbs with be- or er- have no ge-."
+            - article: "Ausflug"
+              explain: "der Ausflug, plural die Ausflüge (trip, outing)."
+            - choice: "Am Sonntag haben wir einen ___ an den Rhein gemacht."
+              options: ["Ausflug", "Gast", "Feier"]
+              answer: "Ausflug"
+              category: vocabulary
+              explain: "einen Ausflug machen means to go on a trip."
+
+      - title: "A journey: Ich bin nach Hamburg gefahren"
+        objective: "I can talk about a journey and say where I went, using the Perfekt with sein."
+        minutes: 20
+        grammar: [perfect-with-sein]
+        blocks:
+          - text: |
+              Verbs that describe a movement from one place to another (fahren, fliegen, gehen, kommen, umsteigen, ankommen) and verbs that describe a change (aufstehen, einschlafen) form the Perfekt with sein. So do sein, bleiben and passieren.
+              Ich bin nach Hamburg gefahren. (I went to Hamburg.)
+              But verbs with a direct object use haben: Ich habe den Zug verpasst. (I missed the train.)
+          - example:
+              de: "Ich bin am Freitag mit dem Zug von Stuttgart nach Hamburg gefahren."
+              en: "On Friday I went from Stuttgart to Hamburg by train."
+          - example:
+              de: "In Mannheim bin ich umgestiegen, aber leider habe ich meinen Anschluss verpasst."
+              en: "I changed trains in Mannheim, but unfortunately I missed my connection."
+          - example:
+              de: "Ich bin erst um elf Uhr abends in Hamburg angekommen."
+              en: "I didn't arrive in Hamburg until eleven at night."
+          - words: [Verspätung, Anschluss, Gepäck, Bahnsteig, Flug, Ankunft, umsteigen, verpassen, landen, pünktlich]
+          - grammar: perfect-with-sein
+        exercise:
+          title: "Check: a journey"
+          instructions: "Choose or write the right answer."
+          pass_mark: 70
+          questions:
+            - choice: "Meera ___ letzte Woche nach Köln gefahren."
+              options: ["ist", "hat", "sind"]
+              answer: "ist"
+              category: conjugation
+              explain: "fahren (to travel to a place) uses sein; with Meera (sie) the form is ist."
+            - choice: "Wir ___ in Frankfurt umgestiegen."
+              options: ["sind", "haben", "seid"]
+              answer: "sind"
+              category: conjugation
+              explain: "umsteigen is a movement, so it uses sein; with wir the form is sind."
+            - gap: "Write the past participle of landen."
+              text: "Das Flugzeug ist pünktlich in München ___."
+              answers: ["gelandet"]
+              category: conjugation
+              explain: "landen is regular; the stem ends in -d, so it gets -et: gelandet."
+            - gap: "Complete the Perfekt of verpassen."
+              text: "Ich ___ in Mannheim meinen Anschluss ___."
+              answers: ["habe", "verpasst"]
+              category: conjugation
+              explain: "verpassen has a direct object, so it uses haben, and ver- verbs have no ge-: habe verpasst."
+            - multi: "Which verbs form the Perfekt with sein?"
+              options: ["fahren", "kochen", "ankommen", "bleiben", "kaufen", "aufstehen"]
+              answers: ["fahren", "ankommen", "bleiben", "aufstehen"]
+              explain: "fahren and ankommen are movements, aufstehen is a change, and bleiben always uses sein."
+            - order: "Put the words in the right order."
+              words: "Wann bist du in Hamburg angekommen"
+              category: verb_position
+              explain: "In a W-question the verb bist comes second and the participle angekommen goes to the end."
+            - article: "Verspätung"
+              explain: "die Verspätung, plural die Verspätungen (delay). Nouns ending in -ung are always feminine."
+            - choice: "Mein ___ ist schwer: zwei Koffer und ein Rucksack."
+              options: ["Gepäck", "Bahnsteig", "Anschluss"]
+              answer: "Gepäck"
+              category: vocabulary
+              explain: "das Gepäck means luggage: all your bags and suitcases."
+
+  - title: "Arbeit und Beruf"
+    description: "Describe your job, give reasons and opinions, and talk about your plans and wishes at work."
+    lessons:
+      - title: "My job and why I like it: weil and dass"
+        objective: "I can describe my job, give reasons with weil and say what I think with dass."
+        minutes: 20
+        grammar: [weil-dass-clauses]
+        blocks:
+          - text: |
+              With weil (because) you give a reason. With dass (that) you say what you think, hope or know. In both clauses, the conjugated verb goes to the end, and there is a comma before weil and dass.
+              Ich mag meine Arbeit, weil mein Team sehr nett ist.
+              Ich finde, dass die Nachtschicht anstrengend ist.
+          - example:
+              de: "Ich arbeite als Pflegekraft auf einer Station im Klinikum Stuttgart."
+              en: "I work as a nurse on a ward at Stuttgart hospital."
+          - example:
+              de: "Warum magst du deine Arbeit? – Weil ich gern mit Menschen arbeite."
+              en: "Why do you like your job? – Because I like working with people."
+          - example:
+              de: "Ich finde, dass mein Team sehr gut zusammenarbeitet."
+              en: "I think that my team works together very well."
+          - example:
+              de: "Die Nachtschichten sind anstrengend, weil ich am Tag schlecht schlafe."
+              en: "The night shifts are tiring because I don't sleep well during the day."
+          - words: [Stelle, Schicht, Erfahrung, Pflegekraft, Station, Arbeitgeber, Gehalt, Team, verdienen, zufrieden, anstrengend]
+          - grammar: weil-dass-clauses
+        exercise:
+          title: "Check: my job"
+          instructions: "Choose or write the right answer."
+          pass_mark: 70
+          questions:
+            - choice: "Which sentence is correct?"
+              options:
+                - "Ich mag meine Stelle, weil die Kollegen sehr nett sind."
+                - "Ich mag meine Stelle, weil sind die Kollegen sehr nett."
+                - "Ich mag meine Stelle, weil die Kollegen sind sehr nett."
+              answer: "Ich mag meine Stelle, weil die Kollegen sehr nett sind."
+              category: verb_position
+              explain: "In a weil-clause, the conjugated verb sind goes to the end."
+            - order: "Ich lerne Deutsch, … Put the words of the weil-clause in order."
+              words: "weil ich in Deutschland arbeiten möchte"
+              category: verb_position
+              explain: "The conjugated verb möchte goes to the very end, after the infinitive arbeiten."
+            - gap: "Complete with the right form of verdienen."
+              text: "Rahul glaubt, dass er nächstes Jahr mehr ___."
+              answers: ["verdient"]
+              category: verb_position
+              explain: "In a dass-clause the verb goes to the end; with er the form is verdient."
+            - gap: "Complete with the Perfekt of aufstehen (participle, then verb)."
+              text: "Ich bin müde, weil ich heute um fünf Uhr ___ ___."
+              answers: ["aufgestanden", "bin"]
+              category: verb_position
+              explain: "In a weil-clause the participle comes first and the conjugated verb bin is last."
+            - choice: "Ich finde, ___ die Arbeit im Krankenhaus sehr wichtig ist."
+              options: ["dass", "weil", "denn"]
+              answer: "dass"
+              category: other
+              explain: "After ich finde, your opinion is introduced with dass."
+            - multi: "Which sentences are correct?"
+              options:
+                - "Ich bin zufrieden, weil ich gut verdiene."
+                - "Ich bin zufrieden, weil ich verdiene gut."
+                - "Ich hoffe, dass ich die Stelle bekomme."
+                - "Ich hoffe, dass bekomme ich die Stelle."
+              answers: ["Ich bin zufrieden, weil ich gut verdiene.", "Ich hoffe, dass ich die Stelle bekomme."]
+              category: verb_position
+              explain: "After weil and dass, the conjugated verb goes to the end of the clause."
+            - choice: "Diese Woche habe ich ___: Ich arbeite von 21 Uhr bis 6 Uhr."
+              options: ["Nachtschicht", "Frühschicht", "Urlaub"]
+              answer: "Nachtschicht"
+              category: vocabulary
+              explain: "Working from 9 p.m. to 6 a.m. is a night shift: die Nachtschicht."
+            - article: "Gehalt"
+              explain: "das Gehalt, plural die Gehälter (salary)."
+
+      - title: "Plans and wishes at work: Ich würde gern …"
+        objective: "I can talk about my plans and wishes at work using wenn and würde gern."
+        minutes: 20
+        grammar: [wenn-clauses, polite-requests-advice]
+        blocks:
+          - text: |
+              wenn (if, when) starts a clause with the verb at the end. If the wenn-clause comes first, the next part starts with the verb:
+              Wenn ich die Prüfung bestehe, bewerbe ich mich in Köln.
+              Ich bewerbe mich in Köln, wenn ich die Prüfung bestehe.
+          - text: |
+              To talk about wishes, use würde gern + infinitive at the end:
+              Ich würde gern in Teilzeit arbeiten. (I would like to work part-time.)
+              Würdest du gern die Abteilung wechseln? (Would you like to change departments?)
+          - example:
+              de: "Wenn ich die B1-Prüfung bestehe, bewerbe ich mich bei einem Krankenhaus in Köln."
+              en: "If I pass the B1 exam, I'll apply to a hospital in Cologne."
+          - example:
+              de: "Was hast du nächstes Jahr vor? – Ich würde gern eine Fortbildung machen."
+              en: "What are your plans for next year? – I would like to do a training course."
+          - example:
+              de: "Wenn meine Tochter in den Kindergarten geht, würde ich gern Vollzeit arbeiten."
+              en: "When my daughter goes to nursery, I would like to work full-time."
+          - words: [Wunsch, Fortbildung, Ausbildung, Bewerbung, Zukunft, Teilzeit, Vollzeit, Abteilung, sich bewerben, wechseln, vorhaben]
+          - grammar: wenn-clauses
+        exercise:
+          title: "Check: plans and wishes"
+          instructions: "Choose or write the right answer."
+          pass_mark: 70
+          questions:
+            - choice: "Wenn ich mehr Zeit habe, ___ einen Deutschkurs."
+              options: ["mache ich", "ich mache", "mache"]
+              answer: "mache ich"
+              category: verb_position
+              explain: "After a wenn-clause, the main clause starts with the verb: mache ich."
+            - order: "Ich bewerbe mich in Köln, … Put the words of the wenn-clause in order."
+              words: "wenn ich die Prüfung bestehe"
+              category: verb_position
+              explain: "wenn sends the conjugated verb bestehe to the end of the clause."
+            - gap: "Complete with the right form of würde."
+              text: "Ich ___ gern in Teilzeit arbeiten."
+              answers: ["würde"]
+              category: conjugation
+              explain: "Wishes: ich würde gern + infinitive at the end."
+            - gap: "Complete the question with the right form of würde."
+              text: "___ du gern auf der Kinderstation arbeiten?"
+              answers: ["Würdest"]
+              category: conjugation
+              explain: "With du the form is würdest; it starts the question, so it has a capital W."
+            - choice: "Meera ___ gern eine Ausbildung als Erzieherin machen."
+              options: ["würde", "würdest", "würden"]
+              answer: "würde"
+              category: conjugation
+              explain: "With sie (Meera) the form is würde, the same as with ich."
+            - multi: "Which sentences are correct?"
+              options:
+                - "Wenn ich Nachtschicht habe, schlafe ich am Tag."
+                - "Wenn ich Nachtschicht habe, ich schlafe am Tag."
+                - "Ich schlafe am Tag, wenn ich Nachtschicht habe."
+                - "Ich würde gern mehr verdienen."
+                - "Ich würde gern verdienen mehr."
+              answers:
+                - "Wenn ich Nachtschicht habe, schlafe ich am Tag."
+                - "Ich schlafe am Tag, wenn ich Nachtschicht habe."
+                - "Ich würde gern mehr verdienen."
+              category: verb_position
+              explain: "After a wenn-clause the main clause starts with the verb, and after würde gern the infinitive goes to the end."
+            - article: "Bewerbung"
+              explain: "die Bewerbung, plural die Bewerbungen (job application). Nouns ending in -ung are feminine."
+            - choice: "Ich arbeite nur 20 Stunden pro Woche, also in ___."
+              options: ["Teilzeit", "Vollzeit", "Zukunft"]
+              answer: "Teilzeit"
+              category: vocabulary
+              explain: "20 hours a week is part-time work: in Teilzeit arbeiten."
+
+  - title: "Gesundheit"
+    description: "Say what hurts, understand the doctor and the pharmacist, and give good advice."
+    lessons:
+      - title: "At the doctor and the pharmacy: Mir tut der Rücken weh"
+        objective: "I can say what hurts, describe simple symptoms and understand a doctor or a pharmacist."
+        minutes: 20
+        grammar: [dative-verbs-pronouns]
+        blocks:
+          - text: |
+              To say what hurts, German uses wehtun with a dative pronoun. The body part is the subject:
+              Mir tut der Rücken weh. (My back hurts.)
+              Mir tun die Füße weh. (My feet hurt. Plural: tun.)
+              The doctor asks: Was fehlt Ihnen? or Was tut Ihnen weh?
+          - text: |
+              Dative pronouns: mir, dir, ihm, ihr, uns, euch, ihnen, Ihnen.
+              Other verbs with the dative: helfen (Die Tabletten helfen mir.), schmecken, gefallen, passen.
+              When someone is ill, say: Gute Besserung!
+          - example:
+              de: "Guten Tag, Herr Kumar. Was fehlt Ihnen denn?"
+              en: "Hello, Mr Kumar. What seems to be the problem?"
+          - example:
+              de: "Mir tut seit drei Tagen der Hals weh, und ich habe Fieber."
+              en: "My throat has been hurting for three days, and I have a temperature."
+          - example:
+              de: "Ich verschreibe Ihnen Tabletten. Hier ist Ihr Rezept."
+              en: "I'll prescribe you some tablets. Here is your prescription."
+          - example:
+              de: "In der Apotheke: Können Sie mir etwas gegen Husten empfehlen?"
+              en: "At the pharmacy: Can you recommend something for a cough?"
+          - words: [Rücken, Hals, Erkältung, Fieber, Husten, Rezept, Tablette, Versichertenkarte, Praxis, wehtun, verschreiben, Gute Besserung]
+          - grammar: dative-verbs-pronouns
+        exercise:
+          title: "Check: at the doctor"
+          instructions: "Choose or write the right answer."
+          pass_mark: 70
+          questions:
+            - choice: "___ tut der Kopf weh."
+              options: ["Mir", "Ich", "Mich"]
+              answer: "Mir"
+              category: case
+              explain: "wehtun takes the dative: mir tut … weh."
+            - choice: "Vikram hat Bauchschmerzen. Der Bauch tut ___ weh."
+              options: ["ihm", "ihr", "ihn"]
+              answer: "ihm"
+              category: case
+              explain: "Vikram is er, and the dative of er is ihm."
+            - gap: "Complete with the polite dative pronoun."
+              text: "Frau Schulz, was tut ___ weh?"
+              answers: ["Ihnen"]
+              category: case
+              explain: "Polite Sie in the dative is Ihnen, always with a capital I."
+            - choice: "Mir ___ die Füße weh."
+              options: ["tut", "tun", "tust"]
+              answer: "tun"
+              category: conjugation
+              explain: "die Füße is plural and the subject, so the verb is plural: tun."
+            - gap: "Complete with the dative of ich."
+              text: "Die Ärztin hilft ___ sehr."
+              answers: ["mir"]
+              category: case
+              explain: "helfen takes the dative: ich becomes mir."
+            - order: "Put the words in the right order."
+              words: "Mir tut der Rücken weh"
+              also: ["Der Rücken tut mir weh"]
+              category: verb_position
+              explain: "tut is in position 2 and weh goes to the end. You can start with mir or with der Rücken."
+            - article: "Rezept"
+              explain: "das Rezept, plural die Rezepte (prescription; also recipe)."
+            - multi: "Which words describe symptoms of an illness?"
+              options: ["Husten", "Fieber", "Rezept", "Halsschmerzen", "Versichertenkarte"]
+              answers: ["Husten", "Fieber", "Halsschmerzen"]
+              category: vocabulary
+              explain: "Husten, Fieber and Halsschmerzen are symptoms; a Rezept and a Versichertenkarte are documents."
+
+      - title: "Good advice: Du solltest mehr schlafen"
+        objective: "I can give and understand simple advice about health with sollte and könnte."
+        minutes: 20
+        grammar: [polite-requests-advice]
+        blocks:
+          - text: |
+              To give advice, use sollte (should). For a softer suggestion, use könnte (could). The second verb goes to the end as an infinitive.
+              Du solltest mehr schlafen. (You should sleep more.)
+              Du könntest nach der Arbeit spazieren gehen. (You could go for a walk after work.)
+              Forms: ich sollte, du solltest, er/sie sollte, wir sollten, ihr solltet, Sie sollten. könnte works the same way: du könntest, ihr könntet, Sie könnten.
+          - example:
+              de: "Ich bin immer so müde. – Du solltest früher ins Bett gehen."
+              en: "I'm always so tired. – You should go to bed earlier."
+          - example:
+              de: "Die Ärztin sagt: Sie sollten mit dem Rauchen aufhören, Herr Becker."
+              en: "The doctor says: You should stop smoking, Mr Becker."
+          - example:
+              de: "An deiner Stelle würde ich mich am Wochenende richtig erholen."
+              en: "If I were you, I would have a proper rest at the weekend."
+          - words: [Ratschlag, Gesundheit, Bewegung, Ernährung, Stress, Schlaf, sich erholen, sich ernähren, aufhören, regelmäßig, spazieren gehen]
+          - grammar: polite-requests-advice
+        exercise:
+          title: "Check: good advice"
+          instructions: "Choose or write the right answer."
+          pass_mark: 70
+          questions:
+            - choice: "Du ___ mehr Wasser trinken."
+              options: ["solltest", "sollte", "solltet"]
+              answer: "solltest"
+              category: conjugation
+              explain: "With du the form is solltest."
+            - gap: "Give advice with sollen (Sie)."
+              text: "Sie ___ regelmäßig Sport machen."
+              answers: ["sollten"]
+              category: conjugation
+              explain: "Polite advice with Sie: Sie sollten + infinitive."
+            - choice: "Ihr ___ am Wochenende in den Park gehen."
+              options: ["könntet", "könntest", "könnten"]
+              answer: "könntet"
+              category: conjugation
+              explain: "With ihr the form is könntet."
+            - order: "Put the words in the right order."
+              words: "Sie sollten mit dem Rauchen aufhören"
+              also: ["Mit dem Rauchen sollten Sie aufhören"]
+              category: verb_position
+              explain: "sollten is in position 2 and the infinitive aufhören goes to the end."
+            - multi: "Which sentences give advice?"
+              options:
+                - "Du solltest mehr schlafen."
+                - "Du könntest einen Spaziergang machen."
+                - "Ich habe Kopfschmerzen."
+                - "An deiner Stelle würde ich zum Arzt gehen."
+                - "Ich war gestern beim Arzt."
+              answers:
+                - "Du solltest mehr schlafen."
+                - "Du könntest einen Spaziergang machen."
+                - "An deiner Stelle würde ich zum Arzt gehen."
+              category: other
+              explain: "solltest, könntest and an deiner Stelle würde ich are typical ways to give advice."
+            - gap: "Complete the advice (sollte or könnte, du-form)."
+              text: "Ich habe so viel Stress. – Du ___ mal Yoga probieren!"
+              answers: [["könntest", "solltest"]]
+              category: conjugation
+              explain: "Both du könntest and du solltest work here; könntest sounds a little softer."
+            - article: "Ernährung"
+              explain: "die Ernährung (diet, nutrition). Nouns ending in -ung are feminine."
+            - choice: "Bewegung und Schlaf sind gut für die ___."
+              options: ["Gesundheit", "Ratschlag", "Stress"]
+              answer: "Gesundheit"
+              category: vocabulary
+              explain: "die Gesundheit means health; the article die also only fits Gesundheit."
+
+  - title: "Einkaufen und Kleidung"
+    description: "Buy clothes in the right size and compare products and prices."
+    lessons:
+      - title: "Buying clothes: Wie gefällt Ihnen der blaue Mantel?"
+        objective: "I can describe clothes, say what I like and ask for another size."
+        minutes: 25
+        grammar: [adjective-endings, dative-verbs-pronouns]
+        blocks:
+          - text: |
+              An adjective before a noun gets an ending:
+              After der/die/das: der blaue Mantel, die rote Bluse, das weiße Hemd. In the accusative, only the masculine changes: Ich nehme den blauen Mantel.
+              After ein/eine: ein blauer Mantel, eine rote Bluse, ein weißes Hemd. Accusative: Ich suche einen blauen Mantel.
+              After sein there is no ending: Der Mantel ist blau.
+          - text: |
+              Useful verbs with the dative:
+              Der Mantel gefällt mir. (I like the coat.)
+              Die Hose passt mir nicht. (The trousers don't fit me.)
+              Die Farbe steht dir gut. (The colour suits you.)
+          - example:
+              de: "Kann ich Ihnen helfen? – Ja, ich suche einen warmen Mantel für den Winter."
+              en: "Can I help you? – Yes, I'm looking for a warm coat for the winter."
+          - example:
+              de: "Wie gefällt Ihnen dieser blaue Mantel? – Er gefällt mir gut, aber er ist mir zu eng."
+              en: "How do you like this blue coat? – I like it, but it's too tight for me."
+          - example:
+              de: "Haben Sie die schwarze Hose auch in Größe 38?"
+              en: "Do you have the black trousers in size 38 too?"
+          - example:
+              de: "Darf ich das weiße Hemd anprobieren? – Natürlich, die Umkleidekabinen sind dort hinten."
+              en: "May I try on the white shirt? – Of course, the changing rooms are back there."
+          - words: [Kleidung, Mantel, Hemd, Bluse, Anzug, Größe, Umkleidekabine, anprobieren, passen, umtauschen, bequem, gefallen]
+          - grammar: adjective-endings
+        exercise:
+          title: "Check: buying clothes"
+          instructions: "Choose or write the right answer."
+          pass_mark: 70
+          questions:
+            - choice: "Ich suche einen ___ Mantel."
+              options: ["warmen", "warme", "warmer"]
+              answer: "warmen"
+              category: adjective_ending
+              explain: "Accusative masculine after einen: the adjective ending is -en."
+            - gap: "Write blau with the right ending."
+              text: "Ich nehme das ___ Hemd."
+              answers: ["blaue"]
+              category: adjective_ending
+              explain: "Accusative neuter after das: the ending is -e."
+            - gap: "Write schick with the right ending."
+              text: "Das ist ein ___ Anzug!"
+              answers: ["schicker"]
+              category: adjective_ending
+              explain: "Nominative masculine after ein: the adjective shows the gender with -er."
+            - gap: "Write dick with the right ending."
+              text: "Mit dem ___ Pullover ist mir nicht kalt."
+              answers: ["dicken"]
+              category: adjective_ending
+              explain: "mit takes the dative; after dem the ending is -en."
+            - choice: "Priya sagt: Die Schuhe gefallen ___ sehr."
+              options: ["mir", "mich", "ich"]
+              answer: "mir"
+              category: case
+              explain: "gefallen takes the dative: Die Schuhe gefallen mir."
+            - choice: "Die Hose ist zu eng. Sie ___ mir nicht."
+              options: ["passt", "schmeckt", "gehört"]
+              answer: "passt"
+              category: vocabulary
+              explain: "passen means to fit: clothes that are too tight don't fit."
+            - order: "Put the words in the right order."
+              words: "Wie gefällt Ihnen die grüne Jacke"
+              category: verb_position
+              explain: "In a W-question the verb gefällt comes second; the subject die grüne Jacke comes after Ihnen."
+            - article: "Größe"
+              explain: "die Größe, plural die Größen (size)."
+
+      - title: "Comparing products and prices: billiger, am billigsten"
+        objective: "I can compare products and prices and say which one I would buy."
+        minutes: 20
+        grammar: [comparative-superlative]
+        blocks:
+          - text: |
+              To compare, add -er and use als: Die Waschmaschine ist billiger als der Kühlschrank.
+              Equal: so … wie: Das Handy ist so teuer wie der Laptop.
+              The most: am …sten: Dieses Angebot ist am günstigsten.
+              Remember the irregular forms: gut – besser – am besten, viel – mehr – am meisten, gern – lieber – am liebsten. Short adjectives often get an umlaut: alt – älter, groß – größer.
+          - example:
+              de: "Die linke Waschmaschine ist günstiger als die rechte."
+              en: "The washing machine on the left is cheaper than the one on the right."
+          - example:
+              de: "Aber die rechte ist leiser und verbraucht weniger Strom."
+              en: "But the one on the right is quieter and uses less electricity."
+          - example:
+              de: "Dieser Kühlschrank ist am günstigsten: Heute gibt es 15 Prozent Rabatt."
+              en: "This fridge is the best value: there's 15 percent off today."
+          - example:
+              de: "Welches Handy findest du besser? – Das schwarze. Es ist teurer, aber die Qualität ist besser."
+              en: "Which phone do you think is better? – The black one. It's more expensive, but the quality is better."
+          - words: [Angebot, Qualität, Marke, Rabatt, Unterschied, Gerät, Waschmaschine, Kühlschrank, vergleichen, sparen, günstig, preiswert]
+          - grammar: comparative-superlative
+        exercise:
+          title: "Check: comparing"
+          instructions: "Choose or write the right answer."
+          pass_mark: 70
+          questions:
+            - choice: "Der Kühlschrank ist ___ als die Waschmaschine."
+              options: ["billiger", "billig", "am billigsten"]
+              answer: "billiger"
+              category: other
+              explain: "With als, use the comparative: billiger als."
+            - gap: "Complete with the comparative of gut."
+              text: "Das grüne Handy ist ___ als das schwarze."
+              answers: ["besser"]
+              category: other
+              explain: "gut is irregular: gut – besser – am besten."
+            - gap: "Complete with the superlative of frisch."
+              text: "Auf dem Markt ist das Obst am ___."
+              answers: ["frischesten"]
+              category: spelling
+              explain: "frisch ends in -sch, so the superlative adds -esten: am frischesten."
+            - choice: "Der Laptop ist so teuer ___ das Handy."
+              options: ["wie", "als", "dann"]
+              answer: "wie"
+              category: other
+              explain: "For things that are equal, use so … wie."
+            - gap: "Complete with the comparative of alt."
+              text: "Meera ist zwei Jahre ___ als Rahul."
+              answers: ["älter"]
+              category: spelling
+              explain: "alt gets an umlaut in the comparative: älter."
+            - multi: "Which sentences are correct?"
+              options:
+                - "Der Zug ist schneller als der Bus."
+                - "Der Zug ist schneller wie der Bus."
+                - "Ich trinke lieber Tee als Kaffee."
+                - "Dieses Angebot ist am besten."
+                - "Dieses Gerät ist mehr teuer."
+              answers:
+                - "Der Zug ist schneller als der Bus."
+                - "Ich trinke lieber Tee als Kaffee."
+                - "Dieses Angebot ist am besten."
+              category: other
+              explain: "After a comparative, standard German uses als, and the comparative of teuer is teurer, not mehr teuer."
+            - order: "Put the words in the right order."
+              words: "Welche Waschmaschine ist am günstigsten"
+              category: verb_position
+              explain: "The question word group welche Waschmaschine comes first, then the verb ist, then am günstigsten."
+            - article: "Angebot"
+              explain: "das Angebot, plural die Angebote (offer)."
+
+  - title: "Wohnen und Nachbarn"
+    description: "Say where things are, move into a new flat and get to know your neighbours."
+    lessons:
+      - title: "Where things are: Der Schlüssel liegt auf dem Regal"
+        objective: "I can say where things are in a flat or a building, using prepositions with the dative."
+        minutes: 20
+        grammar: [two-way-prepositions]
+        blocks:
+          - text: |
+              The question Wo? (where?) asks about a location. After an, auf, hinter, in, neben, über, unter, vor and zwischen, a location uses the dative:
+              Das Buch liegt auf dem Tisch. Das Bild hängt an der Wand. Die Fahrräder stehen im Keller (im = in dem).
+              Typical verbs for a location: stehen, liegen, hängen, sitzen.
+          - example:
+              de: "Entschuldigung, Frau Schulz, wo stehen die Mülltonnen? – Im Hof, hinter dem Haus."
+              en: "Excuse me, Mrs Schulz, where are the bins? – In the courtyard, behind the building."
+          - example:
+              de: "Ich habe ein Paket für Sie angenommen. Es steht in meinem Flur."
+              en: "I took in a parcel for you. It's in my hall."
+          - example:
+              de: "Die Fahrräder stehen im Keller, nicht im Treppenhaus."
+              en: "The bikes are in the basement, not in the stairwell."
+          - example:
+              de: "Über dem Sofa hängt ein Bild von Kochi."
+              en: "A picture of Kochi is hanging above the sofa."
+          - words: [Regal, Flur, Keller, Wand, Ecke, Teppich, Briefkasten, Treppenhaus, Mülltonne, Hof, hängen, zwischen]
+          - grammar: two-way-prepositions
+        exercise:
+          title: "Check: where things are"
+          instructions: "Choose or write the right answer."
+          pass_mark: 70
+          questions:
+            - choice: "Die Lampe steht neben ___ Sofa."
+              options: ["dem", "das", "den"]
+              answer: "dem"
+              category: case
+              explain: "stehen describes a location (wo?), so neben takes the dative: das Sofa becomes dem Sofa."
+            - choice: "Der Teppich liegt ___ Flur."
+              options: ["im", "in den", "ins"]
+              answer: "im"
+              category: case
+              explain: "liegen describes a location, so in takes the dative: in dem Flur = im Flur."
+            - gap: "Complete with the right article."
+              text: "Das Bild hängt an ___ Wand."
+              answers: ["der"]
+              category: case
+              explain: "Location (wo?) → dative; die Wand becomes der Wand."
+            - gap: "Complete with the short form of in + dem."
+              text: "Die Fahrräder stehen ___ Keller."
+              answers: ["im"]
+              category: preposition
+              explain: "Location → dative: in dem Keller = im Keller."
+            - choice: "Which question asks about a location?"
+              options: ["Wo?", "Wohin?", "Woher?"]
+              answer: "Wo?"
+              category: preposition
+              explain: "Wo? asks where something is; Wohin? asks where something goes, and Woher? asks where it comes from."
+            - order: "Put the words in the right order."
+              words: "Der Schlüssel liegt auf dem Regal"
+              also: ["Auf dem Regal liegt der Schlüssel"]
+              category: verb_position
+              explain: "The verb liegt is in position 2; either the subject or the place can come first."
+            - multi: "Which sentences are correct?"
+              options:
+                - "Das Regal steht in der Ecke."
+                - "Das Regal steht in die Ecke."
+                - "Die Mülltonnen stehen im Hof."
+                - "Der Teppich liegt unter den Tisch."
+                - "Die Lampe hängt über dem Tisch."
+              answers:
+                - "Das Regal steht in der Ecke."
+                - "Die Mülltonnen stehen im Hof."
+                - "Die Lampe hängt über dem Tisch."
+              category: case
+              explain: "stehen, liegen and hängen describe a location, so the preposition takes the dative: in der Ecke, unter dem Tisch."
+            - article: "Regal"
+              explain: "das Regal, plural die Regale (shelf, shelves)."
+
+      - title: "Moving in: Wohin stellen wir das Regal?"
+        objective: "I can say where I put things when I move in, and use reflexive verbs like sich freuen and sich vorstellen."
+        minutes: 25
+        grammar: [two-way-prepositions, reflexive-verbs]
+        blocks:
+          - text: |
+              The question Wohin? (where to?) asks about a movement to a new place. Then the two-way prepositions take the accusative:
+              Ich stelle das Regal an die Wand. Leg die Kartons in den Flur. Wir hängen das Bild über das Sofa.
+              Typical verbs for a movement: stellen, legen, hängen, sich setzen.
+          - text: |
+              Moving in also means meeting people. Many useful verbs are reflexive: they need mich, dich, sich, uns or euch.
+              Darf ich mich vorstellen? (May I introduce myself?)
+              Wir freuen uns auf die neue Wohnung. (We're looking forward to the new flat.)
+              Beeil dich! (Hurry up!)
+          - example:
+              de: "Wohin stellen wir das Regal? – Stell es bitte an die Wand, neben das Fenster."
+              en: "Where shall we put the shelves? – Please put them against the wall, next to the window."
+          - example:
+              de: "Leg die Kartons einfach in den Flur."
+              en: "Just put the boxes in the hall."
+          - example:
+              de: "Guten Tag! Darf ich mich vorstellen? Ich heiße Meera Nair und bin gestern hier eingezogen."
+              en: "Hello! May I introduce myself? My name is Meera Nair and I moved in here yesterday."
+          - example:
+              de: "Wir freuen uns sehr auf die neue Wohnung."
+              en: "We're really looking forward to the new flat."
+          - words: [Umzug, Karton, Vermieter, Hausordnung, umziehen, einziehen, stellen, legen, sich freuen, sich vorstellen, sich beeilen, sich setzen]
+          - grammar: reflexive-verbs
+        exercise:
+          title: "Check: moving in"
+          instructions: "Choose or write the right answer."
+          pass_mark: 70
+          questions:
+            - gap: "Complete with the right article."
+              text: "Leg die Schlüssel bitte auf ___ Regal."
+              answers: ["das"]
+              category: case
+              explain: "legen is a movement (wohin?), so auf takes the accusative: das Regal."
+            - choice: "Wohin hängst du die Lampe? – Über ___ Tisch."
+              options: ["den", "dem", "der"]
+              answer: "den"
+              category: case
+              explain: "Wohin? → accusative; der Tisch becomes den Tisch."
+            - choice: "Ich freue ___ auf das Wochenende."
+              options: ["mich", "mir", "sich"]
+              answer: "mich"
+              category: case
+              explain: "The reflexive pronoun for ich is mich."
+            - gap: "Complete with the reflexive pronoun."
+              text: "Wir müssen ___ beeilen, der Umzugswagen kommt um acht."
+              answers: ["uns"]
+              category: case
+              explain: "The reflexive pronoun for wir is uns."
+            - gap: "Complete with the reflexive pronoun."
+              text: "Darf ich ___ vorstellen? Ich bin Ihre neue Nachbarin."
+              answers: ["mich"]
+              category: case
+              explain: "sich vorstellen with ich: Darf ich mich vorstellen?"
+            - order: "Put the words in the right order to make a question."
+              words: "Freust du dich auf die neue Wohnung"
+              category: verb_position
+              explain: "In a yes/no question the verb comes first, and dich follows the subject du."
+            - multi: "Which sentences answer the question Wohin?"
+              options:
+                - "Ich lege das Buch auf den Tisch."
+                - "Das Buch liegt auf dem Tisch."
+                - "Wir stellen die Kartons in den Keller."
+                - "Die Kartons stehen im Keller."
+              answers: ["Ich lege das Buch auf den Tisch.", "Wir stellen die Kartons in den Keller."]
+              category: case
+              explain: "legen and stellen describe a movement to a place, so they use the accusative."
+            - article: "Karton"
+              explain: "der Karton, plural die Kartons (cardboard box)."
+
+  - title: "Ämter und früher"
+    description: "Register your address at the Bürgeramt and talk about your life before Germany."
+    lessons:
+      - title: "At the Bürgeramt: Ich möchte mich anmelden"
+        objective: "I can register my address at the Bürgeramt and ask polite questions at an office."
+        minutes: 25
+        grammar: [dative-case, polite-requests-advice]
+        blocks:
+          - text: |
+              In Germany you must register your address at the Bürgeramt (in some towns: Bürgerbüro or Einwohnermeldeamt) within two weeks after moving in. You usually need your passport and the Wohnungsgeberbestätigung, a form from your landlord. After the Anmeldung you get a Meldebescheinigung, which you need for many other offices.
+          - text: |
+              The prepositions mit, bei, zu, von, aus, nach and seit always take the dative:
+              Ich gehe zum Bürgeramt (zu + dem). Ich fahre zur Ausländerbehörde (zu + der).
+              Ich wohne seit einer Woche in Köln. Ich komme mit dem Bus.
+              To ask politely, use könnte or würde: Könnten Sie mir bitte helfen? Würden Sie das bitte wiederholen?
+          - example:
+              de: "Guten Tag. Ich möchte mich anmelden. Ich wohne seit einer Woche in Köln."
+              en: "Hello. I would like to register. I have been living in Cologne for a week."
+          - example:
+              de: "Haben Sie Ihren Reisepass und die Wohnungsgeberbestätigung von Ihrem Vermieter dabei?"
+              en: "Do you have your passport and the landlord's confirmation with you?"
+          - example:
+              de: "Könnten Sie mir bitte zeigen, wo ich unterschreiben muss? – Hier unten, bitte."
+              en: "Could you please show me where I have to sign? – Down here, please."
+          - example:
+              de: "Mit der Meldebescheinigung gehe ich dann zur Ausländerbehörde."
+              en: "Then I'll go to the immigration office with the registration certificate."
+          - words: [Anmeldung, Bürgeramt, Ausweis, Reisepass, Antrag, Bescheinigung, Ausländerbehörde, Gebühr, Unterschrift, beantragen, unterschreiben, sich anmelden]
+          - grammar: dative-case
+        exercise:
+          title: "Check: at the Bürgeramt"
+          instructions: "Choose or write the right answer."
+          pass_mark: 70
+          questions:
+            - choice: "Ich fahre mit ___ Bus zum Bürgeramt."
+              options: ["dem", "den", "der"]
+              answer: "dem"
+              category: case
+              explain: "mit always takes the dative: der Bus becomes dem Bus."
+            - gap: "Complete with the right form of ein."
+              text: "Vikram wohnt seit ___ Monat in Köln."
+              answers: ["einem"]
+              category: case
+              explain: "seit takes the dative: der Monat becomes einem Monat."
+            - choice: "Morgen gehe ich ___ Ausländerbehörde."
+              options: ["zur", "zum", "zu die"]
+              answer: "zur"
+              category: preposition
+              explain: "die Ausländerbehörde is feminine: zu + der = zur."
+            - gap: "Complete: from the doctor's."
+              text: "Ich komme gerade ___ Arzt."
+              answers: [["vom", "von dem"]]
+              category: preposition
+              explain: "von takes the dative: von dem Arzt, usually shortened to vom Arzt."
+            - choice: "Which request is the most polite?"
+              options:
+                - "Geben Sie mir das Formular!"
+                - "Könnten Sie mir bitte das Formular geben?"
+                - "Ich will das Formular."
+              answer: "Könnten Sie mir bitte das Formular geben?"
+              category: other
+              explain: "Könnten Sie … bitte …? is a polite request; the other two sound like orders."
+            - gap: "Complete the polite request."
+              text: "___ Sie mir bitte helfen? Ich verstehe das Formular nicht."
+              answers: [["Könnten", "Würden"]]
+              category: conjugation
+              explain: "Both Könnten Sie …? and Würden Sie …? make a polite request."
+            - order: "Put the words in the right order."
+              words: "Ich möchte mich in Köln anmelden"
+              also: ["In Köln möchte ich mich anmelden"]
+              category: verb_position
+              explain: "möchte is in position 2, mich follows the verb, and the infinitive anmelden goes to the end."
+            - article: "Antrag"
+              explain: "der Antrag, plural die Anträge (application form)."
+
+      - title: "My life before Germany: Früher war ich Lehrerin"
+        objective: "I can talk about my life before Germany with war, hatte, konnte, musste and wollte."
+        minutes: 20
+        grammar: [simple-past-sein-haben-modals]
+        blocks:
+          - text: |
+              To talk about the past with sein, haben and modal verbs, Germans usually use the Präteritum (simple past), also when they speak:
+              sein → ich war, du warst, er/sie war, wir waren, ihr wart, sie waren
+              haben → ich hatte, du hattest, er/sie hatte, wir hatten, ihr hattet, sie hatten
+              können → ich konnte, müssen → ich musste, wollen → ich wollte, dürfen → ich durfte
+              For most other verbs, use the Perfekt: Ich bin in Kochi aufgewachsen.
+          - example:
+              de: "Früher war ich Lehrerin an einer Schule in Kochi."
+              en: "I used to be a teacher at a school in Kochi."
+          - example:
+              de: "Wir hatten ein kleines Haus mit Garten, nicht weit vom Meer."
+              en: "We had a small house with a garden, not far from the sea."
+          - example:
+              de: "Als Kind musste ich jeden Tag mit dem Bus zur Schule fahren."
+              en: "As a child I had to take the bus to school every day."
+          - example:
+              de: "Ich wollte schon immer im Ausland arbeiten, aber damals konnte ich noch kein Deutsch."
+              en: "I always wanted to work abroad, but back then I didn't speak any German yet."
+          - words: [Kindheit, Dorf, Studium, Abschluss, Heimat, Erinnerung, Alltag, Hochzeit, früher, damals, aufwachsen, vermissen]
+          - grammar: simple-past-sein-haben-modals
+        exercise:
+          title: "Check: my life before Germany"
+          instructions: "Choose or write the right answer."
+          pass_mark: 70
+          questions:
+            - choice: "Gestern ___ ich beim Zahnarzt."
+              options: ["war", "hatte", "bin"]
+              answer: "war"
+              category: conjugation
+              explain: "gestern needs the past, and the verb is sein: ich war."
+            - gap: "Complete with the Präteritum of haben."
+              text: "Früher ___ wir keinen Fernseher."
+              answers: ["hatten"]
+              category: conjugation
+              explain: "haben in the Präteritum with wir: wir hatten."
+            - choice: "Als Kind ___ Arjun nicht schwimmen."
+              options: ["konnte", "konntest", "konnten"]
+              answer: "konnte"
+              category: conjugation
+              explain: "With er (Arjun) the form is konnte, without an ending."
+            - gap: "Complete with the Präteritum of müssen."
+              text: "___ du früher auch so früh aufstehen?"
+              answers: ["Musstest"]
+              category: conjugation
+              explain: "müssen in the Präteritum with du: du musstest. It starts the question, so it has a capital M."
+            - gap: "Complete with the Präteritum of wollen."
+              text: "Damals ___ Priya Ärztin werden."
+              answers: ["wollte"]
+              category: conjugation
+              explain: "wollen in the Präteritum with sie (Priya): sie wollte."
+            - multi: "Which forms are Präteritum?"
+              options: ["war", "ist", "hatten", "musste", "kann", "durfte"]
+              answers: ["war", "hatten", "musste", "durfte"]
+              category: conjugation
+              explain: "war, hatten, musste and durfte are past forms; ist and kann are present."
+            - order: "Put the words in the right order."
+              words: "Wir hatten damals ein kleines Haus"
+              also: ["Damals hatten wir ein kleines Haus", "Ein kleines Haus hatten wir damals"]
+              category: verb_position
+              explain: "The verb hatten is always in position 2."
+            - article: "Dorf"
+              explain: "das Dorf, plural die Dörfer (village)."

@@ -1,0 +1,94 @@
+{
+  "colors": {
+    "background": "rgb(var(--background) / <alpha-value>)",
+    "foreground": "rgb(var(--foreground) / <alpha-value>)",
+    "card": "rgb(var(--card) / <alpha-value>)",
+    "card-foreground": "rgb(var(--card-foreground) / <alpha-value>)",
+    "popover": "rgb(var(--popover) / <alpha-value>)",
+    "popover-foreground": "rgb(var(--popover-foreground) / <alpha-value>)",
+    "primary": "rgb(var(--primary) / <alpha-value>)",
+    "primary-foreground": "rgb(var(--primary-foreground) / <alpha-value>)",
+    "secondary": "rgb(var(--secondary) / <alpha-value>)",
+    "secondary-foreground": "rgb(var(--secondary-foreground) / <alpha-value>)",
+    "muted": "rgb(var(--muted) / <alpha-value>)",
+    "muted-foreground": "rgb(var(--muted-foreground) / <alpha-value>)",
+    "accent": "rgb(var(--accent) / <alpha-value>)",
+    "accent-foreground": "rgb(var(--accent-foreground) / <alpha-value>)",
+    "destructive": "rgb(var(--destructive) / <alpha-value>)",
+    "destructive-foreground": "rgb(var(--destructive-foreground) / <alpha-value>)",
+    "success": "rgb(var(--success) / <alpha-value>)",
+    "success-foreground": "rgb(var(--success-foreground) / <alpha-value>)",
+    "warning": "rgb(var(--warning) / <alpha-value>)",
+    "warning-foreground": "rgb(var(--warning-foreground) / <alpha-value>)",
+    "stamp": "rgb(var(--stamp) / <alpha-value>)",
+    "stamp-foreground": "rgb(var(--stamp-foreground) / <alpha-value>)",
+    "border": "rgb(var(--border) / <alpha-value>)",
+    "input": "rgb(var(--input) / <alpha-value>)",
+    "ring": "rgb(var(--ring) / <alpha-value>)"
+  },
+  "fontSize": {
+    "xs": [
+      "12px",
+      "18px"
+    ],
+    "sm": [
+      "14px",
+      "21px"
+    ],
+    "base": [
+      "16px",
+      "25px"
+    ],
+    "lg": [
+      "20px",
+      "28px"
+    ],
+    "xl": [
+      "25px",
+      "31px"
+    ],
+    "2xl": [
+      "31px",
+      "36px"
+    ],
+    "3xl": [
+      "39px",
+      "43px"
+    ],
+    "4xl": [
+      "49px",
+      "51px"
+    ],
+    "5xl": [
+      "61px",
+      "61px"
+    ]
+  },
+  "borderRadius": {
+    "sm": "6px",
+    "md": "8px",
+    "lg": "12px",
+    "xl": "20px",
+    "full": "9999px"
+  },
+  "fontFamily": {
+    "sans": [
+      "Archivo_400Regular"
+    ],
+    "medium": [
+      "Archivo_500Medium"
+    ],
+    "semibold": [
+      "Archivo_600SemiBold"
+    ],
+    "bold": [
+      "Archivo_700Bold"
+    ],
+    "heading": [
+      "ArchivoNarrow_600SemiBold"
+    ],
+    "heading-bold": [
+      "ArchivoNarrow_700Bold"
+    ]
+  }
+}

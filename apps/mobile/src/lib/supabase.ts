@@ -12,6 +12,8 @@ export const supabase: SupabaseClient | null = config.supabase
         autoRefreshToken: true,
         persistSession: true,
         detectSessionInUrl: false,
+        // PKCE: email links come back to the app with a one-time code (see reset-password).
+        flowType: "pkce",
       },
     })
   : null;

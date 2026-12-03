@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createApiClient, getReadiness, isProblemDetails } from "./index";
+import { ApiError, createApiClient, getReadiness, isProblemDetails, unwrap } from "./index";
 
 function recordingFetch(response: Response) {
   const requests: Request[] = [];
@@ -102,5 +102,40 @@ describe("getReadiness", () => {
       checks: {},
       httpStatus: null,
     });
+  });
+});
+
+describe("unwrap", () => {
+  const ok = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+
+  it("returns data and turns problem details into an ApiError", async () => {
+    expect(await unwrap(Promise.resolve({ data: { a: 1 }, response: ok({ a: 1 }) }))).toEqual({
+      a: 1,
+    });
+    const problem = {
+      type: "t",
+      title: "Not found",
+      status: 404,
+      code: "not_found",
+      correlation_id: "r1",
+    };
+    const error = await unwrap(
+      Promise.resolve({ error: problem, response: ok(problem, 404) }),
+    ).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({
+      status: 404,
+      code: "not_found",
+      correlationId: "r1",
+      message: "Not found",
+    });
+  });
+
+  it("reports a network failure as its own code", async () => {
+    const error = await unwrap(Promise.reject(new TypeError("fetch failed"))).catch(
+      (e: unknown) => e,
+    );
+    expect(error).toMatchObject({ code: "network_error", status: 0 });
   });
 });

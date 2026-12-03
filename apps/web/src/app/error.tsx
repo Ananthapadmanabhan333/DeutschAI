@@ -1,0 +1,36 @@
+"use client";
+
+import { RotateCwIcon } from "lucide-react";
+import Link from "next/link";
+
+import { Button } from "@deutschai/ui/button";
+
+/** Shown when a page crashes while rendering. */
+export default function ErrorPage({
+  error,
+  reset,
+}: {
+  error: Error & { digest?: string };
+  reset: () => void;
+}) {
+  return (
+    <main id="main" className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center gap-6 px-5">
+      <div className="space-y-2">
+        <h1 className="text-3xl font-semibold">This page stopped working</h1>
+        <p className="text-muted-foreground">
+          Try again. If it keeps happening, sign out and back in.
+        </p>
+        {error.digest && <p className="text-xs text-muted-foreground">Reference: {error.digest}</p>}
+      </div>
+      <div className="flex gap-3">
+        <Button onClick={reset}>
+          <RotateCwIcon aria-hidden />
+          Try again
+        </Button>
+        <Button asChild variant="outline">
+          <Link href="/">Home</Link>
+        </Button>
+      </div>
+    </main>
+  );
+}

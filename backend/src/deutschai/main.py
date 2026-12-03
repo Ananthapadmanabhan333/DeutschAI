@@ -11,6 +11,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from deutschai import __version__
+from deutschai.modules.registry import ROUTERS
 from deutschai.platform.auth import JwtVerifier
 from deutschai.platform.config import Settings, get_settings
 from deutschai.platform.db import Database
@@ -66,4 +67,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
     app.add_middleware(RequestContextMiddleware)  # outermost: wraps CORS and error handling
     app.include_router(health_router)
+    for router in ROUTERS:
+        app.include_router(router)
     return app

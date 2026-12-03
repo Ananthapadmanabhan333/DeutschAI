@@ -1,0 +1,427 @@
+"use client";
+
+import type { components } from "@deutschai/api-client";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query";
+
+import { browserApi, unwrap } from "./client";
+
+export type Schemas = components["schemas"];
+export type Me = Schemas["MeOut"];
+export type Profile = Schemas["ProfileOut"];
+export type ProfileInput = Schemas["ProfileIn"];
+export type CefrLevel = Schemas["CefrLevel"];
+export type Mistake = Schemas["MistakeOut"];
+export type MistakeCategory = Schemas["ErrorCategory"];
+export type Notification = Schemas["NotificationOut"];
+export type CourseSummary = Schemas["CourseSummary"];
+
+export const keys = {
+  me: ["me"] as const,
+  courses: (level?: CefrLevel) => ["courses", level ?? "all"] as const,
+  course: (id: string) => ["course", id] as const,
+  progress: ["progress"] as const,
+  mistakes: (filters: { category?: MistakeCategory; unresolved?: boolean }) =>
+    ["mistakes", filters] as const,
+  mistakeSummary: ["mistakes", "summary"] as const,
+  notifications: (unread?: boolean) => ["notifications", unread ? "unread" : "all"] as const,
+  unreadCount: ["notifications", "unread-count"] as const,
+};
+
+export function useMe() {
+  return useQuery({
+    queryKey: keys.me,
+    queryFn: () => unwrap(browserApi().GET("/v1/me")),
+    staleTime: 60_000,
+  });
+}
+
+export function useSaveProfile() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: ProfileInput) => unwrap(browserApi().PUT("/v1/me/profile", { body })),
+    onSuccess: (profile) => {
+      queryClient.setQueryData<Me>(keys.me, (me) => (me ? { ...me, profile } : me));
+    },
+  });
+}
+
+export function useCourses(level?: CefrLevel, limit = 20) {
+  return useQuery({
+    queryKey: [...keys.courses(level), limit],
+    queryFn: () => unwrap(browserApi().GET("/v1/courses", { params: { query: { level, limit } } })),
+  });
+}
+
+export function useCourse(id: string, enabled: boolean) {
+  return useQuery({
+    queryKey: keys.course(id),
+    queryFn: () =>
+      unwrap(browserApi().GET("/v1/courses/{course_id}", { params: { path: { course_id: id } } })),
+    enabled,
+  });
+}
+
+export function useLessonProgress() {
+  return useQuery({
+    queryKey: keys.progress,
+    queryFn: () =>
+      unwrap(browserApi().GET("/v1/progress/lessons", { params: { query: { limit: 100 } } })),
+  });
+}
+
+export function useMistakeSummary() {
+  return useQuery({
+    queryKey: keys.mistakeSummary,
+    queryFn: () => unwrap(browserApi().GET("/v1/mistakes/summary")),
+  });
+}
+
+export function useMistakes(filters: { category?: MistakeCategory; unresolved?: boolean }) {
+  return useInfiniteQuery({
+    queryKey: keys.mistakes(filters),
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam }) =>
+      unwrap(
+        browserApi().GET("/v1/mistakes", {
+          params: { query: { ...filters, cursor: pageParam, limit: 20 } },
+        }),
+      ),
+    getNextPageParam: (page) => page.next_cursor ?? undefined,
+  });
+}
+
+export function useResolveMistake() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      unwrap(
+        browserApi().POST("/v1/mistakes/{mistake_id}/resolve", {
+          params: { path: { mistake_id: id } },
+        }),
+      ),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["mistakes"] }),
+  });
+}
+
+export function useNotifications(unread: boolean) {
+  return useInfiniteQuery({
+    queryKey: keys.notifications(unread),
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam }) =>
+      unwrap(
+        browserApi().GET("/v1/notifications", {
+          params: { query: { unread: unread || undefined, cursor: pageParam, limit: 20 } },
+        }),
+      ),
+    getNextPageParam: (page) => page.next_cursor ?? undefined,
+  });
+}
+
+/** Unread notifications for the header bell (first page is enough to show "20+"). */
+export function useUnreadNotifications() {
+  return useQuery({
+    queryKey: keys.unreadCount,
+    queryFn: () =>
+      unwrap(
+        browserApi().GET("/v1/notifications", { params: { query: { unread: true, limit: 20 } } }),
+      ),
+    refetchInterval: 60_000,
+  });
+}
+
+function refreshNotifications(queryClient: QueryClient) {
+  return queryClient.invalidateQueries({ queryKey: ["notifications"] });
+}
+
+export function useMarkNotificationRead() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      unwrap(
+        browserApi().POST("/v1/notifications/{notification_id}/read", {
+          params: { path: { notification_id: id } },
+        }),
+      ),
+    onSuccess: () => refreshNotifications(queryClient),
+  });
+}
+
+export function useMarkAllNotificationsRead() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => unwrap(browserApi().POST("/v1/notifications/read-all")),
+    onSuccess: () => refreshNotifications(queryClient),
+  });
+}
+
+// --- learning engine ------------------------------------------------------------------------
+
+export type Lesson = Schemas["LessonDetail"];
+export type ExercisePublic = Schemas["ExercisePublic"];
+export type QuestionPublic = Schemas["QuestionPublic"];
+export type Attempt = Schemas["AttemptOut"];
+export type AnswerResult = Schemas["AnswerResult"];
+export type Word = Schemas["VocabularyPublic"];
+export type GrammarTopic = Schemas["GrammarTopicPublic"];
+export type GrammarTopicDetail = Schemas["GrammarTopicDetail"];
+export type Card = Schemas["CardOut"];
+export type CardResult = Schemas["CardResult"];
+export type Collection = Schemas["CollectionOut"];
+export type CollectionDetail = Schemas["CollectionDetail"];
+export type Progress = Schemas["ProgressOut"];
+
+/** The browser's time zone, so "today" in stats and history matches the learner's day. */
+export function timeZone(): string {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  } catch {
+    return "UTC";
+  }
+}
+
+export function useLesson(id: string) {
+  return useQuery({
+    queryKey: ["lesson", id],
+    queryFn: () =>
+      unwrap(browserApi().GET("/v1/lessons/{lesson_id}", { params: { path: { lesson_id: id } } })),
+  });
+}
+
+export function useExercise(id: string) {
+  return useQuery({
+    queryKey: ["exercise", id],
+    queryFn: () =>
+      unwrap(
+        browserApi().GET("/v1/exercises/{exercise_id}", { params: { path: { exercise_id: id } } }),
+      ),
+    staleTime: 5 * 60_000,
+  });
+}
+
+/** Starts an attempt, or returns the unfinished one (so a learner can resume). */
+export function startAttempt(exerciseId: string) {
+  return unwrap(
+    browserApi().POST("/v1/exercises/{exercise_id}/attempts", {
+      params: { path: { exercise_id: exerciseId } },
+      body: {},
+    }),
+  );
+}
+
+export function answerQuestion(
+  attemptId: string,
+  questionId: string,
+  response: Record<string, unknown>,
+) {
+  return unwrap(
+    browserApi().POST("/v1/attempts/{attempt_id}/answers", {
+      params: { path: { attempt_id: attemptId } },
+      body: { question_id: questionId, response },
+    }),
+  );
+}
+
+export function submitAttempt(attemptId: string) {
+  return unwrap(
+    browserApi().POST("/v1/attempts/{attempt_id}/submit", {
+      params: { path: { attempt_id: attemptId } },
+      body: { responses: [] },
+    }),
+  );
+}
+
+export function useCompleteLesson(lessonId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      unwrap(
+        browserApi().POST("/v1/lessons/{lesson_id}/complete", {
+          params: { path: { lesson_id: lessonId } },
+        }),
+      ),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: keys.progress });
+      void queryClient.invalidateQueries({ queryKey: ["review"] });
+      void queryClient.invalidateQueries({ queryKey: ["history"] });
+    },
+  });
+}
+
+export function useGrammarTopics(level?: CefrLevel) {
+  return useQuery({
+    queryKey: ["grammar", level ?? "all"],
+    queryFn: () =>
+      unwrap(browserApi().GET("/v1/grammar-topics", { params: { query: { level, limit: 100 } } })),
+  });
+}
+
+export function useGrammarTopic(id: string) {
+  return useQuery({
+    queryKey: ["grammar-topic", id],
+    queryFn: () =>
+      unwrap(
+        browserApi().GET("/v1/grammar-topics/{topic_id}", { params: { path: { topic_id: id } } }),
+      ),
+  });
+}
+
+export function useVocabulary(filters: {
+  q?: string;
+  level?: CefrLevel;
+  part_of_speech?: Word["part_of_speech"];
+}) {
+  return useInfiniteQuery({
+    queryKey: ["vocabulary", filters],
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam }) =>
+      unwrap(
+        browserApi().GET("/v1/vocabulary", {
+          params: { query: { ...filters, cursor: pageParam, limit: 30 } },
+        }),
+      ),
+    getNextPageParam: (page) => page.next_cursor ?? undefined,
+  });
+}
+
+// --- reviews (spaced repetition) ------------------------------------------------------------
+
+export function useReviewStats() {
+  return useQuery({
+    queryKey: ["review", "stats"],
+    queryFn: () =>
+      unwrap(browserApi().GET("/v1/review/stats", { params: { query: { tz: timeZone() } } })),
+  });
+}
+
+export function useReviewQueue(kind?: Card["kind"]) {
+  return useQuery({
+    queryKey: ["review", "queue", kind ?? "all"],
+    queryFn: () =>
+      unwrap(browserApi().GET("/v1/review/queue", { params: { query: { kind, limit: 50 } } })),
+    refetchOnWindowFocus: false,
+  });
+}
+
+export function answerCard(
+  cardId: string,
+  body: { rating?: Schemas["Rating"]; article?: Schemas["Article"] },
+) {
+  return unwrap(
+    browserApi().POST("/v1/review/cards/{card_id}/answer", {
+      params: { path: { card_id: cardId } },
+      body,
+    }),
+  );
+}
+
+export function useCardsForWords(ids: string[]) {
+  return useQuery({
+    queryKey: ["review", "cards", ids],
+    queryFn: () =>
+      unwrap(
+        browserApi().GET("/v1/review/cards", { params: { query: { vocabulary_item_id: ids } } }),
+      ),
+    enabled: ids.length > 0,
+  });
+}
+
+export function useAddCards() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (ids: string[]) =>
+      unwrap(browserApi().POST("/v1/review/cards", { body: { vocabulary_item_ids: ids } })),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["review"] }),
+  });
+}
+
+// --- collections ----------------------------------------------------------------------------
+
+export function useCollections() {
+  return useQuery({
+    queryKey: ["collections"],
+    queryFn: () => unwrap(browserApi().GET("/v1/collections")),
+  });
+}
+
+export function useCollection(id: string | null) {
+  return useQuery({
+    queryKey: ["collections", id],
+    queryFn: () =>
+      unwrap(
+        browserApi().GET("/v1/collections/{collection_id}", {
+          params: { path: { collection_id: id! } },
+        }),
+      ),
+    enabled: Boolean(id),
+  });
+}
+
+function useCollectionMutation<T>(fn: (value: T) => Promise<unknown>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: fn,
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["collections"] }),
+  });
+}
+
+export function useCreateCollection() {
+  return useCollectionMutation((name: string) =>
+    unwrap(browserApi().POST("/v1/collections", { body: { name } })),
+  );
+}
+
+export function useRenameCollection() {
+  return useCollectionMutation(({ id, name }: { id: string; name: string }) =>
+    unwrap(
+      browserApi().PATCH("/v1/collections/{collection_id}", {
+        params: { path: { collection_id: id } },
+        body: { name },
+      }),
+    ),
+  );
+}
+
+export function useDeleteCollection() {
+  return useCollectionMutation((id: string) =>
+    unwrap(
+      browserApi().DELETE("/v1/collections/{collection_id}", {
+        params: { path: { collection_id: id } },
+      }),
+    ),
+  );
+}
+
+export function useAddToCollection() {
+  return useCollectionMutation(({ id, wordIds }: { id: string; wordIds: string[] }) =>
+    unwrap(
+      browserApi().POST("/v1/collections/{collection_id}/words", {
+        params: { path: { collection_id: id } },
+        body: { vocabulary_item_ids: wordIds },
+      }),
+    ),
+  );
+}
+
+export function useRemoveFromCollection() {
+  return useCollectionMutation(({ id, wordId }: { id: string; wordId: string }) =>
+    unwrap(
+      browserApi().DELETE("/v1/collections/{collection_id}/words/{vocabulary_item_id}", {
+        params: { path: { collection_id: id, vocabulary_item_id: wordId } },
+      }),
+    ),
+  );
+}
+
+export function useHistory(days = 30) {
+  return useQuery({
+    queryKey: ["history", days],
+    queryFn: () =>
+      unwrap(browserApi().GET("/v1/history", { params: { query: { tz: timeZone(), days } } })),
+  });
+}

@@ -1,0 +1,272 @@
+# DeutschAI API
+
+The FastAPI backend in `backend/` serves every client (web, Android, iOS, admin). The OpenAPI
+document generated from the code is the contract; this page explains the rules it follows.
+
+- Interactive docs: `http://127.0.0.1:8000/docs` (disabled in production).
+- OpenAPI JSON: `http://127.0.0.1:8000/openapi.json`, also committed as
+  `packages/api-client/openapi.json`, from which the TypeScript client is generated
+  (`pnpm api-client:generate`).
+
+## Versioning
+
+All application endpoints live under `/v1`. Within a version, changes are additive only: new
+endpoints, new optional request fields and new response fields. Clients must ignore response
+fields they do not know. Removing or renaming a field, changing its type, or tightening
+validation needs `/v2` for the affected endpoints, with `/v1` kept until the mobile apps that
+use it have been retired. Health checks (`/health/live`, `/health/ready`) are not versioned.
+
+## Authentication
+
+Clients sign in with Supabase Auth and send the access token:
+
+```http
+Authorization: Bearer <supabase access token>
+```
+
+The backend verifies the token's signature against the Supabase project's JWKS (cached, and
+refreshed when a new key ID appears), and requires `exp`, `sub` and the configured audience and
+issuer. Local development and tests may use an HS256 shared secret instead.
+
+On a user's first authenticated request the backend creates their `identity.users` row. Every
+request then loads the user's status and roles from the database:
+
+- A missing, expired or invalid token returns `401 unauthenticated`.
+- A suspended account returns `403 account_suspended` on every endpoint.
+
+## Authorisation
+
+Learners need no role. Every learner endpoint acts only on the caller's own data, identified by
+the token, and returns `404 not_found` for anyone else's record.
+
+Staff endpoints under `/v1/admin` check permissions. Roles are granted by an admin and map to
+permissions as follows:
+
+| Permission | content_editor | content_reviewer | support | finance | admin |
+| --- | :-: | :-: | :-: | :-: | :-: |
+| `content:read_all` (drafts and archived content) | ✓ | ✓ | | | ✓ |
+| `content:write` (create, edit, delete drafts) | ✓ | | | | ✓ |
+| `content:publish` (publish, archive) | | ✓ | | | ✓ |
+| `users:read` | | | ✓ | | ✓ |
+| `users:manage` (suspend, reactivate) | | | | | ✓ |
+| `roles:manage` | | | | | ✓ |
+| `billing:read` (a user's subscriptions and payments) | | | ✓ | ✓ | ✓ |
+| `achievements:manage` | | | | | ✓ |
+
+Writing and publishing are separate permissions, so content needs a second person to go live
+unless an admin publishes it. A missing permission returns `403 forbidden` with the permission in
+`detail`. Admins cannot remove their own admin role or suspend themselves (`409`).
+
+## Requests and responses
+
+- JSON in and out. IDs are UUIDs, timestamps are ISO 8601 with a timezone (UTC).
+- Unknown request fields are rejected, so typos fail loudly instead of being ignored.
+- Every response carries an `X-Request-ID` header. A well-formed inbound `X-Request-ID` is
+  reused; otherwise the server creates one. The same ID appears in logs and in error bodies as
+  `correlation_id`.
+
+### Pagination
+
+List endpoints use keyset (cursor) pagination:
+
+```http
+GET /v1/notifications?limit=20&cursor=eyJ2IjpbLi4uXX0
+```
+
+| Parameter | Rules |
+| --- | --- |
+| `limit` | 1 to 100, default 20 |
+| `cursor` | opaque; pass back the `next_cursor` of the previous page |
+
+```json
+{ "items": [ ... ], "next_cursor": "eyJ2IjpbLi4uXX0" }
+```
+
+`next_cursor` is `null` on the last page. Pages do not skip or repeat items when new rows are
+added between requests. A cursor that cannot be decoded returns `400 invalid_cursor`. Most lists
+are newest first; vocabulary is alphabetical and conversation messages are oldest first.
+
+### Errors
+
+Errors use RFC 9457 problem details (`application/problem+json`):
+
+```json
+{
+  "type": "https://errors.deutschai.app/attempt_already_submitted",
+  "title": "This attempt has already been submitted",
+  "status": 409,
+  "code": "attempt_already_submitted",
+  "correlation_id": "8a71bf1f-0e25-425e-ae8d-a733bcc18865"
+}
+```
+
+Clients should branch on `code`, which is stable. `title` and `detail` are for people and may
+change. Validation errors add an `errors` array with `loc`, `msg` and `type` for each field.
+
+| Status | Code | When |
+| --- | --- | --- |
+| 400 | `validation_failed` | the request body, path or query is invalid |
+| 400 | `invalid_cursor` | the pagination cursor cannot be decoded |
+| 400 | `invalid_response` | an answer does not match the question type |
+| 400 | `unknown_question` | a submitted question is not part of the exercise |
+| 400 | `constraint_violation` | the data breaks a database rule not caught earlier |
+| 401 | `unauthenticated` | no valid token |
+| 403 | `forbidden` | the caller lacks a permission |
+| 403 | `account_suspended` | the caller's account is suspended |
+| 404 | `not_found` | the resource does not exist, is not published, or is not the caller's |
+| 409 | `conflict` | a unique value is already taken (for example a course slug) |
+| 409 | `reference_conflict` | the row is still referenced, or references a missing row |
+| 409 | `attempt_already_submitted` | submitting an attempt twice |
+| 409 | `exercise_unavailable` | the exercise was archived after the attempt started |
+| 409 | `session_already_ended` | ending a learning session twice |
+| 409 | `invalid_status_transition` | publish from a non-draft, or archive from a non-published item |
+| 409 | `lesson_empty`, `exercise_empty` | publishing a lesson with no content or an exercise with no questions |
+| 409 | `exercise_not_draft` | changing the questions of a published exercise |
+| 409 | `only_drafts_deletable` | deleting published or archived content |
+| 409 | `cannot_remove_own_admin`, `cannot_suspend_self` | admin self-protection |
+| 422 | `invalid_reference` | a referenced parent, topic or vocabulary item does not exist |
+| 500 | `internal_error` | an unexpected error; details are logged, never returned |
+
+## Endpoints
+
+All `/v1` endpoints require a bearer token.
+
+### Account
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/v1/me` | user ID, status, roles, permissions and profile |
+| GET | `/v1/me/profile` | 404 until a profile is saved |
+| PUT | `/v1/me/profile` | create or replace; target level must not be below current level |
+
+### Catalogue (published content only)
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/v1/courses?level=` | paginated |
+| GET | `/v1/courses/{course_id}` | with published modules and lessons |
+| GET | `/v1/lessons/{lesson_id}` | content blocks, grammar topics and exercises |
+| GET | `/v1/grammar-topics?level=` | paginated |
+| GET | `/v1/grammar-topics/{topic_id}` | |
+| GET | `/v1/vocabulary?level=&q=` | paginated, alphabetical; `q` is a substring search |
+| GET | `/v1/exercises/{exercise_id}` | questions without their answers |
+
+### Learning
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| POST | `/v1/learning-sessions` | `{"client": "web" \| "android" \| "ios"}` |
+| GET | `/v1/learning-sessions` | paginated |
+| POST | `/v1/learning-sessions/{session_id}/end` | records the duration; 409 if already ended |
+| POST | `/v1/exercises/{exercise_id}/attempts` | 201 with a new attempt, or 200 with the open one; optional `session_id` |
+| POST | `/v1/attempts/{attempt_id}/submit` | scores on the server; returns responses and correct answers |
+| GET | `/v1/attempts/{attempt_id}` | |
+| GET | `/v1/attempts?exercise_id=` | paginated |
+| GET | `/v1/progress/lessons` | paginated |
+| PUT | `/v1/progress/lessons/{lesson_id}` | `{"status", "progress_percent"}`; never moves backwards |
+| GET | `/v1/mistakes?category=&unresolved=` | paginated |
+| GET | `/v1/mistakes/summary` | counts by category |
+| POST | `/v1/mistakes/{mistake_id}/resolve` | idempotent |
+
+Submitting an attempt:
+
+```json
+{
+  "responses": [
+    { "question_id": "…", "response": { "option_id": "b" } },
+    { "question_id": "…", "response": { "option_ids": ["a", "c"] } },
+    { "question_id": "…", "response": { "gaps": ["dem"] } },
+    { "question_id": "…", "response": { "order": ["weil", "ich", "müde", "bin"] } },
+    { "question_id": "…", "response": { "text": "Meine Stadt ist klein." } }
+  ]
+}
+```
+
+The response shapes above are for `single_choice`, `multiple_choice`, `gap_fill`, `word_order`
+and `free_text`. Free text is stored for review and leaves `passed` as `null`.
+
+### AI tutor history
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/v1/ai/conversations` | paginated, newest first |
+| GET | `/v1/ai/conversations/{conversation_id}` | |
+| GET | `/v1/ai/conversations/{conversation_id}/messages` | paginated, oldest first |
+| DELETE | `/v1/ai/conversations/{conversation_id}` | 204; deletes all its messages |
+
+There is no endpoint that sends a message to the tutor yet.
+
+### Billing
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/v1/billing/subscriptions` | paginated |
+| GET | `/v1/billing/payments` | paginated; amounts in minor units |
+
+### Notifications and achievements
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/v1/notifications?unread=` | paginated |
+| POST | `/v1/notifications/{notification_id}/read` | |
+| POST | `/v1/notifications/read-all` | returns `{"marked_read": n}` |
+| GET | `/v1/achievements` | active achievements |
+| GET | `/v1/me/achievements` | achievements the caller has earned |
+
+### Admin: users and billing
+
+| Method | Path | Permission |
+| --- | --- | --- |
+| GET | `/v1/admin/users/{user_id}` | `users:read` |
+| PUT | `/v1/admin/users/{user_id}/roles/{role}` | `roles:manage` |
+| DELETE | `/v1/admin/users/{user_id}/roles/{role}` | `roles:manage` |
+| PATCH | `/v1/admin/users/{user_id}/status` | `users:manage` |
+| GET | `/v1/admin/users/{user_id}/subscriptions` | `billing:read` |
+| GET | `/v1/admin/users/{user_id}/payments` | `billing:read` |
+
+### Admin: content
+
+Each content type has the same routes under `/v1/admin/content/{type}`, where `{type}` is
+`courses`, `modules`, `lessons`, `lesson-contents`, `grammar-topics`, `vocabulary`, `exercises`
+or `questions`.
+
+| Method | Path | Permission |
+| --- | --- | --- |
+| GET | `/v1/admin/content/{type}?parent_id=&status=` | `content:read_all` |
+| POST | `/v1/admin/content/{type}` | `content:write` |
+| GET | `/v1/admin/content/{type}/{item_id}` | `content:read_all` |
+| PATCH | `/v1/admin/content/{type}/{item_id}` | `content:write` |
+| DELETE | `/v1/admin/content/{type}/{item_id}` | `content:write` (drafts only) |
+| POST | `/v1/admin/content/{type}/{item_id}/publish` | `content:publish` |
+| POST | `/v1/admin/content/{type}/{item_id}/archive` | `content:publish` |
+
+Lesson contents and questions have no status of their own, so they have no publish or archive
+routes, and their `status` filter has no effect. Questions are edited only while their exercise is a draft.
+
+### Admin: achievements
+
+| Method | Path | Permission |
+| --- | --- | --- |
+| GET | `/v1/admin/achievements` | `achievements:manage` |
+| POST | `/v1/admin/achievements` | `achievements:manage` |
+| PATCH | `/v1/admin/achievements/{achievement_id}` | `achievements:manage` |
+
+## Tests
+
+From `backend/`, with the Compose database running:
+
+```powershell
+uv run pytest
+```
+
+```powershell
+uv run --env-file .env pytest -m integration
+```
+
+The integration suite covers each module's API, the scoring rules, database constraints,
+pagination, role checks, and user-data isolation in both the API and the database
+(`tests/integration/test_isolation.py`).
+
+## Learning engine endpoints
+
+Lessons, quizzes answered one question at a time, lesson completion, spaced-repetition reviews, vocabulary search, collections and history are documented in [LEARNING_ENGINE.md](LEARNING_ENGINE.md#api).

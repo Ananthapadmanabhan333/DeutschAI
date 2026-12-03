@@ -1,0 +1,803 @@
+# A1 Grammar Academy topics for DeutschAI. Original text, written for DeutschAI.
+topics:
+  # ------------------------------------------------------------------------------------
+  - slug: personal-pronouns-sein
+    title: "Personal pronouns and sein"
+    level: A1
+    summary: "The words for I, you, he, she, we and they, and the most important verb: sein (to be)."
+    explanation: |
+      German has one pronoun for each person:
+      ich – I
+      du – you (one person, informal)
+      er / sie / es – he / she / it
+      wir – we
+      ihr – you (several people, informal)
+      sie – they
+      Sie – you (formal, one or more people)
+
+      Use du with family, friends and children. Use Sie with people you do not know well: at the doctor's, in an office, with your landlord or a new boss. Many colleagues say du to each other, but wait until they offer it. Sie is always written with a capital S, and its verb form is the same as for sie (they).
+
+      The verb sein (to be) is irregular, so learn its forms by heart:
+      ich bin
+      du bist
+      er/sie/es ist
+      wir sind
+      ihr seid
+      sie/Sie sind
+
+      You use sein to say who you are, where you are from and what your job is: Ich bin Priya. Ich bin aus Indien. Ich bin Krankenpflegerin. In German there is no ein or eine before a job: Ich bin Ingenieur (not: ein Ingenieur).
+    examples:
+      - de: "Ich bin Anju, und das ist Rahul."
+        en: "I am Anju, and this is Rahul."
+      - de: "Bist du auch aus Kerala?"
+        en: "Are you from Kerala too?"
+        note: "du: informal, for a friend or family member."
+      - de: "Frau Schulz ist Ärztin."
+        en: "Mrs Schulz is a doctor."
+        note: "No article before a job."
+      - de: "Sind Sie Herr Becker?"
+        en: "Are you Mr Becker?"
+        note: "Formal Sie has a capital S and the same verb form as sie (they)."
+      - de: "Wir sind neu in Hamburg."
+        en: "We are new in Hamburg."
+      - de: "Ihr seid sehr nett."
+        en: "You are very kind."
+        note: "ihr: you, talking to several friends."
+    practice:
+      title: "Practice: pronouns and sein"
+      questions:
+        - choice: "Wir ___ aus Bengaluru."
+          options: ["bin", "sind", "seid", "ist"]
+          answer: "sind"
+          category: conjugation
+          explain: "With wir, sein is sind: wir sind."
+        - gap: "Complete with the right form of sein."
+          text: "Du ___ sehr nett, Meera."
+          answers: ["bist"]
+          category: conjugation
+          explain: "With du, sein is bist: du bist."
+        - choice: "Meera and I live in Delhi. Which pronoun means 'Meera and I'?"
+          options: ["Wir", "Sie", "Ihr"]
+          answer: "Wir"
+          category: other
+          explain: "Another person and I together are wir (we)."
+        - multi: "Which sentences are correct?"
+          options: ["Ich bin Vikram.", "Du ist aus Indien.", "Ihr seid in Köln.", "Er sind Student."]
+          answers: ["Ich bin Vikram.", "Ihr seid in Köln."]
+          category: conjugation
+          explain: "The right forms are ich bin and ihr seid. It must be du bist and er ist."
+        - order: "Put the words in order: 'We are from India.'"
+          words: "Wir sind aus Indien"
+          also: ["Aus Indien sind wir"]
+          category: verb_position
+          explain: "The verb sind is in second position. You can also start with Aus Indien; then wir comes after the verb."
+
+  # ------------------------------------------------------------------------------------
+  - slug: present-tense-regular
+    title: "Regular verbs in the present tense"
+    level: A1
+    summary: "How to change a regular verb so it fits ich, du, er, wir, ihr and Sie."
+    explanation: |
+      Most German verbs follow the same pattern. Take the infinitive (the dictionary form), remove -en, and add the ending for the person. For wohnen, the stem is wohn-:
+      ich wohne
+      du wohnst
+      er/sie/es wohnt
+      wir wohnen
+      ihr wohnt
+      sie/Sie wohnen
+
+      The wir, sie and Sie forms look like the infinitive. The er/sie/es and ihr forms both end in -t.
+
+      If the stem ends in -t or -d, add an extra -e- so you can say it easily: du arbeitest, er arbeitet, ihr arbeitet. If the stem ends in -s, -ß or -z, the du form only adds -t: du heißt.
+
+      Some common verbs also change their vowel in the du and er/sie/es forms, for example sprechen: du sprichst, er spricht, and fahren: du fährst, sie fährt. The endings stay the same, so just learn these forms with the verb.
+
+      German has only one present tense. Ich lerne Deutsch can mean "I learn German" or "I am learning German".
+    examples:
+      - de: "Ich wohne in Köln."
+        en: "I live in Cologne."
+      - de: "Arjun arbeitet in München."
+        en: "Arjun works in Munich."
+        note: "arbeiten: the stem ends in -t, so er arbeitet has an extra e."
+      - de: "Wie heißt du?"
+        en: "What's your name?"
+        note: "heißen: the stem ends in -ß, so du heißt (not heißst)."
+      - de: "Meera und Vikram lernen jeden Tag Deutsch."
+        en: "Meera and Vikram study German every day."
+      - de: "Was macht ihr heute?"
+        en: "What are you doing today?"
+    practice:
+      title: "Practice: present tense"
+      questions:
+        - choice: "Du ___ im Krankenhaus. (arbeiten)"
+          options: ["arbeitst", "arbeitest", "arbeiten"]
+          answer: "arbeitest"
+          category: conjugation
+          explain: "The stem arbeit- ends in -t, so du gets an extra e: du arbeitest."
+        - gap: "Write the right form of wohnen."
+          text: "Priya ___ in Hamburg."
+          answers: ["wohnt"]
+          category: conjugation
+          explain: "With er, sie or a name, the ending is -t: Priya wohnt."
+        - gap: "Write the right forms of lernen."
+          text: "Wir ___ Deutsch, und ihr ___ Englisch."
+          answers: ["lernen", "lernt"]
+          category: conjugation
+          explain: "wir lernen (like the infinitive), ihr lernt (ending -t)."
+        - choice: "Wie ___ Sie?"
+          options: ["heiße", "heißt", "heißen"]
+          answer: "heißen"
+          category: conjugation
+          explain: "Formal Sie uses the same form as the infinitive: Sie heißen."
+        - order: "Put the words in order: 'Rahul learns German every day.'"
+          words: "Rahul lernt jeden Tag Deutsch"
+          also: ["Jeden Tag lernt Rahul Deutsch"]
+          category: verb_position
+          explain: "The verb lernt is always in second position. If jeden Tag comes first, Rahul follows the verb."
+
+  # ------------------------------------------------------------------------------------
+  - slug: questions-w-and-yes-no
+    title: "W-questions and yes/no questions"
+    level: A1
+    summary: "Asking for information with wer, was, wo, woher, wie and wann, and asking yes/no questions with the verb first."
+    explanation: |
+      There are two kinds of questions in German.
+
+      W-questions ask for information. They start with a question word, and the verb comes second:
+      Wer? – who? Wer ist das?
+      Was? – what? Was machen Sie?
+      Wo? – where? Wo wohnst du?
+      Woher? – where from? Woher kommen Sie?
+      Wie? – how? Wie heißt du?
+      Wann? – when? Wann kommst du?
+
+      Yes/no questions have no question word. The verb comes first, then the subject: Wohnst du in Köln? – Ja, ich wohne in Köln. / Nein, ich wohne in Bonn.
+
+      Be careful with wo and woher. Wo asks where someone is or lives (the answer has in). Woher asks where someone comes from (the answer has aus).
+
+      When you speak, your voice usually goes up at the end of a yes/no question and down at the end of a W-question.
+    examples:
+      - de: "Woher kommen Sie? – Aus Indien."
+        en: "Where are you from? – From India."
+      - de: "Wo wohnst du? – In Hamburg."
+        en: "Where do you live? – In Hamburg."
+      - de: "Wer ist das? – Das ist Frau Schulz."
+        en: "Who is that? – That is Mrs Schulz."
+      - de: "Sprechen Sie Englisch? – Ja, ein bisschen."
+        en: "Do you speak English? – Yes, a little."
+        note: "Yes/no question: the verb comes first."
+      - de: "Arbeitest du heute? – Nein, heute nicht."
+        en: "Are you working today? – No, not today."
+    practice:
+      title: "Practice: questions"
+      questions:
+        - choice: "___ wohnst du? – In Delhi."
+          options: ["Wo", "Woher", "Wer"]
+          answer: "Wo"
+          category: other
+          explain: "The answer is a place where you live (in Delhi), so the question word is wo."
+        - choice: "___ kommen Sie? – Aus Kochi."
+          options: ["Wo", "Woher", "Was"]
+          answer: "Woher"
+          category: other
+          explain: "The answer starts with aus, so it is about where you come from: woher."
+        - gap: "Write the question word."
+          text: "___ ist das? – Das ist Herr Becker."
+          answers: ["Wer"]
+          category: other
+          explain: "You ask about a person with wer (who). It starts the sentence, so it has a capital W."
+        - order: "Put the words in order: 'Do you speak German?' (du)"
+          words: "Sprichst du Deutsch"
+          category: verb_position
+          explain: "A yes/no question starts with the verb: Sprichst du Deutsch?"
+        - multi: "Which are yes/no questions?"
+          options: ["Wohnen Sie in Köln?", "Wo wohnen Sie?", "Bist du Arjun?", "Wie heißt du?"]
+          answers: ["Wohnen Sie in Köln?", "Bist du Arjun?"]
+          category: verb_position
+          explain: "Yes/no questions start with the verb. The other two start with a question word."
+
+  # ------------------------------------------------------------------------------------
+  - slug: noun-gender-articles
+    title: "Noun gender: der, die, das (and ein/eine)"
+    level: A1
+    summary: "Every German noun is masculine, feminine or neuter, and the article shows which."
+    explanation: |
+      Every German noun has a grammatical gender: masculine, feminine or neuter. The definite article ("the") shows it: der Tisch (masculine), die Lampe (feminine), das Bett (neuter). Nouns are always written with a capital letter.
+
+      Gender is often not logical, so always learn a noun together with its article: not just Wohnung, but die Wohnung.
+
+      The indefinite article ("a/an") is ein for masculine and neuter nouns, and eine for feminine nouns:
+      der Apfel – ein Apfel
+      die Banane – eine Banane
+      das Ei – ein Ei
+
+      A few patterns help. Words for men are usually der (der Vater, der Arzt) and words for women die (die Mutter, die Ärztin). Nouns ending in -ung are die (die Wohnung), and many nouns ending in -e are die too (die Küche, die Lampe). In a compound noun, the last part decides: der Schrank → der Kühlschrank, das Zimmer → das Schlafzimmer.
+    examples:
+      - de: "Das ist ein Tisch. Der Tisch ist neu."
+        en: "This is a table. The table is new."
+      - de: "Das ist eine Lampe. Die Lampe ist schön."
+        en: "This is a lamp. The lamp is nice."
+      - de: "Das ist ein Bett. Das Bett ist groß."
+        en: "This is a bed. The bed is big."
+      - de: "der Kühlschrank"
+        en: "the fridge"
+        note: "Kühl + der Schrank: the last part decides the gender."
+      - de: "die Wohnung"
+        en: "the flat"
+        note: "Nouns ending in -ung are always die."
+    practice:
+      title: "Practice: der, die, das"
+      questions:
+        - article: "Wohnung"
+          explain: "die Wohnung: nouns ending in -ung are always feminine."
+        - article: "Handy"
+          explain: "das Handy, plural: die Handys. Many words borrowed from English, like Handy, are neuter."
+        - article: "Schwester"
+          explain: "die Schwester: a word for a woman is usually feminine."
+        - choice: "Das ist ___ Banane."
+          options: ["ein", "eine"]
+          answer: "eine"
+          category: gender
+          explain: "Banane is feminine (die Banane), so 'a' is eine."
+        - gap: "Write 'a' in the first gap and 'the' in the second."
+          text: "Das ist ___ Tisch. ___ Tisch ist neu."
+          answers: ["ein", "Der"]
+          category: gender
+          explain: "Tisch is masculine: ein Tisch, der Tisch. Der starts the sentence, so it has a capital D."
+
+  # ------------------------------------------------------------------------------------
+  - slug: plural-of-nouns
+    title: "Plural forms of nouns"
+    level: A1
+    summary: "German nouns form their plural in several ways, and the plural article is always die."
+    explanation: |
+      In the plural, the article is always die, whatever the gender: der Tisch → die Tische, die Lampe → die Lampen, das Bett → die Betten. There is no plural of ein: you just say Äpfel or zwei Äpfel.
+
+      German has several plural patterns:
+      -e: der Tisch – die Tische
+      -(e)n: die Tomate – die Tomaten, die Frau – die Frauen
+      -er, often with an umlaut: das Kind – die Kinder, das Land – die Länder
+      -s: das Handy – die Handys, das Café – die Cafés
+      no change: das Zimmer – die Zimmer
+      only an umlaut: der Apfel – die Äpfel, die Mutter – die Mütter
+
+      There is no simple rule, so learn each noun with its article and plural: der Apfel, die Äpfel. Feminine nouns are the most regular: -e becomes -en (die Banane – die Bananen) and -in becomes -innen (die Ärztin – die Ärztinnen).
+
+      Some nouns are normally used without a plural, for example der Reis, die Milch, das Wasser and das Gemüse. To count them, use a word like Flasche or Kilo: zwei Flaschen Wasser, ein Kilo Reis.
+    examples:
+      - de: "Ich kaufe drei Äpfel und sechs Eier."
+        en: "I'm buying three apples and six eggs."
+      - de: "Die Zimmer sind klein."
+        en: "The rooms are small."
+        note: "Zimmer has the same form in the plural; the verb sind shows it is plural."
+      - de: "Wir haben zwei Kinder."
+        en: "We have two children."
+      - de: "In Köln gibt es viele Cafés."
+        en: "There are lots of cafés in Cologne."
+      - de: "Zwei Flaschen Wasser, bitte."
+        en: "Two bottles of water, please."
+        note: "Wasser has no normal plural, so you count the bottles."
+    practice:
+      title: "Practice: plurals"
+      questions:
+        - choice: "ein Kind, zwei ___"
+          options: ["Kinds", "Kinder", "Kindern"]
+          answer: "Kinder"
+          category: spelling
+          explain: "das Kind – die Kinder (plural with -er)."
+        - gap: "Write the plural of Banane."
+          text: "Ich kaufe drei ___."
+          answers: ["Bananen"]
+          category: spelling
+          explain: "Feminine nouns ending in -e add -n: die Bananen."
+        - choice: "ein Apfel, zwei ___"
+          options: ["Apfels", "Äpfel", "Apfeln"]
+          answer: "Äpfel"
+          category: spelling
+          explain: "der Apfel – die Äpfel: the plural only adds an umlaut."
+        - choice: "What is the article of every noun in the plural?"
+          options: ["der", "die", "das"]
+          answer: "die"
+          category: gender
+          explain: "In the plural, the article is always die: die Tische, die Lampen, die Betten."
+        - multi: "Which of these words are plural forms?"
+          options: ["Tische", "Lampe", "Handys", "Mütter", "Bett"]
+          answers: ["Tische", "Handys", "Mütter"]
+          category: spelling
+          explain: "die Tische, die Handys and die Mütter are plurals. Lampe and Bett are singular (plural: Lampen, Betten)."
+
+  # ------------------------------------------------------------------------------------
+  - slug: verb-haben
+    title: "The verb haben"
+    level: A1
+    summary: "haben (to have) is irregular and is used for things you have and in many everyday expressions."
+    explanation: |
+      haben (to have) is irregular in the du and er/sie/es forms:
+      ich habe
+      du hast
+      er/sie/es hat
+      wir haben
+      ihr habt
+      sie/Sie haben
+
+      You use haben for things and people you have: Ich habe ein Handy. Wir haben zwei Kinder. After haben, a masculine noun takes einen: Ich habe einen Bruder. (See the topic on the accusative.)
+
+      German also uses haben in many everyday expressions: Ich habe Zeit (I have time), Ich habe Hunger (I am hungry), Ich habe Durst (I am thirsty), Ich habe Fieber (I have a temperature), Ich habe Kopfschmerzen (I have a headache).
+
+      Careful: for age, German uses sein, not haben. Ich bin 29 Jahre alt. Never: Ich habe 29 Jahre.
+    examples:
+      - de: "Ich habe zwei Schwestern."
+        en: "I have two sisters."
+      - de: "Hast du ein Handy?"
+        en: "Do you have a mobile phone?"
+      - de: "Anju hat heute keine Zeit."
+        en: "Anju doesn't have time today."
+      - de: "Habt ihr Hunger?"
+        en: "Are you hungry?"
+        note: "ihr habt: talking to several friends."
+      - de: "Ich bin 32 Jahre alt."
+        en: "I am 32 years old."
+        note: "Age uses sein, not haben."
+    practice:
+      title: "Practice: haben"
+      questions:
+        - choice: "Du ___ zwei Brüder, oder?"
+          options: ["habe", "hast", "hat"]
+          answer: "hast"
+          category: conjugation
+          explain: "With du, haben is hast."
+        - gap: "Write the right form of haben."
+          text: "Wir ___ heute keine Zeit."
+          answers: ["haben"]
+          category: conjugation
+          explain: "With wir, the form is the same as the infinitive: wir haben."
+        - gap: "Write the right form of haben."
+          text: "Anju ___ Kopfschmerzen."
+          answers: ["hat"]
+          category: conjugation
+          explain: "With er, sie or a name, haben is hat."
+        - choice: "Wie alt ___ du? – Ich bin 28."
+          options: ["hast", "bist", "hat"]
+          answer: "bist"
+          category: other
+          explain: "Age uses sein in German: Wie alt bist du?"
+        - order: "Put the words in order: 'Do you have time today?' (du)"
+          words: "Hast du heute Zeit"
+          category: verb_position
+          explain: "A yes/no question starts with the verb: Hast du heute Zeit?"
+
+  # ------------------------------------------------------------------------------------
+  - slug: possessive-articles
+    title: "mein, dein, sein, ihr, unser, euer, Ihr"
+    level: A1
+    summary: "Possessive articles say who something belongs to: my, your, his, her, our, their."
+    explanation: |
+      Each person has its own possessive article:
+      ich → mein (my)
+      du → dein (your)
+      er / es → sein (his / its)
+      sie → ihr (her)
+      wir → unser (our)
+      ihr → euer (your, several people)
+      sie → ihr (their)
+      Sie → Ihr (your, formal)
+
+      They take the same endings as ein. Before masculine and neuter nouns there is no ending. Before feminine and plural nouns, add -e:
+      mein Vater, mein Kind
+      meine Mutter, meine Eltern
+
+      Choose sein or ihr by the owner, not by the thing: Rahul und seine Frau (his wife), Priya und ihr Mann (her husband). The ending then depends on the noun that follows.
+
+      Note: euer loses an e when it gets an ending: eure Wohnung. Formal Ihr always has a capital I: Wie ist Ihr Name? In the accusative, masculine nouns take -en, just like einen: Ich besuche meinen Bruder.
+    examples:
+      - de: "Das ist mein Bruder Arjun."
+        en: "This is my brother Arjun."
+      - de: "Meine Schwester wohnt in Delhi."
+        en: "My sister lives in Delhi."
+        note: "Schwester is feminine, so meine."
+      - de: "Wie ist Ihr Name, bitte?"
+        en: "What is your name, please?"
+      - de: "Vikram und seine Tochter lernen zusammen Deutsch."
+        en: "Vikram and his daughter learn German together."
+      - de: "Priya und ihr Mann wohnen in Köln."
+        en: "Priya and her husband live in Cologne."
+      - de: "Unsere Kinder sind in der Schule."
+        en: "Our children are at school."
+    practice:
+      title: "Practice: possessive articles"
+      questions:
+        - choice: "Das ist ___ Mutter. (my)"
+          options: ["mein", "meine", "meinen"]
+          answer: "meine"
+          category: gender
+          explain: "Mutter is feminine (die Mutter), so my is meine."
+        - choice: "Vikram und ___ Frau wohnen in München. (his)"
+          options: ["sein", "seine", "ihre"]
+          answer: "seine"
+          category: gender
+          explain: "The owner is Vikram (he), so sein-; Frau is feminine, so seine."
+        - choice: "Anju und ___ Bruder kommen aus Kochi. (her)"
+          options: ["ihr", "ihre", "sein"]
+          answer: "ihr"
+          category: gender
+          explain: "The owner is Anju (she), so ihr; Bruder is masculine, so there is no ending."
+        - gap: "Write 'your' (formal)."
+          text: "Frau Schulz, ist das ___ Handy?"
+          answers: ["Ihr"]
+          category: spelling
+          explain: "Formal 'your' is Ihr, with a capital I. Handy is neuter, so there is no ending."
+        - gap: "Write 'your' (informal)."
+          text: "Rahul, wie heißt ___ Sohn?"
+          answers: ["dein"]
+          category: gender
+          explain: "You say du to Rahul, so 'your' is dein. Sohn is masculine, so there is no ending."
+
+  # ------------------------------------------------------------------------------------
+  - slug: accusative-case
+    title: "The accusative: den, einen, keinen"
+    level: A1
+    summary: "The direct object of a sentence is in the accusative case, and only masculine articles change."
+    explanation: |
+      The subject of a sentence does the action and is in the nominative case: Der Mann kauft Brot. The direct object is the person or thing the action is done to. It is in the accusative case: Anju kauft einen Apfel.
+
+      Good news: only masculine nouns change in the accusative.
+      masculine: der → den, ein → einen, kein → keinen
+      feminine: die, eine, keine (no change)
+      neuter: das, ein, kein (no change)
+      plural: die, keine (no change)
+
+      Many everyday verbs take an accusative object: haben, brauchen, kaufen, möchten, nehmen, suchen, essen, trinken. Ich möchte einen Kaffee. Wir brauchen den Tisch. Er hat keinen Balkon.
+
+      The verb sein never takes the accusative: Das ist ein Tisch (not einen Tisch).
+
+      Tip: after the verb, ask "Wen oder was?" (whom or what?). The answer is the accusative object.
+    examples:
+      - de: "Ich möchte einen Kaffee, bitte."
+        en: "I would like a coffee, please."
+        note: "der Kaffee → einen Kaffee"
+      - de: "Wir brauchen eine Lampe und ein Regal."
+        en: "We need a lamp and a shelf."
+        note: "Feminine and neuter do not change."
+      - de: "Ich nehme den Kuchen."
+        en: "I'll have the cake."
+        note: "der Kuchen → den Kuchen"
+      - de: "Rahul hat keinen Schrank."
+        en: "Rahul doesn't have a wardrobe."
+      - de: "Das ist ein Kühlschrank."
+        en: "This is a fridge."
+        note: "After sein, no accusative: ein, not einen."
+    practice:
+      title: "Practice: accusative"
+      questions:
+        - choice: "Ich brauche ___ Stuhl."
+          options: ["ein", "eine", "einen"]
+          answer: "einen"
+          category: case
+          explain: "Stuhl is masculine and the object of brauchen, so ein becomes einen."
+        - choice: "Wir kaufen ___ Waschmaschine."
+          options: ["eine", "einen", "ein"]
+          answer: "eine"
+          category: case
+          explain: "Waschmaschine is feminine. Feminine articles do not change in the accusative."
+        - gap: "Write the right article (the)."
+          text: "Ich nehme ___ Fisch mit Reis."
+          answers: ["den"]
+          category: case
+          explain: "Fisch is masculine (der Fisch) and the object of nehmen, so der becomes den."
+        - choice: "Das ist ___ Balkon."
+          options: ["ein", "einen"]
+          answer: "ein"
+          category: case
+          explain: "After sein there is no accusative, so it stays ein."
+        - order: "Put the words in order: 'We are looking for a flat.'"
+          words: "Wir suchen eine Wohnung"
+          also: ["Eine Wohnung suchen wir"]
+          category: verb_position
+          explain: "The verb suchen is in second position. eine Wohnung is the accusative object."
+
+  # ------------------------------------------------------------------------------------
+  - slug: negation-nicht-kein
+    title: "Negation with nicht and kein"
+    level: A1
+    summary: "Use kein to negate a noun with ein or no article, and nicht for everything else."
+    explanation: |
+      German has two main ways to say "not": nicht and kein.
+
+      Use kein with a noun that would otherwise have ein/eine or no article at all. kein takes the same endings as ein, and keine in the plural:
+      Das ist ein Balkon. → Das ist kein Balkon.
+      Ich habe eine Waschmaschine. → Ich habe keine Waschmaschine.
+      Ich trinke Kaffee. → Ich trinke keinen Kaffee.
+      Wir haben Kinder. → Wir haben keine Kinder.
+
+      Use nicht for everything else: verbs, adjectives, names, and nouns with der/die/das or mein/dein:
+      Ich arbeite heute nicht.
+      Die Wohnung ist nicht groß.
+      Das ist nicht mein Handy.
+
+      Where does nicht go? In a simple sentence it often comes at the end: Ich komme heute nicht. But it goes before an adjective or a place: Das Zimmer ist nicht hell. Ich wohne nicht in Köln.
+    examples:
+      - de: "Die Wohnung hat keinen Balkon."
+        en: "The flat doesn't have a balcony."
+        note: "der Balkon → keinen Balkon (accusative)"
+      - de: "Das Bad ist nicht groß."
+        en: "The bathroom isn't big."
+      - de: "Ich habe keine Zeit."
+        en: "I don't have time."
+      - de: "Arjun isst kein Fleisch."
+        en: "Arjun doesn't eat meat."
+        note: "Fleisch has no article here, so kein."
+      - de: "Ich wohne nicht in Berlin, ich wohne in Hamburg."
+        en: "I don't live in Berlin, I live in Hamburg."
+    practice:
+      title: "Practice: nicht and kein"
+      questions:
+        - choice: "Das ist ___ Bett, das ist ein Sofa."
+          options: ["nicht", "kein", "keine"]
+          answer: "kein"
+          category: other
+          explain: "ein Bett becomes kein Bett. Bett is neuter, so kein has no ending."
+        - choice: "Die Küche ist ___ groß."
+          options: ["kein", "keine", "nicht"]
+          answer: "nicht"
+          category: other
+          explain: "groß is an adjective, so you use nicht."
+        - gap: "Write the right form of kein."
+          text: "Wir haben ___ Kühlschrank."
+          answers: ["keinen"]
+          category: case
+          explain: "Kühlschrank is masculine and the object of haben, so kein becomes keinen."
+        - gap: "Write nicht or the right form of kein."
+          text: "Ich habe ___ Kinder."
+          answers: ["keine"]
+          category: other
+          explain: "Kinder is plural without an article, so you use keine."
+        - order: "Put the words in order: 'I'm not working today.'"
+          words: "Ich arbeite heute nicht"
+          also: ["Heute arbeite ich nicht"]
+          category: verb_position
+          explain: "nicht negates the verb and goes to the end. The verb arbeite stays in second position."
+
+  # ------------------------------------------------------------------------------------
+  - slug: modal-verbs
+    title: "Modal verbs: können, müssen, möchten, wollen, dürfen"
+    level: A1
+    summary: "Modal verbs like können and müssen add a meaning to a second verb, which goes to the end of the sentence."
+    explanation: |
+      Modal verbs add a meaning like "can", "must" or "want" to another verb:
+      können – can, to be able to
+      müssen – must, to have to
+      möchten – would like (to), polite
+      wollen – to want (to)
+      dürfen – may, to be allowed to
+
+      Modal verbs are irregular. The ich and er/sie/es forms are the same and have no ending:
+      können: ich kann, du kannst, er/sie kann, wir können, ihr könnt, sie/Sie können
+      müssen: ich muss, du musst, er/sie muss, wir müssen, ihr müsst, sie/Sie müssen
+      wollen: ich will, du willst, er/sie will, wir wollen, ihr wollt, sie/Sie wollen
+      dürfen: ich darf, du darfst, er/sie darf, wir dürfen, ihr dürft, sie/Sie dürfen
+      möchten: ich möchte, du möchtest, er/sie möchte, wir möchten, ihr möchtet, sie/Sie möchten
+
+      The modal verb is in position 2 and changes its form. The second verb goes to the very end, in the infinitive: Ich muss heute arbeiten. Kannst du morgen kommen? Wir wollen einen Termin machen.
+
+      Careful: ich will means "I want", not "I will". For polite requests use möchte: Ich möchte einen Termin. With nicht, dürfen means "not allowed": Hier darf man nicht rauchen.
+    examples:
+      - de: "Ich kann am Dienstag um neun Uhr kommen."
+        en: "I can come on Tuesday at nine o'clock."
+      - de: "Rahul muss heute bis 20 Uhr arbeiten."
+        en: "Rahul has to work until 8 p.m. today."
+      - de: "Möchten Sie einen Termin am Vormittag?"
+        en: "Would you like an appointment in the morning?"
+      - de: "Meera will in Deutschland als Krankenpflegerin arbeiten."
+        en: "Meera wants to work as a nurse in Germany."
+        note: "will = wants, not 'will'."
+      - de: "Im Krankenhaus darf man nicht rauchen."
+        en: "You are not allowed to smoke in the hospital."
+    practice:
+      title: "Practice: modal verbs"
+      questions:
+        - choice: "Ich ___ heute nicht kommen. Ich bin krank."
+          options: ["kann", "kannst", "können"]
+          answer: "kann"
+          category: conjugation
+          explain: "With ich, können is kann (no ending)."
+        - gap: "Write the right form of müssen."
+          text: "Du ___ morgen früh aufstehen."
+          answers: ["musst"]
+          category: conjugation
+          explain: "With du, müssen is musst."
+        - gap: "Write the right form of wollen."
+          text: "Anju ___ einen Termin machen."
+          answers: ["will"]
+          category: conjugation
+          explain: "With er/sie, wollen is will, the same as the ich form."
+        - choice: "Which sentence is correct?"
+          options: ["Ich muss am Montag arbeiten.", "Ich muss am Montag arbeite.", "Ich arbeiten muss am Montag."]
+          answer: "Ich muss am Montag arbeiten."
+          category: verb_position
+          explain: "The modal verb muss is in position 2 and the infinitive arbeiten goes to the end."
+        - order: "Put the words in order: 'Can you come on Friday?' (Sie)"
+          words: "Können Sie am Freitag kommen"
+          category: verb_position
+          explain: "A yes/no question starts with the modal verb; the infinitive kommen goes to the end."
+
+  # ------------------------------------------------------------------------------------
+  - slug: separable-verbs
+    title: "Separable verbs"
+    level: A1
+    summary: "Verbs like aufstehen and anrufen split in two: the prefix goes to the end of the sentence."
+    explanation: |
+      Many German verbs have a prefix that separates from the verb: aufstehen (to get up), anrufen (to call), einkaufen (to go shopping), fernsehen (to watch TV), anfangen (to start), wehtun (to hurt).
+
+      In a normal sentence, the main part of the verb is in position 2 and the prefix goes to the very end:
+      aufstehen → Ich stehe um sechs Uhr auf.
+      anrufen → Rahul ruft seine Mutter an.
+      einkaufen → Am Samstag kaufen wir ein.
+
+      Questions work the same way: Wann stehst du auf? Rufst du Priya an? Some of these verbs also change their vowel: du siehst fern, der Kurs fängt an.
+
+      With a modal verb, the separable verb stays together as one word at the end: Ich muss morgen früh aufstehen.
+
+      When you speak, stress the prefix: AUFstehen, ANrufen. Not every verb with a prefix separates. Verbs starting with be- or ver- never separate (Ich bezahle. Ich verstehe.), and frühstücken is a normal verb: Ich frühstücke um sieben.
+    examples:
+      - de: "Ich stehe um halb sechs auf."
+        en: "I get up at half past five."
+      - de: "Meera ruft am Abend ihre Eltern an."
+        en: "Meera calls her parents in the evening."
+      - de: "Wann fängt der Deutschkurs an?"
+        en: "When does the German course start?"
+      - de: "Am Wochenende sehen wir oft fern."
+        en: "At the weekend we often watch TV."
+      - de: "Ich muss heute noch einkaufen."
+        en: "I still have to go shopping today."
+        note: "With a modal verb, einkaufen stays together at the end."
+    practice:
+      title: "Practice: separable verbs"
+      questions:
+        - gap: "Write the two parts of aufstehen."
+          text: "Ich ___ um sechs Uhr ___."
+          answers: ["stehe", "auf"]
+          category: verb_position
+          explain: "stehe is in position 2, and the prefix auf goes to the end."
+        - gap: "Write the two parts of einkaufen."
+          text: "Am Samstag ___ wir im Supermarkt ___."
+          answers: ["kaufen", "ein"]
+          category: verb_position
+          explain: "kaufen is in position 2 (after Am Samstag), and the prefix ein goes to the end."
+        - choice: "Which verb is NOT separable?"
+          options: ["aufstehen", "frühstücken", "anrufen"]
+          answer: "frühstücken"
+          category: other
+          explain: "frühstücken is a normal verb: Ich frühstücke. aufstehen and anrufen separate."
+        - choice: "Which sentence is correct?"
+          options: ["Ich muss morgen früh aufstehen.", "Ich muss morgen früh stehen auf.", "Ich aufstehe morgen früh."]
+          answer: "Ich muss morgen früh aufstehen."
+          category: verb_position
+          explain: "With a modal verb, the separable verb stays together at the end as one word."
+        - order: "Put the words in order: 'When does the course start?'"
+          words: "Wann fängt der Kurs an"
+          category: verb_position
+          explain: "Question word first, verb fängt second, and the prefix an at the end."
+
+  # ------------------------------------------------------------------------------------
+  - slug: time-prepositions
+    title: "Telling the time and am, um, im"
+    level: A1
+    summary: "How to say the time and when something happens with am, um and im."
+    explanation: |
+      To ask the time, say Wie spät ist es? or Wie viel Uhr ist es? In everyday speech:
+      8:00 – Es ist acht Uhr.
+      8:10 – Es ist zehn nach acht.
+      8:15 – Es ist Viertel nach acht.
+      8:30 – Es ist halb neun.
+      8:45 – Es ist Viertel vor neun.
+      8:50 – Es ist zehn vor neun.
+
+      Careful with halb: it means half way to the next hour. halb neun is 8:30, not 9:30.
+
+      In official situations (appointments, trains, at work) people often use the 24-hour clock: 14:30 = vierzehn Uhr dreißig.
+
+      To say when something happens:
+      am + days and parts of the day: am Montag, am Wochenende, am Abend (but: in der Nacht)
+      um + clock times: um acht Uhr, um halb zehn
+      im + months and seasons: im Mai, im Sommer
+
+      Ask with Wann? (when?) or, for a clock time, Um wie viel Uhr? (at what time?).
+    examples:
+      - de: "Wie spät ist es? – Es ist halb acht."
+        en: "What time is it? – It's half past seven."
+        note: "halb acht = 7:30"
+      - de: "Der Termin ist am Freitag um zehn Uhr."
+        en: "The appointment is on Friday at ten o'clock."
+      - de: "Am Abend lerne ich Deutsch."
+        en: "In the evening I study German."
+      - de: "Im Sommer fliegen wir nach Kochi."
+        en: "In the summer we're flying to Kochi."
+      - de: "Um wie viel Uhr fängt deine Arbeit an? – Um Viertel vor sieben."
+        en: "What time does your work start? – At a quarter to seven."
+    practice:
+      title: "Practice: time and am, um, im"
+      questions:
+        - choice: "Es ist 9:30. Wie spät ist es?"
+          options: ["Es ist halb neun.", "Es ist halb zehn.", "Es ist neun halb."]
+          answer: "Es ist halb zehn."
+          category: vocabulary
+          explain: "halb means half way to the next hour: 9:30 is halb zehn."
+        - gap: "Write am, um or im."
+          text: "Ich arbeite ___ Montag ___ sieben Uhr."
+          answers: ["am", "um"]
+          category: preposition
+          explain: "am for days (am Montag), um for clock times (um sieben Uhr)."
+        - choice: "___ Sommer besuchen wir unsere Familie in Indien."
+          options: ["Am", "Um", "Im"]
+          answer: "Im"
+          category: preposition
+          explain: "Seasons and months use im: im Sommer."
+        - choice: "Es ist 4:45. Wie spät ist es?"
+          options: ["Es ist Viertel nach vier.", "Es ist Viertel vor fünf.", "Es ist Viertel vor vier."]
+          answer: "Es ist Viertel vor fünf."
+          category: vocabulary
+          explain: "4:45 is a quarter before five: Viertel vor fünf."
+        - gap: "Write am, um or im."
+          text: "Was machst du ___ Wochenende?"
+          answers: ["am"]
+          category: preposition
+          explain: "The weekend works like a day: am Wochenende."
+
+  # ------------------------------------------------------------------------------------
+  - slug: word-order-verb-second
+    title: "The verb in second position"
+    level: A1
+    summary: "In a German statement the conjugated verb is always in second position, even when the sentence does not start with the subject."
+    explanation: |
+      In a German statement, the conjugated verb is always the second element. The first element can be the subject, but it can also be a time, a place or an object:
+      Ich arbeite am Samstag.
+      Am Samstag arbeite ich.
+
+      If something other than the subject comes first, the subject moves directly after the verb. It never comes between the first element and the verb: Heute ich koche is wrong; Heute koche ich is right.
+
+      A "position" is a part of the sentence, not a single word: Am Samstag, Meine Schwester and Um halb acht each count as one position.
+
+      Two-part verbs make a bracket: the conjugated part is in position 2, and the other part goes to the end. Am Abend rufe ich meine Eltern an. Heute muss ich lange arbeiten.
+
+      Words like und, aber and oder join two sentences and do not count as a position: Ich koche, und Arjun räumt auf. W-questions also have the verb in position 2; only yes/no questions start with the verb.
+    examples:
+      - de: "Am Montag fängt mein Deutschkurs an."
+        en: "My German course starts on Monday."
+      - de: "Um sieben Uhr frühstücke ich."
+        en: "At seven o'clock I have breakfast."
+        note: "Time first, then the verb, then the subject."
+      - de: "In Hamburg wohnt meine Schwester."
+        en: "My sister lives in Hamburg."
+      - de: "Heute muss ich lange arbeiten."
+        en: "Today I have to work late."
+      - de: "Ich bin müde, aber ich lerne noch Deutsch."
+        en: "I'm tired, but I'm still studying German."
+        note: "aber does not count as a position."
+    practice:
+      title: "Practice: verb in second position"
+      questions:
+        - choice: "Which sentence is correct?"
+          options: ["Heute ich koche Reis.", "Heute koche ich Reis.", "Heute koche Reis ich."]
+          answer: "Heute koche ich Reis."
+          category: verb_position
+          explain: "The verb koche must be in position 2, and the subject ich comes right after it."
+        - order: "Put the words in order: 'On Sunday I sleep late.'"
+          words: "Am Sonntag schlafe ich lange"
+          also: ["Ich schlafe am Sonntag lange"]
+          category: verb_position
+          explain: "schlafe is in position 2. If Am Sonntag comes first, ich follows the verb."
+        - gap: "Write the verb kochen in the right form."
+          text: "Am Abend ___ mein Mann."
+          answers: ["kocht"]
+          category: conjugation
+          explain: "The subject is mein Mann (er), so the verb is kocht. It stays in position 2."
+        - multi: "Which sentences have the verb in the right place?"
+          options: ["Um acht Uhr fängt die Arbeit an.", "Danach ich gehe nach Hause.", "In Köln wohnt mein Bruder.", "Am Samstag wir kaufen ein."]
+          answers: ["Um acht Uhr fängt die Arbeit an.", "In Köln wohnt mein Bruder."]
+          category: verb_position
+          explain: "The verb must come second: fängt and wohnt are in position 2. In the other two sentences the subject is in front of the verb."
+        - choice: "Ich lerne Deutsch, ___ meine Schwester lernt Englisch."
+          options: ["und", "heute", "dann"]
+          answer: "und"
+          category: verb_position
+          explain: "und joins two sentences and does not count as a position, so meine Schwester lernt has the normal order. After heute or dann the verb would have to come next."

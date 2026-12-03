@@ -1,0 +1,8 @@
+{
+  "extends": "@deutschai/tsconfig/base.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "types": ["node"]
+  },
+  "include": ["src", "scripts"]
+}

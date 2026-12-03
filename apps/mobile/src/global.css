@@ -1,0 +1,62 @@
+/* Generated from @deutschai/design-tokens. Do not edit: run `pnpm tokens:generate`. */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 245 246 243;
+  --foreground: 24 33 31;
+  --card: 255 255 255;
+  --card-foreground: 24 33 31;
+  --popover: 255 255 255;
+  --popover-foreground: 24 33 31;
+  --primary: 11 93 87;
+  --primary-foreground: 255 255 255;
+  --secondary: 227 236 233;
+  --secondary-foreground: 8 67 63;
+  --muted: 236 238 234;
+  --muted-foreground: 91 103 99;
+  --accent: 227 236 233;
+  --accent-foreground: 24 33 31;
+  --destructive: 180 35 24;
+  --destructive-foreground: 255 255 255;
+  --success: 29 115 72;
+  --success-foreground: 255 255 255;
+  --warning: 138 90 0;
+  --warning-foreground: 255 255 255;
+  --stamp: 227 178 60;
+  --stamp-foreground: 43 33 5;
+  --border: 221 225 220;
+  --input: 133 143 138;
+  --ring: 11 93 87;
+}
+
+.dark:root {
+  --background: 15 21 19;
+  --foreground: 232 236 233;
+  --card: 22 30 28;
+  --card-foreground: 232 236 233;
+  --popover: 28 38 35;
+  --popover-foreground: 232 236 233;
+  --primary: 92 194 182;
+  --primary-foreground: 6 32 29;
+  --secondary: 29 45 42;
+  --secondary-foreground: 205 229 224;
+  --muted: 26 35 32;
+  --muted-foreground: 157 169 164;
+  --accent: 29 45 42;
+  --accent-foreground: 232 236 233;
+  --destructive: 242 121 106;
+  --destructive-foreground: 42 7 3;
+  --success: 98 199 147;
+  --success-foreground: 6 32 15;
+  --warning: 230 182 92;
+  --warning-foreground: 36 23 0;
+  --stamp: 232 190 85;
+  --stamp-foreground: 43 33 5;
+  --border: 42 52 49;
+  --input: 104 117 111;
+  --ring: 92 194 182;
+}
+

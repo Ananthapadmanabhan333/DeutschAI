@@ -1,100 +1,101 @@
-import { getReadiness, type Readiness } from "@deutschai/api-client";
-import { useEffect, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { learnerRoutes, type RouteId } from "@deutschai/domain";
+import { Link, useRouter } from "expo-router";
+import { useState } from "react";
+import { Pressable, View } from "react-native";
 
-import { api } from "@/lib/api";
+import { Logo } from "@/components/brand";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { LevelLadder } from "@/components/ui/level-ladder";
+import { Screen } from "@/components/ui/screen";
+import { Text } from "@/components/ui/text";
 import { config } from "@/lib/config";
-import { logger } from "@/lib/logger";
+import { cn } from "@/lib/utils";
 
-const LABELS: Record<Readiness["state"], string> = {
-  ok: "API ready",
-  degraded: "API running, but a dependency is unavailable",
-  unreachable: "API unreachable",
-};
+const routes = learnerRoutes.filter((route) => route.id !== "general");
 
-/**
- * Developer status screen. Learner features are not built yet; this screen shows whether the
- * app is configured and can reach the DeutschAI API.
- */
-export default function StatusScreen() {
-  const [readiness, setReadiness] = useState<Readiness | null>(null);
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    if (!api) return;
-    let cancelled = false;
-    void getReadiness(api).then((result) => {
-      if (cancelled) return;
-      if (result.state !== "ok") logger.warn("api.not_ready", { ...result });
-      setReadiness(result);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [attempt]);
-
+/** The signed-out welcome screen: what DeutschAI is for, and the level each route needs. */
+export default function WelcomeScreen() {
+  const router = useRouter();
+  const [selected, setSelected] = useState<RouteId>("nursing");
+  const route = routes.find((r) => r.id === selected) ?? routes[0]!;
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title}>DeutschAI</Text>
-      <Text style={styles.body}>
-        German exam preparation for adults moving to Germany. This app is in early development: no
-        learning features are available yet.
-      </Text>
-
-      <View style={styles.card}>
-        <Text style={styles.heading}>Configuration</Text>
-        {config.problems.length === 0 ? (
-          <Text>All required settings are present.</Text>
-        ) : (
-          config.problems.map((problem) => <Text key={problem}>• {problem}</Text>)
-        )}
-        <Text>{`Supabase sessions: ${config.supabase ? "configured" : "not configured"}`}</Text>
+    <Screen edgeTop>
+      <Logo />
+      <View className="gap-3 pt-6">
+        <Text variant="display">Pass the German exam your visa asks for.</Text>
+        <Text variant="muted" className="text-base">
+          Preparation for Goethe, telc and ÖSD certificates, with grammar explained in English,
+          Hindi, Malayalam, Tamil or Telugu.
+        </Text>
       </View>
 
-      <View style={styles.card}>
-        <Text style={styles.heading}>System status</Text>
-        {!api ? (
-          <Text>Set EXPO_PUBLIC_API_URL to check the API.</Text>
-        ) : readiness === null ? (
-          <Text>Checking the API…</Text>
-        ) : (
-          <View testID="api-status">
-            <Text>{LABELS[readiness.state]}</Text>
-            {Object.entries(readiness.checks).map(([name, state]) => (
-              <Text key={name}>{`${name}: ${state}`}</Text>
-            ))}
-          </View>
-        )}
-        {api && (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => {
-              setReadiness(null);
-              setAttempt((n) => n + 1);
-            }}
-            style={styles.button}
-          >
-            <Text style={styles.buttonText}>Check again</Text>
+      <Card className="gap-5 p-5">
+        <Text variant="label" className="text-muted-foreground">
+          Why are you learning German?
+        </Text>
+        <View
+          accessibilityRole="radiogroup"
+          accessibilityLabel="Why are you learning German?"
+          className="flex-row flex-wrap gap-2"
+        >
+          {routes.map((r) => (
+            <Pressable
+              key={r.id}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: r.id === selected }}
+              onPress={() => setSelected(r.id)}
+              className={cn(
+                "min-h-11 justify-center rounded-full border px-3.5",
+                r.id === selected ? "border-primary bg-secondary" : "border-border bg-card",
+              )}
+            >
+              <Text
+                variant="label"
+                className={r.id === selected ? "text-secondary-foreground" : undefined}
+              >
+                {r.label}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+        <View accessibilityLiveRegion="polite" className="gap-3">
+          <LevelLadder target={route.level} alsoAccepted={route.alsoAccepted} />
+          <Text variant="heading" className="text-2xl">
+            {route.level ? `Most applicants need ${route.level}.` : "No fixed level."}
+          </Text>
+          <Text variant="muted">{route.note}</Text>
+          <Text variant="caption">
+            Rules change. Confirm with the German mission or authority handling your application.
+          </Text>
+        </View>
+        <Button
+          label="Start with this goal"
+          onPress={() => router.push({ pathname: "/sign-up", params: { route: route.id } })}
+        />
+      </Card>
+
+      <View className="gap-3">
+        <Button label="Create account" variant="outline" onPress={() => router.push("/sign-up")} />
+        <Link href="/sign-in" asChild>
+          <Pressable accessibilityRole="link" className="min-h-11 items-center justify-center">
+            <Text variant="label" className="text-base text-primary">
+              I already have an account
+            </Text>
           </Pressable>
-        )}
+        </Link>
       </View>
-    </ScrollView>
+
+      {config.problems.length > 0 && (
+        <View accessibilityRole="alert" className="gap-1 rounded-lg border border-warning/40 p-4">
+          <Text variant="label">This build isn&apos;t fully configured</Text>
+          {config.problems.map((problem) => (
+            <Text key={problem} variant="muted">
+              {problem}
+            </Text>
+          ))}
+        </View>
+      )}
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { padding: 24, gap: 16 },
-  title: { fontSize: 28, fontWeight: "600" },
-  body: { fontSize: 16, lineHeight: 22 },
-  card: { borderWidth: 1, borderColor: "#e2e8f0", borderRadius: 8, padding: 16, gap: 6 },
-  heading: { fontSize: 18, fontWeight: "600" },
-  button: {
-    alignSelf: "flex-start",
-    marginTop: 8,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 6,
-    backgroundColor: "#1e3a8a",
-  },
-  buttonText: { color: "white", fontWeight: "600" },
-});

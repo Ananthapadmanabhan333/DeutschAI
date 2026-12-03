@@ -51,6 +51,10 @@ class Settings(BaseSettings):
 
     # Supabase Auth. Production uses asymmetric signing keys verified through JWKS.
     supabase_url: AnyHttpUrl | None = None
+    # Where this server reaches Supabase when that differs from the public URL that tokens
+    # name as their issuer, for example http://host.docker.internal:58321 when the API runs
+    # in Docker and the Supabase CLI stack runs on the host. Used only to fetch the JWKS.
+    supabase_internal_url: AnyHttpUrl | None = None
     supabase_jwt_audience: str = "authenticated"
     # Legacy shared secret (HS256). Accepted only outside staging and production,
     # for example with the local Supabase CLI stack.
@@ -93,8 +97,10 @@ class Settings(BaseSettings):
 
     @property
     def supabase_jwks_url(self) -> str | None:
-        issuer = self.supabase_issuer
-        return f"{issuer}/.well-known/jwks.json" if issuer else None
+        base = self.supabase_internal_url or self.supabase_url
+        if base is None or self.supabase_url is None:
+            return None
+        return f"{str(base).rstrip('/')}/auth/v1/.well-known/jwks.json"
 
     @property
     def is_production(self) -> bool:
