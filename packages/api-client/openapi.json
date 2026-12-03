@@ -607,6 +607,89 @@
         "title": "CefrLevel",
         "type": "string"
       },
+      "CheckOut": {
+        "properties": {
+          "article": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Article"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "english": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "English"
+          },
+          "estimated_cost_usd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Cost Usd"
+          },
+          "latency_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latency Ms"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "model",
+          "ok",
+          "code",
+          "article",
+          "english",
+          "latency_ms",
+          "estimated_cost_usd"
+        ],
+        "title": "CheckOut",
+        "type": "object"
+      },
       "ChoiceOption": {
         "additionalProperties": false,
         "properties": {
@@ -4387,10 +4470,41 @@
           "users:manage",
           "roles:manage",
           "billing:read",
-          "achievements:manage"
+          "achievements:manage",
+          "ai:read_usage",
+          "ai:manage"
         ],
         "title": "Permission",
         "type": "string"
+      },
+      "PriceOut": {
+        "properties": {
+          "cached_input_per_million_usd": {
+            "title": "Cached Input Per Million Usd",
+            "type": "string"
+          },
+          "input_per_million_usd": {
+            "title": "Input Per Million Usd",
+            "type": "string"
+          },
+          "output_per_million_usd": {
+            "title": "Output Per Million Usd",
+            "type": "string"
+          },
+          "valid_from": {
+            "format": "date",
+            "title": "Valid From",
+            "type": "string"
+          }
+        },
+        "required": [
+          "valid_from",
+          "input_per_million_usd",
+          "output_per_million_usd",
+          "cached_input_per_million_usd"
+        ],
+        "title": "PriceOut",
+        "type": "object"
       },
       "ProfileIn": {
         "additionalProperties": false,
@@ -5299,6 +5413,70 @@
         "title": "Route",
         "type": "string"
       },
+      "RouteOut": {
+        "properties": {
+          "approved_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved By"
+          },
+          "attempts": {
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "circuit_open": {
+            "title": "Circuit Open",
+            "type": "boolean"
+          },
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "key_configured": {
+            "title": "Key Configured",
+            "type": "boolean"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "price_today": {
+            "$ref": "#/components/schemas/PriceOut"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "timeout_s": {
+            "title": "Timeout S",
+            "type": "number"
+          },
+          "usable": {
+            "title": "Usable",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "index",
+          "provider",
+          "model",
+          "timeout_s",
+          "attempts",
+          "approved_by",
+          "key_configured",
+          "usable",
+          "circuit_open",
+          "price_today"
+        ],
+        "title": "RouteOut",
+        "type": "object"
+      },
       "SessionOut": {
         "properties": {
           "client": {
@@ -5490,6 +5668,59 @@
         "title": "SubscriptionStatus",
         "type": "string"
       },
+      "TaskOut": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "output": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output"
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          },
+          "prompt_hash": {
+            "title": "Prompt Hash",
+            "type": "string"
+          },
+          "routes": {
+            "items": {
+              "$ref": "#/components/schemas/RouteOut"
+            },
+            "title": "Routes",
+            "type": "array"
+          },
+          "stream": {
+            "title": "Stream",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "description",
+          "prompt",
+          "prompt_hash",
+          "output",
+          "stream",
+          "routes"
+        ],
+        "title": "TaskOut",
+        "type": "object"
+      },
       "TextBlock": {
         "additionalProperties": false,
         "properties": {
@@ -5526,6 +5757,90 @@
         ],
         "title": "UiLanguage",
         "type": "string"
+      },
+      "UsageOut": {
+        "properties": {
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "group_by": {
+            "title": "Group By",
+            "type": "string"
+          },
+          "note": {
+            "default": "Costs are estimates from the price table in the AI configuration, not provider invoices.",
+            "title": "Note",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/UsageRowOut"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "total_estimated_cost_usd": {
+            "title": "Total Estimated Cost Usd",
+            "type": "string"
+          }
+        },
+        "required": [
+          "days",
+          "group_by",
+          "rows",
+          "total_estimated_cost_usd"
+        ],
+        "title": "UsageOut",
+        "type": "object"
+      },
+      "UsageRowOut": {
+        "properties": {
+          "avg_latency_ms": {
+            "title": "Avg Latency Ms",
+            "type": "integer"
+          },
+          "calls": {
+            "title": "Calls",
+            "type": "integer"
+          },
+          "estimated_cost_usd": {
+            "title": "Estimated Cost Usd",
+            "type": "string"
+          },
+          "failed": {
+            "title": "Failed",
+            "type": "integer"
+          },
+          "input_tokens": {
+            "title": "Input Tokens",
+            "type": "integer"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "output_tokens": {
+            "title": "Output Tokens",
+            "type": "integer"
+          },
+          "succeeded": {
+            "title": "Succeeded",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "calls",
+          "succeeded",
+          "failed",
+          "input_tokens",
+          "output_tokens",
+          "estimated_cost_usd",
+          "avg_latency_ms"
+        ],
+        "title": "UsageRowOut",
+        "type": "object"
       },
       "UserStatus": {
         "enum": [
@@ -6415,6 +6730,133 @@
         ]
       }
     },
+    "/v1/admin/ai/check": {
+      "post": {
+        "operationId": "check_providers_v1_admin_ai_check_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CheckOut"
+                  },
+                  "title": "Response Check Providers V1 Admin Ai Check Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Call every configured route once with a small test (costs a fraction of a cent)",
+        "tags": [
+          "admin: ai"
+        ]
+      }
+    },
+    "/v1/admin/ai/tasks": {
+      "get": {
+        "operationId": "list_tasks_v1_admin_ai_tasks_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TaskOut"
+                  },
+                  "title": "Response List Tasks V1 Admin Ai Tasks Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Tasks, prompts and routes",
+        "tags": [
+          "admin: ai"
+        ]
+      }
+    },
+    "/v1/admin/ai/usage": {
+      "get": {
+        "operationId": "get_usage_v1_admin_ai_usage_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 400,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "group_by",
+            "required": false,
+            "schema": {
+              "default": "task",
+              "enum": [
+                "task",
+                "model",
+                "day",
+                "feature",
+                "status"
+              ],
+              "title": "Group By",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "AI calls, tokens and estimated cost",
+        "tags": [
+          "admin: ai"
+        ]
+      }
+    },
     "/v1/admin/content/courses": {
       "get": {
         "operationId": "list_items_v1_admin_content_courses_get",
@@ -6470,6 +6912,26 @@
               ],
               "description": "Only drafts submitted for review",
               "title": "Awaiting Review"
+            }
+          },
+          {
+            "description": "Search titles (or words and meanings)",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 60,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Search titles (or words and meanings)",
+              "title": "Q"
             }
           },
           {
@@ -6945,6 +7407,26 @@
             }
           },
           {
+            "description": "Search titles (or words and meanings)",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 60,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Search titles (or words and meanings)",
+              "title": "Q"
+            }
+          },
+          {
             "description": "Page size",
             "in": "query",
             "name": "limit",
@@ -7414,6 +7896,26 @@
               ],
               "description": "Only drafts submitted for review",
               "title": "Awaiting Review"
+            }
+          },
+          {
+            "description": "Search titles (or words and meanings)",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 60,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Search titles (or words and meanings)",
+              "title": "Q"
             }
           },
           {
@@ -7889,6 +8391,26 @@
             }
           },
           {
+            "description": "Search titles (or words and meanings)",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 60,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Search titles (or words and meanings)",
+              "title": "Q"
+            }
+          },
+          {
             "description": "Page size",
             "in": "query",
             "name": "limit",
@@ -8197,6 +8719,26 @@
               ],
               "description": "Only drafts submitted for review",
               "title": "Awaiting Review"
+            }
+          },
+          {
+            "description": "Search titles (or words and meanings)",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 60,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Search titles (or words and meanings)",
+              "title": "Q"
             }
           },
           {
@@ -8672,6 +9214,26 @@
             }
           },
           {
+            "description": "Search titles (or words and meanings)",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 60,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Search titles (or words and meanings)",
+              "title": "Q"
+            }
+          },
+          {
             "description": "Page size",
             "in": "query",
             "name": "limit",
@@ -9144,6 +9706,26 @@
             }
           },
           {
+            "description": "Search titles (or words and meanings)",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 60,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Search titles (or words and meanings)",
+              "title": "Q"
+            }
+          },
+          {
             "description": "Page size",
             "in": "query",
             "name": "limit",
@@ -9452,6 +10034,26 @@
               ],
               "description": "Only drafts submitted for review",
               "title": "Awaiting Review"
+            }
+          },
+          {
+            "description": "Search titles (or words and meanings)",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 60,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Search titles (or words and meanings)",
+              "title": "Q"
             }
           },
           {

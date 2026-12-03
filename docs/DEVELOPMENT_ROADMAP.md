@@ -51,20 +51,20 @@ Phases 16 and 17 overlap: the admin dashboard's billing and AI-usage screens nee
 monetisation and AI phases first, so its user, role, content and audit parts can come
 earlier.
 
-## Next phase: 6, the AI service layer
+## Next phase: 7, the AI tutor
 
-The first AI phase is infrastructure only, with no tutor features yet:
+Phase 6 (the AI gateway, [AI_GATEWAY.md](AI_GATEWAY.md)) is built. The tutor builds on it:
 
-- a provider interface with Gemini and OpenAI adapters behind it, chosen by configuration;
-- model configuration and versioned prompts stored with the code, each with a test;
-- structured output parsed into Pydantic models, with a retry when validation fails;
-- per-request token and cost accounting, per-user and global rate limits, timeouts,
-  retries with backoff, and fallback to a second provider;
-- AI logs that store metadata by default and never learner text unless a learner opts in;
-- keys only in backend configuration, never in web or mobile bundles (checked by a test that
-  scans the built bundles);
-- provider integration tests that run against the real APIs when keys are present and are
-  skipped, not faked, when they are not.
+- teaching tasks with versioned prompts and closed output models: grammar explanations,
+  translation, sentence correction in the structured feedback format (original, corrected,
+  error category, explanation, correct examples, follow-up exercises), vocabulary
+  explanations, sentence construction and short exercises;
+- the conversation modes from the brief, each a reviewed scenario brief rather than generic chat;
+- explanations adapted to the learner's CEFR level and explanation language, from their profile;
+- streamed answers over SSE, conversations stored in the existing `tutor` tables;
+- the scaffolding rule in code: no answer keys for graded items;
+- a first German learner-error benchmark set to evaluate corrections against. It needs to be
+  built and checked by a qualified teacher, or licensed.
 
-Educational logic such as "correct this sentence for an A2 learner" stays in its own
-modules and calls the AI layer through one interface.
+It needs a working provider key for development (live tests are skipped without one) and
+teacher input on the feedback format.

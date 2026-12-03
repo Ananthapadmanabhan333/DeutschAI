@@ -11,6 +11,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from deutschai import __version__
+from deutschai.modules.ai import build_gateway
 from deutschai.modules.registry import ROUTERS
 from deutschai.platform.auth import JwtVerifier
 from deutschai.platform.config import Settings, get_settings
@@ -38,10 +39,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.redis = create_redis(settings)
         app.state.http = httpx.AsyncClient(timeout=10)
         app.state.jwt_verifier = JwtVerifier(settings, app.state.http)
+        app.state.ai = build_gateway(settings, app.state.database.sessionmaker, app.state.redis)
         log.info("app.started", version=__version__)
         try:
             yield
         finally:
+            await app.state.ai.aclose()
             await app.state.http.aclose()
             await app.state.redis.aclose()
             await app.state.database.dispose()

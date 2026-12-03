@@ -2,6 +2,8 @@
 
 from fastapi import APIRouter
 
+from deutschai.modules.ai import api as ai_api
+from deutschai.modules.ai import models as ai_models
 from deutschai.modules.billing import api as billing_api
 from deutschai.modules.billing import models as billing_models
 from deutschai.modules.content import admin_api as content_admin_api
@@ -24,6 +26,7 @@ MODEL_MODULES = (
     tutor_models,
     billing_models,
     engagement_models,
+    ai_models,
 )
 SCHEMAS = tuple(module.SCHEMA for module in MODEL_MODULES)
 
@@ -39,4 +42,5 @@ ROUTERS: tuple[APIRouter, ...] = (
     billing_api.admin_router,
     content_admin_api.admin_router,
     engagement_api.admin_router,
+    ai_api.admin_router,
 )

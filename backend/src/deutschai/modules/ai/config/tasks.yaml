@@ -1,0 +1,29 @@
+# Task routing (SYSTEM_ARCHITECTURE 7.4): each task names a prompt version, an output schema
+# and an ordered list of routes. The gateway tries the routes in order and falls back on
+# timeouts, rate limits, provider errors and missing keys, never on low-quality answers.
+#
+# `approved_by` names the evaluation run that approved the route for that task and prompt
+# version. Unapproved routes are refused in production (DEUTSCHAI_AI_ALLOW_UNAPPROVED_ROUTES).
+# No route is approved yet: the evaluation framework is a later phase.
+#
+# Route fields: provider, model, timeout_s, attempts (tries on this route for retryable
+# errors), and optionally temperature and reasoning (minimal | low | medium | high).
+
+tasks:
+  system.connectivity_check:
+    description: Proves a provider answers with valid structured output. Not learner-facing.
+    prompt: system/connectivity_check@1
+    output: ConnectivityCheck
+    max_output_tokens: 400
+    routes:
+      - { provider: gemini, model: gemini-3.5-flash-lite, timeout_s: 20, attempts: 2, reasoning: minimal, approved_by: null }
+      - { provider: openai, model: gpt-6-luna, timeout_s: 20, attempts: 2, reasoning: minimal, approved_by: null }
+
+  system.stream_check:
+    description: Proves streaming works end to end. Not learner-facing.
+    prompt: system/stream_check@1
+    stream: true
+    max_output_tokens: 300
+    routes:
+      - { provider: gemini, model: gemini-3.5-flash-lite, timeout_s: 30, attempts: 1, reasoning: minimal, approved_by: null }
+      - { provider: openai, model: gpt-6-luna, timeout_s: 30, attempts: 1, reasoning: minimal, approved_by: null }

@@ -61,6 +61,24 @@ class Settings(BaseSettings):
     supabase_jwt_secret: SecretStr | None = None
     jwks_cache_seconds: int = Field(default=600, ge=30)
 
+    # --- AI gateway (modules/ai). Keys live only here, on the server: never in web or mobile
+    # bundles. A provider without a key is simply not available to the router.
+    openai_api_key: SecretStr | None = None
+    gemini_api_key: SecretStr | None = None
+    # HMAC key for the pseudonymous user ID sent to providers for abuse monitoring.
+    ai_pseudonym_key: SecretStr | None = None
+    # Per learner: requests per minute and estimated spend per UTC day (USD).
+    ai_user_requests_per_minute: int = Field(default=20, ge=1, le=1000)
+    ai_user_daily_budget_usd: float = Field(default=0.50, ge=0)
+    # Whole service: estimated spend per UTC day (USD); 0 disables AI calls.
+    ai_global_daily_budget_usd: float = Field(default=50.0, ge=0)
+    # Consecutive failures that open a route's circuit breaker, and for how long (seconds).
+    ai_breaker_failures: int = Field(default=5, ge=1)
+    ai_breaker_open_seconds: int = Field(default=60, ge=1)
+    # Whether routes not yet approved by an evaluation run may be used. Unset means yes outside
+    # production and no in production; production refuses an explicit yes.
+    ai_allow_unapproved_routes: bool | None = None
+
     # Either a JSON array or a comma-separated list: different .env parsers treat quotes
     # differently, so the plain form is the most portable.
     cors_allowed_origins: Annotated[list[str], NoDecode] = Field(default_factory=list)
@@ -87,6 +105,13 @@ class Settings(BaseSettings):
                     "HS256 JWT secrets are not allowed in staging and production; "
                     "use Supabase asymmetric signing keys (JWKS)"
                 )
+            if self.ai_pseudonym_key is None:
+                raise ValueError("DEUTSCHAI_AI_PSEUDONYM_KEY is required in staging and production")
+        if self.environment is Environment.PRODUCTION and self.ai_allow_unapproved_routes:
+            raise ValueError(
+                "DEUTSCHAI_AI_ALLOW_UNAPPROVED_ROUTES must be false in production: only routes "
+                "that passed an evaluation run may serve learners"
+            )
         return self
 
     @property
@@ -105,6 +130,12 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.environment is Environment.PRODUCTION
+
+    @property
+    def ai_unapproved_routes_allowed(self) -> bool:
+        if self.ai_allow_unapproved_routes is not None:
+            return self.ai_allow_unapproved_routes
+        return not self.is_production
 
 
 @lru_cache

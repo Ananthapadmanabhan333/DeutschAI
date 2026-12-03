@@ -26,13 +26,15 @@ class Permission(StrEnum):
     ROLES_MANAGE = "roles:manage"
     BILLING_READ = "billing:read"  # any user's subscriptions and payments
     ACHIEVEMENTS_MANAGE = "achievements:manage"
+    AI_READ_USAGE = "ai:read_usage"  # AI call counts, tokens and estimated cost
+    AI_MANAGE = "ai:manage"  # see routes and run provider checks (which cost money)
 
 
 ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {
     Role.CONTENT_EDITOR: frozenset({Permission.CONTENT_READ_ALL, Permission.CONTENT_WRITE}),
     Role.CONTENT_REVIEWER: frozenset({Permission.CONTENT_READ_ALL, Permission.CONTENT_PUBLISH}),
     Role.SUPPORT: frozenset({Permission.USERS_READ, Permission.BILLING_READ}),
-    Role.FINANCE: frozenset({Permission.BILLING_READ}),
+    Role.FINANCE: frozenset({Permission.BILLING_READ, Permission.AI_READ_USAGE}),
     Role.ADMIN: frozenset(Permission),
 }
 

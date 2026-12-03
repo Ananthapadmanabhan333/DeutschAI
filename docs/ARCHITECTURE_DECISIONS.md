@@ -287,7 +287,7 @@ Celery's maturity and scheduling outweigh its weaker async story; the bridge is 
 
 ## ADR-009: A thin in-house AI provider abstraction
 
-**Status:** Proposed · **Date:** 2026-12-03
+**Status:** Accepted (text models built 2026-12-04; see [AI_GATEWAY.md](AI_GATEWAY.md)) · **Date:** 2026-12-03
 
 ### Context
 The brief requires a Gemini/OpenAI provider abstraction. DeutschAI also needs speech-to-text with word confidences, text-to-speech, moderation, embeddings, structured outputs, streaming, per-task routing with fallbacks, metering against learner allowances, evaluation gates and full traceability.
@@ -313,9 +313,9 @@ The gateway's value is in DeutschAI-specific behaviour (metering, gates, guardra
 - Revisit: if more than three additional providers are needed, reconsider LiteLLM inside the adapter layer.
 
 ### Action items
-1. [ ] Define interfaces and the normalised error model.
-2. [ ] Build OpenAI and Gemini adapters with recorded-response tests.
-3. [ ] Build the task router with configuration validation and the "eval-approved only" rule.
+1. [x] Define interfaces and the normalised error model (text models; speech, moderation and embeddings with their features).
+2. [x] Build OpenAI and Gemini adapters with recorded-response tests (plus live tests, skipped without keys).
+3. [x] Build the task router with configuration validation and the "eval-approved only" rule (no route approved until the evaluation phase).
 
 ---
 

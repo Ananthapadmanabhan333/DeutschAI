@@ -7,7 +7,9 @@ dependencies = [
     "alembic>=1.20.1",
     "asyncpg>=0.32.0",
     "fastapi>=0.165.1",
+    "google-genai>=3.7.0",
     "httpx>=0.29.0",
+    "openai>=3.63.0",
     "pydantic-settings>=2.16.4",
     "pyjwt[crypto]>=2.15.1",
     "pyyaml>=6.0.2",
@@ -70,6 +72,7 @@ asyncio_default_fixture_loop_scope = "function"
 addopts = "-ra --strict-markers"
 markers = [
   "integration: needs real PostgreSQL and Redis (start them with docker compose)",
+  "provider: calls real AI provider APIs; needs DEUTSCHAI_GEMINI_API_KEY and/or DEUTSCHAI_OPENAI_API_KEY and costs a fraction of a cent",
 ]
 
 [tool.coverage.run]

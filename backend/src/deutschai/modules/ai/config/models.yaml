@@ -1,0 +1,39 @@
+# Models the gateway may route to, with their prices.
+#
+# Prices are USD per 1 million tokens at the standard (not batch) paid tier, copied from the
+# providers' official pricing pages on the date in `checked_on`. Each price applies from its
+# `from` date until the next entry, so announced price changes can be entered in advance.
+# Output prices include thinking tokens (both providers bill them as output).
+#
+# Costs computed from this table are ESTIMATES until reconciled with provider invoices.
+
+models:
+  - provider: gemini
+    model: gemini-3.5-flash-lite
+    source: https://ai.google.dev/gemini-api/docs/pricing
+    checked_on: 2026-12-04
+    prices:
+      - { from: 2026-12-04, input: 0.30, output: 2.50, cached_input: 0.03 }
+
+  - provider: gemini
+    model: gemini-3.8-flash
+    source: https://ai.google.dev/gemini-api/docs/pricing
+    checked_on: 2026-12-04
+    prices:
+      # The pricing page announces the price doubling on 1 January 2027.
+      - { from: 2026-12-04, input: 0.75, output: 3.75, cached_input: 0.075 }
+      - { from: 2027-01-01, input: 1.50, output: 7.50, cached_input: 0.15 }
+
+  - provider: openai
+    model: gpt-6-luna
+    source: https://platform.openai.com/docs/pricing
+    checked_on: 2026-12-04
+    prices:
+      - { from: 2026-12-04, input: 0.10, output: 0.50, cached_input: 0.01 }
+
+  - provider: openai
+    model: gpt-6.1-terra
+    source: https://platform.openai.com/docs/pricing
+    checked_on: 2026-12-04
+    prices:
+      - { from: 2026-12-04, input: 1.00, output: 5.00, cached_input: 0.05 }

@@ -270,3 +270,10 @@ pagination, role checks, and user-data isolation in both the API and the databas
 ## Learning engine endpoints
 
 Lessons, quizzes answered one question at a time, lesson completion, spaced-repetition reviews, vocabulary search, collections and history are documented in [LEARNING_ENGINE.md](LEARNING_ENGINE.md#api).
+
+## AI administration endpoints
+
+`GET /v1/admin/ai/usage` (`ai:read_usage`), `GET /v1/admin/ai/tasks` and `POST /v1/admin/ai/check`
+(`ai:manage`), and the AI error codes (`ai_not_configured`, `ai_rate_limited`,
+`ai_daily_limit_reached`, `ai_paused`, `ai_unavailable`, `ai_content_blocked`,
+`ai_invalid_input`, `ai_stream_interrupted`) are documented in [AI_GATEWAY.md](AI_GATEWAY.md).

@@ -8,13 +8,14 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | 0 | Research, PRD, validation plan | Done (documents) | `docs/BUSINESS_MARKET_RESEARCH.md`, `PRODUCT_REQUIREMENTS.md`, `VALIDATION_STRATEGY.md`. Interviews are planned, not held. |
 | 1 | Architecture | Done (documents) | `SYSTEM_ARCHITECTURE.md`, `TECH_STACK.md`, `ARCHITECTURE_DECISIONS.md` |
 | 2 | Foundation | Done | commit `78939cd`; Docker stack and CI config |
-| 3 | Core backend and database | Done, not committed | 24 tables, `/v1` API, isolation tests |
-| 4 | Design systems, auth, onboarding, dashboards | Done, not committed | web and mobile apps on real Supabase auth |
-| 5 | Core learning engine, A1–A2 curriculum | **Done, not committed; curriculum awaits teacher review** | see below |
-| 6–20 | AI, tutor, intelligence, writing, benchmark, speaking, listening, exams, mobile completion, gamification, admin, monetisation, analytics, audit, launch | Not started | [roadmap](DEVELOPMENT_ROADMAP.md) |
+| 3 | Core backend and database | Done (commit `4b7b561`) | 24 tables, `/v1` API, isolation tests |
+| 4 | Design systems, auth, onboarding, dashboards | Done (commit `4b7b561`) | web and mobile apps on real Supabase auth |
+| 5 | Core learning engine, A1–A2 curriculum | **Done (commit `4b7b561`); curriculum awaits teacher review** | see below |
+| 6 | AI service layer | **Done; live provider tests not yet run** | see below |
+| 7–20 | Tutor, intelligence, writing, benchmark, speaking, listening, exams, mobile completion, gamification, admin, monetisation, analytics, audit, launch | Not started | [roadmap](DEVELOPMENT_ROADMAP.md) |
 
-Phases 3, 4 and 5 are in the working tree but not yet committed (the last commit is
-`78939cd`).
+Phases 3–5 are committed as `4b7b561` on `feature/core-platform-learning-engine`; phase 6 is on
+`feature/ai-service-layer`, branched from it. `main` still holds only the foundation (`78939cd`).
 
 ## Phase 5: core learning engine
 
@@ -135,11 +136,77 @@ Manual end-to-end runs in a browser against the real API and database:
 
 - A qualified German-language reviewer for the A1–A2 curriculum.
 - Android device or emulator testing; a Mac or EAS Build for iOS.
-- A decision to commit phases 3–5 (nothing has been committed since `78939cd`).
+
+## Phase 6: AI service layer
+
+Details: [AI_GATEWAY.md](AI_GATEWAY.md). Built to ADR-009, now marked accepted.
+
+### What was built
+
+- **`deutschai.modules.ai`**, the only place that may call a provider. It contains:
+  - Gemini (`google-genai`) and OpenAI (`openai`) adapters behind one `TextModel` interface,
+    with normalised errors;
+  - versioned prompt files with a registry and validation;
+  - closed Pydantic output models;
+  - a task router configured in YAML.
+- **Gateway behaviour:**
+  - structured output with one repair attempt;
+  - retries with backoff and `Retry-After`;
+  - per-call timeouts with a backstop;
+  - circuit breakers (Redis);
+  - fallback to the next route (only before the first text, when streaming);
+  - learner rate limits, learner and global daily spend limits;
+  - production refuses routes no evaluation has approved.
+- **Cost:** a dated price table read from the providers' official pages on 4 December 2026,
+  including Gemini 3.8 Flash's announced 1 January 2027 rise. Costs are labelled as estimates.
+- **Privacy:**
+  - emails, phones, IBANs and card numbers are redacted before sending;
+  - likely prompt injection is flagged;
+  - providers see per-provider HMAC pseudonyms, never the user ID (the key is required in
+    staging and production);
+  - OpenAI calls use `store: false`;
+  - learner text is never allowed in system prompts.
+- **Logging:** the `ai.calls` ledger (metadata only, never text) and one structured log line per
+  attempt.
+- **Admin:** `GET /v1/admin/ai/usage` (admin and finance), `GET /v1/admin/ai/tasks` and
+  `POST /v1/admin/ai/check` (admin), new permissions `ai:read_usage` and `ai:manage`, and a
+  command-line check.
+- **Keys on the server only:** a test scans client sources, env files and built bundles. It was
+  proven to catch a planted key and a public AI env variable.
+
+### Database changes
+
+Migration `0004_ai_gateway`: schema `ai`, table `ai.calls` with checks, three indexes and
+deny-all RLS. Upgrade, downgrade and re-upgrade were run; `alembic check` reports no drift.
+
+### Tests run (4 December 2026)
+
+| Suite | Result |
+| --- | --- |
+| Backend lint and strict mypy (77 files) | clean |
+| Backend unit tests (72 new for AI: configuration, privacy, both adapters with recorded HTTP, gateway behaviour, key exposure) | 217 passed |
+| Backend integration tests (3 new for AI: admin permissions, a check through the API into the Postgres ledger, Redis limits and breakers) | 77 passed |
+| Migration drift | none |
+| TypeScript: format, lint, typecheck; 177 tests | all passed |
+| Production builds, web and admin | succeeded |
+| **Live provider tests** (`pnpm backend:test:providers`) | **not run: no `DEUTSCHAI_*_API_KEY` is configured. 11 tests skipped, not faked.** |
+| API container rebuilt with the new SDKs | healthy; the new routes are served |
+
+The unit tests found and fixed two redaction bugs before anything shipped: dates were taken for
+phone numbers, and the card pattern swallowed the following space.
+
+### Known issues and limits
+
+- **The adapters have never called a real provider.** They are verified against recorded
+  responses built from the SDKs' request and response formats, not against live APIs. The
+  OpenAI model IDs and Chat Completions parameters for the new GPT-6 models are unverified until
+  a key is available.
+- No route is approved by an evaluation, so production would refuse every AI call until phase 10.
+- No response cache, moderation, tracing backend or plan allowances yet (see AI_GATEWAY.md).
+- Spend limits use estimated cost; provider invoices are not reconciled.
 
 ### Next recommended task
 
-Commit phases 3–5, then start **phase 6, the AI service layer** (see the
-[roadmap](DEVELOPMENT_ROADMAP.md#next-phase-6-the-ai-service-layer)). It needs Gemini and/or
-OpenAI API keys in `backend/.env` to run the provider integration tests against real APIs;
-without keys those tests are skipped, not faked.
+Run the live provider tests with a real key (`DEUTSCHAI_GEMINI_API_KEY` and/or
+`DEUTSCHAI_OPENAI_API_KEY` in `backend/.env`, then `pnpm backend:test:providers`), then start
+**phase 7, the AI tutor** (see the [roadmap](DEVELOPMENT_ROADMAP.md#next-phase-7-the-ai-tutor)).

@@ -34,7 +34,12 @@ def test_environment_must_be_set_explicitly(monkeypatch: pytest.MonkeyPatch) -> 
 def test_shared_environments_are_refused(environment: Environment) -> None:
     with pytest.raises(ContentError):
         check_unreviewed_allowed(
-            make_settings(environment=environment, database_url=LOCAL_DB, supabase_jwt_secret=None)
+            make_settings(
+                environment=environment,
+                database_url=LOCAL_DB,
+                supabase_jwt_secret=None,
+                ai_pseudonym_key="k" * 32,
+            )
         )
 
 

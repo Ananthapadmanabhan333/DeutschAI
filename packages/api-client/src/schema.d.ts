@@ -96,6 +96,57 @@ export interface paths {
         patch: operations["update_achievement_v1_admin_achievements__achievement_id__patch"];
         trace?: never;
     };
+    "/v1/admin/ai/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Call every configured route once with a small test (costs a fraction of a cent) */
+        post: operations["check_providers_v1_admin_ai_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/ai/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tasks, prompts and routes */
+        get: operations["list_tasks_v1_admin_ai_tasks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/ai/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** AI calls, tokens and estimated cost */
+        get: operations["get_usage_v1_admin_ai_usage_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/content/courses": {
         parameters: {
             query?: never;
@@ -1744,6 +1795,25 @@ export interface components {
          * @enum {string}
          */
         CefrLevel: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
+        /** CheckOut */
+        CheckOut: {
+            /** Article */
+            article: string | null;
+            /** Code */
+            code: string | null;
+            /** English */
+            english: string | null;
+            /** Estimated Cost Usd */
+            estimated_cost_usd: string | null;
+            /** Latency Ms */
+            latency_ms: number | null;
+            /** Model */
+            model: string;
+            /** Ok */
+            ok: boolean;
+            /** Provider */
+            provider: string;
+        };
         /** ChoiceOption */
         ChoiceOption: {
             /** Id */
@@ -2978,7 +3048,21 @@ export interface components {
          * Permission
          * @enum {string}
          */
-        Permission: "content:read_all" | "content:write" | "content:publish" | "users:read" | "users:manage" | "roles:manage" | "billing:read" | "achievements:manage";
+        Permission: "content:read_all" | "content:write" | "content:publish" | "users:read" | "users:manage" | "roles:manage" | "billing:read" | "achievements:manage" | "ai:read_usage" | "ai:manage";
+        /** PriceOut */
+        PriceOut: {
+            /** Cached Input Per Million Usd */
+            cached_input_per_million_usd: string;
+            /** Input Per Million Usd */
+            input_per_million_usd: string;
+            /** Output Per Million Usd */
+            output_per_million_usd: string;
+            /**
+             * Valid From
+             * Format: date
+             */
+            valid_from: string;
+        };
         /**
          * ProfileIn
          * @description Full replacement of the learner profile (PUT semantics).
@@ -3293,6 +3377,28 @@ export interface components {
          * @enum {string}
          */
         Route: "spouse" | "nursing" | "opportunity_card" | "skilled_worker" | "ausbildung" | "university" | "settlement" | "general";
+        /** RouteOut */
+        RouteOut: {
+            /** Approved By */
+            approved_by: string | null;
+            /** Attempts */
+            attempts: number;
+            /** Circuit Open */
+            circuit_open: boolean;
+            /** Index */
+            index: number;
+            /** Key Configured */
+            key_configured: boolean;
+            /** Model */
+            model: string;
+            price_today: components["schemas"]["PriceOut"];
+            /** Provider */
+            provider: string;
+            /** Timeout S */
+            timeout_s: number;
+            /** Usable */
+            usable: boolean;
+        };
         /** SessionOut */
         SessionOut: {
             client: components["schemas"]["Client"];
@@ -3372,6 +3478,23 @@ export interface components {
          * @enum {string}
          */
         SubscriptionStatus: "active" | "past_due" | "cancelled" | "expired";
+        /** TaskOut */
+        TaskOut: {
+            /** Description */
+            description: string;
+            /** Name */
+            name: string;
+            /** Output */
+            output: string | null;
+            /** Prompt */
+            prompt: string;
+            /** Prompt Hash */
+            prompt_hash: string;
+            /** Routes */
+            routes: components["schemas"]["RouteOut"][];
+            /** Stream */
+            stream: boolean;
+        };
         /** TextBlock */
         TextBlock: {
             /**
@@ -3389,6 +3512,41 @@ export interface components {
          * @enum {string}
          */
         UiLanguage: "en" | "hi" | "ml";
+        /** UsageOut */
+        UsageOut: {
+            /** Days */
+            days: number;
+            /** Group By */
+            group_by: string;
+            /**
+             * Note
+             * @default Costs are estimates from the price table in the AI configuration, not provider invoices.
+             */
+            note: string;
+            /** Rows */
+            rows: components["schemas"]["UsageRowOut"][];
+            /** Total Estimated Cost Usd */
+            total_estimated_cost_usd: string;
+        };
+        /** UsageRowOut */
+        UsageRowOut: {
+            /** Avg Latency Ms */
+            avg_latency_ms: number;
+            /** Calls */
+            calls: number;
+            /** Estimated Cost Usd */
+            estimated_cost_usd: string;
+            /** Failed */
+            failed: number;
+            /** Input Tokens */
+            input_tokens: number;
+            /** Key */
+            key: string;
+            /** Output Tokens */
+            output_tokens: number;
+            /** Succeeded */
+            succeeded: number;
+        };
         /**
          * UserStatus
          * @enum {string}
@@ -3743,6 +3901,78 @@ export interface operations {
             };
         };
     };
+    check_providers_v1_admin_ai_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckOut"][];
+                };
+            };
+        };
+    };
+    list_tasks_v1_admin_ai_tasks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskOut"][];
+                };
+            };
+        };
+    };
+    get_usage_v1_admin_ai_usage_get: {
+        parameters: {
+            query?: {
+                days?: number;
+                group_by?: "task" | "model" | "day" | "feature" | "status";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UsageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_items_v1_admin_content_courses_get: {
         parameters: {
             query?: {
@@ -3751,6 +3981,8 @@ export interface operations {
                 status?: components["schemas"]["PublicationStatus"] | null;
                 /** @description Only drafts submitted for review */
                 awaiting_review?: boolean | null;
+                /** @description Search titles (or words and meanings) */
+                q?: string | null;
                 /** @description Page size */
                 limit?: number;
                 /** @description Opaque cursor from `next_cursor` */
@@ -4015,6 +4247,8 @@ export interface operations {
                 status?: components["schemas"]["PublicationStatus"] | null;
                 /** @description Only drafts submitted for review */
                 awaiting_review?: boolean | null;
+                /** @description Search titles (or words and meanings) */
+                q?: string | null;
                 /** @description Page size */
                 limit?: number;
                 /** @description Opaque cursor from `next_cursor` */
@@ -4279,6 +4513,8 @@ export interface operations {
                 status?: components["schemas"]["PublicationStatus"] | null;
                 /** @description Only drafts submitted for review */
                 awaiting_review?: boolean | null;
+                /** @description Search titles (or words and meanings) */
+                q?: string | null;
                 /** @description Page size */
                 limit?: number;
                 /** @description Opaque cursor from `next_cursor` */
@@ -4543,6 +4779,8 @@ export interface operations {
                 status?: components["schemas"]["PublicationStatus"] | null;
                 /** @description Only drafts submitted for review */
                 awaiting_review?: boolean | null;
+                /** @description Search titles (or words and meanings) */
+                q?: string | null;
                 /** @description Page size */
                 limit?: number;
                 /** @description Opaque cursor from `next_cursor` */
@@ -4710,6 +4948,8 @@ export interface operations {
                 status?: components["schemas"]["PublicationStatus"] | null;
                 /** @description Only drafts submitted for review */
                 awaiting_review?: boolean | null;
+                /** @description Search titles (or words and meanings) */
+                q?: string | null;
                 /** @description Page size */
                 limit?: number;
                 /** @description Opaque cursor from `next_cursor` */
@@ -4974,6 +5214,8 @@ export interface operations {
                 status?: components["schemas"]["PublicationStatus"] | null;
                 /** @description Only drafts submitted for review */
                 awaiting_review?: boolean | null;
+                /** @description Search titles (or words and meanings) */
+                q?: string | null;
                 /** @description Page size */
                 limit?: number;
                 /** @description Opaque cursor from `next_cursor` */
@@ -5238,6 +5480,8 @@ export interface operations {
                 status?: components["schemas"]["PublicationStatus"] | null;
                 /** @description Only drafts submitted for review */
                 awaiting_review?: boolean | null;
+                /** @description Search titles (or words and meanings) */
+                q?: string | null;
                 /** @description Page size */
                 limit?: number;
                 /** @description Opaque cursor from `next_cursor` */
@@ -5405,6 +5649,8 @@ export interface operations {
                 status?: components["schemas"]["PublicationStatus"] | null;
                 /** @description Only drafts submitted for review */
                 awaiting_review?: boolean | null;
+                /** @description Search titles (or words and meanings) */
+                q?: string | null;
                 /** @description Page size */
                 limit?: number;
                 /** @description Opaque cursor from `next_cursor` */

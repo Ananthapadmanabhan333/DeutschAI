@@ -483,3 +483,11 @@ These tables or columns are deliberately absent until the feature that needs the
 ## Learning engine tables
 
 Migration `0003_learning_engine` adds `learning.review_cards`, `learning.review_logs`, `learning.vocabulary_collections` and `learning.collection_items`, and review fields on content tables. See [LEARNING_ENGINE.md](LEARNING_ENGINE.md#database).
+
+## AI call ledger
+
+Migration `0004_ai_gateway` adds the `ai` schema with one table, `ai.calls`: one row per
+provider attempt with user (set to null on account deletion), feature, task, prompt ID,
+version and hash, provider, model, route position, attempt, status, token counts, estimated
+cost, latency and privacy flags. **No prompt, learner text or answer is stored.** Deny-all RLS.
+Indexes on (user, time), (task, time) and time. See [AI_GATEWAY.md](AI_GATEWAY.md#logging-and-the-call-ledger).
