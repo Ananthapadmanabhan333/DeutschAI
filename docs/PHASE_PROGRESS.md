@@ -639,7 +639,7 @@ deny-all RLS. Upgrade, downgrade and re-upgrade were run; `alembic check` report
 | Speech check, generated learner errors (20 + 20 controls) | controls 0% word errors; 14 of 20 errors kept in the transcript, 6 smoothed into correct German |
 | Browser, live (local API, owner's Gemini key, not saved) | model voice; a recording through the real recorder scored 100%; a spoken self-introduction got correct live feedback in 19 s; replay; a role-play voice turn; an empty take refused |
 | Live cost of the phase | about $0.06 estimated: the check's voice, the browser checks and pre-rendering |
-| Recordings by a real learner | **not yet** |
+| Recordings by a real learner | **not yet.** Three attempts on 4 December 2026 reached no recording: first the separate send button (fixed above), then the app's built-in browser pane, which denies the microphone for `localhost`. Then no request arrived from Chrome either |
 
 ### Found and fixed during the phase
 
@@ -655,6 +655,9 @@ deny-all RLS. Upgrade, downgrade and re-upgrade were run; `alembic check` report
    instead of the sign-in page; data stayed protected by the API. Every page under `(app)` is
    now protected, and a test compares the list with the folders.
 6. Task durations read "up to 2 minute"; vocabulary notes were listed under "What to work on".
+7. **The owner's first recording attempt never reached the server**: a take was recorded but
+   the separate "Check my recording" button was not pressed. Sentence takes are now checked as
+   soon as recording stops; speaking tasks keep their button and say "Not sent yet".
 
 ### Known issues and limits
 
@@ -667,8 +670,11 @@ deny-all RLS. Upgrade, downgrade and re-upgrade were run; `alembic check` report
 - **One recording at a time** per API process, on CPU.
 - **Docker key passing.** The Docker API container doesn't receive the Gemini key; the live
   browser checks ran the API directly on the machine.
+- **Recording in the Claude app's browser pane** is not possible: it denies microphone access.
+  Use Chrome, Edge, Firefox or Safari.
 
 ### Next recommended task
 
-Record a few sentences and one task answer in the app as a real learner. Then **phase 12,
-listening and immersion**.
+**Phase 12, listening and immersion.** Learner recordings stay an open item: record a few
+sentences and a task answer in Chrome at http://localhost:3000/speaking (with a provider key
+for feedback), then run the fairness benchmark once consented learner recordings exist.
