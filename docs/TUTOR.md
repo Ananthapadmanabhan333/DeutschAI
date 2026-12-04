@@ -63,10 +63,13 @@ Each capability is one gateway task with a versioned prompt in
 | Conversation | `POST /v1/ai/conversations/{id}/messages` (streamed) | `tutor.converse` | text |
 | Feedback on each conversation message | (part of the stream) | `tutor.correct` | `Correction` |
 
-The teaching tasks start on `gemini-3.8-flash` (thinking level `low`; the API rejects
-`minimal` for this model) and fall back to OpenAI `gpt-6.1-terra`. On the benchmark below,
-the cheaper `gemini-3.5-flash-lite` did as well and was about three times faster. Whether to
-switch is open: the benchmark is too easy to separate the two models.
+Sentence corrections, including the feedback on role-play messages, run on
+`gemini-3.5-flash-lite`. On the benchmark below it matched `gemini-3.8-flash` on every
+measure, at about a third of the latency (1.6 s against 5 s) and half the cost. The other
+teaching tasks and the role-play replies run on `gemini-3.8-flash`, with thinking level
+`low` (the API rejects `minimal` for that model). Every task falls back to OpenAI
+`gpt-6.1-terra`. The benchmark is too easy to separate the two Gemini models, so this choice
+should be checked again on the harder phase 10 set.
 
 All answers are validated against their models. An answer that doesn't match gets one repair
 attempt, then the next route is tried. The models also check meaning, not only shape:
@@ -272,8 +275,10 @@ What this shows, and what it doesn't:
   (`auf deinem Besuch`, `zu der Arzt`). The models called it `preposition`, the items say
   `case`. Both readings are defensible. A teacher should settle how the categories apply
   before the answer key is changed; it was not adjusted after seeing the results.
-- Speed matters for the role play, where the correction arrives after the reply. With
-  `gemini-3.8-flash` it took 5.6 s in the browser check.
+- Speed matters for the role play, where the correction arrives after the reply: it took 5.6 s
+  on `gemini-3.8-flash` in the browser check. Corrections were therefore moved to
+  `gemini-3.5-flash-lite` the same day. The benchmark measured that model with the same
+  prompt and thinking level, but the browser check above was done before the switch.
 
 ### Live checks in the app (4 December 2026)
 

@@ -139,6 +139,8 @@ def test_a_role_play_streams_the_reply_then_feedback_and_stores_both(
         "tutor/converse@1",
     )
     assert feedback["kind"] == "correction"
+    # Corrections run on the faster model; the reply itself on gemini-3.8-flash.
+    assert feedback["model"] == "gemini-3.5-flash-lite"
     assert feedback["reply_to_id"] == sent["id"]
     assert feedback["correction"]["corrected"] == "Ich bin nach Berlin gefahren."
 

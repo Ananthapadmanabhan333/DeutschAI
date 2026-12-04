@@ -308,9 +308,11 @@ The scripted tests found and fixed:
 - **The benchmark is saturated.** Both Gemini models score 100% on detection and exact
   corrections, so it proves the pipeline works but can't separate models. Harder items, real
   learner texts and teacher review are phase 10 work.
-- **Correction speed.** Corrections take about 5 s on `gemini-3.8-flash`; `flash-lite`
-  matched it on the benchmark at about 1.6 s, for half the cost. Switching is a decision
-  still to make.
+- **Corrections moved to `gemini-3.5-flash-lite`** (decided 4 December 2026). It matched
+  `gemini-3.8-flash` on the benchmark at about 1.6 s instead of 5 s, for half the cost. The
+  saturated benchmark can't prove the two models equal, so phase 10 should check the choice
+  again. The benchmark measured this exact configuration; the live browser check ran before
+  the switch.
 - One practice instruction referred to "underlined" text. The next exercises prompt version
   should forbid references to formatting.
 - OpenAI fallback is untested live.
@@ -328,7 +330,5 @@ The scripted tests found and fixed:
 
 ### Next recommended task
 
-1. Decide whether corrections move to `gemini-3.5-flash-lite` (faster and cheaper, equal on
-   the current benchmark).
-2. Then start **phase 8, learner intelligence** (see the
-   [roadmap](DEVELOPMENT_ROADMAP.md#next-phase-8-learner-intelligence)).
+Start **phase 8, learner intelligence** (see the
+[roadmap](DEVELOPMENT_ROADMAP.md#next-phase-8-learner-intelligence)).

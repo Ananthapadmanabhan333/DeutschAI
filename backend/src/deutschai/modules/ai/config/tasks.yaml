@@ -29,9 +29,10 @@ tasks:
       - { provider: openai, model: gpt-6-luna, timeout_s: 30, attempts: 1, reasoning: minimal, approved_by: null }
 
   # --- AI tutor (phase 7, docs/TUTOR.md) -------------------------------------------------------
-  # Teaching tasks start on gemini-3.8-flash: corrections are the tutor's core and the cheaper
-  # flash-lite model is kept for the connectivity checks until the correction benchmark shows
-  # it is good enough. Each falls back to OpenAI.
+  # Corrections run on gemini-3.5-flash-lite: on the correction benchmark (4 December 2026) it
+  # matched gemini-3.8-flash on every measure at about a third of the latency and half the
+  # cost (docs/TUTOR.md). The other teaching tasks start on gemini-3.8-flash. Each falls back
+  # to OpenAI.
 
   tutor.correct:
     description: Corrects a learner's German sentence with structured, categorised feedback.
@@ -39,7 +40,7 @@ tasks:
     output: Correction
     max_output_tokens: 2000
     routes:
-      - { provider: gemini, model: gemini-3.8-flash, timeout_s: 30, attempts: 2, reasoning: low, approved_by: null }
+      - { provider: gemini, model: gemini-3.5-flash-lite, timeout_s: 30, attempts: 2, reasoning: low, approved_by: null }
       - { provider: openai, model: gpt-6.1-terra, timeout_s: 30, attempts: 2, reasoning: low, approved_by: null }
 
   tutor.explain_grammar:
