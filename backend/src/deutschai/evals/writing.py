@@ -160,11 +160,15 @@ async def run_sanity(repeats: int) -> SanityResult:
     from deutschai.modules.writing.catalog import catalog
 
     data = load_sanity()
-    task = catalog().tasks[data.task_id]
-    max_points = catalog().rubric(task.rubric).max_points
+    rubric = catalog().rubric(catalog().tasks[data.task_id].rubric)
+    gate = rubric.spec.task_gate
     scores = await _scores([(s.id, data.task_id, s.text) for s in data.scripts], repeats)
-    totals = {k: [sum(r.values()) for r in runs] for k, runs in scores.items()}
-    return judge(data, totals, max_points)
+    # Totals as learners see them, with the rubric's task gate applied.
+    totals = {
+        k: [0 if gate and r.get(gate) == 0 else sum(r.values()) for r in runs]
+        for k, runs in scores.items()
+    }
+    return judge(data, totals, rubric.max_points)
 
 
 async def run_agreement(ratings: "RatingSet") -> dict[str, Any]:

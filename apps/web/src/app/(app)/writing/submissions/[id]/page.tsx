@@ -111,6 +111,15 @@ function Result({ data }: { data: WritingSubmission }) {
               </p>
             )}
           </div>
+          {data.score.off_task && (
+            <p
+              role="note"
+              className="rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-sm"
+            >
+              This text doesn&apos;t address the task, so it scores 0 points. The scores by
+              criterion below still show how your German itself did.
+            </p>
+          )}
           <p className="text-sm text-muted-foreground">{data.score.note}</p>
           <p>{data.summary}</p>
           <p className="text-sm text-muted-foreground">

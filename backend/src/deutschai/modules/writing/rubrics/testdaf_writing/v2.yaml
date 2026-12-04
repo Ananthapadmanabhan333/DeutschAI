@@ -1,0 +1,46 @@
+id: testdaf_writing
+version: 2
+title: TestDaF-style writing rubric (unofficial)
+exam: testdaf
+basis: >
+  Uses three areas named like those commonly described for TestDaF writing (overall
+  impression, handling of the task, linguistic realisation). The scales and descriptors are
+  DeutschAI's own and give no TestDaF level (TDN). Scores are practice scores, not exam
+  results or predictions of them. Not yet validated by a TestDaF rater.
+validated_by: null
+# A text that does not address the task scores 0 in total, whatever its language.
+task_gate: task_handling
+criteria:
+  - id: overall
+    name: Overall impression
+    assesses: [coherence, cefr_appropriateness]
+    max: 4
+    bands:
+      4: Clearly structured academic text; argument easy to follow; register consistent.
+      3: Well structured; occasional jumps or register slips.
+      2: Structure partly unclear; argument hard to follow in places.
+      1: Little structure; reads as loose notes.
+      0: Not assessable.
+  - id: task_handling
+    name: Handling of the task
+    assesses: [task_completion]
+    max: 4
+    bands:
+      4: Describes the given information accurately, weighs both sides and takes a reasoned position.
+      3: Handles every part; one only briefly.
+      2: One part missing or only asserted without reasons.
+      1: Handles the topic only in general terms.
+      0: Task not addressed.
+  - id: language
+    name: Linguistic realisation
+    assesses: [grammar, sentence_structure, vocabulary, spelling]
+    max: 4
+    bands:
+      4: Wide, precise range including complex structures; errors rare.
+      3: Good range; errors occur but don't impede understanding.
+      2: Limited range for the level; errors sometimes impede understanding.
+      1: Basic language; errors often impede understanding.
+      0: Not assessable.
+changelog: >
+  Version 2 adds the task gate: a text scoring 0 on the task criterion scores 0 in total.
+  Found when a correct but off-task reference text scored 11 of 16 on goethe_writing version 1.

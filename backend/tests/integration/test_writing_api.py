@@ -208,3 +208,18 @@ def test_graded_answers_are_refused_and_feedback_reaches_the_model_as_ai_observa
     assert insights["ai_observations"]["categories"] == {"verb_position": 1}
     assert "writing feedback" in insights["ai_observations"]["note"]
     assert insights["categories"] == []  # no checked answers yet: nothing changed
+
+
+def test_a_text_that_ignores_the_task_scores_zero_but_keeps_its_feedback(
+    world: World, gemini: Scripted
+) -> None:
+    learner = world.user()
+    off_task = {"fulfilment": 0, "coherence": 3, "vocabulary": 4, "structures": 4}
+    gemini.script.append(answer(off_task))
+    result = ok(
+        learner.post(f"{W}/submissions", json={"task_id": "goethe_a2_party", "text": TEXT}), 201
+    )
+    assert (result["score"]["points"], result["score"]["off_task"]) == (0, True)
+    assert [c["score"] for c in result["criteria"]] == [0, 3, 4, 4]
+    assert "the whole text scores 0 points" in gemini.requests[0].system
+    assert ok(learner.get(f"{W}/submissions"))["items"][0]["points"] == 0

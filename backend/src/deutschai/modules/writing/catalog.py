@@ -63,14 +63,22 @@ class RubricFile(_Strict):
     exam: Exam | None
     basis: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1500)]
     validated_by: str | None
+    # A criterion that, when scored 0, makes the whole text score 0 (an off-task text).
+    task_gate: str | None = None
     criteria: list[Criterion] = Field(min_length=1, max_length=10)
-    changelog: Text
+    changelog: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1500)
+    ]
 
     @model_validator(mode="after")
     def _unique(self) -> "RubricFile":
         ids = [c.id for c in self.criteria]
         if len(set(ids)) != len(ids):
             raise ValueError(f"{self.id}: criterion ids must be unique")
+        if self.task_gate is not None:
+            gate = next((c for c in self.criteria if c.id == self.task_gate), None)
+            if gate is None or "task_completion" not in gate.assesses:
+                raise ValueError(f"{self.id}: task_gate must be a task-completion criterion")
         covered = {a for c in self.criteria for a in c.assesses}
         if covered != set(ASSESSMENT_CATEGORIES):
             missing = sorted(set(ASSESSMENT_CATEGORIES) - covered)
@@ -98,6 +106,12 @@ class Rubric:
             lines.append(f"- {c.id} (0 to {c.max}): {c.name}")
             lines.extend(
                 f"    {score}: {c.bands[score]}" for score in sorted(c.bands, reverse=True)
+            )
+        if self.spec.task_gate:
+            lines.append(
+                f"Rule: if {self.spec.task_gate} scores 0 (the text does not address the task), "
+                "the whole text scores 0 points. Still score the other criteria honestly: the "
+                "learner sees them as feedback."
             )
         return "\n".join(lines)
 
@@ -162,7 +176,7 @@ def free_task(text_type: str, level: CefrLevel) -> WritingTask:
             "min_words": 20,
             "max_words": 300,
             "minutes": 30,
-            "rubric": "general@1",
+            "rubric": "general@2",
             "reviewed_by": None,
         }
     )

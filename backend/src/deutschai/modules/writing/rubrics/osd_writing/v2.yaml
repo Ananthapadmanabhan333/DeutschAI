@@ -1,0 +1,55 @@
+id: osd_writing
+version: 2
+title: ÖSD-style writing rubric (unofficial)
+exam: osd
+basis: >
+  DeutschAI's own criteria for practising ÖSD-style writing tasks. They have not been
+  compared with ÖSD's published assessment criteria. Scores are practice scores, not exam
+  results or predictions of them. Not yet validated by an ÖSD examiner.
+validated_by: null
+# A text that does not address the task scores 0 in total, whatever its language.
+task_gate: task
+criteria:
+  - id: task
+    name: Task fulfilment
+    assesses: [task_completion]
+    max: 4
+    bands:
+      4: Every content point handled; text type and register fit.
+      3: Every content point handled; one briefly or with a register slip.
+      2: One content point missing.
+      1: Several content points missing.
+      0: Task not addressed.
+  - id: organisation
+    name: Text organisation
+    assesses: [coherence]
+    max: 4
+    bands:
+      4: Logical order with suitable openings, closings and links.
+      3: Logical order; links simple.
+      2: Order partly unclear.
+      1: Unconnected sentences.
+      0: Not assessable.
+  - id: vocabulary
+    name: Vocabulary
+    assesses: [vocabulary, spelling, cefr_appropriateness]
+    max: 4
+    bands:
+      4: Suitable range and accurate word choice for the level.
+      3: Adequate range; occasional slips.
+      2: Limited range; slips sometimes block meaning.
+      1: Very limited.
+      0: Not assessable.
+  - id: grammar
+    name: Grammar
+    assesses: [grammar, sentence_structure]
+    max: 4
+    bands:
+      4: Accurate for the level.
+      3: Some errors; meaning clear.
+      2: Frequent errors; meaning sometimes unclear.
+      1: Errors in most sentences.
+      0: Not assessable.
+changelog: >
+  Version 2 adds the task gate: a text scoring 0 on the task criterion scores 0 in total.
+  Found when a correct but off-task reference text scored 11 of 16 on goethe_writing version 1.

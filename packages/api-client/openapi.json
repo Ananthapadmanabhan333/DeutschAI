@@ -7220,6 +7220,10 @@
             "title": "Note",
             "type": "string"
           },
+          "off_task": {
+            "title": "Off Task",
+            "type": "boolean"
+          },
           "percent": {
             "title": "Percent",
             "type": "integer"
@@ -7233,7 +7237,8 @@
           "points",
           "max_points",
           "percent",
-          "note"
+          "note",
+          "off_task"
         ],
         "title": "Score",
         "type": "object"

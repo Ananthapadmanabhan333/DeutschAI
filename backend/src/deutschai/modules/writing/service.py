@@ -150,6 +150,7 @@ class WritingService:
         if rubric is None:
             raise conflict("rubric_unavailable", "The rubric of this submission is unavailable")
         scored = assess.check(rubric, evaluation)
+        gate = assess.total(rubric, scored)
         previous = None
         if row.parent_id is not None:
             parent = await self.session.get(WritingSubmission, row.parent_id)
@@ -172,6 +173,7 @@ class WritingService:
                 max_points=row.max_points,
                 percent=round(100 * row.points / row.max_points),
                 note=PRACTICE_NOTE,
+                off_task=gate.gated,
             ),
             criteria=[ScoredCriterionOut(**s.__dict__) for s in scored],
             categories=assess.category_percentages(rubric, scored),
@@ -274,7 +276,7 @@ class WritingService:
             rubric_hash=rubric.hash,
             text=text,
             word_count=words,
-            points=sum(s.score for s in scored),
+            points=assess.total(rubric, scored).points,
             max_points=rubric.max_points,
             evaluation=evaluation.model_dump(mode="json"),
             provider=result.provider.value,

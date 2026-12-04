@@ -4298,6 +4298,8 @@ export interface components {
             max_points: number;
             /** Note */
             note: string;
+            /** Off Task */
+            off_task: boolean;
             /** Percent */
             percent: number;
             /** Points */

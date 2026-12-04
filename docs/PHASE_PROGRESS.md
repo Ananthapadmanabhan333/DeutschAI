@@ -14,7 +14,7 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | 6 | AI service layer | **Done; Gemini verified live, OpenAI not yet** | see below |
 | 7 | AI tutor | **Done; verified live on Gemini; teacher review and OpenAI pending** | see below |
 | 8 | Learner intelligence | **Done; the experiment awaits real learners** | see below |
-| 9 | Writing evaluation and exam rubrics | **Done locally; not yet run on a real model; no examiner validation** | see below |
+| 9 | Writing evaluation and exam rubrics | **Done; verified live on Gemini; no examiner validation** | see below |
 | 10–20 | Benchmark, speaking, listening, exams, mobile completion, gamification, admin, monetisation, analytics, audit, launch | Not started | [roadmap](DEVELOPMENT_ROADMAP.md) |
 
 Phases 3–5 are committed as `4b7b561` on `feature/core-platform-learning-engine`; phase 6 is on
@@ -466,16 +466,22 @@ downgrade and re-upgrade were run; `alembic check` reports no drift.
 | Suite | Result |
 | --- | --- |
 | Backend lint and strict mypy (110 files) | clean |
-| Backend unit tests (18 new) | 287 passed |
-| Backend integration tests (6 new, scripted provider) | 94 passed |
+| Backend unit tests (20 new) | 289 passed |
+| Backend integration tests (7 new, scripted provider) | 95 passed |
 | TypeScript: format, lint, typecheck; tests across all packages (4 new) | 200 passed |
 | Production build, web | succeeded; `/writing`, `/writing/[taskId]`, `/writing/submissions/[id]` built |
 | Browser, local API without a provider key | ten tasks from the API with the practice-score note. The Goethe-style A2 task counted 31 words, like the server. Submitting showed "Writing feedback isn't available right now. Your text is still here", and nothing was stored. |
-| **Live writing test and sanity check** | **not run: they need a provider key** (1 test skipped, not faked) |
+| Live writing test, Gemini (owner's key, not saved) | passed |
+| Live sanity check, 4 reference texts, each scored twice | passed with rubric version 2: 16/16, 14 and 13, 8 and 7, off-task 0. Order as expected; repeats within 1 point. Version 1 had ranked the off-task text at 11 of 16 (below). |
+| Browser, live | the Goethe-style A2 text scored 13 of 16 in about 20 seconds, with the right word-order corrections, Malayalam explanations and a natural stronger version; estimated $0.0052 |
 | Agreement with examiners | **not possible: no examiner ratings** |
 
 Found and fixed:
 
+- **The live sanity check found that off-task texts scored too high.** A correct German text
+  that ignored the task got 11 of 16, more than a weak text that did the task. Rubric
+  version 2 adds a task gate: a text scoring 0 on the task criterion scores 0 in total, while
+  its language scores stay visible as feedback. Version 1 is kept for texts already scored.
 - a heading level jump on the result page, caught by the axe check;
 - two API schema name clashes (`TaskOut` with the AI admin API, and `WordOut` between insights
   and the tutor), now renamed;
@@ -484,8 +490,8 @@ Found and fixed:
 
 ### Known issues and limits
 
-- **No real evaluation has run yet.** The prompt, the rubric check and the result page are
-  verified with scripted answers only.
+- **Only plausibility is verified.** Live checks show plausible, stable scores on four
+  reference texts, not accuracy.
 - **No examiner validation.** The exam-style rubrics are DeutschAI's own and unvalidated, so
   no accuracy claim can be made.
 - **No teacher review** of the tasks and rubrics.
@@ -493,7 +499,6 @@ Found and fixed:
 
 ### Next recommended task
 
-1. Run the live writing test and the sanity check with a provider key.
-2. Then **phase 10, the AI benchmark and evaluation framework** (`AI_BENCHMARK.md`,
-   `AI_EVALUATION_REPORT.md`), which brings the correction benchmark, the writing checks and
-   route approval together.
+**Phase 10, the AI benchmark and evaluation framework** (`AI_BENCHMARK.md`,
+`AI_EVALUATION_REPORT.md`), which brings the correction benchmark, the writing checks and
+route approval together.

@@ -63,13 +63,16 @@ Rubrics live in `modules/writing/rubrics/<id>/v<version>.yaml`. A version is nev
 change is a new version. Every submission stores the rubric id, version and file hash it was
 scored with.
 
+Tasks use version 2 of each rubric. Version 2 adds the **task gate** (see below); texts scored
+with version 1 keep their scores.
+
 | Rubric | Criteria (maximum points) | Basis |
 | --- | --- | --- |
-| `general@1` | task completion, coherence, vocabulary, grammar, sentence structure, spelling, fit for the level (4 each, 28) | DeutschAI's own, one criterion per assessment category |
-| `goethe_writing@1` | task fulfilment, coherence, vocabulary, structures (4 each, 16) | criteria named like those commonly described for Goethe-Zertifikat writing; scales and descriptors are DeutschAI's own |
-| `telc_writing@1` | task completion, communicative design, formal accuracy (5 each, 15) | criteria named like those commonly described for telc writing; DeutschAI's own scales |
-| `testdaf_writing@1` | overall impression, handling of the task, linguistic realisation (4 each, 12) | areas named like those commonly described for TestDaF writing; gives no TestDaF level (TDN) |
-| `osd_writing@1` | task fulfilment, text organisation, vocabulary, grammar (4 each, 16) | DeutschAI's own; not compared with ÖSD's published criteria |
+| `general@2` | task completion, coherence, vocabulary, grammar, sentence structure, spelling, fit for the level (4 each, 28) | DeutschAI's own, one criterion per assessment category |
+| `goethe_writing@2` | task fulfilment, coherence, vocabulary, structures (4 each, 16) | criteria named like those commonly described for Goethe-Zertifikat writing; scales and descriptors are DeutschAI's own |
+| `telc_writing@2` | task completion, communicative design, formal accuracy (5 each, 15) | criteria named like those commonly described for telc writing; DeutschAI's own scales |
+| `testdaf_writing@2` | overall impression, handling of the task, linguistic realisation (4 each, 12) | areas named like those commonly described for TestDaF writing; gives no TestDaF level (TDN) |
+| `osd_writing@2` | task fulfilment, text organisation, vocabulary, grammar (4 each, 16) | DeutschAI's own; not compared with ÖSD's published criteria |
 
 How the rubrics are built:
 
@@ -81,6 +84,14 @@ How the rubrics are built:
   also be read by category.
 - **Complete bands.** Every criterion has a band descriptor for each possible score. The
   catalogue refuses a rubric with a missing band.
+- **The task gate** (version 2). A text scoring 0 on the rubric's task criterion, because it
+  does not address the task, scores 0 in total. The other criteria are still scored and shown
+  as feedback on the German itself, and the result page says why the total is 0. The prompt
+  states the rule, and code applies it.
+
+  The live sanity check found the reason. In version 1, a correct German text that ignored
+  the invitation scored 11 of 16 (task fulfilment 0, vocabulary and structures full),
+  almost as much as a text that did the task with errors.
 
 ## How a text is evaluated
 
@@ -105,8 +116,8 @@ How the rubrics are built:
    within its range; unknown criteria are refused. If the answer doesn't fit the rubric, it is
    asked once more. After a second failure the request fails with
    `writing_evaluation_invalid` and nothing is stored.
-5. **Totals, in code.** The total, the percentage and the percentage per assessment category
-   are arithmetic over the checked scores. They are never the model's numbers. Word count is
+5. **Totals, in code.** The total (with the task gate), the percentage and the percentage per
+   assessment category are arithmetic over the checked scores. They are never the model's numbers. Word count is
    code too, and counts like a reader: "E-Mail" and "geht's" are one word each. The web app
    uses the same rule, so the counter and the server agree.
 
@@ -158,8 +169,41 @@ categories are added to the "Noticed by AI feedback" box and never change master
   10% of the maximum.
 - **Passing shows** the scores are plausible and stable, **not** that they are accurate.
 
-**Results: not run yet.** The live provider test and the sanity check need a provider key,
-and there are no examiner ratings.
+### Results, 4 December 2026 (Gemini `gemini-3.8-flash`, owner's key, not saved)
+
+**Sanity check, Goethe-style A2 task, each text scored twice:**
+
+| Text | Version 1 rubric | Version 2 rubric (task gate) |
+| --- | --- | --- |
+| strong | 16, 16 of 16 | 16, 16 |
+| adequate (word-order errors) | 13, 14 | 14, 13 |
+| weak (two points missing, many errors) | 9, 7 | 8, 7 |
+| off-task (correct German, ignores the invitation) | **11, 11** | **0, 0** |
+
+| Check | Version 1 | Version 2 |
+| --- | --- | --- |
+| Order (strong > adequate > weak; strong > off-task) | passed | passed, with adequate > off-task added |
+| Largest difference between repeats | 2 points | 1 point |
+| Off-task text ranked plausibly | no: it scored above the weak text | yes: the task gate was added |
+
+**Live test:** passed. The evaluation fitted the rubric, found the two word-order errors and
+corrected "Leider kann ich".
+
+**In the app,** as an A2 learner with Malayalam explanations:
+
+- The Goethe-style A2 text (31 words, three errors) scored 13 of 16 in about 20 seconds.
+- Corrections were right:
+  - verb second after *Leider*;
+  - verb last after *weil*;
+  - *Können wir uns … treffen?*
+- Every point was covered; the stronger version was natural A2 German; the explanations and
+  exercises were in Malayalam.
+- The call cost an estimated $0.0052 (974 input and 1,203 output tokens, 8 seconds of model
+  time).
+
+**What this does not show:** that the scores are accurate. The check uses four reference
+texts written by DeutschAI, scored on DeutschAI's rubric, and there are still no examiner
+ratings.
 
 ## Privacy and storage
 
@@ -219,7 +263,7 @@ Web pages:
 | --- | --- |
 | `tests/unit/test_writing.py` (17) | <ul><li>the shipped tasks and rubrics: complete, unvalidated, honest about their basis</li><li>every task rendering into the prompt, with no learner text in the system prompt</li><li>rubric rules: all categories, all bands</li><li>task rules</li><li>the free task</li><li>the rubric check: order, bands, missing, unknown, out-of-range and repeated criteria</li><li>category percentages</li><li>word count</li><li>the agreement metrics</li><li>the sanity judgement</li><li>the empty ratings file</li></ul> |
 | `tests/integration/test_writing_api.py` (6) | <ul><li>with Postgres and a scripted provider: tasks and rubrics</li><li>evaluation stored, with scores computed in code and labelled, and the prompt's contents</li><li>a retry when the answer is off the rubric, then nothing stored</li><li>the checks before any AI call</li><li>rewrites, ownership and delete</li><li>free writing on the everyday rubric</li><li>the scaffolding rule</li><li>writing errors reaching the learner model only as AI observations</li></ul> |
-| `tests/providers/test_live_writing.py` (1 per provider) | a real evaluation fits the rubric and finds clear word-order errors; skipped without keys |
+| `tests/providers/test_live_writing.py` (1 per provider) | a real evaluation fits the rubric and finds clear word-order errors; skipped without keys; passed on Gemini |
 | `apps/web/.../writing.test.tsx` (3) | the editor (task, word count, submit), free writing, and the result page (practice note, bands, content points, marked corrections, rewrite link), with axe checks |
 | `packages/domain` (1) | `countWords` counts like the server |
 
@@ -227,7 +271,6 @@ Web pages:
 
 - **Validation by examiners.** No accuracy claim is possible until certified examiners rate
   scripts and the agreement check runs (needed before launch, see the roadmap).
-- **A live run.** The live test and the sanity check need a provider key.
 - **Reviews.** Teacher or examiner review of the tasks and rubrics. Reviewing the exam rubrics
   against the official scales may change their criteria and scales (as a new version).
 - **Timed mock exams.** Timed conditions and full mock exams come in phase 13.

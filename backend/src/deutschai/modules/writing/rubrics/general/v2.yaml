@@ -1,0 +1,85 @@
+id: general
+version: 2
+title: DeutschAI writing rubric
+exam: null
+basis: >
+  DeutschAI's own rubric for everyday writing practice. It scores the seven assessment
+  categories separately so feedback shows exactly where a text is strong or weak. It is not
+  modelled on any exam.
+validated_by: null
+# A text that does not address the task scores 0 in total, whatever its language.
+task_gate: task_completion
+criteria:
+  - id: task_completion
+    name: Task completion
+    assesses: [task_completion]
+    max: 4
+    bands:
+      4: Covers every content point fully, in the right text type and register.
+      3: Covers every content point; one is thin, or the register slips once.
+      2: Misses a content point, or several are thin.
+      1: Covers only part of the task.
+      0: Does not address the task.
+  - id: coherence
+    name: Coherence
+    assesses: [coherence]
+    max: 4
+    bands:
+      4: Ideas follow a clear order and are linked with suitable connectors for the level.
+      3: Mostly clear order; a few links missing or repetitive.
+      2: Order is sometimes hard to follow; few connectors.
+      1: Mostly a list of unconnected sentences.
+      0: No recognisable structure.
+  - id: vocabulary
+    name: Vocabulary
+    assesses: [vocabulary]
+    max: 4
+    bands:
+      4: Range and precision fit the level; word choice rarely gets in the way.
+      3: Adequate range; some imprecise or repeated words.
+      2: Limited range; wrong words sometimes blur the meaning.
+      1: Very limited; wrong words often block the meaning.
+      0: Too little German to judge.
+  - id: grammar
+    name: Grammar
+    assesses: [grammar]
+    max: 4
+    bands:
+      4: Structures of the level used accurately; errors are rare and minor.
+      3: Errors occur but rarely affect meaning.
+      2: Frequent errors; meaning is sometimes unclear.
+      1: Errors in most sentences; meaning often unclear.
+      0: Too little German to judge.
+  - id: sentence_structure
+    name: Sentence structure
+    assesses: [sentence_structure]
+    max: 4
+    bands:
+      4: Word order (verb position, subordinate clauses) is accurate and sentences vary.
+      3: Word order is mostly accurate; sentences are somewhat repetitive.
+      2: Word order errors are frequent; sentences are simple and repetitive.
+      1: Word order often wrong.
+      0: Too little German to judge.
+  - id: spelling
+    name: Spelling and punctuation
+    assesses: [spelling]
+    max: 4
+    bands:
+      4: Spelling, noun capitalisation and punctuation are almost always correct.
+      3: A few slips that don't affect reading.
+      2: Regular slips, including noun capitalisation.
+      1: Frequent errors that slow reading.
+      0: Too little German to judge.
+  - id: level_fit
+    name: Fit for the level
+    assesses: [cefr_appropriateness]
+    max: 4
+    bands:
+      4: Clearly shows the target level in range, accuracy and text structure.
+      3: Mostly at the target level.
+      2: Partly at the target level; much is below it.
+      1: Clearly below the target level.
+      0: Far below the target level, or too short to judge.
+changelog: >
+  Version 2 adds the task gate: a text scoring 0 on the task criterion scores 0 in total.
+  Found when a correct but off-task reference text scored 11 of 16 on goethe_writing version 1.

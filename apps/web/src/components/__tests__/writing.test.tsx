@@ -55,6 +55,7 @@ const result: WritingSubmission = {
     points: 12,
     max_points: 16,
     percent: 75,
+    off_task: false,
     note: "A practice score on DeutschAI's own rubric, given by AI. It is not an official exam result and does not predict one.",
   },
   criteria: [

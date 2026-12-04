@@ -79,6 +79,9 @@ class Score(BaseModel):
     max_points: int
     percent: int
     note: str
+    # The text didn't address the task: it scores 0 whatever its language (the rubric's task
+    # gate); the criterion scores are still shown as feedback.
+    off_task: bool
 
 
 class Length(BaseModel):

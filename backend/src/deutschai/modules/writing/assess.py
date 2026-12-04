@@ -75,3 +75,17 @@ def category_percentages(rubric: Rubric, scored: list[ScoredCriterion]) -> dict[
         maximum = sum(s.max for s in relevant)
         result[category] = round(100 * points / maximum)
     return result
+
+
+@dataclass(frozen=True)
+class Total:
+    points: int
+    raw_points: int  # before the task gate
+    gated: bool  # the text did not address the task, so it scores 0
+
+
+def total(rubric: Rubric, scored: list[ScoredCriterion]) -> Total:
+    raw = sum(s.score for s in scored)
+    gate = rubric.spec.task_gate
+    gated = gate is not None and any(s.id == gate and s.score == 0 for s in scored)
+    return Total(points=0 if gated else raw, raw_points=raw, gated=gated)

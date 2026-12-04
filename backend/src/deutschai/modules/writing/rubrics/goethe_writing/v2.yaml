@@ -1,0 +1,57 @@
+id: goethe_writing
+version: 2
+title: Goethe-style writing rubric (unofficial)
+exam: goethe
+basis: >
+  Uses four criteria named like those commonly described for Goethe-Zertifikat writing
+  (task fulfilment, coherence, vocabulary, structures). The scales and descriptors are
+  DeutschAI's own and have not been compared with the official rating scales. Scores are
+  practice scores, not exam results or predictions of them. Not yet validated by a
+  certified examiner.
+validated_by: null
+# A text that does not address the task scores 0 in total, whatever its language.
+task_gate: fulfilment
+criteria:
+  - id: fulfilment
+    name: Task fulfilment
+    assesses: [task_completion, cefr_appropriateness]
+    max: 4
+    bands:
+      4: Every content point handled appropriately; text type, register and length fit.
+      3: Every content point handled; one is brief or the register slips.
+      2: One content point missing or two handled only briefly.
+      1: Two or more content points missing.
+      0: Task not addressed.
+  - id: coherence
+    name: Coherence
+    assesses: [coherence]
+    max: 4
+    bands:
+      4: Clear structure with opening, body and closing; sentences linked well for the level.
+      3: Clear structure; linking is simple or repetitive.
+      2: Structure partly unclear; few links.
+      1: Mostly unconnected sentences.
+      0: No recognisable structure.
+  - id: vocabulary
+    name: Vocabulary
+    assesses: [vocabulary, spelling]
+    max: 4
+    bands:
+      4: Range fits the task and level; few slips in word choice or spelling.
+      3: Adequate range; some slips that don't block meaning.
+      2: Limited range; slips sometimes block meaning.
+      1: Very limited; meaning often unclear.
+      0: Not assessable.
+  - id: structures
+    name: Structures
+    assesses: [grammar, sentence_structure]
+    max: 4
+    bands:
+      4: Grammar and word order of the level mostly accurate.
+      3: Errors occur but meaning stays clear.
+      2: Frequent errors; meaning sometimes unclear.
+      1: Errors in most sentences.
+      0: Not assessable.
+changelog: >
+  Version 2 adds the task gate: a text scoring 0 on the task criterion scores 0 in total.
+  Found when a correct but off-task reference text scored 11 of 16 on goethe_writing version 1.

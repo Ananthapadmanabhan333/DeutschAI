@@ -35,3 +35,4 @@ expected_order:
   - [strong, adequate]
   - [adequate, weak]
   - [strong, off_task]
+  - [adequate, off_task]

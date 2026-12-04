@@ -140,7 +140,7 @@ def test_the_free_writing_task_never_contains_learner_text() -> None:
 
 
 def test_a_complete_evaluation_is_scored_in_rubric_order_with_bands() -> None:
-    rubric = catalog().rubric("goethe_writing@1")
+    rubric = catalog().rubric("goethe_writing@2")
     parsed = WritingEvaluation.model_validate(
         evaluation({"structures": 2, "fulfilment": 4, "coherence": 3, "vocabulary": 3})
     )
@@ -152,6 +152,27 @@ def test_a_complete_evaluation_is_scored_in_rubric_order_with_bands() -> None:
     assert set(categories) == set(ASSESSMENT_CATEGORIES)
     assert categories["grammar"] == 50  # structures 2 of 4
     assert categories["cefr_appropriateness"] == 100  # fulfilment 4 of 4
+
+
+def test_a_text_that_misses_the_task_scores_zero_in_total() -> None:
+    rubric = catalog().rubric("goethe_writing@2")
+    assert rubric.spec.task_gate == "fulfilment"
+    off_task = {"fulfilment": 0, "coherence": 3, "vocabulary": 4, "structures": 4}
+    scored = assess.check(rubric, WritingEvaluation.model_validate(evaluation(off_task)))
+    result = assess.total(rubric, scored)
+    assert (result.points, result.raw_points, result.gated) == (0, 11, True)
+    weak = {**off_task, "fulfilment": 1}
+    scored = assess.check(rubric, WritingEvaluation.model_validate(evaluation(weak)))
+    assert assess.total(rubric, scored).points == 12
+    # Version 1 had no gate; texts scored with it keep their scores.
+    assert catalog().rubric("goethe_writing@1").spec.task_gate is None
+    assert "the whole text scores 0 points" in rubric.render()
+
+
+def test_a_task_gate_must_be_a_task_completion_criterion() -> None:
+    spec = catalog().rubric("goethe_writing@2").spec.model_dump()
+    with pytest.raises(ValidationError, match="task_gate must be a task-completion criterion"):
+        RubricFile.model_validate({**spec, "task_gate": "coherence"})
 
 
 @pytest.mark.parametrize(
