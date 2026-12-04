@@ -40,3 +40,7 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# AI benchmark runs (python -m deutschai.evals.run)
+backend/evals-output/
+evals-output/

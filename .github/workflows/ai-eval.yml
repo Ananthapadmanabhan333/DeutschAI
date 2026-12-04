@@ -1,0 +1,56 @@
+name: AI benchmark
+
+# Runs the AI benchmark against the real provider and fails on regressions against the
+# committed baseline (docs/AI_BENCHMARK.md). Manual only: every run calls the provider and
+# costs money, and it needs the DEUTSCHAI_GEMINI_API_KEY repository secret.
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "provider:model to benchmark (blank: the configured routes)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai-eval
+  cancel-in-progress: false
+
+jobs:
+  benchmark:
+    name: Benchmark and regression gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DEUTSCHAI_ENVIRONMENT: test
+      DEUTSCHAI_DATABASE_URL: postgresql+asyncpg://unused:unused@127.0.0.1:1/unused
+      DEUTSCHAI_REDIS_URL: redis://127.0.0.1:1/0
+      DEUTSCHAI_SUPABASE_URL: http://127.0.0.1:1
+      DEUTSCHAI_SUPABASE_JWT_SECRET: not-used-by-the-benchmark-00000000000000
+      DEUTSCHAI_GEMINI_API_KEY: ${{ secrets.DEUTSCHAI_GEMINI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.21"
+          enable-cache: true
+      - name: Install
+        run: uv sync --frozen
+      - name: Run the benchmark against the baseline
+        run: |
+          MODEL_ARG=""
+          if [ -n "${{ inputs.model }}" ]; then MODEL_ARG="--model ${{ inputs.model }}"; fi
+          uv run python -m deutschai.evals.run $MODEL_ARG --out evals-output \
+            --baseline src/deutschai/evals/baselines/configured-routes.json
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-benchmark
+          path: backend/evals-output/
