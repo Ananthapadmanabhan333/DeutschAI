@@ -16,6 +16,7 @@ export type Exercise = Schemas["ExerciseOut"];
 export type Question = Schemas["QuestionOut"];
 export type GrammarTopic = Schemas["GrammarTopicOut"];
 export type Word = Schemas["VocabularyOut"];
+export type AudioAsset = Schemas["AudioAssetOut"];
 
 /** The admin content collections, as in /v1/admin/content/{type}. */
 export type ContentType =
@@ -26,7 +27,8 @@ export type ContentType =
   | "grammar-topics"
   | "vocabulary"
   | "exercises"
-  | "questions";
+  | "questions"
+  | "audio";
 
 export const PUBLISHABLE: ContentType[] = [
   "courses",
@@ -35,6 +37,7 @@ export const PUBLISHABLE: ContentType[] = [
   "grammar-topics",
   "vocabulary",
   "exercises",
+  "audio",
 ];
 
 export interface Page<T> {
@@ -42,8 +45,12 @@ export interface Page<T> {
   next_cursor: string | null;
 }
 
-/** Calls the API with the signed-in staff member's token; throws ApiError on failure. */
+/**
+ * Calls the API with the signed-in staff member's token; throws ApiError on failure.
+ * A FormData body is sent as multipart (file uploads); anything else as JSON.
+ */
 export async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const form = body instanceof FormData;
   const supabase = createSupabaseBrowserClient();
   const token = (await supabase?.auth.getSession())?.data.session?.access_token;
   let response: Response;
@@ -52,9 +59,9 @@ export async function request<T>(method: string, path: string, body?: unknown): 
       method,
       headers: {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+        ...(body !== undefined && !form ? { "Content-Type": "application/json" } : {}),
       },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: form ? body : body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
     throw new ApiError({
@@ -177,3 +184,60 @@ export function useLifecycle(type: ContentType, id: string) {
 
 export const can = (me: Me | undefined, permission: string) =>
   Boolean(me?.permissions.includes(permission as never));
+
+// --- Recordings ---------------------------------------------------------------------------------
+
+const AUDIO = "/v1/admin/content/audio";
+
+/** Uploads a new recording (a draft until reviewed); the API reads its length and checksum. */
+export function useUploadAudio() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ file, title, level }: { file: File; title: string; level: string }) => {
+      const body = new FormData();
+      body.set("file", file);
+      body.set("title", title);
+      body.set("cefr_level", level);
+      return request<AudioAsset>("POST", `${AUDIO}/upload`, body);
+    },
+    onSuccess: () => void queryClient.invalidateQueries(),
+  });
+}
+
+/** Attaches the file to a script, or replaces a draft's file. */
+export function useReplaceAudioFile(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (file: File) => {
+      const body = new FormData();
+      body.set("file", file);
+      return request<AudioAsset>("POST", `${AUDIO}/${id}/file`, body);
+    },
+    onSuccess: () => void queryClient.invalidateQueries(),
+  });
+}
+
+/** Fills the transcript and segments from speech recognition, for an editor to check. */
+export function useDraftTranscript(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => request<AudioAsset>("POST", `${AUDIO}/${id}/draft-transcript`),
+    onSuccess: () => void queryClient.invalidateQueries(),
+  });
+}
+
+/** A signed link to play a recording, drafts included. Keyed by checksum so a new file reloads. */
+export function useAudioLink(asset: Pick<AudioAsset, "id" | "sha256"> | undefined) {
+  return useQuery({
+    queryKey: ["audio", "link", asset?.id, asset?.sha256],
+    queryFn: async () => {
+      const link = await request<{ url: string; expires_at: string }>(
+        "GET",
+        `${AUDIO}/${asset!.id}/link`,
+      );
+      return `${readPublicEnv().apiUrl.replace(/\/+$/, "")}${link.url}`;
+    },
+    enabled: Boolean(asset?.sha256),
+    staleTime: 60 * 60_000,
+  });
+}

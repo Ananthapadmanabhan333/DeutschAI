@@ -18,6 +18,7 @@ import { Textarea } from "@deutschai/ui/textarea";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { RecordingSelect } from "@/components/audio-review";
 import { useCreate } from "@/lib/admin-api";
 
 const TYPES = [
@@ -25,6 +26,7 @@ const TYPES = [
   { value: "multiple_choice", label: "Multiple choice" },
   { value: "gap_fill", label: "Fill the gap" },
   { value: "word_order", label: "Word order" },
+  { value: "dictation", label: "Dictation (type what you hear)" },
   { value: "free_text", label: "Free text (not auto-scored)" },
 ] as const;
 
@@ -58,6 +60,7 @@ export function buildSpec(
     gapAnswers: string;
     sentence: string;
     alternatives: string;
+    dictation?: string;
   },
 ): Record<string, unknown> {
   const options = lines(fields.options).map((text, i) => ({ id: "abcdefgh"[i]!, text }));
@@ -85,9 +88,18 @@ export function buildSpec(
         accepted_orders: [correct, ...lines(fields.alternatives).map((l) => l.split(/\s+/))],
       };
     }
+    case "dictation":
+      return { type, accepted: lines(fields.dictation ?? "") };
     default:
       return { type };
   }
+}
+
+/** The question's recording, or part of it (seconds in the form, milliseconds in the API). */
+export function buildClip(audioId: string, start: string, end: string) {
+  if (!audioId) return null;
+  const ms = (v: string) => (v.trim() ? Math.round(Number(v.replace(",", ".")) * 1000) : null);
+  return { asset_id: audioId, start_ms: ms(start), end_ms: ms(end) };
 }
 
 export function QuestionForm({
@@ -106,6 +118,10 @@ export function QuestionForm({
   const [gapAnswers, setGapAnswers] = useState("");
   const [sentence, setSentence] = useState("");
   const [alternatives, setAlternatives] = useState("");
+  const [dictation, setDictation] = useState("");
+  const [audioId, setAudioId] = useState("");
+  const [clipStart, setClipStart] = useState("");
+  const [clipEnd, setClipEnd] = useState("");
   const [explanation, setExplanation] = useState("");
   const [category, setCategory] = useState(NONE);
   const [points, setPoints] = useState("1");
@@ -119,6 +135,9 @@ export function QuestionForm({
     setGapAnswers("");
     setSentence("");
     setAlternatives("");
+    setDictation("");
+    setClipStart("");
+    setClipEnd("");
     setExplanation("");
   }
 
@@ -132,7 +151,16 @@ export function QuestionForm({
         points: Number(points) || 1,
         explanation: explanation.trim() ? { en: explanation.trim() } : null,
         error_category: category === NONE ? null : category,
-        spec: buildSpec(type, { options, correct, gapText, gapAnswers, sentence, alternatives }),
+        spec: buildSpec(type, {
+          options,
+          correct,
+          gapText,
+          gapAnswers,
+          sentence,
+          alternatives,
+          dictation,
+        }),
+        audio: buildClip(audioId, clipStart, clipEnd),
       },
       {
         onSuccess: () => {
@@ -284,6 +312,71 @@ export function QuestionForm({
           </div>
         </div>
       )}
+      {type === "dictation" && (
+        <div className="space-y-2">
+          <Label htmlFor={id("dictation")}>
+            What the learner should write, exactly as spoken; other correct spellings on new lines
+          </Label>
+          <Textarea
+            id={id("dictation")}
+            lang="de"
+            value={dictation}
+            onChange={(e) => setDictation(e.target.value)}
+            rows={2}
+            placeholder="Wo kann ich hier parken?"
+          />
+          <p className="text-sm text-muted-foreground">
+            Spelling and capitals count; punctuation and spacing don&apos;t.
+          </p>
+        </div>
+      )}
+      <fieldset className="space-y-3">
+        <legend className="text-sm font-medium">
+          Audio {type === "dictation" ? "(required)" : "(optional)"}
+        </legend>
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="min-w-0 flex-1 basis-64 space-y-2">
+            <Label htmlFor={id("audio")}>Recording</Label>
+            <RecordingSelect
+              id={id("audio")}
+              value={audioId}
+              onChange={setAudioId}
+              className="w-full"
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor={id("clip-start")}>From (seconds)</Label>
+            <Input
+              id={id("clip-start")}
+              inputMode="decimal"
+              className="w-28"
+              value={clipStart}
+              onChange={(e) => setClipStart(e.target.value)}
+              disabled={!audioId}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor={id("clip-end")}>To (seconds)</Label>
+            <Input
+              id={id("clip-end")}
+              inputMode="decimal"
+              className="w-28"
+              value={clipEnd}
+              onChange={(e) => setClipEnd(e.target.value)}
+              disabled={!audioId}
+            />
+          </div>
+          {audioId && (
+            <Button type="button" variant="ghost" size="sm" onClick={() => setAudioId("")}>
+              No recording
+            </Button>
+          )}
+        </div>
+        <p className="text-sm text-muted-foreground">
+          Leave the times empty to play the whole recording. The timed sentences on the
+          recording&apos;s page give exact start and end points.
+        </p>
+      </fieldset>
 
       <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_12rem_6rem]">
         <div className="space-y-2">
@@ -343,6 +436,8 @@ export function describeAnswer(spec: Record<string, unknown>): string {
       return (spec.accepted as string[][]).map((a) => a.join(" / ")).join(" | ");
     case "word_order":
       return (spec.accepted_orders as string[][]).map((o) => o.join(" ")).join("  or  ");
+    case "dictation":
+      return (spec.accepted as string[]).join("  or  ");
     default:
       return "Reviewed by a person";
   }

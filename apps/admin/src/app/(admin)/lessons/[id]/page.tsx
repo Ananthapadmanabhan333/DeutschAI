@@ -293,6 +293,18 @@ function BlockPreview({
           {exercises.find((e) => e.id === body.exercise_id)?.title ?? "Exercise"}
         </p>
       );
+    case "audio":
+      return (
+        <p className="text-sm">
+          <Link
+            href={`/audio/${String(body.audio_asset_id)}`}
+            className="text-primary underline-offset-4 hover:underline"
+          >
+            Open the recording
+          </Link>
+          {body.transcript === "always" ? " · transcript shown from the start" : ""}
+        </p>
+      );
     default:
       return null;
   }

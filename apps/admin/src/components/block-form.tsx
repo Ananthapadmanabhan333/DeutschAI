@@ -17,6 +17,7 @@ import { XIcon } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { RecordingSelect } from "@/components/audio-review";
 import { useCreate, useList, type Exercise, type GrammarTopic, type Word } from "@/lib/admin-api";
 
 const KINDS = [
@@ -25,6 +26,7 @@ const KINDS = [
   { value: "vocabulary_list", label: "Word list" },
   { value: "grammar_note", label: "Grammar topic" },
   { value: "exercise", label: "Exercise" },
+  { value: "audio", label: "Recording" },
 ] as const;
 type Kind = (typeof KINDS)[number]["value"];
 
@@ -119,6 +121,10 @@ export function BlockForm({
   const [words, setWords] = useState<Word[]>([]);
   const [topicId, setTopicId] = useState("");
   const [exerciseId, setExerciseId] = useState("");
+  const [audioId, setAudioId] = useState("");
+  const [showTranscript, setShowTranscript] = useState<"after_listening" | "always">(
+    "after_listening",
+  );
 
   function block() {
     switch (kind) {
@@ -137,6 +143,13 @@ export function BlockForm({
         return { kind, grammar_topic_id: topicId };
       case "exercise":
         return { kind, exercise_id: exerciseId };
+      case "audio":
+        return {
+          kind,
+          audio_asset_id: audioId,
+          transcript: showTranscript,
+          instructions: text.trim() ? { en: text.trim() } : null,
+        };
     }
   }
 
@@ -251,6 +264,38 @@ export function BlockForm({
               ))}
             </SelectContent>
           </Select>
+        </div>
+      )}
+      {kind === "audio" && (
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="block-audio">Recording</Label>
+            <RecordingSelect id="block-audio" value={audioId} onChange={setAudioId} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="block-audio-transcript">Transcript</Label>
+            <Select
+              value={showTranscript}
+              onValueChange={(v) => setShowTranscript(v as typeof showTranscript)}
+            >
+              <SelectTrigger id="block-audio-transcript" className="w-full sm:w-96">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="after_listening">Opens after listening to the end</SelectItem>
+                <SelectItem value="always">Shown from the start</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="block-audio-instructions">Instructions (optional)</Label>
+            <Input
+              id="block-audio-instructions"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder="Listen twice. Who orders the coffee?"
+            />
+          </div>
         </div>
       )}
       <Button type="submit" disabled={create.isPending}>

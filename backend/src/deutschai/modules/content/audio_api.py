@@ -10,7 +10,12 @@ from fastapi import APIRouter, Depends, File, Form, Request, Response, UploadFil
 
 from deutschai.modules.ai import Recognizer, SpeechError
 from deutschai.modules.content.admin_api import Reader, Writer
-from deutschai.modules.content.audio import asset_out, segments_from_words, store_audio
+from deutschai.modules.content.audio import (
+    asset_out,
+    remove_file,
+    segments_from_words,
+    store_audio,
+)
 from deutschai.modules.content.models import AudioAsset
 from deutschai.modules.content.repository import ContentRepository
 from deutschai.modules.content.schemas import AudioAssetOut, Title
@@ -53,10 +58,18 @@ async def _draft(session: DbSession, asset_id: uuid.UUID) -> AudioAsset:
 async def _duplicate(session: DbSession, sha: object, own: uuid.UUID | None = None) -> None:
     from sqlalchemy import select
 
-    other = await session.scalar(select(AudioAsset.id).where(AudioAsset.sha256 == sha))
-    if other is not None and other != own:
+    other = (
+        await session.execute(
+            select(AudioAsset.id, AudioAsset.title, AudioAsset.cefr_level).where(
+                AudioAsset.sha256 == sha
+            )
+        )
+    ).first()
+    if other is not None and other.id != own:
         raise conflict(
-            "audio_duplicate", "This file is already uploaded", f"It is recording {other}."
+            "audio_duplicate",
+            "This file is already uploaded",
+            f'This file is already uploaded as "{other.title}" ({other.cefr_level}).',
         )
 
 
@@ -98,10 +111,13 @@ async def replace_file(
     asset = await _draft(session, asset_id)
     fields = await _store_file(store, file)
     await _duplicate(session, fields["sha256"], asset.id)
+    previous = asset.storage_key
     for name, value in fields.items():
         setattr(asset, name, value)
     await session.commit()
     await session.refresh(asset)
+    if previous != asset.storage_key:
+        await remove_file(store, previous)
     return asset_out(asset)
 
 

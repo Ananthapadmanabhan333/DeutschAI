@@ -189,6 +189,24 @@ def staff(world: World) -> tuple[Actor, Actor]:
     return world.user(Role.CONTENT_EDITOR), world.user(Role.CONTENT_REVIEWER)
 
 
+def test_files_nothing_uses_are_removed_from_storage(world: World, stores: Any) -> None:
+    store, _ = stores
+    editor, _ = staff(world)
+    asset = upload(editor)
+    first = f"audio/{asset['sha256']}.wav"
+    assert list(store.objects) == [first]
+    replaced = ok(
+        editor.post(
+            f"{ADMIN}/audio/{asset['id']}/file",
+            files={"file": ("take2.wav", wav(3.0), "audio/wav")},
+        )
+    )
+    second = f"audio/{replaced['sha256']}.wav"
+    assert list(store.objects) == [second]  # the replaced take is gone
+    assert editor.delete(f"{ADMIN}/audio/{asset['id']}").status_code == 204
+    assert list(store.objects) == []  # and the deleted draft's file
+
+
 def test_a_recording_is_reviewed_like_other_content(world: World, stores: Any) -> None:
     store, _ = stores
     editor, reviewer = staff(world)
@@ -221,6 +239,7 @@ def test_a_recording_is_reviewed_like_other_content(world: World, stores: Any) -
         data={"title": "Copy", "cefr_level": "A1"},
     )
     assert (again.status_code, again.json()["code"]) == (409, "audio_duplicate")
+    assert asset["title"] in again.json()["detail"]  # names the recording it duplicates
     wrong = editor.post(
         f"{ADMIN}/audio/upload",
         files={"file": ("x.mp4", wav(1.0), "video/mp4")},

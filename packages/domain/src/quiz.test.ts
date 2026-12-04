@@ -119,3 +119,15 @@ describe("toApiResponse", () => {
     expect(toApiResponse(single, { option_id: "a" })).toEqual({ option_id: "a" });
   });
 });
+
+describe("dictation", () => {
+  const dictation = { type: "dictation", payload: {} };
+  it("needs some text and shows the accepted answer", () => {
+    expect(isAnswered(dictation, { text: " " })).toBe(false);
+    expect(isAnswered(dictation, { text: "Wo kann ich parken?" })).toBe(true);
+    expect(describeAnswer(dictation, { accepted: ["Wo kann ich parken?", "x"] })).toBe(
+      "Wo kann ich parken?",
+    );
+    expect(describeAnswer(dictation, { text: "wo kann" })).toBe("wo kann");
+  });
+});

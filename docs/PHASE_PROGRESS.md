@@ -17,13 +17,16 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | 9 | Writing evaluation and exam rubrics | **Done; verified live on Gemini; no examiner validation** | see below |
 | 10 | AI benchmark and evaluation framework | **Done; run live on Gemini; suites await teacher review, no route approved** | see below |
 | 11 | Speaking and pronunciation | **Done; verified with native and generated German audio; no learner voices or fairness check yet** | see below |
-| 12–20 | Listening, exams, mobile completion, gamification, admin, monetisation, analytics, audit, launch | Not started | [roadmap](DEVELOPMENT_ROADMAP.md) |
+| 12 | Listening and immersion, audio content workflow | **Done; A1–A2 with native recordings; two dialogues await a human recording; no teacher review** | see below |
+| 13–20 | Exams, mobile completion, gamification, admin, monetisation, analytics, audit, launch | Not started | [roadmap](DEVELOPMENT_ROADMAP.md) |
 
 Phases 3–5 are committed as `4b7b561` on `feature/core-platform-learning-engine`; phase 6 is on
 `feature/ai-service-layer`, branched from it, phase 7 on `feature/ai-tutor`, branched from
 phase 6, phase 8 on `feature/learner-intelligence`, branched from phase 7, phase 9 on
 `feature/writing-evaluation`, branched from phase 8, phase 10 on `feature/ai-benchmark`,
-branched from phase 9, and phase 11 on `feature/speaking`, branched from phase 10. `main` still holds only the foundation (`78939cd`).
+branched from phase 9, phase 11 on `feature/speaking`, branched from phase 10, and phase 12 on
+`feature/listening`, branched from phase 11. `main` still holds only the foundation
+(`78939cd`).
 
 ## Phase 5: core learning engine
 
@@ -678,3 +681,93 @@ deny-all RLS. Upgrade, downgrade and re-upgrade were run; `alembic check` report
 **Phase 12, listening and immersion.** Learner recordings stay an open item: record a few
 sentences and a task answer in Chrome at http://localhost:3000/speaking (with a provider key
 for feedback), then run the fairness benchmark once consented learner recordings exist.
+
+## Phase 12: listening and immersion
+
+Full description: [LISTENING.md](LISTENING.md).
+
+### What was built
+
+- **Recordings as content** (`content.audio_assets`): publishable like courses and words, with
+  file details, transcript, timed sentences, speakers and licensing (`licence`, `licence_url`,
+  `attribution`, `source_url`, `is_synthetic`). Publishing is blocked until the file,
+  transcript, timings, speakers and licence are complete, and a computer-generated voice can
+  never be published as lesson audio (CRS-NFR-02).
+- **Delivery:** HMAC-signed, expiring links (`/v1/media/audio/…`), with Range requests,
+  ETags and long private caching, so seeking, mobile playback and replays work without the
+  learner's token.
+- **Lessons:** an `audio` block (transcript after listening or from the start), questions that
+  play a clip, and a new `dictation` question type scored in code (spelling and capitals count,
+  punctuation doesn't). A lesson or exercise can't be published while its recording is
+  unpublished.
+- **Learner features (web):** a player with four speeds, the transcript with the current
+  sentence highlighted, replay and shadowing per sentence (scored by the speech module), the
+  recording's words to add to reviews, the credit line, and `/listening` with progress per
+  lesson.
+- **Progress and the learner model:** listening progress per recording
+  (`learning.audio_progress`); per-skill mastery in insights, shown on Progress and Listening;
+  a listening recommendation (urgent when listening answers need work, gentle when there is no
+  evidence yet).
+- **Admin workflow:** a Recordings section to upload, draft the transcript by speech
+  recognition, play and correct each timed sentence, complete the licence, submit and publish;
+  recordings in the review queue; a Recording block and the dictation type with an audio clip
+  in the lesson editor. Replacing or deleting a draft's file removes it from storage.
+- **Content** (owner's choice, 4 December 2026: native clips plus scripts): 20 native-speaker
+  sentence recordings from Tatoeba (CC BY 4.0, two contributors, credited on each recording)
+  in 4 published A1–A2 lessons with 8 dictation and 11 comprehension questions; 2 original
+  dialogue scripts with their lessons, unpublished until a person records them.
+
+### Database changes
+
+Migration `0009` adds `content.audio_assets` and `learning.audio_progress` (deny-all RLS),
+`questions.audio_asset_id`, and the `audio` block, `dictation` question and `shadowing`
+attempt kinds in the CHECK constraints. Upgrade, downgrade and re-upgrade run in the migration
+test; `alembic check` reports no drift.
+
+### Tests run (4 December 2026)
+
+| Suite | Result |
+| --- | --- |
+| Backend lint, format and strict mypy | clean |
+| Backend unit tests (14 new) | 339 passed |
+| Backend integration tests (8 new; real PostgreSQL and audio decoding) | 116 passed |
+| Live-provider tests | 21 skipped (no provider key in this run; none of them is about listening) |
+| Web tests (6 new, with the axe check), admin tests (5 new), domain tests (1 new) | 65, 17 and 53 passed |
+| Typecheck, lint and format in every package (`pnpm check`) | clean |
+| Production builds, web and admin | succeeded |
+| API client generated from the OpenAPI schema | no drift |
+| Browser, learner (local Docker API, test learner) | `/listening` listed the 4 lessons; a recording played to the end opened the transcript and credit; a dictation answer was marked with its explanation; listening progress was recorded; shadowing through the recorder scored 100% |
+| Browser, admin | upload of a re-encoded native clip; transcript drafted by speech recognition ("Wo kann ich parken?"); a malformed timing line refused with its line number; details saved and the blockers cleared; each sentence played and stopped at its end; submitted and found in the review queue; a duplicate upload refused, naming the existing recording; a file replaced and the draft deleted, both files gone from storage; a dictation question and a Recording block added to a draft lesson and removed again |
+| Cost of the phase | none: no AI provider calls (speech recognition runs locally) |
+
+### Found and fixed during the phase
+
+1. Listening progress was refused (400) because the player sent fractional milliseconds. The
+   player now rounds.
+2. Sentence and clip playback stopped up to a quarter of a second late, because the browser's
+   `timeupdate` event fires only about every 250 ms. Learners could hear the start of the next
+   word in a dictation clip. The end is now checked every animation frame in both the learner
+   player and the admin check (measured in the admin check: stops at 0.700 s and 1.553 s for
+   ends at 0.70 and 1.55 s; the learner player uses the same check).
+3. Deleting a draft recording or replacing its file left the old file in storage. Both now
+   delete it, with a test.
+4. A duplicate upload said only "It is recording <id>". It now names the recording and level.
+5. The migration's downgrade failed on dictation answers still referencing their questions; it
+   now removes them first.
+6. The local test learner had no staff role, so the admin app showed "no content access".
+   The editor and reviewer roles were given to it in the local database only.
+
+### Known issues and limits
+
+- **Only A1–A2**, single sentences. B1 and above need longer human recordings.
+- **Two dialogue scripts have no recording yet**; someone has to record them, with a speaker
+  release (releases are not tracked in the app).
+- **No teacher review** of the lesson text, questions or scripts.
+- **No mobile screens** (phase 14) and no offline downloads.
+- **The media cache is per API process**; production needs the planned CDN in front of it.
+
+### Next recommended task
+
+**Phase 13, exam preparation environment.** To finish phase 12's content: record the two
+dialogue scripts (two voices each, about 30 seconds), upload them at `/audio` in the admin
+app, check the drafted transcripts and submit them for review.

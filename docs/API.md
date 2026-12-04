@@ -343,3 +343,21 @@ their error codes (`speech_consent_required`, `speech_too_short`, `speech_too_lo
 `speech_too_large`, `speech_unsupported_format`, `speech_unreadable`, `speech_empty`,
 `speech_daily_limit`, `speech_unavailable`) are documented in
 [SPEAKING.md](SPEAKING.md#api-and-web-app).
+
+## Listening endpoints
+
+Learners: `GET /v1/listening` (listening lessons with recordings heard), `GET` and
+`PUT /v1/audio-progress` (listening progress per recording), the `audio` list in
+`GET /v1/lessons/{id}`, and shadowing a sentence
+(`POST /v1/speech/audio/{asset_id}/segments/{index}/attempts`). Recordings stream from
+`GET /v1/media/audio/{asset_id}?exp=&sig=`, which takes no token: the HMAC-signed, expiring
+link is the permission. It supports `Range` (206, 416) and `If-None-Match` (304), and answers
+404 for any changed, expired or unknown link.
+
+Staff: `/v1/admin/content/audio` (the generic admin content routes and lifecycle actions, plus
+`upload`, `{id}/file`, `{id}/draft-transcript` and `{id}/link`). Error codes:
+`audio_unsupported_format` (415), `audio_too_large` (413), `audio_unreadable` and
+`audio_length` (422), `audio_duplicate`, `audio_no_file`, `audio_file_missing`,
+`audio_not_ready` and `audio_not_published` (409). See
+[LISTENING.md](LISTENING.md#api-and-apps).
+

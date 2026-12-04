@@ -3,6 +3,7 @@
 import {
   BookOpenIcon,
   ChartNoAxesColumnIncreasingIcon,
+  HeadphonesIcon,
   HistoryIcon,
   LanguagesIcon,
   LayersIcon,
@@ -29,6 +30,7 @@ export const navItems = [
   { href: "/tutor", label: "Tutor", icon: MessagesSquareIcon },
   { href: "/writing", label: "Writing", icon: PenLineIcon },
   { href: "/speaking", label: "Speaking", icon: MicIcon },
+  { href: "/listening", label: "Listening", icon: HeadphonesIcon },
   { href: "/progress", label: "Progress", icon: ChartNoAxesColumnIncreasingIcon },
   { href: "/mistakes", label: "Mistakes", icon: ListRestartIcon },
   { href: "/history", label: "History", icon: HistoryIcon },

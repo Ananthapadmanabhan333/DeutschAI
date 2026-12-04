@@ -30,8 +30,9 @@ the admin app and must happen before anything is published in production.
 | `vocabulary-a1.yaml`, `vocabulary-a2.yaml` | the words, one per line |
 | `grammar-a1.yaml`, `grammar-a2.yaml` | Grammar Academy topics, each with an explanation, examples and a practice drill |
 | `course-a1.yaml`, `course-a2.yaml` | courses, chapters, lessons and their exercises |
+| `listening-a1.yaml`, `listening-a2.yaml` | recordings, dialogue scripts and the listening course ([below](#listening)) |
 
-Files are loaded level by level: vocabulary, then grammar, then the course. A level may use
+Files are loaded level by level: vocabulary, then grammar, then the course, then listening. A level may use
 its own and lower levels' words and topics. To validate without saving anything:
 
 ```powershell
@@ -127,8 +128,55 @@ by passing its exercise.
   words: "Ich wohne in Kochi"          # the correct order; tokens are split on spaces
   also: ["In Kochi wohne ich"]         # other correct orders (optional)
 - article: "Tisch"                     # a noun from the vocabulary: der, die or das?
+- dictation: "Write what you hear."    # type what you hear; needs audio
+  audio: tatoeba-41533                 # a recording key from the listening file
+  answers: ["Wo kann ich parken?"]     # every accepted spelling
 ```
+
+Any question can play a recording with `audio: <key>` (choice and gap questions in listening
+lessons do). Dictation ignores punctuation and spacing; spelling and capitals count.
 
 Answers are checked exactly, after trimming spaces, and capital letters count (German nouns
 are capitalised). Every question can have `explain`, shown after the learner answers, and
 `points` (default 1).
+
+## Listening
+
+The listening files hold three parts (full description in `docs/LISTENING.md`):
+
+```yaml
+level: A1
+
+recordings:                            # published audio, recorded by people
+  - key: tatoeba-41533                 # referenced by blocks and questions
+    title: "Wo kann ich parken?"
+    file: tatoeba/41533.mp3            # under backend/.cache/speech/; downloaded from
+    source: https://tatoeba.org/audio/download/41533  # source if missing (Tatoeba only)
+    licence: cc_by_4                   # cc_by_4, cc_by_sa_4, cc0, public_domain, owned
+    licence_url: https://creativecommons.org/licenses/by/4.0/
+    attribution: "Recording by … on Tatoeba (tatoeba.org), CC BY 4.0. …"
+    speakers: ["…, Tatoeba contributor (…)"]
+    transcript: "Wo kann ich parken?"  # imported as one timed segment over the whole file
+
+scripts:                               # original dialogues waiting for a human recording
+  - key: script-a1-cafe
+    title: "Im Café: bestellen und bezahlen"
+    speakers: ["Kellnerin (waitress)", "Gast (guest)"]
+    transcript: |
+      Kellnerin: Guten Tag! Was möchten Sie trinken?
+    notes: "Script for a recording: …"
+
+course:                                # the same format as course-*.yaml, plus
+  ...                                  #   blocks: - audio: <key>
+                                       #   exercise: skill: listening
+```
+
+Recordings are stored by checksum, so importing again reuses them. Scripts, and every lesson
+or exercise that uses one, stay drafts with a review note saying they wait for their
+recording; the import reports them as waiting rather than failing. Once a person has recorded
+a script, upload it on the script's page in the admin app.
+
+Only a recording you may use belongs here: one recorded for DeutschAI with the speaker's
+release (`owned`), or one under an open licence that allows commercial use, credited exactly
+as the licence asks.
+

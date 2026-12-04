@@ -22,8 +22,11 @@ from deutschai.modules.content.schemas import (
 from deutschai.platform import media
 from deutschai.platform.config import Settings
 from deutschai.platform.errors import AppError
+from deutschai.platform.logging import get_logger
 from deutschai.platform.storage import ObjectStore
 from deutschai.platform.types import PublicationStatus
+
+log = get_logger("deutschai.content")
 
 ATTRIBUTION_REQUIRED = {AudioLicence.CC_BY_4, AudioLicence.CC_BY_SA_4}
 _WORD = re.compile(r"[^\W\d_]+(?:-[^\W\d_]+)*", re.UNICODE)
@@ -203,3 +206,15 @@ async def store_audio(store: ObjectStore, data: bytes, mime: str) -> dict[str, A
         "size_bytes": len(data),
         "duration_ms": round(info.duration_s * 1000),
     }
+
+
+async def remove_file(store: ObjectStore, key: str | None) -> None:
+    """Deletes a recording file nothing uses any more (after its draft was deleted or its file
+    replaced). Best effort: the database change is already committed, and a file left behind
+    is only storage, never shown to anyone."""
+    if key is None:
+        return
+    try:
+        await store.delete(key)
+    except Exception:  # logged; the request itself succeeded
+        log.warning("audio_file_delete_failed", key=key, exc_info=True)

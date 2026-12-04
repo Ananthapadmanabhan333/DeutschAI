@@ -546,8 +546,9 @@ Migration `0008` adds the `speech` schema (deny-all RLS on every table):
 
 - `consents`: one row per learner. Whether voice processing is allowed (required to record),
   whether recordings may be kept, and the consent text version agreed to.
-- `attempts`: one scored recording. The kind (`pronunciation`, `repeat` or `task`), the item
-  (`sound_ue#2` or a task id), the level, the target sentence, the transcript, the outcome
+- `attempts`: one scored recording. The kind (`pronunciation`, `repeat`, `task`, or
+  `shadowing` a listening sentence since phase 12), the item (`sound_ue#2`, a task id, or a
+  recording and sentence), the level, the target sentence, the transcript, the outcome
   (`scored`, `repeat`, `no_speech`), the clarity and speed, the scoring result (`jsonb`), the
   validated AI feedback for tasks (`jsonb`, with model and prompt version), the recogniser
   model and the audio length. A kept recording is referenced by its object-storage key and
@@ -558,3 +559,22 @@ Migration `0008` adds the `speech` schema (deny-all RLS on every table):
 Recordings live in private object storage and are deleted after 30 days, when the learner
 withdraws consent, or when the result is deleted. See
 [SPEAKING.md](SPEAKING.md#consent-storage-and-retention).
+
+## Listening
+
+Migration `0009` (deny-all RLS on the new tables):
+
+- `content.audio_assets`: a recording, publishable like other content. File details (storage
+  key `audio/<sha256>.<ext>`, MIME type, unique SHA-256, size, length), the transcript, timed
+  sentences (`segments`, `jsonb`), speakers (`jsonb`), `is_synthetic`, and licensing
+  (`licence`, `licence_url`, `attribution`, `source_url`), notes and who created it. A script
+  waiting for its recording has no file. The audio itself is never in the database.
+- `content.questions.audio_asset_id`: the recording a question plays (indexed; the clip's start
+  and end are in the question's `payload`).
+- `learning.audio_progress`: one row per learner and recording (primary key on both): times
+  played, last and furthest position, last speed, and when it was completed.
+- CHECK constraints now allow the `audio` lesson block, the `dictation` question type and the
+  `shadowing` speech attempt. The downgrade removes those rows first.
+
+See [LISTENING.md](LISTENING.md).
+

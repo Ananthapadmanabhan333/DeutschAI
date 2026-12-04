@@ -70,6 +70,7 @@ export function ExerciseEditor({ exercise }: { exercise: Exercise }) {
                 <p className="text-sm text-muted-foreground">
                   {q.type.replaceAll("_", " ")}: <span lang="de">{describeAnswer(q.spec)}</span>
                   {q.error_category && ` · ${q.error_category.replaceAll("_", " ")}`}
+                  {q.audio && " · plays a recording"}
                 </p>
                 {q.explanation.en && (
                   <p className="text-sm text-muted-foreground">Explanation: {q.explanation.en}</p>

@@ -30,6 +30,7 @@ const SECTIONS: { type: ContentType; label: string }[] = [
   { type: "exercises", label: "Exercises" },
   { type: "grammar-topics", label: "Grammar topics" },
   { type: "vocabulary", label: "Words" },
+  { type: "audio", label: "Recordings" },
 ];
 
 function href(type: ContentType, item: Reviewable): string {
@@ -44,6 +45,8 @@ function href(type: ContentType, item: Reviewable): string {
       return item.lesson_id ? `/lessons/${item.lesson_id}` : `/grammar/${item.grammar_topic_id}`;
     case "grammar-topics":
       return `/grammar/${item.id}`;
+    case "audio":
+      return `/audio/${item.id}`;
     default:
       return `/vocabulary?q=${encodeURIComponent(item.lemma ?? "")}`;
   }

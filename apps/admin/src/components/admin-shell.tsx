@@ -6,6 +6,7 @@ import { Skeleton } from "@deutschai/ui/skeleton";
 import { ThemeToggle } from "@deutschai/ui/theme-toggle";
 import { useQueryClient } from "@tanstack/react-query";
 import {
+  AudioLinesIcon,
   BookOpenIcon,
   ClipboardCheckIcon,
   LanguagesIcon,
@@ -25,6 +26,7 @@ const nav = [
   { href: "/courses", label: "Courses", icon: BookOpenIcon },
   { href: "/grammar", label: "Grammar", icon: SpellCheckIcon },
   { href: "/vocabulary", label: "Vocabulary", icon: LanguagesIcon },
+  { href: "/audio", label: "Recordings", icon: AudioLinesIcon },
 ];
 
 function useSignOut() {

@@ -11,6 +11,7 @@ import { useCallback, useState } from "react";
 
 import { PageSkeleton } from "@/components/app-shell/app-shell";
 import { Paragraphs } from "@/components/learning/paragraphs";
+import { RecordingView } from "@/components/listening/recording-view";
 import { QuizPlayer } from "@/components/learning/quiz-player";
 import { WordCard } from "@/components/learning/word-card";
 import { useCompleteLesson, useLesson, useLessonProgress, type Lesson } from "@/lib/api/queries";
@@ -159,6 +160,17 @@ function LessonBlock({
             Read the full explanation and practise
           </Link>
         </aside>
+      );
+    }
+    case "audio": {
+      const audio = (lesson.audio ?? []).find((a) => a.id === body.audio_asset_id);
+      if (!audio) return null; // not published yet
+      return (
+        <RecordingView
+          audio={audio}
+          transcript={body.transcript === "always" ? "always" : "after_listening"}
+          instructions={(body.instructions as Record<string, string> | null)?.en}
+        />
       );
     }
     case "exercise":

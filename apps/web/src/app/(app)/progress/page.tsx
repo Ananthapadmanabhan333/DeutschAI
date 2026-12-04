@@ -122,6 +122,24 @@ function Model({ data }: { data: LearnerInsights }) {
         )}
       </section>
 
+      {(data.skills ?? []).length > 0 && (
+        <section aria-labelledby="skills-heading" className="max-w-3xl space-y-3">
+          <div className="space-y-1">
+            <h2 id="skills-heading" className="text-xl font-semibold">
+              Skills
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              From the exercises you answered, by the skill each one practises.
+            </p>
+          </div>
+          <ul className="divide-y rounded-lg border bg-card">
+            {(data.skills ?? []).map((skill) => (
+              <MasteryRow key={skill.key} item={skill} practise={false} />
+            ))}
+          </ul>
+        </section>
+      )}
+
       {data.categories.length > 0 && (
         <section aria-labelledby="categories-heading" className="max-w-3xl space-y-3">
           <h2 id="categories-heading" className="text-xl font-semibold">

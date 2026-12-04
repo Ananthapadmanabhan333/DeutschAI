@@ -886,3 +886,51 @@ export function useDeleteSpeechAttempt() {
     },
   });
 }
+
+// --- listening ---------------------------------------------------------------------------------
+
+export type ListeningLesson = Schemas["ListeningLessonOut"];
+export type LessonAudio = Schemas["AudioPublic"];
+export type AudioProgress = Schemas["AudioProgressOut"];
+
+export const listeningKeys = {
+  lessons: ["listening", "lessons"] as const,
+  progress: (ids: string[]) => ["listening", "progress", ids] as const,
+};
+
+export function useListeningLessons() {
+  return useQuery({
+    queryKey: listeningKeys.lessons,
+    queryFn: () => unwrap(browserApi().GET("/v1/listening")),
+  });
+}
+
+export function useAudioProgress(ids: string[]) {
+  return useQuery({
+    queryKey: listeningKeys.progress(ids),
+    queryFn: () =>
+      unwrap(
+        browserApi().GET("/v1/audio-progress", { params: { query: { asset_ids: ids.join(",") } } }),
+      ),
+    enabled: ids.length > 0,
+  });
+}
+
+export function putAudioProgress(assetId: string, body: Schemas["AudioProgressIn"]) {
+  return unwrap(
+    browserApi().PUT("/v1/audio-progress/{asset_id}", {
+      params: { path: { asset_id: assetId } },
+      body,
+    }),
+  );
+}
+
+export function submitShadowing(assetId: string, index: number, recording: Blob) {
+  return unwrap(
+    browserApi().POST("/v1/speech/audio/{asset_id}/segments/{index}/attempts", {
+      params: { path: { asset_id: assetId, index } },
+      body: AUDIO_BODY,
+      bodySerializer: audioForm(recording),
+    }),
+  );
+}

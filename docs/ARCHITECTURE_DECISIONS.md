@@ -222,6 +222,19 @@ Use **S3** with separate buckets per data class, **SSE-KMS**, lifecycle rules an
 1. [ ] Bucket Terraform modules with lifecycle and KMS policies.
 2. [ ] `platform.storage` helper for presigned uploads with content-type and size conditions.
 
+### Phase 12 update (4 December 2026)
+Listening recordings are delivered **through the API for now**: `GET /v1/media/audio/{id}`
+with an HMAC-signed, expiring link (`DEUTSCHAI_MEDIA_SIGNING_KEY`), Range requests, ETags and
+`Cache-Control: private, immutable`. Links are stable for an hour so browsers can cache them.
+Uploads go through the API too (multipart, 30 MB limit), because the API must decode each
+file to check it and read its length. The bucket (`content-audio`) is separate from learner
+recordings (`speech-audio`), as decided above. Locally both use the Supabase stack's S3
+endpoint through `platform.storage`; nothing depends on Supabase-specific storage APIs.
+
+Still to do before production: CloudFront in front of the media route (or CloudFront signed
+URLs replacing the API's links), so audio traffic doesn't load the API processes, and
+presigned uploads if recordings grow beyond the API's upload limit.
+
 ---
 
 ## ADR-007: Redis is never a source of truth

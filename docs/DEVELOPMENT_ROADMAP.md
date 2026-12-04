@@ -51,20 +51,20 @@ Phases 16 and 17 overlap: the admin dashboard's billing and AI-usage screens nee
 monetisation and AI phases first, so its user, role, content and audit parts can come
 earlier.
 
-## Next phase: 12, listening and immersion
+## Next phase: 13, exam preparation environment
 
-Phase 11 (speaking, [SPEAKING.md](SPEAKING.md)) is built. Speech is recognised on the server
-with faster-whisper and model sentences are read by Gemini's TTS voice. It is checked on
-native and generated German audio, but **not yet on learners' voices**: the fairness check
-across first languages needs consented learner recordings.
+Phase 12 (listening, [LISTENING.md](LISTENING.md)) is built: A1–A2 listening lessons with
+native-speaker recordings (Tatoeba, CC BY 4.0), dictation, shadowing, listening progress in the
+learner model, and an admin workflow for recordings with licensing. Two original dialogue
+scripts still need a human recording before they can be published.
 
-Phase 12 adds listening practice:
+Phase 13 builds the exam preparation environment:
 
-- CEFR-based audio lessons, with transcripts and several speeds;
-- comprehension questions, gap fills, dictation and shadowing;
-- vocabulary from the audio;
-- listening progress in the learner model;
-- an audio content workflow with licensing metadata.
+- practice papers in the format of Goethe, telc, TestDaF and ÖSD exams, with timed sections;
+- reading, listening, writing and speaking parts, reusing the writing rubrics (phase 9), the
+  speech module (phase 11) and the listening player (phase 12);
+- results per section, labelled as unofficial practice estimates;
+- exam readiness in the learner model.
 
-It needs native German recordings with licences. The PRD asks for human recordings, not TTS,
-for lesson audio (CRS-NFR-02).
+It needs original exam-style material: no copied exam papers. Scores must not be presented as
+predictions of real exam results until they are validated against real results.

@@ -9,10 +9,11 @@ import uuid
 from dataclasses import dataclass
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, Request, status
 from pydantic import BaseModel
 
 from deutschai.modules.content import schemas as s
+from deutschai.modules.content.audio import remove_file
 from deutschai.modules.content.models import (
     AudioAsset,
     Course,
@@ -184,10 +185,15 @@ def _entity_router(spec: EntitySpec) -> APIRouter:
         return await service.to_out(Out, instance)
 
     @router.delete("/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
-    async def delete_item(item_id: uuid.UUID, actor: Writer, session: DbSession) -> None:
+    async def delete_item(
+        item_id: uuid.UUID, actor: Writer, session: DbSession, request: Request
+    ) -> None:
         service = ContentAdminService(ContentRepository(session), actor.user_id)
-        await service.delete(await load(session, item_id))
+        instance = await load(session, item_id)
+        recording = instance.storage_key if isinstance(instance, AudioAsset) else None
+        await service.delete(instance)
         await session.commit()
+        await remove_file(request.app.state.content_store, recording)
 
     if spec.publishable:
 

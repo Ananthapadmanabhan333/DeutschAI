@@ -26,6 +26,7 @@ get AI feedback on content, grammar and vocabulary.
 | Sentence repetition (shadowing) | 5 "repeat after me" sets, A1–B1 | Listen to the model first (the text is hidden until they ask for it), repeat, same result |
 | Speaking assignments | `/speaking/tasks/<id>` (6 tasks, A1–B1, in the style of exam speaking parts) | Optional preparation timer; record up to the task's limit; transcript with unclear words marked; words per minute and pauses; AI feedback on each content point, minimal corrections, vocabulary notes, strengths, what to work on, and a natural model answer |
 | Speaking role play and AI conversations | The tutor's ten role-play scenarios | A microphone button puts what they said into the message box, for them to check before sending; a Listen button reads each tutor reply aloud |
+| Shadowing a recording | Each sentence of a listening recording (phase 12, [LISTENING.md](LISTENING.md)) | Repeat a native speaker's sentence; scored the same way, stored as a `shadowing` attempt |
 | Performance history | `/speaking` and `/speaking/attempts/<id>` | Recordings of the last eight weeks: average clarity, speed, minutes spoken today, words often not heard clearly, best clarity per set; replay of their own recording next to the model; delete any result |
 
 All 65 sentences and 6 tasks are original DeutschAI material. **No German teacher has

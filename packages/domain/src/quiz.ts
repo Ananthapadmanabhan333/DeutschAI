@@ -84,6 +84,8 @@ export function describeAnswer(
         (value.accepted_orders as string[][] | undefined)?.[0] ??
         []
       ).join(" ");
+    case "dictation":
+      return String(value.text ?? (value.accepted as string[] | undefined)?.[0] ?? "");
     default:
       return String(value.text ?? "");
   }

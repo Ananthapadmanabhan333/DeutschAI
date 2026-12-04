@@ -15,6 +15,7 @@ import {
 } from "@deutschai/domain";
 import { Fragment } from "react";
 
+import { AudioPlayer, mediaUrl } from "@/components/listening/audio-player";
 import type { QuestionPublic } from "@/lib/api/queries";
 import { cn } from "@/lib/utils";
 
@@ -27,8 +28,31 @@ interface QuestionInputProps {
   disabled: boolean;
 }
 
-/** The answer controls for one question, by type. Every control has a label. */
-export function QuestionInput({ question, value, onChange, disabled }: QuestionInputProps) {
+interface Clip {
+  url: string;
+  start_ms?: number | null;
+  end_ms?: number | null;
+}
+
+/** The answer controls for one question, by type, after its recording if it has one. */
+export function QuestionInput(props: QuestionInputProps) {
+  const clip = props.question.payload.audio as Clip | undefined;
+  if (!clip?.url) return <AnswerControls {...props} />;
+  return (
+    <div className="space-y-4">
+      <AudioPlayer
+        src={mediaUrl(clip.url)}
+        label="The recording for this question"
+        startMs={clip.start_ms ?? 0}
+        endMs={clip.end_ms ?? undefined}
+      />
+      <AnswerControls {...props} />
+    </div>
+  );
+}
+
+/** Every control has a label. */
+function AnswerControls({ question, value, onChange, disabled }: QuestionInputProps) {
   const id = `q-${question.id}`;
   switch (question.type) {
     case "single_choice": {
@@ -179,6 +203,27 @@ export function QuestionInput({ question, value, onChange, disabled }: QuestionI
         </div>
       );
     }
+    case "dictation":
+      return (
+        <div className="space-y-2">
+          <Label htmlFor={`${id}-text`}>What you heard</Label>
+          <Input
+            id={`${id}-text`}
+            lang="de"
+            disabled={disabled}
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            value={(value?.text as string | undefined) ?? ""}
+            onChange={(e) => onChange({ text: e.target.value })}
+            className="h-11 text-lg"
+          />
+          <p className="text-xs text-muted-foreground">
+            Capitals and spelling count; punctuation doesn&apos;t.
+          </p>
+        </div>
+      );
     default:
       return (
         <div className="space-y-2">
