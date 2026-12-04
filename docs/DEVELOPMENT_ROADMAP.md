@@ -66,5 +66,5 @@ Phase 6 (the AI gateway, [AI_GATEWAY.md](AI_GATEWAY.md)) is built. The tutor bui
 - a first German learner-error benchmark set to evaluate corrections against. It needs to be
   built and checked by a qualified teacher, or licensed.
 
-It needs a working provider key for development (live tests are skipped without one) and
-teacher input on the feedback format.
+It needs a working provider key for development (the Gemini adapter is verified live; the
+OpenAI one is not yet) and teacher input on the feedback format.

@@ -11,7 +11,7 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | 3 | Core backend and database | Done (commit `4b7b561`) | 24 tables, `/v1` API, isolation tests |
 | 4 | Design systems, auth, onboarding, dashboards | Done (commit `4b7b561`) | web and mobile apps on real Supabase auth |
 | 5 | Core learning engine, A1–A2 curriculum | **Done (commit `4b7b561`); curriculum awaits teacher review** | see below |
-| 6 | AI service layer | **Done; live provider tests not yet run** | see below |
+| 6 | AI service layer | **Done; Gemini verified live, OpenAI not yet** | see below |
 | 7–20 | Tutor, intelligence, writing, benchmark, speaking, listening, exams, mobile completion, gamification, admin, monetisation, analytics, audit, launch | Not started | [roadmap](DEVELOPMENT_ROADMAP.md) |
 
 Phases 3–5 are committed as `4b7b561` on `feature/core-platform-learning-engine`; phase 6 is on
@@ -189,7 +189,9 @@ deny-all RLS. Upgrade, downgrade and re-upgrade were run; `alembic check` report
 | Migration drift | none |
 | TypeScript: format, lint, typecheck; 177 tests | all passed |
 | Production builds, web and admin | succeeded |
-| **Live provider tests** (`pnpm backend:test:providers`) | **not run: no `DEUTSCHAI_*_API_KEY` is configured. 11 tests skipped, not faked.** |
+| **Live provider tests, Gemini** (`pnpm backend:test:providers`, run with the owner's key for this run only, not saved) | **6 passed**: structured answers for Haus, Zeitung and Tisch validated and correct; streaming; unknown-model and wrong-key errors mapped. 7.7 s |
+| Live route check (`python -m deutschai.modules.ai.check`) | `gemini-3.5-flash-lite`: `das` / `house`, 84 input and 19 output tokens, 978 ms, estimated $0.000073 |
+| **Live provider tests, OpenAI** | **not run: no OpenAI key. 5 tests skipped, not faked.** |
 | API container rebuilt with the new SDKs | healthy; the new routes are served |
 
 The unit tests found and fixed two redaction bugs before anything shipped: dates were taken for
@@ -197,16 +199,19 @@ phone numbers, and the card pattern swallowed the following space.
 
 ### Known issues and limits
 
-- **The adapters have never called a real provider.** They are verified against recorded
-  responses built from the SDKs' request and response formats, not against live APIs. The
-  OpenAI model IDs and Chat Completions parameters for the new GPT-6 models are unverified until
-  a key is available.
+- **The OpenAI adapter has never called the real API.** The Gemini adapter is verified live
+  (4 December 2026, `gemini-3.5-flash-lite`); the OpenAI adapter only against recorded
+  responses. The OpenAI model IDs and Chat Completions parameters for the new GPT-6 models are
+  unverified until an OpenAI key is available, so fallback to OpenAI is untested end to end.
+- `gemini-3.8-flash` is priced in the catalogue but no task routes to it yet, so it has not
+  been called live.
 - No route is approved by an evaluation, so production would refuse every AI call until phase 10.
 - No response cache, moderation, tracing backend or plan allowances yet (see AI_GATEWAY.md).
 - Spend limits use estimated cost; provider invoices are not reconciled.
 
 ### Next recommended task
 
-Run the live provider tests with a real key (`DEUTSCHAI_GEMINI_API_KEY` and/or
-`DEUTSCHAI_OPENAI_API_KEY` in `backend/.env`, then `pnpm backend:test:providers`), then start
-**phase 7, the AI tutor** (see the [roadmap](DEVELOPMENT_ROADMAP.md#next-phase-7-the-ai-tutor)).
+Start **phase 7, the AI tutor** (see the
+[roadmap](DEVELOPMENT_ROADMAP.md#next-phase-7-the-ai-tutor)). When an OpenAI key is available,
+add `DEUTSCHAI_OPENAI_API_KEY` to `backend/.env` and run `pnpm backend:test:providers` to verify
+the second adapter.

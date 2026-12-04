@@ -281,7 +281,7 @@ uv run --env-file .env python -m deutschai.modules.ai.check
 | `tests/unit/test_ai_gateway.py` | retries and backoff, repair, fallback, safety-block stop, timeouts, circuit breaker, rate and spend limits, approval rule, privacy before sending, nothing sent for invalid input, streaming fallback and interruption, no text in the ledger | same |
 | `tests/unit/test_ai_keys_stay_on_server.py` | keys never reach a client | same |
 | `tests/integration/test_ai_gateway.py` | admin permissions; a provider check through the API into the Postgres ledger; usage report; Redis rate limits and breakers | `pnpm backend:test:integration` |
-| `tests/providers/test_live_providers.py` | **real APIs**: structured German answers (Haus, Zeitung, Tisch), streaming, usage and cost, unknown-model and wrong-key errors; one run per provider with a key; skipped, not faked, without keys | `pnpm backend:test:providers` |
+| `tests/providers/test_live_providers.py` | **real APIs**: structured German answers (Haus, Zeitung, Tisch), streaming, usage and cost, unknown-model and wrong-key errors; one run per provider with a key; skipped, not faked, without keys. Gemini passed live on 4 December 2026; OpenAI not yet run | `pnpm backend:test:providers` |
 
 ## What is not built yet
 
