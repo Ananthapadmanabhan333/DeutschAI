@@ -28,6 +28,7 @@ class Permission(StrEnum):
     ACHIEVEMENTS_MANAGE = "achievements:manage"
     AI_READ_USAGE = "ai:read_usage"  # AI call counts, tokens and estimated cost
     AI_MANAGE = "ai:manage"  # see routes and run provider checks (which cost money)
+    INSIGHTS_READ_EXPERIMENTS = "insights:read_experiments"  # aggregate experiment results
 
 
 ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {

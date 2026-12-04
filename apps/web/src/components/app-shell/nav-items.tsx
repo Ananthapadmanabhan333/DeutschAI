@@ -2,6 +2,7 @@
 
 import {
   BookOpenIcon,
+  ChartNoAxesColumnIncreasingIcon,
   HistoryIcon,
   LanguagesIcon,
   LayersIcon,
@@ -24,6 +25,7 @@ export const navItems = [
   { href: "/vocabulary", label: "Vocabulary", icon: LanguagesIcon },
   { href: "/review", label: "Review", icon: LayersIcon },
   { href: "/tutor", label: "Tutor", icon: MessagesSquareIcon },
+  { href: "/progress", label: "Progress", icon: ChartNoAxesColumnIncreasingIcon },
   { href: "/mistakes", label: "Mistakes", icon: ListRestartIcon },
   { href: "/history", label: "History", icon: HistoryIcon },
   { href: "/settings", label: "Settings", icon: SettingsIcon },

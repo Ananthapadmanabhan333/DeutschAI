@@ -13,6 +13,8 @@ from deutschai.modules.engagement import api as engagement_api
 from deutschai.modules.engagement import models as engagement_models
 from deutschai.modules.identity import api as identity_api
 from deutschai.modules.identity import models as identity_models
+from deutschai.modules.insights import api as insights_api
+from deutschai.modules.insights import models as insights_models
 from deutschai.modules.learning import api as learning_api
 from deutschai.modules.learning import engine_api as learning_engine_api
 from deutschai.modules.learning import models as learning_models
@@ -27,6 +29,7 @@ MODEL_MODULES = (
     billing_models,
     engagement_models,
     ai_models,
+    insights_models,
 )
 SCHEMAS = tuple(module.SCHEMA for module in MODEL_MODULES)
 
@@ -36,6 +39,7 @@ ROUTERS: tuple[APIRouter, ...] = (
     learning_api.router,
     learning_engine_api.router,
     tutor_api.router,
+    insights_api.router,
     billing_api.router,
     engagement_api.router,
     identity_api.admin_router,
@@ -43,4 +47,5 @@ ROUTERS: tuple[APIRouter, ...] = (
     content_admin_api.admin_router,
     engagement_api.admin_router,
     ai_api.admin_router,
+    insights_api.admin_router,
 )

@@ -79,6 +79,10 @@ class Settings(BaseSettings):
     # production and no in production; production refuses an explicit yes.
     ai_allow_unapproved_routes: bool | None = None
 
+    # Learner intelligence. The practice experiment gives half of learners general instead of
+    # personalised practice; enable it only once learners are told about it (privacy policy).
+    practice_experiment_enabled: bool = False
+
     # Either a JSON array or a comma-separated list: different .env parsers treat quotes
     # differently, so the plain form is the most portable.
     cors_allowed_origins: Annotated[list[str], NoDecode] = Field(default_factory=list)

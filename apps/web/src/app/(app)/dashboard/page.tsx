@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { PageSkeleton } from "@/components/app-shell/app-shell";
 import { PageHeader } from "@/components/app-shell/page-header";
+import { Recommendations } from "@/components/insights/recommendations";
 import { GoalPanel } from "@/components/learner/goal-panel";
 import { ListSkeleton } from "@/components/learner/list-skeleton";
 import { Section } from "@/components/learner/section";
@@ -38,6 +39,20 @@ export default function DashboardPage() {
         description="Here's where you stand and what to do next."
       />
       <GoalPanel profile={profile} />
+      <section aria-labelledby="next-for-you" className="mt-8 space-y-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="next-for-you" className="text-xl font-semibold">
+            Next for you
+          </h2>
+          <Link
+            href="/progress"
+            className="text-sm text-primary underline-offset-4 hover:underline"
+          >
+            Why these, and your progress
+          </Link>
+        </div>
+        <Recommendations limit={3} compact />
+      </section>
       <ReviewsDue />
       <div className="mt-10 grid gap-10 md:grid-cols-2">
         <CoursesForLevel level={profile.target_level ?? undefined} />

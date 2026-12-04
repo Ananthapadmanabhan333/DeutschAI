@@ -201,7 +201,7 @@ export function QuizPlayer({
   );
 }
 
-function Feedback({
+export function Feedback({
   question,
   result,
   ref,

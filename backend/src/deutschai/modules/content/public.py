@@ -9,27 +9,43 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from deutschai.modules.content.models import (
     BlockKind,
+    Course,
+    CourseModule,
     ErrorCategory,
+    Exercise,
+    GrammarTopic,
+    Lesson,
     PartOfSpeech,
+    Question,
     QuestionType,
     VocabularyItem,
 )
 from deutschai.modules.content.repository import ContentRepository
-from deutschai.modules.content.schemas import VocabularyPublic
-from deutschai.platform.types import PublicationStatus
+from deutschai.modules.content.schemas import QuestionPublic, VocabularyPublic
+from deutschai.platform.types import CefrLevel, PublicationStatus
 
 __all__ = [
+    "LessonRef",
     "LessonRequirements",
+    "PracticeQuestion",
+    "QuestionPublic",
+    "QuestionTags",
     "ScoringExercise",
     "ScoringQuestion",
+    "TopicInfo",
     "VocabularyPublic",
     "exercise_for_attempt",
     "find_words",
+    "grammar_topics",
     "has_article",
+    "learner_view",
     "lesson_is_visible",
     "lesson_requirements",
+    "practice_pool",
     "published_word_ids",
+    "question_tags",
     "titles",
+    "visible_lessons_in_order",
     "words",
 ]
 
@@ -54,6 +70,8 @@ class ScoringExercise:
     lesson_id: uuid.UUID | None
     pass_mark_percent: int
     questions: tuple[ScoringQuestion, ...]
+    grammar_topic_id: uuid.UUID | None = None
+    cefr_level: CefrLevel | None = None
 
 
 async def exercise_for_attempt(
@@ -69,6 +87,8 @@ async def exercise_for_attempt(
         id=exercise.id,
         lesson_id=exercise.lesson_id,
         pass_mark_percent=exercise.pass_mark_percent,
+        grammar_topic_id=exercise.grammar_topic_id,
+        cefr_level=exercise.cefr_level,
         questions=tuple(
             ScoringQuestion(
                 id=q.id,
@@ -155,3 +175,138 @@ async def titles(
 ) -> dict[uuid.UUID, str]:
     """Titles of lessons and exercises (any status), for the learner's history."""
     return await ContentRepository(session).titles(lesson_ids, exercise_ids)
+
+
+# --- for the learner model (insights) ---------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class QuestionTags:
+    """What a question practises. The grammar topic is the question's own or its exercise's."""
+
+    question_id: uuid.UUID
+    exercise_id: uuid.UUID
+    grammar_topic_id: uuid.UUID | None
+    vocabulary_item_id: uuid.UUID | None
+    error_category: ErrorCategory | None
+    cefr_level: CefrLevel
+    type: QuestionType
+
+
+async def question_tags(
+    session: AsyncSession, question_ids: list[uuid.UUID]
+) -> dict[uuid.UUID, QuestionTags]:
+    """Tags of questions in any status: a learner's history can include retired questions."""
+    if not question_ids:
+        return {}
+    rows = await session.execute(
+        select(Question, Exercise.grammar_topic_id, Exercise.cefr_level)
+        .join(Exercise, Exercise.id == Question.exercise_id)
+        .where(Question.id.in_(set(question_ids)))
+    )
+    return {
+        q.id: QuestionTags(
+            question_id=q.id,
+            exercise_id=q.exercise_id,
+            grammar_topic_id=q.grammar_topic_id or exercise_topic,
+            vocabulary_item_id=q.vocabulary_item_id,
+            error_category=q.error_category,
+            cefr_level=level,
+            type=q.type,
+        )
+        for q, exercise_topic, level in rows.all()
+    }
+
+
+@dataclass(frozen=True)
+class TopicInfo:
+    id: uuid.UUID
+    slug: str
+    title: str
+    cefr_level: CefrLevel
+    published: bool
+
+
+async def grammar_topics(session: AsyncSession, ids: list[uuid.UUID]) -> dict[uuid.UUID, TopicInfo]:
+    if not ids:
+        return {}
+    rows = await session.scalars(select(GrammarTopic).where(GrammarTopic.id.in_(set(ids))))
+    return {
+        t.id: TopicInfo(
+            t.id, t.slug, t.title, t.cefr_level, t.status == PublicationStatus.PUBLISHED
+        )
+        for t in rows.all()
+    }
+
+
+@dataclass(frozen=True)
+class PracticeQuestion:
+    question: ScoringQuestion
+    exercise_id: uuid.UUID
+    grammar_topic_id: uuid.UUID | None  # the question's own, else its exercise's
+    cefr_level: CefrLevel | None
+
+
+async def practice_pool(
+    session: AsyncSession, exercise_ids: list[uuid.UUID]
+) -> list[PracticeQuestion]:
+    """The automatically scored questions of these exercises that learners can see now."""
+    pool: list[PracticeQuestion] = []
+    for exercise_id in dict.fromkeys(exercise_ids):
+        exercise = await exercise_for_attempt(session, exercise_id)
+        if exercise is None:
+            continue
+        pool.extend(
+            PracticeQuestion(
+                question=q,
+                exercise_id=exercise.id,
+                grammar_topic_id=q.grammar_topic_id or exercise.grammar_topic_id,
+                cefr_level=exercise.cefr_level,
+            )
+            for q in exercise.questions
+            if q.type is not QuestionType.FREE_TEXT and q.answer is not None
+        )
+    return pool
+
+
+@dataclass(frozen=True)
+class LessonRef:
+    id: uuid.UUID
+    title: str
+    course_title: str
+    cefr_level: CefrLevel
+
+
+async def visible_lessons_in_order(session: AsyncSession) -> list[LessonRef]:
+    """Every lesson learners can see, in course order (level, course, module, lesson), for
+    progress forecasts and "continue" suggestions."""
+    published = PublicationStatus.PUBLISHED
+    rows = await session.execute(
+        select(Lesson.id, Lesson.title, Course.title, Course.cefr_level)
+        .join(CourseModule, CourseModule.id == Lesson.module_id)
+        .join(Course, Course.id == CourseModule.course_id)
+        .where(
+            Lesson.status == published,
+            CourseModule.status == published,
+            Course.status == published,
+        )
+        .order_by(Course.cefr_level, Course.title, CourseModule.position, Lesson.position)
+    )
+    return [LessonRef(i, t, ct, lvl) for i, t, ct, lvl in rows.all()]
+
+
+def learner_view(question: ScoringQuestion, position: int) -> QuestionPublic:
+    """A question as learners see it: no answer, word-order tokens shuffled."""
+    from deutschai.modules.content.api import shuffled_tokens  # the API owns the shuffle
+
+    payload: dict[str, Any] = dict(question.payload)
+    if question.type is QuestionType.WORD_ORDER:
+        payload["tokens"] = shuffled_tokens(question)
+    return QuestionPublic(
+        id=question.id,
+        position=position,
+        type=question.type,
+        prompt=question.prompt,
+        points=question.points,
+        payload=payload,
+    )

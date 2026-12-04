@@ -2,7 +2,7 @@
 
 import random
 import uuid
-from typing import Annotated, Any
+from typing import Annotated, Any, Protocol
 
 from fastapi import APIRouter, Query
 
@@ -210,7 +210,16 @@ def public_question(question: Question) -> QuestionPublic:
     )
 
 
-def shuffled_tokens(question: Question) -> list[str]:
+class _Orderable(Protocol):
+    @property
+    def id(self) -> uuid.UUID: ...
+    @property
+    def payload(self) -> dict[str, Any]: ...
+    @property
+    def answer(self) -> dict[str, Any] | None: ...
+
+
+def shuffled_tokens(question: _Orderable) -> list[str]:
     """A stable shuffle (the same for every request) that never shows an accepted order.
 
     Orders are compared ignoring case, exactly as the scorer compares them.

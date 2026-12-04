@@ -749,6 +749,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/insights/experiments/practice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Results of the personalised-practice experiment (aggregates only) */
+        get: operations["experiment_report_v1_admin_insights_experiments_practice_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/users/{user_id}": {
         parameters: {
             query?: never;
@@ -1351,6 +1368,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your learner model: mastery, weak points, words, goals and forecast */
+        get: operations["insights_v1_insights_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/insights/recommendations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What to do next, each with the reason and the evidence behind it */
+        get: operations["recommendations_v1_insights_recommendations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/learning-sessions": {
         parameters: {
             query?: never;
@@ -1574,6 +1625,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/practice-sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recent Practice */
+        get: operations["recent_practice_v1_practice_sessions_get"];
+        put?: never;
+        /** Start an ungraded practice session from exercises you have done */
+        post: operations["create_practice_v1_practice_sessions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/practice-sessions/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Practice Session */
+        get: operations["practice_session_v1_practice_sessions__session_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/practice-sessions/{session_id}/items/{item_id}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answer one practice question; it is checked at once */
+        post: operations["answer_practice_v1_practice_sessions__session_id__items__item_id__answer_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/progress/lessons": {
         parameters: {
             query?: never;
@@ -1732,6 +1835,15 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Accuracy */
+        Accuracy: {
+            /** Answers */
+            answers: number;
+            /** Correct */
+            correct: number;
+            /** Percent */
+            percent: number | null;
+        };
         /** AchievementCreate */
         AchievementCreate: {
             /** Code */
@@ -1779,6 +1891,17 @@ export interface components {
             /** Title */
             title?: string | null;
         };
+        /** Activity */
+        Activity: {
+            /** Lessons Completed */
+            lessons_completed: number;
+            /** Practice Sessions Completed */
+            practice_sessions_completed: number;
+            /** Reviews Due Now */
+            reviews_due_now: number;
+            /** Streak Days */
+            streak_days: number;
+        };
         /** AddCardsIn */
         AddCardsIn: {
             /** Vocabulary Item Ids */
@@ -1807,6 +1930,24 @@ export interface components {
              * Format: uuid
              */
             user_id: string;
+        };
+        /**
+         * AiObservations
+         * @description Error categories the AI tutor noticed. Not checked by anyone, so they never change the
+         *     learner model; shown so the learner can decide whether to practise them.
+         */
+        AiObservations: {
+            /** Categories */
+            categories: {
+                [key: string]: number;
+            };
+            /** Note */
+            note: string;
+            /**
+             * Since
+             * Format: date-time
+             */
+            since: string;
         };
         /**
          * AnswerCardIn
@@ -1842,6 +1983,22 @@ export interface components {
             response: {
                 [key: string]: unknown;
             } | null;
+        };
+        /**
+         * Arm
+         * @description Which practice a session gives: chosen from the learner model, or at random.
+         * @enum {string}
+         */
+        Arm: "personalised" | "general";
+        /** ArmResult */
+        ArmResult: {
+            arm: components["schemas"]["Arm"];
+            /** Assigned */
+            assigned: number;
+            /** Mean Outcome */
+            mean_outcome: number | null;
+            /** With Outcome */
+            with_outcome: number;
         };
         /**
          * Article
@@ -2416,12 +2573,62 @@ export interface components {
             /** Topic */
             topic: string;
         };
+        /** ExperimentReport */
+        ExperimentReport: {
+            /** Arms */
+            arms: components["schemas"]["ArmResult"][];
+            /** Ci High */
+            ci_high: number | null;
+            /** Ci Low */
+            ci_low: number | null;
+            /** Conclusion */
+            conclusion: string;
+            /** Design */
+            design: string;
+            /** Difference */
+            difference: number | null;
+            /** Enabled */
+            enabled: boolean;
+            /** Experiment */
+            experiment: string;
+            /** P Value */
+            p_value: number | null;
+        };
         /**
          * ExplanationLanguage
          * @description Languages learners can read explanations in (PRD X-NFR-08).
          * @enum {string}
          */
         ExplanationLanguage: "en" | "hi" | "ml" | "ta" | "te";
+        /** ForecastOut */
+        ForecastOut: {
+            /** Earliest Date */
+            earliest_date: string | null;
+            /** Exam Date */
+            exam_date: string | null;
+            /** Expected Date */
+            expected_date: string | null;
+            /** Explanation */
+            explanation: string;
+            /** Latest Date */
+            latest_date: string | null;
+            /** Lessons Per Week */
+            lessons_per_week: number | null;
+            /** Levels Without Lessons */
+            levels_without_lessons: components["schemas"]["CefrLevel"][];
+            /** Needed Per Week */
+            needed_per_week: number | null;
+            /** On Track For Exam */
+            on_track_for_exam: boolean | null;
+            /** Remaining Lessons */
+            remaining_lessons: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "done" | "not_enough_activity" | "forecast";
+            target_level: components["schemas"]["CefrLevel"];
+        };
         /** FreeTextSpec */
         FreeTextSpec: {
             /** Max Words */
@@ -2445,6 +2652,17 @@ export interface components {
              * @enum {string}
              */
             type: "gap_fill";
+        };
+        /** Goals */
+        Goals: {
+            current_level: components["schemas"]["CefrLevel"] | null;
+            /** Daily Goal Minutes */
+            daily_goal_minutes: number;
+            /** Exam Date */
+            exam_date: string | null;
+            /** Target Exam */
+            target_exam: string | null;
+            target_level: components["schemas"]["CefrLevel"] | null;
         };
         /** GrammarExample */
         GrammarExample: {
@@ -2696,6 +2914,39 @@ export interface components {
              */
             type: "lesson_completed" | "exercise_submitted";
         };
+        /**
+         * LearnerInsights
+         * @description The learner model: what DeutschAI knows about this learner, and from what.
+         */
+        LearnerInsights: {
+            accuracy_last_30_days: components["schemas"]["Accuracy"];
+            accuracy_previous_30_days: components["schemas"]["Accuracy"];
+            activity: components["schemas"]["Activity"];
+            ai_observations: components["schemas"]["AiObservations"];
+            /** Categories */
+            categories: components["schemas"]["MasteryOut"][];
+            /** Evidence Note */
+            evidence_note: string;
+            forecast: components["schemas"]["ForecastOut"];
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            goals: components["schemas"]["Goals"];
+            /**
+             * Practice Personalised
+             * @description False for learners in the general arm of the practice experiment
+             */
+            practice_personalised: boolean;
+            /** Topics */
+            topics: components["schemas"]["MasteryOut"][];
+            /** Unresolved Mistakes */
+            unresolved_mistakes: {
+                [key: string]: number;
+            };
+            words: components["schemas"]["WordSummary"];
+        };
         /** LessonBlock */
         LessonBlock: {
             /** Body */
@@ -2924,6 +3175,54 @@ export interface components {
             /** Status */
             status: string;
         };
+        /**
+         * MasteryOut
+         * @description How well a learner knows a grammar topic or an error category, from scored answers.
+         */
+        MasteryOut: {
+            /** Answers */
+            answers: number;
+            /**
+             * Confidence
+             * @enum {string}
+             */
+            confidence: "low" | "medium" | "high";
+            /** Correct */
+            correct: number;
+            /**
+             * Estimate Percent
+             * @description None while there is not enough evidence
+             */
+            estimate_percent: number | null;
+            /** Explanation */
+            explanation: string;
+            /** Href */
+            href: string | null;
+            /** Key */
+            key: string;
+            /**
+             * Last Practised
+             * Format: date-time
+             */
+            last_practised: string;
+            /**
+             * Recent
+             * @description Latest answers, newest first
+             */
+            recent: boolean[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "not_enough_evidence" | "needs_work" | "developing" | "secure";
+            /** Title */
+            title: string;
+            /**
+             * Trend Points
+             * @description Change in percentage points over the last 14 days, if measurable
+             */
+            trend_points: number | null;
+        };
         /** MeOut */
         MeOut: {
             /**
@@ -2991,7 +3290,7 @@ export interface components {
             role: components["schemas"]["MessageRole"];
             sentences?: components["schemas"]["SentenceBuilding"] | null;
             translation?: components["schemas"]["Translation"] | null;
-            word?: components["schemas"]["WordOut"] | null;
+            word?: components["schemas"]["deutschai__modules__tutor__schemas__WordOut"] | null;
         };
         /**
          * MessageRole
@@ -3344,13 +3643,25 @@ export interface components {
          * Permission
          * @enum {string}
          */
-        Permission: "content:read_all" | "content:write" | "content:publish" | "users:read" | "users:manage" | "roles:manage" | "billing:read" | "achievements:manage" | "ai:read_usage" | "ai:manage";
+        Permission: "content:read_all" | "content:write" | "content:publish" | "users:read" | "users:manage" | "roles:manage" | "billing:read" | "achievements:manage" | "ai:read_usage" | "ai:manage" | "insights:read_experiments";
         /** PhraseOut */
         PhraseOut: {
             /** English */
             english: string;
             /** German */
             german: string;
+        };
+        /** PracticeAnswerIn */
+        PracticeAnswerIn: {
+            /** Response */
+            response: {
+                [key: string]: unknown;
+            };
+        };
+        /** PracticeCreate */
+        PracticeCreate: {
+            /** Topic Id */
+            topic_id?: string | null;
         };
         /**
          * PracticeItem
@@ -3363,6 +3674,85 @@ export interface components {
             instruction: string;
             /** Question */
             question: string;
+        };
+        /** PracticeItemOut */
+        PracticeItemOut: {
+            /** Answered */
+            answered: boolean;
+            /**
+             * Correct Answer
+             * @description Shown once answered
+             */
+            correct_answer: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Explanation
+             * @description Shown once answered
+             */
+            explanation: {
+                [key: string]: string;
+            } | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Correct */
+            is_correct: boolean | null;
+            /** Position */
+            position: number;
+            question: components["schemas"]["QuestionPublic"];
+            /** Reason */
+            reason: string;
+            /** Response */
+            response: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** PracticeSessionOut */
+        PracticeSessionOut: {
+            /** Completed At */
+            completed_at: string | null;
+            /** Correct Count */
+            correct_count: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Focus Topic */
+            focus_topic: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Item Count */
+            item_count: number;
+            /** Items */
+            items: components["schemas"]["PracticeItemOut"][];
+            /** Personalised */
+            personalised: boolean;
+        };
+        /** PracticeSummary */
+        PracticeSummary: {
+            /** Completed At */
+            completed_at: string | null;
+            /** Correct Count */
+            correct_count: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Item Count */
+            item_count: number;
         };
         /** PriceOut */
         PriceOut: {
@@ -3629,6 +4019,28 @@ export interface components {
             };
             /** Status */
             status: string;
+        };
+        /** RecommendationOut */
+        RecommendationOut: {
+            /** Action */
+            action: {
+                [key: string]: string;
+            };
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "checked_results" | "your_goals" | "ai_observation";
+            /** Evidence */
+            evidence: string[];
+            /** Href */
+            href: string;
+            /** Kind */
+            kind: string;
+            /** Reason */
+            reason: string;
+            /** Title */
+            title: string;
         };
         /** ResponseIn */
         ResponseIn: {
@@ -4129,8 +4541,43 @@ export interface components {
              */
             type: "word_order";
         };
+        /** WordSummary */
+        WordSummary: {
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /** Weak */
+            weak: components["schemas"]["deutschai__modules__insights__schemas__WordOut"][];
+        };
         /** WordOut */
-        WordOut: {
+        deutschai__modules__insights__schemas__WordOut: {
+            /** Article */
+            article: string | null;
+            /**
+             * Due At
+             * Format: date-time
+             */
+            due_at: string;
+            /** Lemma */
+            lemma: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "new" | "weak" | "learning" | "strong";
+            /** Translation */
+            translation: string | null;
+            /**
+             * Vocabulary Item Id
+             * Format: uuid
+             */
+            vocabulary_item_id: string;
+        };
+        /** WordOut */
+        deutschai__modules__tutor__schemas__WordOut: {
             /** Article */
             article: ("der" | "die" | "das") | null;
             /** Examples */
@@ -6351,6 +6798,26 @@ export interface operations {
             };
         };
     };
+    experiment_report_v1_admin_insights_experiments_practice_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExperimentReport"];
+                };
+            };
+        };
+    };
     admin_get_user_v1_admin_users__user_id__get: {
         parameters: {
             query?: never;
@@ -7668,6 +8135,46 @@ export interface operations {
             };
         };
     };
+    insights_v1_insights_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LearnerInsights"];
+                };
+            };
+        };
+    };
+    recommendations_v1_insights_recommendations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecommendationOut"][];
+                };
+            };
+        };
+    };
     list_sessions_v1_learning_sessions_get: {
         parameters: {
             query?: {
@@ -8083,6 +8590,126 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NotificationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recent_practice_v1_practice_sessions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PracticeSummary"][];
+                };
+            };
+        };
+    };
+    create_practice_v1_practice_sessions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PracticeCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PracticeSessionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    practice_session_v1_practice_sessions__session_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PracticeSessionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    answer_practice_v1_practice_sessions__session_id__items__item_id__answer_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PracticeAnswerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PracticeItemOut"];
                 };
             };
             /** @description Validation Error */

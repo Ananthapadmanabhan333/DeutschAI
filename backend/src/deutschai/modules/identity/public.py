@@ -2,13 +2,14 @@
 
 import uuid
 from dataclasses import dataclass
+from datetime import date
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from deutschai.modules.identity.repository import IdentityRepository
 from deutschai.platform.types import CefrLevel, ExplanationLanguage
 
-__all__ = ["TeachingPreferences", "teaching_preferences"]
+__all__ = ["LearningGoals", "TeachingPreferences", "learning_goals", "teaching_preferences"]
 
 
 @dataclass(frozen=True)
@@ -27,4 +28,30 @@ async def teaching_preferences(session: AsyncSession, user_id: uuid.UUID) -> Tea
         level=profile.current_level or CefrLevel.A1,
         explanation_language=profile.explanation_language,
         level_is_known=profile.current_level is not None,
+    )
+
+
+@dataclass(frozen=True)
+class LearningGoals:
+    """What the learner said they want, from onboarding and settings."""
+
+    current_level: CefrLevel | None
+    target_level: CefrLevel | None
+    target_exam: str | None
+    exam_date: date | None
+    daily_goal_minutes: int
+    timezone: str
+
+
+async def learning_goals(session: AsyncSession, user_id: uuid.UUID) -> LearningGoals:
+    profile = await IdentityRepository(session).get_profile(user_id)
+    if profile is None:
+        return LearningGoals(None, None, None, None, 15, "Asia/Kolkata")
+    return LearningGoals(
+        current_level=profile.current_level,
+        target_level=profile.target_level,
+        target_exam=profile.target_exam,
+        exam_date=profile.exam_date,
+        daily_goal_minutes=profile.daily_goal_minutes,
+        timezone=profile.timezone,
     )

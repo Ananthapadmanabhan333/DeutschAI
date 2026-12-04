@@ -33,6 +33,8 @@ which keeps referential integrity in one database without sharing code.
 | `tutor` | AI tutor history | `ai_conversations`, `ai_messages` |
 | `billing` | subscriptions and payments | `subscriptions`, `payments` |
 | `engagement` | notifications and achievements | `notifications`, `achievements`, `user_achievements` |
+| `ai` | the AI call ledger (metadata only) | `calls` |
+| `insights` | practice sessions and the practice experiment | `practice_sessions`, `practice_items`, `experiment_assignments` |
 
 ### Overview
 
@@ -503,3 +505,19 @@ provider attempt with user (set to null on account deletion), feature, task, pro
 version and hash, provider, model, route position, attempt, status, token counts, estimated
 cost, latency and privacy flags. **No prompt, learner text or answer is stored.** Deny-all RLS.
 Indexes on (user, time), (task, time) and time. See [AI_GATEWAY.md](AI_GATEWAY.md#logging-and-the-call-ledger).
+
+## Learner intelligence
+
+Migration `0006_insights` adds the `insights` schema (deny-all RLS on every table):
+
+- `practice_sessions`: one ungraded practice session. It records its arm (`personalised` or
+  `general`), an optional focus topic, the number of questions and the number right, and
+  when it was completed.
+- `practice_items`: one question in a session, with the reason it was chosen and its topic.
+  Once answered it also holds the response, the result and the time. A check constraint ties
+  the result to the answer time. Each question appears once per session.
+- `experiment_assignments`: a learner's arm in an experiment, fixed at first exposure, with
+  the baseline measured then (`jsonb`). The primary key is (user, experiment).
+
+The learner model itself is not stored: it is computed from these and the learning tables
+when asked. See [LEARNER_INTELLIGENCE.md](LEARNER_INTELLIGENCE.md).

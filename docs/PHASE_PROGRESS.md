@@ -13,11 +13,12 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | 5 | Core learning engine, A1–A2 curriculum | **Done (commit `4b7b561`); curriculum awaits teacher review** | see below |
 | 6 | AI service layer | **Done; Gemini verified live, OpenAI not yet** | see below |
 | 7 | AI tutor | **Done; verified live on Gemini; teacher review and OpenAI pending** | see below |
-| 8–20 | Intelligence, writing, benchmark, speaking, listening, exams, mobile completion, gamification, admin, monetisation, analytics, audit, launch | Not started | [roadmap](DEVELOPMENT_ROADMAP.md) |
+| 8 | Learner intelligence | **Done; the experiment awaits real learners** | see below |
+| 9–20 | Writing, benchmark, speaking, listening, exams, mobile completion, gamification, admin, monetisation, analytics, audit, launch | Not started | [roadmap](DEVELOPMENT_ROADMAP.md) |
 
 Phases 3–5 are committed as `4b7b561` on `feature/core-platform-learning-engine`; phase 6 is on
-`feature/ai-service-layer`, branched from it, and phase 7 on `feature/ai-tutor`, branched from
-phase 6. `main` still holds only the foundation (`78939cd`).
+`feature/ai-service-layer`, branched from it, phase 7 on `feature/ai-tutor`, branched from
+phase 6, and phase 8 on `feature/learner-intelligence`, branched from phase 7. `main` still holds only the foundation (`78939cd`).
 
 ## Phase 5: core learning engine
 
@@ -330,5 +331,87 @@ The scripted tests found and fixed:
 
 ### Next recommended task
 
-Start **phase 8, learner intelligence** (see the
-[roadmap](DEVELOPMENT_ROADMAP.md#next-phase-8-learner-intelligence)).
+Phase 8 (below).
+
+## Phase 8: learner intelligence
+
+Full description: [LEARNER_INTELLIGENCE.md](LEARNER_INTELLIGENCE.md).
+
+### What was built
+
+- **A learner model from checked evidence only.** It uses scored exercise answers, practice
+  answers, word reviews, completed lessons and the learner's goals. It produces:
+  - mastery per grammar topic and per error category: a recency-weighted Beta estimate, with
+    its evidence, confidence, a 14-day trend, the latest answers and a sentence explaining it;
+  - word strength;
+  - accuracy, now against the month before;
+  - streak and lessons;
+  - a progress forecast towards the target level and exam date, with a range.
+
+  Tutor corrections are shown separately as unchecked AI observations and change nothing.
+- **Explainable recommendations.** Each has a reason, the evidence behind it and its basis:
+  checked results, goals, or a labelled AI observation.
+- **Adaptive practice.** Eight ungraded questions, only from exercises the learner has
+  already done. Personalised practice concentrates on the two weakest topics, then earlier
+  mistakes. Every question shows why it was chosen. Answers are scored and feed the model.
+- **The practice experiment.** Personalised against general practice:
+  - the arm is fixed at first exposure, with a stored baseline;
+  - the primary outcome is graded accuracy on the baseline weak topics over 14 days;
+  - the analysis is Welch's test, with no conclusion below 20 learners per arm;
+  - the report is staff-only and aggregate-only;
+  - it is off by default until learners are told about experiments.
+- **A simulation study.** It runs the real code on synthetic learners: an A/A check,
+  sample-size estimates, and the design flaw it found.
+- **Web:**
+  - `/progress`: next steps with "Why?", goal and forecast, accuracy, topics, kinds of
+    mistakes, words, and the AI box;
+  - `/practice`;
+  - suggestions on the dashboard;
+  - Progress in the navigation.
+
+### Database changes
+
+Migration `0006` adds the `insights` schema (`practice_sessions`, `practice_items` and
+`experiment_assignments`), with deny-all RLS. Upgrade, downgrade and re-upgrade were run;
+`alembic check` reports no drift.
+
+### Tests run (4 December 2026)
+
+| Suite | Result |
+| --- | --- |
+| Backend lint and strict mypy (95 files) | clean |
+| Backend unit tests (24 new) | 269 passed |
+| Backend integration tests (4 new) | 88 passed |
+| TypeScript: format, lint, typecheck; tests across all packages (2 new) | 196 passed |
+| Production build, web | succeeded; `/progress` and `/practice` built |
+| Simulation, 200 runs per cell | the A/A check reports a difference in 4–6% of runs. A 4%-per-question learning effect is detected in 97% of runs at 200 learners per arm; a 20% effect in 100% at 50 per arm. |
+| Browser, local account against the local API | `/progress` showed real data: 7 of 8 right; verb forms 67% from 4 answers; a word "forgotten at the last review"; the tutor's case observation in its separate box; a forecast naming B1 and B2 as having no lessons. A practice session started with a question answered wrong on 3 December, and checking worked. |
+
+### Found and fixed during the phase
+
+- **The simulation showed the first design could not work.** Personalised practice spread
+  over every not-yet-secure topic, which is nearly the same as random practice. The
+  simulated benefit was under 1 point, undetectable with any number of learners.
+  Concentrating practice and the baseline on the two weakest topics raised it to about 8
+  points.
+- **The forecast implied B1 and B2 lessons are counted.** They don't exist yet. It now names
+  levels without lessons and counts only published ones.
+- **The API container came back from the Docker restart without its port published.** It was
+  recreated.
+
+### Known issues and limits
+
+- **No real evidence that personalisation helps.** The experiment needs real learners. It is
+  off until the privacy notice covers it, and about 50–200 learners per arm are needed,
+  depending on the effect size.
+- **Only half the exercises are linked to a grammar topic** (25 of 50). Answers to the others
+  don't inform topic mastery. This is content work.
+- **Fixed rules.** Recommendation priorities and mastery thresholds are fixed rules, to be
+  revised with real data.
+- **Mistakes list.** Practice answers don't add entries to it.
+- **Mobile.** There are no mobile screens yet (phase 14).
+
+### Next recommended task
+
+Phase 9, writing evaluation and exam rubrics (see the
+[roadmap](DEVELOPMENT_ROADMAP.md#next-phase-9-writing-evaluation-and-exam-rubrics)).

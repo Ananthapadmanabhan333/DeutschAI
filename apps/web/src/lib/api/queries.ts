@@ -574,3 +574,63 @@ export function runTool(request: ToolRequest, conversationId: string | null) {
       );
   }
 }
+
+// --- learner intelligence ------------------------------------------------------------------
+
+export type LearnerInsights = Schemas["LearnerInsights"];
+export type MasteryOut = Schemas["MasteryOut"];
+export type Recommendation = Schemas["RecommendationOut"];
+export type PracticeSession = Schemas["PracticeSessionOut"];
+export type PracticeItem = Schemas["PracticeItemOut"];
+
+export const insightKeys = {
+  insights: ["insights"] as const,
+  recommendations: ["insights", "recommendations"] as const,
+  practice: (id: string) => ["practice", id] as const,
+};
+
+export function useInsights() {
+  return useQuery({
+    queryKey: insightKeys.insights,
+    queryFn: () => unwrap(browserApi().GET("/v1/insights")),
+  });
+}
+
+export function useRecommendations() {
+  return useQuery({
+    queryKey: insightKeys.recommendations,
+    queryFn: () => unwrap(browserApi().GET("/v1/insights/recommendations")),
+  });
+}
+
+export function startPractice(topicId?: string | null) {
+  return unwrap(
+    browserApi().POST("/v1/practice-sessions", { body: { topic_id: topicId ?? undefined } }),
+  );
+}
+
+export function usePracticeSession(id: string | null) {
+  return useQuery({
+    queryKey: insightKeys.practice(id ?? "none"),
+    queryFn: () =>
+      unwrap(
+        browserApi().GET("/v1/practice-sessions/{session_id}", {
+          params: { path: { session_id: id! } },
+        }),
+      ),
+    enabled: id !== null,
+  });
+}
+
+export function answerPractice(
+  sessionId: string,
+  itemId: string,
+  response: Record<string, unknown>,
+) {
+  return unwrap(
+    browserApi().POST("/v1/practice-sessions/{session_id}/items/{item_id}/answer", {
+      params: { path: { session_id: sessionId, item_id: itemId } },
+      body: { response },
+    }),
+  );
+}

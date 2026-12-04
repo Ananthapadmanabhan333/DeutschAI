@@ -317,3 +317,13 @@ Lessons, quizzes answered one question at a time, lesson completion, spaced-repe
 (`ai:manage`), and the AI error codes (`ai_not_configured`, `ai_rate_limited`,
 `ai_daily_limit_reached`, `ai_paused`, `ai_unavailable`, `ai_content_blocked`,
 `ai_invalid_input`, `ai_stream_interrupted`) are documented in [AI_GATEWAY.md](AI_GATEWAY.md).
+
+## Learner intelligence endpoints
+
+These endpoints are documented in
+[LEARNER_INTELLIGENCE.md](LEARNER_INTELLIGENCE.md#api-and-web-app):
+
+- `GET /v1/insights`, the learner model;
+- `GET /v1/insights/recommendations`;
+- the practice-session endpoints under `/v1/practice-sessions`;
+- `GET /v1/admin/insights/experiments/practice`, which needs `insights:read_experiments`.

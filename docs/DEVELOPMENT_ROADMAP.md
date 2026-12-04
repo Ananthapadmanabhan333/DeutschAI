@@ -51,24 +51,23 @@ Phases 16 and 17 overlap: the admin dashboard's billing and AI-usage screens nee
 monetisation and AI phases first, so its user, role, content and audit parts can come
 earlier.
 
-## Next phase: 8, learner intelligence
+## Next phase: 9, writing evaluation and exam rubrics
 
-Phase 7 (the AI tutor, [TUTOR.md](TUTOR.md)) is built and verified live on Gemini. It still
-needs teacher review of the scenario briefs and the benchmark, and a live OpenAI check.
+Phase 8 (learner intelligence, [LEARNER_INTELLIGENCE.md](LEARNER_INTELLIGENCE.md)) is built.
+Its experiment waits for real learners.
 
-Phase 8 builds the learner model on the learning engine's records:
+Phase 9 builds writing evaluation on the AI gateway and the tutor's correction format:
 
-- mistakes, exercise accuracy, review performance, lesson completion and history;
-- error profiles and weaknesses by category, grammar topic and word;
-- mastery estimates with their evidence;
-- explainable recommendations ("review these 12 words; you missed the dative 4 times this
-  week").
-
-Rules for this phase:
-
-- **AI findings are not facts.** Tutor corrections and other AI findings stay separate from
-  verified facts. Only checked results (scored exercises, reviews) count as evidence, and AI
-  findings are kept as unverified signals.
-- **Prove that personalisation helps.** Personalised practice is compared with
-  non-personalised practice in an A/B design before claims are made. That needs real learner
-  activity.
+- **Writing types:** sentence, paragraph and essay correction; emails; formal and informal
+  writing.
+- **Feedback** on grammar, vocabulary, spelling, sentence structure, task completion,
+  coherence and CEFR appropriateness, as structured scores with:
+  - corrected and improved versions;
+  - explanations;
+  - follow-up exercises.
+- **Rubrics:** separate, versioned rubrics per exam (Goethe, telc, TestDaF, ÖSD) and task
+  type.
+- **No score claims:** no claim of official exam scoring accuracy without validation by
+  examiners or teachers.
+- **Feeding the learner model:** writing results feed it only as checked evidence, or as
+  labelled AI observations, following the rule from phase 8.

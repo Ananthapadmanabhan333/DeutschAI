@@ -1,6 +1,36 @@
 {
   "components": {
     "schemas": {
+      "Accuracy": {
+        "properties": {
+          "answers": {
+            "title": "Answers",
+            "type": "integer"
+          },
+          "correct": {
+            "title": "Correct",
+            "type": "integer"
+          },
+          "percent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percent"
+          }
+        },
+        "required": [
+          "correct",
+          "answers",
+          "percent"
+        ],
+        "title": "Accuracy",
+        "type": "object"
+      },
       "AchievementCreate": {
         "additionalProperties": false,
         "properties": {
@@ -126,6 +156,34 @@
         "title": "AchievementUpdate",
         "type": "object"
       },
+      "Activity": {
+        "properties": {
+          "lessons_completed": {
+            "title": "Lessons Completed",
+            "type": "integer"
+          },
+          "practice_sessions_completed": {
+            "title": "Practice Sessions Completed",
+            "type": "integer"
+          },
+          "reviews_due_now": {
+            "title": "Reviews Due Now",
+            "type": "integer"
+          },
+          "streak_days": {
+            "title": "Streak Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "streak_days",
+          "lessons_completed",
+          "reviews_due_now",
+          "practice_sessions_completed"
+        ],
+        "title": "Activity",
+        "type": "object"
+      },
       "AddCardsIn": {
         "additionalProperties": false,
         "properties": {
@@ -213,6 +271,34 @@
           "last_seen_at"
         ],
         "title": "AdminUserOut",
+        "type": "object"
+      },
+      "AiObservations": {
+        "description": "Error categories the AI tutor noticed. Not checked by anyone, so they never change the\nlearner model; shown so the learner can decide whether to practise them.",
+        "properties": {
+          "categories": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Categories",
+            "type": "object"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "since": {
+            "format": "date-time",
+            "title": "Since",
+            "type": "string"
+          }
+        },
+        "required": [
+          "since",
+          "categories",
+          "note"
+        ],
+        "title": "AiObservations",
         "type": "object"
       },
       "AnswerCardIn": {
@@ -307,6 +393,49 @@
           "explanation"
         ],
         "title": "AnswerResult",
+        "type": "object"
+      },
+      "Arm": {
+        "description": "Which practice a session gives: chosen from the learner model, or at random.",
+        "enum": [
+          "personalised",
+          "general"
+        ],
+        "title": "Arm",
+        "type": "string"
+      },
+      "ArmResult": {
+        "properties": {
+          "arm": {
+            "$ref": "#/components/schemas/Arm"
+          },
+          "assigned": {
+            "title": "Assigned",
+            "type": "integer"
+          },
+          "mean_outcome": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean Outcome"
+          },
+          "with_outcome": {
+            "title": "With Outcome",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "arm",
+          "assigned",
+          "with_outcome",
+          "mean_outcome"
+        ],
+        "title": "ArmResult",
         "type": "object"
       },
       "Article": {
@@ -2097,6 +2226,90 @@
         "title": "ExercisesIn",
         "type": "object"
       },
+      "ExperimentReport": {
+        "properties": {
+          "arms": {
+            "items": {
+              "$ref": "#/components/schemas/ArmResult"
+            },
+            "title": "Arms",
+            "type": "array"
+          },
+          "ci_high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci High"
+          },
+          "ci_low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ci Low"
+          },
+          "conclusion": {
+            "title": "Conclusion",
+            "type": "string"
+          },
+          "design": {
+            "title": "Design",
+            "type": "string"
+          },
+          "difference": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Difference"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "experiment": {
+            "title": "Experiment",
+            "type": "string"
+          },
+          "p_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P Value"
+          }
+        },
+        "required": [
+          "experiment",
+          "enabled",
+          "design",
+          "arms",
+          "difference",
+          "ci_low",
+          "ci_high",
+          "p_value",
+          "conclusion"
+        ],
+        "title": "ExperimentReport",
+        "type": "object"
+      },
       "ExplanationLanguage": {
         "description": "Languages learners can read explanations in (PRD X-NFR-08).",
         "enum": [
@@ -2108,6 +2321,134 @@
         ],
         "title": "ExplanationLanguage",
         "type": "string"
+      },
+      "ForecastOut": {
+        "properties": {
+          "earliest_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Earliest Date"
+          },
+          "exam_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exam Date"
+          },
+          "expected_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Date"
+          },
+          "explanation": {
+            "title": "Explanation",
+            "type": "string"
+          },
+          "latest_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Date"
+          },
+          "lessons_per_week": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lessons Per Week"
+          },
+          "levels_without_lessons": {
+            "items": {
+              "$ref": "#/components/schemas/CefrLevel"
+            },
+            "title": "Levels Without Lessons",
+            "type": "array"
+          },
+          "needed_per_week": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Needed Per Week"
+          },
+          "on_track_for_exam": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On Track For Exam"
+          },
+          "remaining_lessons": {
+            "title": "Remaining Lessons",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "done",
+              "not_enough_activity",
+              "forecast"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "target_level": {
+            "$ref": "#/components/schemas/CefrLevel"
+          }
+        },
+        "required": [
+          "status",
+          "target_level",
+          "remaining_lessons",
+          "lessons_per_week",
+          "expected_date",
+          "earliest_date",
+          "latest_date",
+          "exam_date",
+          "on_track_for_exam",
+          "needed_per_week",
+          "explanation",
+          "levels_without_lessons"
+        ],
+        "title": "ForecastOut",
+        "type": "object"
       },
       "FreeTextSpec": {
         "additionalProperties": false,
@@ -2185,6 +2526,66 @@
           "accepted"
         ],
         "title": "GapFillSpec",
+        "type": "object"
+      },
+      "Goals": {
+        "properties": {
+          "current_level": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CefrLevel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "daily_goal_minutes": {
+            "title": "Daily Goal Minutes",
+            "type": "integer"
+          },
+          "exam_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exam Date"
+          },
+          "target_exam": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Exam"
+          },
+          "target_level": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CefrLevel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "current_level",
+          "target_level",
+          "target_exam",
+          "exam_date",
+          "daily_goal_minutes"
+        ],
+        "title": "Goals",
         "type": "object"
       },
       "GrammarExample": {
@@ -2915,6 +3316,84 @@
         "title": "HistoryEvent",
         "type": "object"
       },
+      "LearnerInsights": {
+        "description": "The learner model: what DeutschAI knows about this learner, and from what.",
+        "properties": {
+          "accuracy_last_30_days": {
+            "$ref": "#/components/schemas/Accuracy"
+          },
+          "accuracy_previous_30_days": {
+            "$ref": "#/components/schemas/Accuracy"
+          },
+          "activity": {
+            "$ref": "#/components/schemas/Activity"
+          },
+          "ai_observations": {
+            "$ref": "#/components/schemas/AiObservations"
+          },
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/MasteryOut"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "evidence_note": {
+            "title": "Evidence Note",
+            "type": "string"
+          },
+          "forecast": {
+            "$ref": "#/components/schemas/ForecastOut"
+          },
+          "generated_at": {
+            "format": "date-time",
+            "title": "Generated At",
+            "type": "string"
+          },
+          "goals": {
+            "$ref": "#/components/schemas/Goals"
+          },
+          "practice_personalised": {
+            "description": "False for learners in the general arm of the practice experiment",
+            "title": "Practice Personalised",
+            "type": "boolean"
+          },
+          "topics": {
+            "items": {
+              "$ref": "#/components/schemas/MasteryOut"
+            },
+            "title": "Topics",
+            "type": "array"
+          },
+          "unresolved_mistakes": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Unresolved Mistakes",
+            "type": "object"
+          },
+          "words": {
+            "$ref": "#/components/schemas/WordSummary"
+          }
+        },
+        "required": [
+          "generated_at",
+          "goals",
+          "activity",
+          "accuracy_last_30_days",
+          "accuracy_previous_30_days",
+          "topics",
+          "categories",
+          "unresolved_mistakes",
+          "words",
+          "forecast",
+          "ai_observations",
+          "practice_personalised",
+          "evidence_note"
+        ],
+        "title": "LearnerInsights",
+        "type": "object"
+      },
       "LessonBlock": {
         "properties": {
           "body": {
@@ -3583,6 +4062,114 @@
         "title": "LiveResponse",
         "type": "object"
       },
+      "MasteryOut": {
+        "description": "How well a learner knows a grammar topic or an error category, from scored answers.",
+        "properties": {
+          "answers": {
+            "title": "Answers",
+            "type": "integer"
+          },
+          "confidence": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Confidence",
+            "type": "string"
+          },
+          "correct": {
+            "title": "Correct",
+            "type": "integer"
+          },
+          "estimate_percent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None while there is not enough evidence",
+            "title": "Estimate Percent"
+          },
+          "explanation": {
+            "title": "Explanation",
+            "type": "string"
+          },
+          "href": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Href"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "last_practised": {
+            "format": "date-time",
+            "title": "Last Practised",
+            "type": "string"
+          },
+          "recent": {
+            "description": "Latest answers, newest first",
+            "items": {
+              "type": "boolean"
+            },
+            "title": "Recent",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "not_enough_evidence",
+              "needs_work",
+              "developing",
+              "secure"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "trend_points": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Change in percentage points over the last 14 days, if measurable",
+            "title": "Trend Points"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "href",
+          "answers",
+          "correct",
+          "estimate_percent",
+          "confidence",
+          "status",
+          "trend_points",
+          "last_practised",
+          "recent",
+          "explanation"
+        ],
+        "title": "MasteryOut",
+        "type": "object"
+      },
       "MeOut": {
         "properties": {
           "created_at": {
@@ -3781,7 +4368,7 @@
           "word": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/WordOut"
+                "$ref": "#/components/schemas/deutschai__modules__tutor__schemas__WordOut"
               },
               {
                 "type": "null"
@@ -5004,7 +5591,8 @@
           "billing:read",
           "achievements:manage",
           "ai:read_usage",
-          "ai:manage"
+          "ai:manage",
+          "insights:read_experiments"
         ],
         "title": "Permission",
         "type": "string"
@@ -5025,6 +5613,40 @@
           "english"
         ],
         "title": "PhraseOut",
+        "type": "object"
+      },
+      "PracticeAnswerIn": {
+        "additionalProperties": false,
+        "properties": {
+          "response": {
+            "additionalProperties": true,
+            "title": "Response",
+            "type": "object"
+          }
+        },
+        "required": [
+          "response"
+        ],
+        "title": "PracticeAnswerIn",
+        "type": "object"
+      },
+      "PracticeCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "topic_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic Id"
+          }
+        },
+        "title": "PracticeCreate",
         "type": "object"
       },
       "PracticeItem": {
@@ -5056,6 +5678,205 @@
           "answer"
         ],
         "title": "PracticeItem",
+        "type": "object"
+      },
+      "PracticeItemOut": {
+        "properties": {
+          "answered": {
+            "title": "Answered",
+            "type": "boolean"
+          },
+          "correct_answer": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Shown once answered",
+            "title": "Correct Answer"
+          },
+          "explanation": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Shown once answered",
+            "title": "Explanation"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_correct": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Correct"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "question": {
+            "$ref": "#/components/schemas/QuestionPublic"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "response": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Response"
+          }
+        },
+        "required": [
+          "id",
+          "position",
+          "reason",
+          "question",
+          "answered",
+          "is_correct",
+          "response",
+          "correct_answer",
+          "explanation"
+        ],
+        "title": "PracticeItemOut",
+        "type": "object"
+      },
+      "PracticeSessionOut": {
+        "properties": {
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "correct_count": {
+            "title": "Correct Count",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "focus_topic": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Focus Topic"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "item_count": {
+            "title": "Item Count",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PracticeItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "personalised": {
+            "title": "Personalised",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "completed_at",
+          "personalised",
+          "focus_topic",
+          "item_count",
+          "correct_count",
+          "items"
+        ],
+        "title": "PracticeSessionOut",
+        "type": "object"
+      },
+      "PracticeSummary": {
+        "properties": {
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "correct_count": {
+            "title": "Correct Count",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "item_count": {
+            "title": "Item Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "completed_at",
+          "item_count",
+          "correct_count"
+        ],
+        "title": "PracticeSummary",
         "type": "object"
       },
       "PriceOut": {
@@ -5853,6 +6674,60 @@
           "checks"
         ],
         "title": "ReadyResponse",
+        "type": "object"
+      },
+      "RecommendationOut": {
+        "properties": {
+          "action": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Action",
+            "type": "object"
+          },
+          "basis": {
+            "enum": [
+              "checked_results",
+              "your_goals",
+              "ai_observation"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "evidence": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "href": {
+            "title": "Href",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "reason",
+          "evidence",
+          "href",
+          "basis",
+          "action"
+        ],
+        "title": "RecommendationOut",
         "type": "object"
       },
       "ResponseIn": {
@@ -7333,7 +8208,96 @@
         "title": "WordOrderSpec",
         "type": "object"
       },
-      "WordOut": {
+      "WordSummary": {
+        "properties": {
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Counts",
+            "type": "object"
+          },
+          "weak": {
+            "items": {
+              "$ref": "#/components/schemas/deutschai__modules__insights__schemas__WordOut"
+            },
+            "title": "Weak",
+            "type": "array"
+          }
+        },
+        "required": [
+          "counts",
+          "weak"
+        ],
+        "title": "WordSummary",
+        "type": "object"
+      },
+      "deutschai__modules__insights__schemas__WordOut": {
+        "properties": {
+          "article": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Article"
+          },
+          "due_at": {
+            "format": "date-time",
+            "title": "Due At",
+            "type": "string"
+          },
+          "lemma": {
+            "title": "Lemma",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "new",
+              "weak",
+              "learning",
+              "strong"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "translation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Translation"
+          },
+          "vocabulary_item_id": {
+            "format": "uuid",
+            "title": "Vocabulary Item Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "vocabulary_item_id",
+          "lemma",
+          "article",
+          "translation",
+          "status",
+          "reason",
+          "due_at"
+        ],
+        "title": "WordOut",
+        "type": "object"
+      },
+      "deutschai__modules__tutor__schemas__WordOut": {
         "additionalProperties": false,
         "properties": {
           "article": {
@@ -11490,6 +12454,32 @@
         ]
       }
     },
+    "/v1/admin/insights/experiments/practice": {
+      "get": {
+        "operationId": "experiment_report_v1_admin_insights_experiments_practice_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperimentReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Results of the personalised-practice experiment (aggregates only)",
+        "tags": [
+          "admin: learner intelligence"
+        ]
+      }
+    },
     "/v1/admin/users/{user_id}": {
       "get": {
         "operationId": "admin_get_user_v1_admin_users__user_id__get",
@@ -13734,6 +14724,62 @@
         ]
       }
     },
+    "/v1/insights": {
+      "get": {
+        "operationId": "insights_v1_insights_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearnerInsights"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Your learner model: mastery, weak points, words, goals and forecast",
+        "tags": [
+          "learner intelligence"
+        ]
+      }
+    },
+    "/v1/insights/recommendations": {
+      "get": {
+        "operationId": "recommendations_v1_insights_recommendations_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RecommendationOut"
+                  },
+                  "title": "Response Recommendations V1 Insights Recommendations Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "What to do next, each with the reason and the evidence behind it",
+        "tags": [
+          "learner intelligence"
+        ]
+      }
+    },
     "/v1/learning-sessions": {
       "get": {
         "operationId": "list_sessions_v1_learning_sessions_get",
@@ -14450,6 +15496,196 @@
         "summary": "Mark Read",
         "tags": [
           "engagement"
+        ]
+      }
+    },
+    "/v1/practice-sessions": {
+      "get": {
+        "operationId": "recent_practice_v1_practice_sessions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PracticeSummary"
+                  },
+                  "title": "Response Recent Practice V1 Practice Sessions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Recent Practice",
+        "tags": [
+          "learner intelligence"
+        ]
+      },
+      "post": {
+        "operationId": "create_practice_v1_practice_sessions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PracticeCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PracticeSessionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start an ungraded practice session from exercises you have done",
+        "tags": [
+          "learner intelligence"
+        ]
+      }
+    },
+    "/v1/practice-sessions/{session_id}": {
+      "get": {
+        "operationId": "practice_session_v1_practice_sessions__session_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PracticeSessionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Practice Session",
+        "tags": [
+          "learner intelligence"
+        ]
+      }
+    },
+    "/v1/practice-sessions/{session_id}/items/{item_id}/answer": {
+      "post": {
+        "operationId": "answer_practice_v1_practice_sessions__session_id__items__item_id__answer_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PracticeAnswerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PracticeItemOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Answer one practice question; it is checked at once",
+        "tags": [
+          "learner intelligence"
         ]
       }
     },
