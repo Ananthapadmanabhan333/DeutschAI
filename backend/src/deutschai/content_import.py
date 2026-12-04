@@ -26,12 +26,22 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 import deutschai.modules.registry  # noqa: F401  (loads every model, for cross-schema keys)
+from deutschai.exam_content import (
+    EXAM_AUDIO_NOTE,
+    PaperError,
+    body_with_assets,
+    paper_files,
+    read_paper,
+)
 from deutschai.modules.content import schemas as s
 from deutschai.modules.content.audio import store_audio
 from deutschai.modules.content.models import (
     AudioAsset,
+    AudioLicence,
+    AudioPurpose,
     Course,
     CourseModule,
+    ExamPaper,
     Exercise,
     ExerciseKind,
     GrammarTopic,
@@ -56,7 +66,7 @@ WAITING_NOTE = (
     "it in the admin app, then submit for review."
 )
 # Publishing these waits until a script gets its recording.
-WAITING_CODES = {"audio_not_ready", "audio_not_published"}
+WAITING_CODES = {"audio_not_ready", "audio_not_published", "exam_paper_not_ready"}
 REVIEW_NOTE = "Imported from backend/content. Awaiting review by a qualified German teacher."
 UNREVIEWED_NOTE = (
     "Published for local development without review by a qualified German teacher "
@@ -535,6 +545,55 @@ class Importer:
                 ),
             )
 
+    async def exam_paper(self, path: Path) -> None:
+        """A practice paper (docs/EXAMS.md): its exam recordings, as scripts until they are
+        voiced, and the paper itself as a draft."""
+        try:
+            paper = read_paper(path)
+        except (PaperError, KeyError, TypeError, ValueError) as exc:
+            raise ContentError(f"{path.name}: {exc}") from exc
+        if await self._find(ExamPaper, slug=paper.slug):
+            self.report.skipped["exam paper"] += 1
+            return
+        assets: dict[str, uuid.UUID] = {}
+        for script in paper.scripts:
+            existing = await self._find(AudioAsset, title=script.title)
+            if existing:
+                self.report.skipped["exam recording"] += 1
+                assets[script.id] = existing.id
+                continue
+            payload = s.AudioAssetCreate(
+                title=script.title,
+                cefr_level=paper.level,  # type: ignore[arg-type]
+                transcript=script.transcript,
+                speakers=script.speakers,
+                is_synthetic=True,
+                purpose=AudioPurpose.EXAM,
+                licence=AudioLicence.OWNED,
+                notes=EXAM_AUDIO_NOTE,
+            )
+            asset = await self._create("exam recording", AudioAsset, payload)
+            assets[script.id] = asset.id  # type: ignore[attr-defined]
+        try:
+            body = body_with_assets(paper, assets)
+            payload_paper = s.ExamPaperCreate(
+                slug=paper.slug,
+                title=paper.title,
+                blueprint=paper.blueprint,
+                cefr_level=paper.level,  # type: ignore[arg-type]
+                body=body,
+            )
+        except (PaperError, ValidationError) as exc:
+            raise ContentError(f"{path.name}: {exc}") from exc
+        created = await self._create("exam paper", ExamPaper, payload_paper)
+        structure = [
+            b
+            for b in await self.service.paper_blockers(created)  # type: ignore[arg-type]
+            if not b.startswith("Publish the recording")
+        ]
+        if structure:
+            raise ContentError(f"{path.name} doesn't match its blueprint: " + " ".join(structure))
+
     async def finish(self, publish_unreviewed: bool) -> None:
         """Submits every new item for review, and optionally publishes it unreviewed."""
         for kind, item in self.new_items:
@@ -609,6 +668,9 @@ async def run(
                 await importer.course(path)
             for path in level_files(content_dir, "listening", chosen):
                 await importer.listening(path)
+            for path in paper_files(content_dir / "exams"):
+                if path.stem.split("-")[1] in chosen:
+                    await importer.exam_paper(path)
             await importer.finish(publish_unreviewed)
             if check:
                 await session.rollback()

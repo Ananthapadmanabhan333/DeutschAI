@@ -226,3 +226,46 @@ tasks:
     prep_seconds: 90
     max_seconds: 150
     min_words: 80
+
+  # --- exam-style tasks (docs/EXAMS.md) ---------------------------------------------------------
+  # Used by the A1 practice papers. In the real exams these parts are done with other
+  # candidates; here the learner says both sides. The content points are the cards.
+  - id: exam_a1_cards_food
+    level: A1
+    title: "Exam-style A1: questions about food"
+    prompt_de: "Thema: Essen und Trinken. Stellen Sie zu jeder Karte eine Frage und beantworten Sie die Frage selbst."
+    instructions: "As in part 2 of an A1 speaking exam: for each word card, ask a question with the word, then answer it."
+    content_points: ["Frühstück", "Lieblingsessen", "Restaurant", "Kaffee"]
+    prep_seconds: 30
+    max_seconds: 120
+    min_words: 20
+
+  - id: exam_a1_requests_class
+    level: A1
+    title: "Exam-style A1: requests in the course"
+    prompt_de: "Sie sind im Deutschkurs. Bitten Sie um etwas zu jeder Karte und antworten Sie auf die Bitte."
+    instructions: "As in part 3 of an A1 speaking exam: make a polite request for each card (Können Sie …? Haben Sie …?) and give a short answer."
+    content_points: ["ein Stift", "das Fenster öffnen", "langsamer sprechen", "ein Glas Wasser"]
+    prep_seconds: 30
+    max_seconds: 120
+    min_words: 20
+
+  - id: exam_a1_cards_free_time
+    level: A1
+    title: "Exam-style A1: questions about free time"
+    prompt_de: "Thema: Freizeit. Stellen Sie zu jeder Karte eine Frage und beantworten Sie die Frage selbst."
+    instructions: "As in part 2 of an A1 speaking exam: for each word card, ask a question with the word, then answer it."
+    content_points: ["Wochenende", "Sport", "Kino", "Urlaub"]
+    prep_seconds: 30
+    max_seconds: 120
+    min_words: 20
+
+  - id: exam_a1_requests_home
+    level: A1
+    title: "Exam-style A1: requests at home"
+    prompt_de: "Sie wohnen in einer WG. Bitten Sie um etwas zu jeder Karte und antworten Sie auf die Bitte."
+    instructions: "As in part 3 of an A1 speaking exam: make a polite request for each card (Kannst du …? Gibst du mir …?) and give a short answer."
+    content_points: ["das Salz", "die Musik leiser machen", "einkaufen gehen", "das Handy laden"]
+    prep_seconds: 30
+    max_seconds: 120
+    min_words: 20

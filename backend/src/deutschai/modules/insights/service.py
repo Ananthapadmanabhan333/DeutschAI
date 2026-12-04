@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from deutschai.modules.content import public as content
 from deutschai.modules.content.scoring import InvalidResponseError, score, validate_response
+from deutschai.modules.exams.public import ExamStatus, exam_status
 from deutschai.modules.identity.public import learning_goals, teaching_preferences
 from deutschai.modules.insights import model, practice
 from deutschai.modules.insights.experiment import EXPERIMENT, assign_arm
@@ -27,6 +28,8 @@ from deutschai.modules.insights.schemas import (
     Accuracy,
     Activity,
     AiObservations,
+    ExamModuleOut,
+    ExamSummary,
     ForecastOut,
     Goals,
     LearnerInsights,
@@ -67,6 +70,10 @@ CATEGORY_TITLES = {
 }
 AI_WINDOW = timedelta(days=30)
 MIN_PRACTICE_POOL = 3
+EXAM_NOTE = (
+    "From your timed mock exams on DeutschAI's own practice papers: practice estimates, not "
+    "exam results or predictions of them. DeutschAI is not affiliated with any exam provider."
+)
 EVIDENCE_NOTE = (
     "Built only from results DeutschAI checked: scored exercise and practice answers, word "
     "reviews and completed lessons. What the AI tutor noticed is shown separately and does "
@@ -320,9 +327,127 @@ class InsightsService:
                     "feedback. Nobody checked these, so they don't change your scores."
                 ),
             ),
+            exam=await self._exam_summary(),
             practice_personalised=await self.arm() is Arm.PERSONALISED,
             evidence_note=EVIDENCE_NOTE,
         )
+
+    # --- exams (phase 13) --------------------------------------------------------------------
+
+    async def _exam(self) -> ExamStatus | None:
+        if not hasattr(self, "_exam_cache"):
+            self._exam_cache = await exam_status(
+                self.session, self.settings, self.user_id, self.now
+            )
+        return self._exam_cache
+
+    async def _exam_summary(self) -> ExamSummary | None:
+        exam = await self._exam()
+        if exam is None:
+            return None
+        return ExamSummary(
+            short_name=exam.short_name,
+            phase=exam.phase,  # type: ignore[arg-type]
+            days_left=exam.days_left,
+            modules=[
+                ExamModuleOut(
+                    key=m.key,
+                    title=m.title,
+                    status=m.status,  # type: ignore[arg-type]
+                    latest_percent=m.latest_percent,
+                    target_percent=m.target_percent,
+                    label=m.label,  # type: ignore[arg-type]
+                )
+                for m in exam.modules
+            ],
+            note=EXAM_NOTE,
+        )
+
+    async def _exam_recommendations(self) -> list[model.Recommendation]:
+        """The exam sprint (PRD EXM-FR-07): weekly mocks and the weakest part in the last 28
+        days, a light last 48 hours, and asking for the result afterwards."""
+        exam = await self._exam()
+        if exam is None or exam.papers == 0:
+            return []
+        out = []
+        days = exam.days_left
+        when = f"Your {exam.short_name} exam is in {days} day{'s' if days != 1 else ''}."
+        if exam.phase == "final_days":
+            out.append(
+                model.Recommendation(
+                    "exam_final_days",
+                    "Keep it light before your exam",
+                    "Review words you know and rest. A new mock exam now would only tire you.",
+                    (when,),
+                    "/review",
+                    96,
+                    "your_goals",
+                )
+            )
+        elif exam.phase == "sprint":
+            recent = exam.last_mock_at is not None and self.now - exam.last_mock_at < timedelta(
+                days=7
+            )
+            if not recent:
+                out.append(
+                    model.Recommendation(
+                        "exam_weekly_mock",
+                        "Take this week's mock exam",
+                        "In the last four weeks, one timed mock a week shows where you stand "
+                        "and trains the timing.",
+                        (
+                            when,
+                            "No mock in the last 7 days."
+                            if exam.last_mock_at
+                            else "No mock exam yet.",
+                        ),
+                        "/exams",
+                        88,
+                        "your_goals",
+                    )
+                )
+            if exam.weakest is not None:
+                out.append(
+                    model.Recommendation(
+                        "exam_weakest_part",
+                        f"Practise {exam.weakest.title}",
+                        f"Your weakest exam part recently: {exam.weakest.percent}% (a practice "
+                        "estimate).",
+                        (when,),
+                        f"/exams/papers/{exam.weakest.paper_id}"
+                        if exam.weakest.paper_id
+                        else "/exams",
+                        84,
+                        "checked_results",
+                    )
+                )
+        elif exam.phase == "after_exam" and days is not None and days >= -60:
+            if not exam.result_reported:
+                out.append(
+                    model.Recommendation(
+                        "exam_report_result",
+                        "How did your exam go?",
+                        "If you like, tell us your result. It stays private and helps check how "
+                        "well DeutschAI's practice scores match real results.",
+                        (f"Your {exam.short_name} exam was {-days} days ago.",),
+                        "/exams#report",
+                        70,
+                        "your_goals",
+                    )
+                )
+        elif exam.last_mock_at is None:
+            out.append(
+                model.Recommendation(
+                    "exam_first_mock",
+                    f"Try a {exam.short_name} practice paper",
+                    "A first timed mock shows the exam's format and where you stand.",
+                    (f"{exam.papers} practice paper{'s' if exam.papers != 1 else ''} available.",),
+                    "/exams",
+                    45,
+                    "your_goals",
+                )
+            )
+        return out
 
     # --- experiment --------------------------------------------------------------------------
 
@@ -514,6 +639,7 @@ class InsightsService:
                 )
             )
         candidates += await self._listening_recommendation(goals, done)
+        candidates += await self._exam_recommendations()
         observed = await self.ai_observations()
         for category, count in sorted(observed.items(), key=lambda kv: -kv[1])[:1]:
             if count >= 3:

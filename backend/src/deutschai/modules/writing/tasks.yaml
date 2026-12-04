@@ -86,6 +86,24 @@ tasks:
     reviewed_by: null
 
   # --- Goethe-style -------------------------------------------------------------------------------
+  - id: goethe_a1_course_message
+    exam: goethe
+    level: A1
+    text_type: short message
+    register: informal
+    title: "Goethe-style A1: a message to a friend"
+    instructions: Write a short message (about 30 words) that covers all three points. Used in the Goethe-style A1 practice paper.
+    prompt_de: "Sie machen einen Deutschkurs. Am Mittwoch können Sie nicht kommen. Schreiben Sie Ihrer Kursfreundin Petra eine kurze Nachricht."
+    content_points:
+      - Warum Sie nicht kommen können.
+      - Bitten Sie Petra um die Hausaufgaben.
+      - Wann Sie wieder im Kurs sind.
+    min_words: 25
+    max_words: 40
+    minutes: 15
+    rubric: goethe_writing@2
+    reviewed_by: null
+
   - id: goethe_a2_party
     exam: goethe
     level: A2
@@ -141,6 +159,24 @@ tasks:
     reviewed_by: null
 
   # --- telc-style ---------------------------------------------------------------------------------
+  - id: telc_a1_flat_viewing
+    exam: telc
+    level: A1
+    text_type: short email
+    register: formal
+    title: "telc-style A1: asking about a flat"
+    instructions: Write a short email (about 30 words) that covers all three points. Used in the telc-style A1 practice paper.
+    prompt_de: "Sie haben eine Anzeige für eine Wohnung gelesen. Schreiben Sie Frau Krüger, der Vermieterin, eine kurze E-Mail."
+    content_points:
+      - Sie möchten die Wohnung sehen.
+      - Fragen Sie nach dem Preis.
+      - Wann haben Sie Zeit?
+    min_words: 25
+    max_words: 40
+    minutes: 15
+    rubric: telc_writing@2
+    reviewed_by: null
+
   - id: telc_b1_evening_course
     exam: telc
     level: B1

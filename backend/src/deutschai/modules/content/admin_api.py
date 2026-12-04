@@ -18,6 +18,7 @@ from deutschai.modules.content.models import (
     AudioAsset,
     Course,
     CourseModule,
+    ExamPaper,
     Exercise,
     GrammarTopic,
     Lesson,
@@ -111,6 +112,14 @@ SPECS = (
         s.AudioAssetCreate,
         s.AudioAssetUpdate,
         s.AudioAssetOut,
+    ),
+    EntitySpec(
+        "exam-papers",
+        "Exam paper",
+        ExamPaper,
+        s.ExamPaperCreate,
+        s.ExamPaperUpdate,
+        s.ExamPaperOut,
     ),
 )
 

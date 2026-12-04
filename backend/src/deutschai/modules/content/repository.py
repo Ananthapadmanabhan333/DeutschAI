@@ -41,6 +41,10 @@ class ContentRepository:
     async def get[M: Base](self, model: type[M], item_id: uuid.UUID) -> M | None:
         return await self.session.get(model, item_id)
 
+    async def get_many[M: Base](self, model: type[M], ids: Sequence[uuid.UUID]) -> list[M]:
+        rows = await self.session.scalars(select(model).where(model.id.in_(ids)))  # type: ignore[attr-defined]
+        return list(rows.all())
+
     async def exists(self, model: type[Base], item_id: uuid.UUID) -> bool:
         pk = model.__mapper__.primary_key[0]
         found = await self.session.scalar(select(pk).where(pk == item_id))

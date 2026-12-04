@@ -1,0 +1,129 @@
+# The format of the Goethe-Zertifikat A1: Start Deutsch 1 (docs/EXAMS.md).
+# DeutschAI is not affiliated with the Goethe-Institut. The exam's name is used only to
+# describe which format the practice papers follow.
+id: goethe_a1
+version: 1
+certifier: goethe
+level: A1
+exam_name: "Goethe-Zertifikat A1: Start Deutsch 1"
+short_name: Goethe A1
+official_url: https://www.goethe.de/ins/de/de/prf/gzsd1.cfm
+modular: false
+speaking_format: group
+
+blocks:
+  - {key: hoeren, title: Hören, minutes: 20, modules: [hoeren]}
+  - {key: lesen, title: Lesen, minutes: 25, modules: [lesen]}
+  - {key: schreiben, title: Schreiben, minutes: 20, modules: [schreiben]}
+  - {key: sprechen, title: Sprechen, minutes: 15, modules: [sprechen]}
+
+modules:
+  - key: hoeren
+    title: Hören
+    skill: listening
+    reported_max: 25
+    parts:
+      - key: h1
+        title: Teil 1
+        task: single_choice
+        description: Short everyday conversations. Choose a, b or c.
+        items: 6
+        points: 1
+        plays: 2
+      - key: h2
+        title: Teil 2
+        task: single_choice
+        description: Public announcements. Decide whether each statement is right or wrong.
+        items: 4
+        points: 1
+        plays: 1
+      - key: h3
+        title: Teil 3
+        task: single_choice
+        description: Telephone messages. Choose a, b or c.
+        items: 5
+        points: 1
+        plays: 2
+
+  - key: lesen
+    title: Lesen
+    skill: reading
+    reported_max: 25
+    parts:
+      - key: l1
+        title: Teil 1
+        task: single_choice
+        description: Two short personal texts. Decide whether each statement is right or wrong.
+        items: 5
+        points: 1
+      - key: l2
+        title: Teil 2
+        task: single_choice
+        description: Small ads and web pages. Choose the one that fits each situation, a or b.
+        items: 5
+        points: 1
+      - key: l3
+        title: Teil 3
+        task: single_choice
+        description: Signs and notices. Decide whether each statement is right or wrong.
+        items: 5
+        points: 1
+
+  - key: schreiben
+    title: Schreiben
+    skill: writing
+    reported_max: 25
+    parts:
+      - key: s1
+        title: Teil 1
+        task: gap_fill
+        description: Fill in a form with information from a short text.
+        items: 5
+        points: 1
+      - key: s2
+        title: Teil 2
+        task: writing
+        description: Write a short message (about 30 words) covering three points.
+        items: 1
+        points: 10
+
+  - key: sprechen
+    title: Sprechen
+    skill: speaking
+    reported_max: 25
+    parts:
+      - key: m1
+        title: Teil 1
+        task: speaking
+        description: Introduce yourself.
+        items: 1
+        points: 3
+      - key: m2
+        title: Teil 2
+        task: speaking
+        description: Ask and answer questions about everyday topics, using word cards.
+        items: 1
+        points: 6
+      - key: m3
+        title: Teil 3
+        task: speaking
+        description: Make requests and respond to them, using picture cards.
+        items: 1
+        points: 6
+
+pass_rules:
+  - {title: Whole exam, modules: [hoeren, lesen, schreiben, sprechen], min_percent: 60}
+
+verification:
+  checked_on: "2026-12-04"
+  sources:
+    - https://www.goethe.de/ins/de/de/prf/gzsd1.cfm
+  confirmed:
+    - "Four parts: Hören, Lesen, Schreiben, Sprechen (spoken part as a group exam)."
+    - "Durations: Hören 20 minutes, Lesen 25, Schreiben 20, Sprechen 15."
+    - "Writing: fill in a simple form and write a short personal text."
+    - "Speaking: introduce yourself, ask and answer everyday questions, ask someone for something."
+  to_confirm:
+    - "Parts, items per part and how often each listening text is played."
+    - "Raw points per part, the scaling to 25 per module and the pass mark of 60 of 100."
+  signed_off_by: null

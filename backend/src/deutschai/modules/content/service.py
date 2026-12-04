@@ -17,11 +17,15 @@ from typing import Any
 from pydantic import BaseModel
 
 from deutschai.modules.content.audio import asset_out, publish_blockers
+from deutschai.modules.content.exam_blueprints import blueprints
+from deutschai.modules.content.exam_papers import PaperBody, paper_blockers
 from deutschai.modules.content.models import (
     AudioAsset,
+    AudioPurpose,
     BlockKind,
     Course,
     CourseModule,
+    ExamPaper,
     Exercise,
     GrammarTopic,
     Lesson,
@@ -34,6 +38,7 @@ from deutschai.modules.content.models import (
 from deutschai.modules.content.repository import ContentRepository
 from deutschai.modules.content.schemas import (
     AudioBlock,
+    ExamPaperOut,
     ExerciseBlock,
     GrammarNoteBlock,
     LessonOut,
@@ -74,14 +79,27 @@ class ContentAdminService:
         ):
             raise invalid_reference("One or more vocabulary items")
         elif isinstance(block, AudioBlock):
-            await self._require(AudioAsset, block.audio_asset_id, "Recording")
+            await self._require_lesson_audio(block.audio_asset_id)
+
+    async def _require_lesson_audio(self, asset_id: uuid.UUID) -> None:
+        asset = await self.repo.get(AudioAsset, asset_id)
+        if asset is None:
+            raise invalid_reference("Recording")
+        if asset.purpose is not AudioPurpose.LESSON:
+            raise AppError(
+                status=422,
+                code="exam_audio_in_lesson",
+                title="Exam recordings can't be used in lessons",
+                detail="Lesson audio is recorded by people (PRD CRS-NFR-02); exam recordings "
+                "may use computer-generated voices.",
+            )
 
     async def _question_audio(self, data: dict[str, Any], keep: dict[str, Any] | None) -> None:
         """Moves the question's audio clip into its payload and reference column. ``keep`` is
         the clip already stored, kept when an update changes the spec but not the audio."""
         clip = data.pop("audio", None) if "audio" in data else keep
         if clip is not None:
-            await self._require(AudioAsset, uuid.UUID(str(clip["asset_id"])), "Recording")
+            await self._require_lesson_audio(uuid.UUID(str(clip["asset_id"])))
             clip = {k: (str(v) if k == "asset_id" else v) for k, v in clip.items()}
         if "payload" in data:
             data["payload"] = {**data["payload"], **({"audio": clip} if clip else {})}
@@ -119,6 +137,9 @@ class ContentAdminService:
 
     async def create(self, model: type[Base], payload: BaseModel) -> Base:
         data = payload.model_dump()
+        if model is ExamPaper:
+            data["body"] = payload.body.model_dump(mode="json")  # type: ignore[attr-defined]
+            data["created_by"] = self.actor_id
         if model is CourseModule:
             await self._require(Course, data["course_id"], "Course")
         elif model is Lesson:
@@ -177,6 +198,8 @@ class ContentAdminService:
                 raise AppError(
                     status=400, code="validation_failed", title="A dictation question needs audio"
                 )
+        elif isinstance(instance, ExamPaper) and data.get("body") is not None:
+            data["body"] = payload.body.model_dump(mode="json")  # type: ignore[attr-defined]
         elif isinstance(instance, LessonContent) and "block" in data:
             block = payload.block  # type: ignore[attr-defined]
             await self._check_block(block)
@@ -219,6 +242,9 @@ class ContentAdminService:
         if isinstance(instance, AudioAsset) and (blockers := publish_blockers(instance)):
             raise conflict("audio_not_ready", f"This recording isn't ready for {action}",
                            " ".join(blockers))  # fmt: skip
+        if isinstance(instance, ExamPaper) and (blockers := await self.paper_blockers(instance)):
+            raise conflict("exam_paper_not_ready", f"This paper isn't ready for {action}",
+                           " ".join(blockers[:5]))  # fmt: skip
         if action == "publishing":
             await self._require_published_audio(instance)
 
@@ -295,6 +321,12 @@ class ContentAdminService:
             raise conflict("only_drafts_deletable", "Only drafts can be deleted; archive instead")
         await self.repo.remove(instance)
 
+    async def paper_blockers(self, paper: ExamPaper) -> list[str]:
+        body = PaperBody.model_validate(paper.body)
+        ids = body.audio_ids()
+        assets = {a.id: a for a in await self.repo.get_many(AudioAsset, ids)} if ids else {}
+        return paper_blockers(paper.blueprint, paper.cefr_level.value, body, assets)
+
     # --- output ---------------------------------------------------------------------------
 
     async def to_out(self, out_schema: type[BaseModel], instance: Base) -> BaseModel:
@@ -308,6 +340,15 @@ class ContentAdminService:
             )
         if isinstance(instance, AudioAsset):
             return asset_out(instance)
+        if isinstance(instance, ExamPaper):
+            blueprint = blueprints().get(instance.blueprint)
+            return ExamPaperOut.model_validate(
+                {
+                    **_columns(instance),
+                    "blueprint_name": blueprint.short_name if blueprint else None,
+                    "publish_blockers": await self.paper_blockers(instance),
+                }
+            )
         return out_schema.model_validate(instance)
 
 

@@ -2,17 +2,21 @@
 
 import uuid
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any
 
 from sqlalchemy import Select, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from deutschai.modules.content.exam_blueprints import BlueprintFile, blueprints
+from deutschai.modules.content.exam_papers import PaperBody, PaperItem, PaperPart
 from deutschai.modules.content.models import (
     AudioAsset,
     BlockKind,
     Course,
     CourseModule,
     ErrorCategory,
+    ExamPaper,
     Exercise,
     GrammarTopic,
     Lesson,
@@ -25,19 +29,30 @@ from deutschai.modules.content.models import (
 from deutschai.modules.content.repository import ContentRepository
 from deutschai.modules.content.schemas import QuestionPublic, VocabularyPublic
 from deutschai.platform import media
+from deutschai.platform.config import Settings
 from deutschai.platform.types import CefrLevel, PublicationStatus
 
 __all__ = [
+    "BlueprintFile",
+    "ExamAudio",
     "LessonRef",
     "LessonRequirements",
     "ListeningLesson",
+    "PaperBody",
+    "PaperItem",
+    "PaperPart",
     "PracticeQuestion",
+    "PublishedPaper",
     "QuestionPublic",
     "QuestionTags",
     "ScoringExercise",
     "ScoringQuestion",
     "TopicInfo",
     "VocabularyPublic",
+    "blueprints",
+    "exam_audio",
+    "exam_audio_link",
+    "exam_paper",
     "exercise_for_attempt",
     "find_words",
     "grammar_topics",
@@ -48,6 +63,8 @@ __all__ = [
     "listening_lessons",
     "practice_pool",
     "published_audio_segment",
+    "published_exam_paper",
+    "published_exam_papers",
     "published_word_ids",
     "question_tags",
     "titles",
@@ -394,3 +411,76 @@ async def published_audio_segment(
     if not 0 <= index < len(asset.segments):
         return None
     return asset, str(asset.segments[index]["text"])
+
+
+# --- exam papers (docs/EXAMS.md) -----------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class PublishedPaper:
+    id: uuid.UUID
+    title: str
+    blueprint: str  # "goethe_a1@1"
+    cefr_level: CefrLevel
+    body: PaperBody
+
+
+@dataclass(frozen=True)
+class ExamAudio:
+    id: uuid.UUID
+    title: str
+    duration_ms: int | None
+    speakers: list[str]
+    transcript: str
+    synthetic: bool
+
+
+def _paper(row: ExamPaper) -> PublishedPaper:
+    return PublishedPaper(
+        row.id, row.title, row.blueprint, row.cefr_level, PaperBody.model_validate(row.body)
+    )
+
+
+async def published_exam_paper(session: AsyncSession, paper_id: uuid.UUID) -> PublishedPaper | None:
+    row = await session.get(ExamPaper, paper_id)
+    return _paper(row) if row and row.status is PublicationStatus.PUBLISHED else None
+
+
+async def exam_paper(session: AsyncSession, paper_id: uuid.UUID) -> PublishedPaper | None:
+    """Any status: attempts keep working on a paper archived after they started."""
+    row = await session.get(ExamPaper, paper_id)
+    return _paper(row) if row else None
+
+
+async def published_exam_papers(
+    session: AsyncSession, blueprint_ids: list[str] | None = None
+) -> list[PublishedPaper]:
+    stmt = select(ExamPaper).where(ExamPaper.status == PublicationStatus.PUBLISHED)
+    rows = (await session.scalars(stmt.order_by(ExamPaper.title))).all()
+    papers = [_paper(r) for r in rows]
+    if blueprint_ids is not None:
+        papers = [p for p in papers if p.blueprint.split("@")[0] in blueprint_ids]
+    return papers
+
+
+async def exam_audio(session: AsyncSession, ids: list[uuid.UUID]) -> dict[uuid.UUID, ExamAudio]:
+    """Exam recordings that can be played (published, with a file)."""
+    if not ids:
+        return {}
+    rows = await session.scalars(
+        select(AudioAsset).where(
+            AudioAsset.id.in_(ids),
+            AudioAsset.status == PublicationStatus.PUBLISHED,
+            AudioAsset.storage_key.is_not(None),
+        )
+    )
+    return {
+        a.id: ExamAudio(
+            a.id, a.title, a.duration_ms, list(a.speakers), a.transcript, a.is_synthetic
+        )
+        for a in rows.all()
+    }
+
+
+def exam_audio_link(settings: Settings, asset_id: uuid.UUID) -> tuple[str, datetime]:
+    return media.audio_link(settings, asset_id)

@@ -61,7 +61,7 @@ Service = Annotated[SpeechService, Depends(_service)]
 Audio = Annotated[UploadFile, File(description="The recording (WebM, Ogg, MP4, MP3 or WAV)")]
 
 
-async def _read(audio: UploadFile, request: Request) -> Upload:
+async def read_upload(audio: UploadFile, request: Request) -> Upload:
     limit = request.app.state.settings.speech_max_upload_bytes
     data = await audio.read(limit + 1)
     if len(data) > limit:
@@ -120,7 +120,7 @@ async def get_task(task_id: str, user: CurrentUser) -> SpeakingTaskOut:
 async def attempt_sentence(
     set_id: str, index: int, audio: Audio, request: Request, service: Service
 ) -> SpeechAttemptOut:
-    return await service.attempt_sentence(set_id, index, await _read(audio, request))
+    return await service.attempt_sentence(set_id, index, await read_upload(audio, request))
 
 
 @router.post(
@@ -132,7 +132,7 @@ async def attempt_sentence(
 async def attempt_shadowing(
     asset_id: uuid.UUID, index: int, audio: Audio, request: Request, service: Service
 ) -> SpeechAttemptOut:
-    return await service.attempt_shadowing(asset_id, index, await _read(audio, request))
+    return await service.attempt_shadowing(asset_id, index, await read_upload(audio, request))
 
 
 @router.post(
@@ -144,7 +144,7 @@ async def attempt_shadowing(
 async def attempt_task(
     task_id: str, audio: Audio, request: Request, service: Service
 ) -> SpeechAttemptOut:
-    return await service.attempt_task(task_id, await _read(audio, request))
+    return await service.attempt_task(task_id, await read_upload(audio, request))
 
 
 @router.post(
@@ -153,7 +153,7 @@ async def attempt_task(
     summary="Recognise a voice turn for the learner to confirm (nothing is stored)",
 )
 async def transcribe(audio: Audio, request: Request, service: Service) -> TranscriptionOut:
-    return await service.transcribe(await _read(audio, request))
+    return await service.transcribe(await read_upload(audio, request))
 
 
 @router.get("/attempts", response_model=Page[SpeechAttemptSummary], summary="Speaking history")

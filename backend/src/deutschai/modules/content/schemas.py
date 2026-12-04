@@ -14,9 +14,11 @@ from pydantic import (
     model_validator,
 )
 
+from deutschai.modules.content.exam_papers import PaperBody
 from deutschai.modules.content.models import (
     Article,
     AudioLicence,
+    AudioPurpose,
     BlockKind,
     ErrorCategory,
     ExerciseKind,
@@ -580,6 +582,7 @@ class AudioAssetCreate(Strict):
     segments: Segments = Field(default_factory=list)
     speakers: list[Line] = Field(default_factory=list, max_length=10)
     is_synthetic: bool = False
+    purpose: AudioPurpose = AudioPurpose.LESSON
     licence: AudioLicence | None = None
     licence_url: Url | None = None
     attribution: Line | None = None
@@ -596,6 +599,7 @@ class AudioAssetUpdate(Strict):
     segments: Segments | None = None
     speakers: list[Line] | None = Field(default=None, max_length=10)
     is_synthetic: bool | None = None
+    purpose: AudioPurpose | None = None
     licence: AudioLicence | None = None
     licence_url: Url | None = None
     attribution: Line | None = None
@@ -615,12 +619,42 @@ class AudioAssetOut(PublishableOut):
     segments: list[dict[str, Any]]
     speakers: list[str]
     is_synthetic: bool
+    purpose: AudioPurpose
     licence: AudioLicence | None
     licence_url: str | None
     attribution: str | None
     source_url: str | None
     notes: str | None
     # What still stops publishing, in words (empty when it can be published).
+    publish_blockers: list[str]
+
+
+# --- Exam papers (docs/EXAMS.md) -----------------------------------------------------------
+
+BlueprintKey = Annotated[str, StringConstraints(pattern=r"^[a-z0-9_]{1,40}@[0-9]{1,4}$")]
+
+
+class ExamPaperCreate(Strict):
+    slug: Slug
+    title: Title
+    blueprint: BlueprintKey
+    cefr_level: CefrLevel
+    body: PaperBody = Field(default_factory=PaperBody)
+
+
+class ExamPaperUpdate(Strict):
+    title: Title | None = None
+    body: PaperBody | None = None
+
+
+class ExamPaperOut(PublishableOut):
+    slug: str
+    title: str
+    blueprint: str
+    blueprint_name: str | None  # "Goethe A1", or None if the blueprint is unknown
+    cefr_level: CefrLevel
+    body: PaperBody
+    # Where the paper doesn't match its blueprint yet, in words (empty: it can be published).
     publish_blockers: list[str]
 
 

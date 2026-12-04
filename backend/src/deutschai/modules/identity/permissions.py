@@ -13,6 +13,7 @@ class Role(StrEnum):
     CONTENT_EDITOR = "content_editor"
     CONTENT_REVIEWER = "content_reviewer"
     SUPPORT = "support"
+    EXAMINER = "examiner"  # runs mock orals and reports on them (docs/EXAMS.md)
     FINANCE = "finance"
     ADMIN = "admin"
 
@@ -29,12 +30,17 @@ class Permission(StrEnum):
     AI_READ_USAGE = "ai:read_usage"  # AI call counts, tokens and estimated cost
     AI_MANAGE = "ai:manage"  # see routes and run provider checks (which cost money)
     INSIGHTS_READ_EXPERIMENTS = "insights:read_experiments"  # aggregate experiment results
+    EXAMS_CHECKPOINTS = "exams:checkpoints"  # schedule mock orals and enter examiner reports
+    EXAMS_RESULTS = "exams:results"  # verify reported exam results, run calibration
 
 
 ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {
     Role.CONTENT_EDITOR: frozenset({Permission.CONTENT_READ_ALL, Permission.CONTENT_WRITE}),
     Role.CONTENT_REVIEWER: frozenset({Permission.CONTENT_READ_ALL, Permission.CONTENT_PUBLISH}),
-    Role.SUPPORT: frozenset({Permission.USERS_READ, Permission.BILLING_READ}),
+    Role.SUPPORT: frozenset(
+        {Permission.USERS_READ, Permission.BILLING_READ, Permission.EXAMS_RESULTS}
+    ),
+    Role.EXAMINER: frozenset({Permission.EXAMS_CHECKPOINTS}),
     Role.FINANCE: frozenset({Permission.BILLING_READ, Permission.AI_READ_USAGE}),
     Role.ADMIN: frozenset(Permission),
 }

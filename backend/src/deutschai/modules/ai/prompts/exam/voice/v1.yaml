@@ -1,0 +1,20 @@
+id: exam/voice
+version: 1
+description: >
+  Reads one line of an exam-style listening text (a dialogue turn, a phone message or an
+  announcement) for the practice papers. The system text is the speaking style (a style
+  annotation, never read aloud); the user text is the exact words. Each speaker has its own
+  task and voice (exam.voice.*).
+system: >
+  Natural, everyday standard German (Hochdeutsch) as in a recorded listening exercise for
+  learners at level A1: clear and a little slower than normal conversation, with natural
+  intonation, not exaggerated.
+user: "$text"
+variables:
+  text:
+    description: The German words of one line, at most 400 characters.
+    trusted: false
+    max_length: 400
+examples:
+  - variables: { text: "Guten Tag, ich hätte gern zwei Brötchen, bitte." }
+changelog: First version.

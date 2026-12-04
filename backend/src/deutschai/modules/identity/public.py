@@ -9,7 +9,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from deutschai.modules.identity.repository import IdentityRepository
 from deutschai.platform.types import CefrLevel, ExplanationLanguage
 
-__all__ = ["LearningGoals", "TeachingPreferences", "learning_goals", "teaching_preferences"]
+__all__ = [
+    "LearningGoals",
+    "TeachingPreferences",
+    "display_name",
+    "learning_goals",
+    "teaching_preferences",
+]
 
 
 @dataclass(frozen=True)
@@ -55,3 +61,9 @@ async def learning_goals(session: AsyncSession, user_id: uuid.UUID) -> LearningG
         daily_goal_minutes=profile.daily_goal_minutes,
         timezone=profile.timezone,
     )
+
+
+async def display_name(session: AsyncSession, user_id: uuid.UUID) -> str | None:
+    """The name the learner chose, for staff screens (contact details stay in Supabase Auth)."""
+    profile = await IdentityRepository(session).get_profile(user_id)
+    return profile.display_name if profile else None

@@ -1,0 +1,292 @@
+# Original DeutschAI practice paper in the format of the Goethe-Zertifikat A1: Start Deutsch 1
+# (blueprint goethe_a1@1). Every text, script and item was written for DeutschAI; nothing is
+# taken from official exam papers. Not yet reviewed by a qualified German teacher or examiner.
+#
+# Format (docs/EXAMS.md):
+#   audio:  scripts as [voice, words]; voices f1, f2 (women), m1, m2 (men), announcer.
+#           They are voiced by computer (exam.voice.* tasks) and labelled as such.
+#   items:  options (a, b, c ... in order) and `correct`, or `truth: richtig|falsch`, or
+#           `accepted` answers for form gaps. An option with a `body` is a whole text (an ad).
+slug: goethe-a1-practice-1
+title: "Goethe-style A1 practice paper 1"
+blueprint: goethe_a1@1
+level: A1
+
+modules:
+  - key: hoeren
+    parts:
+      - key: h1
+        instructions: "Sie hören kurze Gespräche. Sie hören jeden Text zweimal. Wählen Sie für jede Aufgabe die richtige Lösung: a, b oder c."
+        instructions_en: "Short conversations, each played twice. Choose a, b or c."
+        audio:
+          - id: g1_h1_1
+            script:
+              - [m1, "Entschuldigung, was kostet ein Kaffee?"]
+              - [f1, "Ein Kaffee kostet zwei Euro achtzig. Mit Milch drei Euro."]
+              - [m1, "Dann einen Kaffee ohne Milch, bitte."]
+          - id: g1_h1_2
+            script:
+              - [f2, "Hallo Tim, wann fängt der Kurs morgen an? Um neun?"]
+              - [m2, "Nein, morgen beginnt er später, um halb elf."]
+              - [f2, "Ah, um halb elf. Danke!"]
+          - id: g1_h1_3
+            script:
+              - [m1, "Entschuldigung, wo ist hier die Toilette?"]
+              - [f1, "Im ersten Stock. Gehen Sie die Treppe hoch und dann links."]
+              - [m1, "Erster Stock, links. Vielen Dank."]
+          - id: g1_h1_4
+            script:
+              - [f2, "Guten Tag, ich möchte Äpfel, bitte."]
+              - [m2, "Tut mir leid, Äpfel haben wir heute nicht. Wir haben Bananen und Orangen."]
+              - [f2, "Dann nehme ich ein Kilo Orangen."]
+          - id: g1_h1_5
+            script:
+              - [f1, "Fährst du mit dem Auto zur Arbeit?"]
+              - [m1, "Nein, das Auto ist kaputt. Diese Woche fahre ich mit dem Fahrrad."]
+              - [f1, "Mit dem Fahrrad? Bei dem Wetter?"]
+          - id: g1_h1_6
+            script:
+              - [m2, "Frau Becker, wie ist Ihre Telefonnummer?"]
+              - [f2, "Null eins sieben zwei, drei vier fünf, sechs acht."]
+              - [m2, "Also null eins sieben zwei, drei vier fünf, sechs acht?"]
+              - [f2, "Ja, genau."]
+        items:
+          - id: g1_1
+            audio: g1_h1_1
+            prompt: "Wie viel kostet der Kaffee?"
+            options: ["2,80 €", "3,00 €", "3,80 €"]
+            correct: a
+            explanation: "He orders the coffee without milk, which costs zwei Euro achtzig. Three euros is the price with milk."
+          - id: g1_2
+            audio: g1_h1_2
+            prompt: "Wann beginnt der Kurs morgen?"
+            options: ["Um 9:00 Uhr.", "Um 10:30 Uhr.", "Um 11:30 Uhr."]
+            correct: b
+            explanation: "\"Halb elf\" means half past ten (half an hour before eleven), not 11:30."
+          - id: g1_3
+            audio: g1_h1_3
+            prompt: "Wo ist die Toilette?"
+            options: ["Im Erdgeschoss, rechts.", "Im ersten Stock, links.", "Im zweiten Stock, links."]
+            correct: b
+            explanation: "\"Im ersten Stock … dann links\": the first floor, then left."
+          - id: g1_4
+            audio: g1_h1_4
+            prompt: "Was kauft die Frau?"
+            options: ["Äpfel.", "Bananen.", "Orangen."]
+            correct: c
+            explanation: "There are no apples today, so she takes a kilo of oranges."
+          - id: g1_5
+            audio: g1_h1_5
+            prompt: "Wie fährt der Mann diese Woche zur Arbeit?"
+            options: ["Mit dem Auto.", "Mit dem Bus.", "Mit dem Fahrrad."]
+            correct: c
+            explanation: "His car is broken, so this week he cycles: \"mit dem Fahrrad\"."
+          - id: g1_6
+            audio: g1_h1_6
+            prompt: "Welche Telefonnummer hat Frau Becker?"
+            options: ["0172 345 68", "0172 354 68", "0127 345 86"]
+            correct: a
+            explanation: "Listen digit by digit: null eins sieben zwei, drei vier fünf, sechs acht."
+
+      - key: h2
+        instructions: "Sie hören kurze Durchsagen. Sie hören jeden Text einmal. Sind die Sätze richtig oder falsch?"
+        instructions_en: "Short announcements, each played once. Right or wrong?"
+        audio:
+          - id: g1_h2_1
+            script:
+              - [announcer, "Liebe Kundinnen und Kunden, unser Supermarkt schließt heute schon um achtzehn Uhr. Morgen sind wir ab acht Uhr wieder für Sie da."]
+          - id: g1_h2_2
+            script:
+              - [announcer, "Achtung am Gleis drei: Der Regionalexpress nach Hamburg hat heute zehn Minuten Verspätung."]
+          - id: g1_h2_3
+            script:
+              - [announcer, "Herr Martin Schulz, bitte kommen Sie zur Information im Erdgeschoss. Ihre Frau wartet dort auf Sie."]
+          - id: g1_h2_4
+            script:
+              - [announcer, "Liebe Fahrgäste, wegen Bauarbeiten fährt die Linie fünf heute nicht. Bitte nehmen Sie den Bus Nummer zwölf."]
+        items:
+          - id: g1_7
+            audio: g1_h2_1
+            prompt: "Der Supermarkt ist heute bis 20 Uhr geöffnet."
+            truth: falsch
+            explanation: "Today it closes early, at 18:00 (achtzehn Uhr)."
+          - id: g1_8
+            audio: g1_h2_2
+            prompt: "Der Zug nach Hamburg kommt später."
+            truth: richtig
+            explanation: "\"Zehn Minuten Verspätung\" means ten minutes late."
+          - id: g1_9
+            audio: g1_h2_3
+            prompt: "Herr Schulz soll in den ersten Stock kommen."
+            truth: falsch
+            explanation: "The information desk is \"im Erdgeschoss\", on the ground floor."
+          - id: g1_10
+            audio: g1_h2_4
+            prompt: "Heute fährt man mit dem Bus Nummer 12."
+            truth: richtig
+            explanation: "Line 5 isn't running, so passengers take bus number 12."
+
+      - key: h3
+        instructions: "Sie hören Nachrichten am Telefon. Sie hören jeden Text zweimal. Wählen Sie die richtige Lösung: a, b oder c."
+        instructions_en: "Telephone messages, each played twice. Choose a, b or c."
+        audio:
+          - id: g1_h3_1
+            script:
+              - [f1, "Hallo Anna, hier ist Julia. Wir wollten heute Abend ins Kino gehen. Leider bin ich krank. Können wir am Freitag gehen? Ruf mich bitte an. Tschüss!"]
+          - id: g1_h3_2
+            script:
+              - [m1, "Guten Tag, Herr Yilmaz, hier ist die Praxis Doktor Wolf. Ihr Termin am Montag um zehn Uhr geht leider nicht. Können Sie am Dienstag um elf Uhr kommen? Bitte rufen Sie uns zurück. Danke."]
+          - id: g1_h3_3
+            script:
+              - [m2, "Hallo Sara, hier ist Paul. Ich bin im Supermarkt. Brauchen wir noch Milch oder Eier? Brot habe ich schon. Schreib mir bitte schnell eine Nachricht."]
+          - id: g1_h3_4
+            script:
+              - [f2, "Guten Tag, hier ist das Reisebüro Sonne. Ihre Tickets nach Wien sind da. Sie können sie ab morgen bei uns abholen. Wir sind von neun bis achtzehn Uhr geöffnet."]
+          - id: g1_h3_5
+            script:
+              - [f1, "Hallo Mama, ich bin's, Lena. Ich komme heute später nach Hause, so um acht. Ich muss noch für die Prüfung lernen. Esst bitte ohne mich. Bis später!"]
+        items:
+          - id: g1_11
+            audio: g1_h3_1
+            prompt: "Wann möchte Julia ins Kino gehen?"
+            options: ["Heute Abend.", "Am Freitag.", "Am Samstag."]
+            correct: b
+            explanation: "Julia is ill today and asks: \"Können wir am Freitag gehen?\""
+          - id: g1_12
+            audio: g1_h3_2
+            prompt: "Wann ist der neue Termin?"
+            options: ["Am Montag um 10 Uhr.", "Am Dienstag um 10 Uhr.", "Am Dienstag um 11 Uhr."]
+            correct: c
+            explanation: "Monday at ten doesn't work; the practice offers Tuesday at eleven."
+          - id: g1_13
+            audio: g1_h3_3
+            prompt: "Was hat Paul schon gekauft?"
+            options: ["Milch.", "Eier.", "Brot."]
+            correct: c
+            explanation: "\"Brot habe ich schon\": he already has bread. He asks about milk and eggs."
+          - id: g1_14
+            audio: g1_h3_4
+            prompt: "Was soll der Kunde machen?"
+            options: ["Die Tickets abholen.", "Ein Hotel buchen.", "Die Tickets in Wien bezahlen."]
+            correct: a
+            explanation: "\"Sie können sie ab morgen bei uns abholen\": pick up the tickets from tomorrow."
+          - id: g1_15
+            audio: g1_h3_5
+            prompt: "Warum kommt Lena später?"
+            options: ["Sie muss arbeiten.", "Sie muss lernen.", "Sie geht einkaufen."]
+            correct: b
+            explanation: "\"Ich muss noch für die Prüfung lernen\": she has to study for an exam."
+
+  - key: lesen
+    parts:
+      - key: l1
+        instructions: "Lesen Sie die zwei Texte. Sind die Sätze richtig oder falsch?"
+        instructions_en: "Read the two texts. Is each statement right or wrong?"
+        texts:
+          - id: g1_l1_a
+            title: "E-Mail"
+            body: "Liebe Maria,\nwie geht es dir? Ich wohne jetzt in Köln. Meine Wohnung ist klein, aber sie hat einen Balkon. Ich arbeite in einem Hotel, im Restaurant. Die Arbeit beginnt jeden Tag um sieben Uhr. Am Samstag habe ich frei. Besuchst du mich im Mai?\nViele Grüße\ndeine Olga"
+          - id: g1_l1_b
+            title: "Nachricht"
+            body: "Hallo Ben,\nich kann heute nicht zum Fußball kommen. Mein Sohn ist krank und ich bleibe zu Hause. Spielen wir nächste Woche?\nGruß, Daniel"
+        items:
+          - {id: g1_16, text: g1_l1_a, prompt: "Olga wohnt in Köln.", truth: richtig, explanation: "\"Ich wohne jetzt in Köln.\""}
+          - {id: g1_17, text: g1_l1_a, prompt: "Olgas Wohnung ist groß.", truth: falsch, explanation: "\"Meine Wohnung ist klein\": her flat is small."}
+          - {id: g1_18, text: g1_l1_a, prompt: "Olga arbeitet am Samstag.", truth: falsch, explanation: "\"Am Samstag habe ich frei\": she has Saturdays off."}
+          - {id: g1_19, text: g1_l1_b, prompt: "Daniel spielt heute Fußball.", truth: falsch, explanation: "He can't come today because his son is ill."}
+          - {id: g1_20, text: g1_l1_b, prompt: "Daniels Sohn ist krank.", truth: richtig, explanation: "\"Mein Sohn ist krank.\""}
+
+      - key: l2
+        instructions: "Lesen Sie die Situationen und die Anzeigen. Welche Anzeige passt: a oder b?"
+        instructions_en: "Read each situation and the two ads. Which ad fits, a or b?"
+        items:
+          - id: g1_21
+            prompt: "Sie möchten am Sonntag schwimmen gehen."
+            options:
+              - {text: "Hallenbad Mitte", body: "Hallenbad Mitte\nMontag bis Freitag 7 bis 21 Uhr, Samstag 9 bis 18 Uhr."}
+              - {text: "Freibad am See", body: "Freibad am See\nTäglich geöffnet von 10 bis 19 Uhr, auch am Wochenende."}
+            correct: b
+            explanation: "The indoor pool is closed on Sundays; the lake pool is open every day."
+          - id: g1_22
+            prompt: "Sie suchen einen Deutschkurs am Abend."
+            options:
+              - {text: "Volkshochschule", body: "Volkshochschule\nDeutsch A1: montags und mittwochs, 18:30 bis 20:00 Uhr."}
+              - {text: "Sprachschule Lingua", body: "Sprachschule Lingua\nDeutsch A1: jeden Vormittag von 9 bis 12 Uhr."}
+            correct: a
+            explanation: "18:30 to 20:00 is in the evening; Lingua's course is in the morning (Vormittag)."
+          - id: g1_23
+            prompt: "Sie möchten ein gebrauchtes Fahrrad kaufen."
+            options:
+              - {text: "Damenfahrrad", body: "Verkaufe Damenfahrrad, drei Jahre alt, 80 Euro.\nTelefon 0151 2233445"}
+              - {text: "Fahrradreparatur Schnell", body: "Fahrradreparatur Schnell\nWir reparieren Ihr Fahrrad in einem Tag!"}
+            correct: a
+            explanation: "The first ad sells a three-year-old bike; the second only repairs bikes."
+          - id: g1_24
+            prompt: "Sie haben Zahnschmerzen. Es ist Samstag."
+            options:
+              - {text: "Zahnarztpraxis Dr. Klein", body: "Zahnarztpraxis Dr. Klein\nSprechzeiten: Montag bis Freitag, 8 bis 17 Uhr."}
+              - {text: "Zahnärztlicher Notdienst", body: "Zahnärztlicher Notdienst am Wochenende\nSamstag und Sonntag 10 bis 16 Uhr, Telefon 0800 123456"}
+            correct: b
+            explanation: "Dr. Klein is closed at weekends; the emergency service is open on Saturday."
+          - id: g1_25
+            prompt: "Sie möchten mit Ihrer Familie am Abend essen gehen. Sie essen kein Fleisch."
+            options:
+              - {text: "Steakhaus Texas", body: "Steakhaus Texas\nDie besten Steaks der Stadt. Täglich ab 17 Uhr."}
+              - {text: "Restaurant Grünes Blatt", body: "Restaurant Grünes Blatt\nVegetarische Küche, Kinder willkommen. Täglich 12 bis 22 Uhr."}
+            correct: b
+            explanation: "\"Vegetarische Küche\" means no meat, and it is open in the evening."
+
+      - key: l3
+        instructions: "Lesen Sie die Schilder und Hinweise. Sind die Sätze richtig oder falsch?"
+        instructions_en: "Read the signs and notices. Is each statement right or wrong?"
+        texts:
+          - {id: g1_l3_1, title: "An der Tür einer Bäckerei", body: "Bäckerei Hoffmann\nWir machen Urlaub! Vom 1. bis 14. August geschlossen."}
+          - {id: g1_l3_2, title: "In einer Arztpraxis", body: "Praxis Dr. Neumann\nBitte nehmen Sie im Wartezimmer Platz. Wir rufen Sie auf."}
+          - {id: g1_l3_3, title: "In der Bibliothek", body: "Stadtbibliothek\nBücher bitte hier zurückgeben. Nach 18 Uhr: Rückgabekasten am Eingang."}
+          - {id: g1_l3_4, title: "Im Zug", body: "Ruhebereich\nIn diesem Wagen bitte nicht telefonieren."}
+          - {id: g1_l3_5, title: "In einer Sprachschule", body: "Sprachschule Babel\nAnmeldung für neue Kurse: 2. Stock, Zimmer 204."}
+        items:
+          - {id: g1_26, text: g1_l3_1, prompt: "Im August kann man zwei Wochen lang bei der Bäckerei Hoffmann kein Brot kaufen.", truth: richtig, explanation: "The bakery is closed from 1 to 14 August, two weeks."}
+          - {id: g1_27, text: g1_l3_2, prompt: "Die Patienten sollen an der Tür warten.", truth: falsch, explanation: "Patients wait in the waiting room (Wartezimmer)."}
+          - {id: g1_28, text: g1_l3_3, prompt: "Nach 18 Uhr kann man Bücher am Eingang zurückgeben.", truth: richtig, explanation: "After 18:00 there is a return box at the entrance."}
+          - {id: g1_29, text: g1_l3_4, prompt: "In diesem Wagen darf man telefonieren.", truth: falsch, explanation: "\"Bitte nicht telefonieren\": no phone calls in this carriage."}
+          - {id: g1_30, text: g1_l3_5, prompt: "Man meldet sich im Erdgeschoss für einen Kurs an.", truth: falsch, explanation: "Registration is on the second floor, room 204."}
+
+  - key: schreiben
+    parts:
+      - key: s1
+        instructions: "Lesen Sie den Text. Ihre Freundin braucht Hilfe. Füllen Sie das Formular aus."
+        instructions_en: "Read the text and fill in the form for your friend (five gaps)."
+        texts:
+          - id: g1_s1_info
+            title: "Ihre Freundin Mei"
+            body: "Ihre Freundin Mei Chen ist 28 Jahre alt und kommt aus China. Sie möchte im Fitnessstudio FitAktiv trainieren. Sie wohnt in der Gartenstraße 12 in 50667 Köln. Sie ist Studentin. Sie hat am Tag Vorlesungen und möchte am Abend trainieren."
+          - id: g1_s1_form
+            title: "Anmeldung Fitnessstudio FitAktiv"
+            body: "Vorname: Mei\nFamilienname: …\nAlter: …\nStraße: Gartenstraße 12\nPostleitzahl, Wohnort: …\nBeruf: …\nTrainingszeit (morgens / abends): …"
+        items:
+          - {id: g1_31, text: g1_s1_form, prompt: "Familienname", accepted: ["Chen"], explanation: "Mei is her first name; Chen is her family name."}
+          - {id: g1_32, text: g1_s1_form, prompt: "Alter", accepted: ["28", "28 Jahre", "achtundzwanzig"], explanation: "She is 28 years old."}
+          - {id: g1_33, text: g1_s1_form, prompt: "Postleitzahl, Wohnort", accepted: ["50667 Köln", "50667, Köln"], explanation: "Postcode first, then the town: 50667 Köln."}
+          - {id: g1_34, text: g1_s1_form, prompt: "Beruf", accepted: ["Studentin"], explanation: "\"Sie ist Studentin\" (a female student)."}
+          - {id: g1_35, text: g1_s1_form, prompt: "Trainingszeit (morgens / abends)", accepted: ["abends", "am Abend"], explanation: "She wants to train in the evening: abends."}
+
+      - key: s2
+        instructions: "Schreiben Sie eine kurze Nachricht (circa 30 Wörter). Schreiben Sie zu allen drei Punkten."
+        instructions_en: "Write a short message of about 30 words covering all three points."
+        writing_task: goethe_a1_course_message
+
+  - key: sprechen
+    parts:
+      - key: m1
+        instructions: "Stellen Sie sich vor: Name, Alter, Land, Wohnort, Sprachen, Beruf, Hobby."
+        instructions_en: "Introduce yourself. In the exam you also spell a word and say a number."
+        speaking_task: a1_introduce
+      - key: m2
+        instructions: "Thema: Essen und Trinken. Fragen und antworten Sie zu den Karten."
+        instructions_en: "Ask a question with each word card, then answer it."
+        speaking_task: exam_a1_cards_food
+      - key: m3
+        instructions: "Bitten Sie um etwas und reagieren Sie auf die Bitte."
+        instructions_en: "Make a request for each card and answer it."
+        speaking_task: exam_a1_requests_class

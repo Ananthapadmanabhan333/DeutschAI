@@ -92,6 +92,25 @@ class Activity(BaseModel):
     practice_sessions_completed: int
 
 
+class ExamModuleOut(BaseModel):
+    key: str
+    title: str
+    status: Literal["no_evidence", "not_ready", "getting_close", "practice_ready"]
+    latest_percent: int | None
+    target_percent: int
+    label: Literal["practice_estimate", "readiness_estimate"]
+
+
+class ExamSummary(BaseModel):
+    """Exam readiness from mock exams (docs/EXAMS.md): practice estimates, not predictions."""
+
+    short_name: str
+    phase: Literal["preparing", "sprint", "final_days", "after_exam"] | None
+    days_left: int | None
+    modules: list[ExamModuleOut]
+    note: str
+
+
 class LearnerInsights(BaseModel):
     """The learner model: what DeutschAI knows about this learner, and from what."""
 
@@ -108,6 +127,8 @@ class LearnerInsights(BaseModel):
     words: WordSummary
     forecast: ForecastOut
     ai_observations: AiObservations
+    # The exam the learner prepares for and its readiness per module (phase 13).
+    exam: ExamSummary | None = None
     practice_personalised: bool = Field(
         description="False for learners in the general arm of the practice experiment"
     )

@@ -122,6 +122,46 @@ tasks:
       - { provider: gemini, model: gemini-3.8-flash-lite-tts, timeout_s: 30, attempts: 2, approved_by: null }
       - { provider: gemini, model: gemini-3.8-flash-tts, timeout_s: 30, attempts: 1, approved_by: null }
 
+  exam.voice.f1:
+    description: "Voices a woman in exam listening texts (docs/EXAMS.md); computer-generated and labelled as such."
+    prompt: exam/voice@1
+    voice: Kore
+    routes:
+      - { provider: gemini, model: gemini-3.8-flash-tts, timeout_s: 40, attempts: 2, approved_by: null }
+      - { provider: gemini, model: gemini-3.8-flash-lite-tts, timeout_s: 40, attempts: 1, approved_by: null }
+
+  exam.voice.f2:
+    description: "Voices a second woman in exam listening texts (docs/EXAMS.md); computer-generated and labelled as such."
+    prompt: exam/voice@1
+    voice: Leda
+    routes:
+      - { provider: gemini, model: gemini-3.8-flash-tts, timeout_s: 40, attempts: 2, approved_by: null }
+      - { provider: gemini, model: gemini-3.8-flash-lite-tts, timeout_s: 40, attempts: 1, approved_by: null }
+
+  exam.voice.m1:
+    description: "Voices a man in exam listening texts (docs/EXAMS.md); computer-generated and labelled as such."
+    prompt: exam/voice@1
+    voice: Charon
+    routes:
+      - { provider: gemini, model: gemini-3.8-flash-tts, timeout_s: 40, attempts: 2, approved_by: null }
+      - { provider: gemini, model: gemini-3.8-flash-lite-tts, timeout_s: 40, attempts: 1, approved_by: null }
+
+  exam.voice.m2:
+    description: "Voices a second man in exam listening texts (docs/EXAMS.md); computer-generated and labelled as such."
+    prompt: exam/voice@1
+    voice: Puck
+    routes:
+      - { provider: gemini, model: gemini-3.8-flash-tts, timeout_s: 40, attempts: 2, approved_by: null }
+      - { provider: gemini, model: gemini-3.8-flash-lite-tts, timeout_s: 40, attempts: 1, approved_by: null }
+
+  exam.voice.announcer:
+    description: "Voices an announcer in exam listening texts (docs/EXAMS.md); computer-generated and labelled as such."
+    prompt: exam/voice@1
+    voice: Orus
+    routes:
+      - { provider: gemini, model: gemini-3.8-flash-tts, timeout_s: 40, attempts: 2, approved_by: null }
+      - { provider: gemini, model: gemini-3.8-flash-lite-tts, timeout_s: 40, attempts: 1, approved_by: null }
+
   speaking.evaluate:
     description: Feedback on a spoken answer from its transcript; words the recogniser was unsure of are never corrected.
     prompt: speaking/evaluate@1

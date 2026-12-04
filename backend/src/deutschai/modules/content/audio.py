@@ -12,7 +12,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from deutschai.modules.ai import SpeechError, probe_audio
-from deutschai.modules.content.models import AudioAsset, AudioLicence, VocabularyItem
+from deutschai.modules.content.models import AudioAsset, AudioLicence, AudioPurpose, VocabularyItem
 from deutschai.modules.content.schemas import (
     LICENCE_NAMES,
     AudioAssetOut,
@@ -38,7 +38,7 @@ def publish_blockers(asset: AudioAsset) -> list[str]:
     blockers = []
     if asset.storage_key is None:
         blockers.append("Upload the recording: this is still a script.")
-    if asset.is_synthetic:
+    if asset.is_synthetic and asset.purpose is not AudioPurpose.EXAM:
         blockers.append(
             "Lesson audio must be recorded by a person, not generated (PRD CRS-NFR-02)."
         )

@@ -1,0 +1,77 @@
+# The format of Zertifikat Deutsch / telc Deutsch B1 (docs/EXAMS.md).
+# DeutschAI is not affiliated with telc gGmbH. The exam's name is used only to describe which
+# format the practice material follows.
+id: telc_b1
+version: 1
+certifier: telc
+level: B1
+exam_name: "Zertifikat Deutsch / telc Deutsch B1"
+short_name: telc B1
+official_url: https://www.telc.net/sprachpruefungen/deutsch/zertifikat-deutsch-telc-deutsch-b1/
+modular: false
+speaking_format: pair
+
+blocks:
+  - {key: lesen_sprachbausteine, title: Lesen und Sprachbausteine, minutes: 90, modules: [lesen, sprachbausteine]}
+  - {key: hoeren, title: Hören, minutes: 30, modules: [hoeren]}
+  - {key: schreiben, title: Schreiben, minutes: 30, modules: [schreiben]}
+  - {key: sprechen, title: Sprechen, minutes: 15, modules: [sprechen]}
+
+modules:
+  - key: lesen
+    title: Leseverstehen
+    skill: reading
+    reported_max: 75
+    parts:
+      - {key: l1, title: Teil 1, task: single_choice, description: "Match headlines to short texts.", items: 5, points: 5}
+      - {key: l2, title: Teil 2, task: single_choice, description: "A longer text. Choose a, b or c.", items: 5, points: 5}
+      - {key: l3, title: Teil 3, task: single_choice, description: "Match situations to ads; some have none.", items: 10, points: 2.5}
+
+  - key: sprachbausteine
+    title: Sprachbausteine
+    skill: language_elements
+    reported_max: 30
+    parts:
+      - {key: b1, title: Teil 1, task: single_choice, description: "A letter with gaps. Choose the right word, a, b or c.", items: 10, points: 1.5}
+      - {key: b2, title: Teil 2, task: single_choice, description: "A text with gaps. Choose the right word from a list.", items: 10, points: 1.5}
+
+  - key: hoeren
+    title: Hörverstehen
+    skill: listening
+    reported_max: 75
+    parts:
+      - {key: h1, title: Teil 1, task: single_choice, description: "Short radio items. Right or wrong.", items: 5, points: 5, plays: 1}
+      - {key: h2, title: Teil 2, task: single_choice, description: "A longer conversation or interview. Right or wrong.", items: 10, points: 2.5, plays: 2}
+      - {key: h3, title: Teil 3, task: single_choice, description: "Short announcements and messages. Right or wrong.", items: 5, points: 5, plays: 2}
+
+  - key: schreiben
+    title: Schriftlicher Ausdruck
+    skill: writing
+    reported_max: 45
+    parts:
+      - {key: s1, title: Teil 1, task: writing, description: "A semi-formal or personal letter covering four points.", items: 1, points: 45}
+
+  - key: sprechen
+    title: Mündlicher Ausdruck
+    skill: speaking
+    reported_max: 75
+    parts:
+      - {key: m1, title: Teil 1, task: speaking, description: "Get to know your partner.", items: 1, points: 15}
+      - {key: m2, title: Teil 2, task: speaking, description: "Talk about a topic, using a short text.", items: 1, points: 30, preparation_minutes: 20}
+      - {key: m3, title: Teil 3, task: speaking, description: "Plan something together.", items: 1, points: 30}
+
+pass_rules:
+  - {title: Written exam, modules: [lesen, sprachbausteine, hoeren, schreiben], min_percent: 60}
+  - {title: Spoken exam, modules: [sprechen], min_percent: 60}
+
+verification:
+  checked_on: "2026-12-04"
+  sources:
+    - https://www.telc.net/sprachpruefungen/deutsch/zertifikat-deutsch-telc-deutsch-b1/
+  confirmed:
+    - "Written exam without a break: Lesen (3 parts) and Sprachbausteine (2 parts) in 90 minutes, Hören (3 parts) in about 30 minutes, Schreiben (1 part) in 30 minutes."
+    - "Spoken exam: Sprechen in 3 parts, about 15 minutes, usually 2 candidates, 20 minutes' preparation."
+  to_confirm:
+    - "Items per part and how often each listening text is played."
+    - "Points per part (written 225, spoken 75) and the pass mark of 60% in each of the written and spoken exams."
+  signed_off_by: null

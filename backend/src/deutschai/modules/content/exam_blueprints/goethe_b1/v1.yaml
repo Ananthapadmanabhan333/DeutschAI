@@ -1,0 +1,80 @@
+# The format of the Goethe-Zertifikat B1 (docs/EXAMS.md).
+# DeutschAI is not affiliated with the Goethe-Institut. The exam's name is used only to
+# describe which format the practice material follows.
+id: goethe_b1
+version: 1
+certifier: goethe
+level: B1
+exam_name: Goethe-Zertifikat B1
+short_name: Goethe B1
+official_url: https://www.goethe.de/ins/de/de/prf/gzb1.cfm
+modular: true
+speaking_format: pair
+
+blocks:
+  - {key: lesen, title: Lesen, minutes: 65, modules: [lesen]}
+  - {key: hoeren, title: Hören, minutes: 40, modules: [hoeren]}
+  - {key: schreiben, title: Schreiben, minutes: 60, modules: [schreiben]}
+  - {key: sprechen, title: Sprechen, minutes: 15, modules: [sprechen]}
+
+modules:
+  - key: lesen
+    title: Lesen
+    skill: reading
+    reported_max: 100
+    parts:
+      - {key: l1, title: Teil 1, task: single_choice, description: "A blog post. Decide whether each statement is right or wrong.", items: 6, points: 1}
+      - {key: l2, title: Teil 2, task: single_choice, description: "Two newspaper articles. Choose a, b or c.", items: 6, points: 1}
+      - {key: l3, title: Teil 3, task: single_choice, description: "Small ads. Find the ad that fits each person; one person has none.", items: 7, points: 1}
+      - {key: l4, title: Teil 4, task: single_choice, description: "Readers' opinions. Decide whether each person is for or against.", items: 7, points: 1}
+      - {key: l5, title: Teil 5, task: single_choice, description: "Rules or instructions. Choose a, b or c.", items: 4, points: 1}
+
+  - key: hoeren
+    title: Hören
+    skill: listening
+    reported_max: 100
+    parts:
+      - {key: h1, title: Teil 1, task: single_choice, description: "Short texts such as announcements and messages, two questions each.", items: 10, points: 1, plays: 2}
+      - {key: h2, title: Teil 2, task: single_choice, description: "A talk or guided tour. Choose a, b or c.", items: 5, points: 1, plays: 1}
+      - {key: h3, title: Teil 3, task: single_choice, description: "An informal conversation. Decide whether each statement is right or wrong.", items: 7, points: 1, plays: 1}
+      - {key: h4, title: Teil 4, task: single_choice, description: "A radio discussion. Decide who says what.", items: 8, points: 1, plays: 2}
+
+  - key: schreiben
+    title: Schreiben
+    skill: writing
+    reported_max: 100
+    parts:
+      - {key: s1, title: Teil 1, task: writing, description: "A personal email or letter (about 80 words).", items: 1, points: 40}
+      - {key: s2, title: Teil 2, task: writing, description: "Your opinion in an online forum (about 80 words).", items: 1, points: 40}
+      - {key: s3, title: Teil 3, task: writing, description: "A short formal email (about 40 words).", items: 1, points: 20}
+
+  - key: sprechen
+    title: Sprechen
+    skill: speaking
+    reported_max: 100
+    parts:
+      - {key: m1, title: Teil 1, task: speaking, description: "Plan something together with your partner.", items: 1, points: 28, preparation_minutes: 15}
+      - {key: m2, title: Teil 2, task: speaking, description: "Give a short presentation on a topic.", items: 1, points: 40}
+      - {key: m3, title: Teil 3, task: speaking, description: "Respond to your partner's presentation and answer questions about yours.", items: 1, points: 16}
+    module_criteria:
+      - [Pronunciation, 16]
+
+pass_rules:
+  - {title: Lesen, modules: [lesen], min_percent: 60}
+  - {title: Hören, modules: [hoeren], min_percent: 60}
+  - {title: Schreiben, modules: [schreiben], min_percent: 60}
+  - {title: Sprechen, modules: [sprechen], min_percent: 60}
+
+verification:
+  checked_on: "2026-12-04"
+  sources:
+    - https://www.goethe.de/ins/de/de/prf/gzb1.cfm
+  confirmed:
+    - "Four modules: Hören, Lesen, Schreiben, Sprechen (spoken part as a pair exam); they can be taken separately or together."
+    - "Durations: Hören 40 minutes, Lesen 65, Schreiben 60, Sprechen 15."
+    - "Writing: personal and formal emails or letters, and an opinion in a forum post."
+    - "Speaking: plan something together, give a presentation and answer questions about it."
+  to_confirm:
+    - "Parts, items per part and how often each listening text is played."
+    - "Raw points per part, the scaling to 100 per module and the pass mark of 60 per module."
+  signed_off_by: null

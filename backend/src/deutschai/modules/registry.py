@@ -12,6 +12,8 @@ from deutschai.modules.content import audio_api as content_audio_api
 from deutschai.modules.content import models as content_models
 from deutschai.modules.engagement import api as engagement_api
 from deutschai.modules.engagement import models as engagement_models
+from deutschai.modules.exams import api as exams_api
+from deutschai.modules.exams import models as exams_models
 from deutschai.modules.identity import api as identity_api
 from deutschai.modules.identity import models as identity_models
 from deutschai.modules.insights import api as insights_api
@@ -38,6 +40,7 @@ MODEL_MODULES = (
     insights_models,
     writing_models,
     speech_models,
+    exams_models,
 )
 SCHEMAS = tuple(module.SCHEMA for module in MODEL_MODULES)
 
@@ -52,6 +55,7 @@ ROUTERS: tuple[APIRouter, ...] = (
     insights_api.router,
     writing_api.router,
     speech_api.router,
+    exams_api.router,
     billing_api.router,
     engagement_api.router,
     identity_api.admin_router,
@@ -61,4 +65,5 @@ ROUTERS: tuple[APIRouter, ...] = (
     engagement_api.admin_router,
     ai_api.admin_router,
     insights_api.admin_router,
+    exams_api.admin_router,
 )

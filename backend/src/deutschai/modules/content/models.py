@@ -91,6 +91,14 @@ class AudioLicence(StrEnum):
     OWNED = "owned"
 
 
+class AudioPurpose(StrEnum):
+    """What a recording is for. Lesson audio is recorded by people (PRD CRS-NFR-02); exam
+    listening texts may use computer-generated voices, labelled as such (docs/EXAMS.md)."""
+
+    LESSON = "lesson"
+    EXAM = "exam"
+
+
 class ErrorCategory(StrEnum):
     """Mistake categories used for the learner's error profile (PRD GRM-FR-04)."""
 
@@ -386,9 +394,42 @@ class AudioAsset(UUIDPrimaryKey, Publishable, Base):
         JSONB, nullable=False, default=list, server_default=text("'[]'::jsonb")
     )
     is_synthetic: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    purpose: Mapped[AudioPurpose] = mapped_column(
+        str_enum(AudioPurpose, "purpose", 8),
+        nullable=False,
+        default=AudioPurpose.LESSON,
+        server_default=AudioPurpose.LESSON.value,
+    )
     licence: Mapped[AudioLicence | None] = mapped_column(str_enum(AudioLicence, "licence", 16))
     licence_url: Mapped[str | None] = mapped_column(String(500))
     attribution: Mapped[str | None] = mapped_column(String(500))
     source_url: Mapped[str | None] = mapped_column(String(500))
     notes: Mapped[str | None] = mapped_column(Text)
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey(USERS, ondelete="SET NULL"))
+
+
+class ExamPaper(UUIDPrimaryKey, Publishable, Base):
+    """An original practice paper in an exam's format (docs/EXAMS.md).
+
+    ``blueprint`` names the format ("goethe_a1@1"); ``body`` holds the modules, parts, texts,
+    recordings, items and answers, validated by ``exam_papers.PaperBody``. A paper can only
+    be published when it matches its blueprint and every recording it plays is published.
+    """
+
+    __tablename__ = "exam_papers"
+    __table_args__ = (
+        CheckConstraint("jsonb_typeof(body) = 'object'", name="body_is_object"),
+        Index("ix_exam_papers_blueprint_status", "blueprint", "status"),
+        {"schema": SCHEMA},
+    )
+
+    slug: Mapped[str] = mapped_column(String(80), unique=True, nullable=False)
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    blueprint: Mapped[str] = mapped_column(String(60), nullable=False)
+    cefr_level: Mapped[CefrLevel] = mapped_column(
+        str_enum(CefrLevel, "cefr_level", 2), nullable=False
+    )
+    body: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, nullable=False, default=dict, server_default=text("'{}'::jsonb")
+    )
     created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey(USERS, ondelete="SET NULL"))
