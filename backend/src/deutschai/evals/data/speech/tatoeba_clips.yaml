@@ -1,0 +1,27 @@
+# Native German speech for the speech-recognition check (docs/SPEAKING.md).
+# Source: Tatoeba (https://tatoeba.org). Each recording is licensed CC BY 4.0 by its author
+# (attribution below); the sentence texts are CC BY 2.0 FR. Audio is downloaded on demand
+# from https://tatoeba.org/audio/download/<audio_id> into backend/.cache/speech/.
+source: tatoeba
+licence: CC BY 4.0 (audio), CC BY 2.0 FR (text)
+clips:
+  - {audio_id: 39653, sentence_id: 561743, author: Yeti, text: "Wo ist es versteckt?"}
+  - {audio_id: 41533, sentence_id: 628044, author: Yeti, text: "Wo kann ich parken?"}
+  - {audio_id: 74706, sentence_id: 1547791, author: Yeti, text: "Tom ist nicht hier."}
+  - {audio_id: 88381, sentence_id: 1938062, author: Yeti, text: "Tom ist gern allein."}
+  - {audio_id: 106358, sentence_id: 2204304, author: Yeti, text: "Wer ist auf Diät?"}
+  - {audio_id: 165990, sentence_id: 2765665, author: Yeti, text: "Ich rief ihn an."}
+  - {audio_id: 177262, sentence_id: 2977925, author: Yeti, text: "Tom mag Maria nicht."}
+  - {audio_id: 181898, sentence_id: 3104401, author: Yeti, text: "Wie war Tom so?"}
+  - {audio_id: 206787, sentence_id: 3403661, author: Yeti, text: "Tue ich dir weh?"}
+  - {audio_id: 238899, sentence_id: 3875868, author: Yeti, text: "Ich esse kein Brot."}
+  - {audio_id: 745438, sentence_id: 2634476, author: MisterTrouser, text: "Es freut mich, zu sehen, dass es Ihnen gut geht."}
+  - {audio_id: 745338, sentence_id: 1988484, author: MisterTrouser, text: "Essen Sie nicht so viel. Sie werden sonst dick."}
+  - {audio_id: 745242, sentence_id: 1512798, author: MisterTrouser, text: "Ich fürchte, dass das keine gute Idee ist."}
+  - {audio_id: 746633, sentence_id: 8123629, author: MisterTrouser, text: "Ich lasse Tom mal einen Blick darauf werfen."}
+  - {audio_id: 694697, sentence_id: 3511654, author: MisterTrouser, text: "Ich ging von meiner Kabine an Deck."}
+  - {audio_id: 694942, sentence_id: 7532379, author: MisterTrouser, text: "Am Heiligen Abend sitzen wir alle zusammen."}
+  - {audio_id: 746156, sentence_id: 6840261, author: MisterTrouser, text: "Ich wasche mir fast täglich die Haare."}
+  - {audio_id: 698700, sentence_id: 8356424, author: MisterTrouser, text: "Das ist zu kalt für mich."}
+  - {audio_id: 745627, sentence_id: 3943942, author: MisterTrouser, text: "Ich fürchte, das wird nicht ausreichen."}
+  - {audio_id: 746486, sentence_id: 7592512, author: MisterTrouser, text: "Ich habe es Tom gerade gesagt."}

@@ -263,6 +263,63 @@ class WritingEvaluation(Output):
     exercises: list[PracticeItem] = Field(min_length=1, max_length=3)
 
 
+# --- speaking (phase 11) ---------------------------------------------------------------------
+
+
+def _word_list(text: str) -> list[str]:
+    return [w.casefold() for w in _WORD.findall(text)]
+
+
+def _contains(words: list[str], phrase: list[str]) -> bool:
+    n = len(phrase)
+    return n > 0 and any(words[i : i + n] == phrase for i in range(len(words) - n + 1))
+
+
+class ContentPointCheck(Output):
+    point: Short
+    status: Literal["covered", "partly", "missing"]
+    note: Short
+
+
+class SpeakingCorrection(Output):
+    category: ErrorCategory
+    wrong: Short  # the learner's words as transcribed
+    right: Short
+    explanation: Paragraph
+
+
+class SpeakingFeedback(Output):
+    summary: Paragraph
+    content_points: list[ContentPointCheck] = Field(max_length=8)
+    corrections: list[SpeakingCorrection] = Field(max_length=8)
+    vocabulary: list[Short] = Field(max_length=4)
+    strengths: list[Short] = Field(max_length=3)
+    improvements: list[Short] = Field(max_length=3)
+    better_version: Paragraph
+
+    @model_validator(mode="after")
+    def _grounded(self, info: ValidationInfo) -> "SpeakingFeedback":
+        # A correction must quote what the recogniser heard, and must never touch a word it
+        # was unsure of: low-confidence words are not learner errors (PRD SPK-FR-04).
+        transcript = _input(info, "transcript")
+        if transcript is not None:
+            heard = _word_list(transcript)
+            unsure = set(_word_list(_input(info, "unsure_words") or ""))
+            for c in self.corrections:
+                wrong = _word_list(c.wrong)
+                if not _contains(heard, wrong):
+                    raise ValueError(f"correction {c.wrong!r} is not in the transcript")
+                if unsure & set(wrong):
+                    raise ValueError(
+                        f"correction {c.wrong!r} touches a word the recogniser was unsure of; "
+                        "leave unclear words alone"
+                    )
+        points = _input(info, "point_count")
+        if points is not None and len(self.content_points) != int(points):
+            raise ValueError(f"give exactly {points} content_points, one per task point")
+        return self
+
+
 OUTPUT_MODELS: dict[str, type[Output]] = {
     "ConnectivityCheck": ConnectivityCheck,
     "Correction": Correction,
@@ -272,4 +329,5 @@ OUTPUT_MODELS: dict[str, type[Output]] = {
     "SentenceBuilding": SentenceBuilding,
     "ExerciseSet": ExerciseSet,
     "WritingEvaluation": WritingEvaluation,
+    "SpeakingFeedback": SpeakingFeedback,
 }

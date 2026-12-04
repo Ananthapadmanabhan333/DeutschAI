@@ -83,6 +83,32 @@ class Settings(BaseSettings):
     # personalised practice; enable it only once learners are told about it (privacy policy).
     practice_experiment_enabled: bool = False
 
+    # --- Object storage (S3 API: AWS S3 in production, Supabase Storage's S3 endpoint locally).
+    # Without an access key, objects are kept in memory (tests and quick local runs only).
+    s3_endpoint_url: AnyHttpUrl | None = None  # None means AWS's own endpoint
+    s3_region: str = "ap-south-1"
+    s3_access_key_id: str | None = None
+    s3_secret_access_key: SecretStr | None = None
+    # Server-side encryption header for AWS, for example "AES256" or "aws:kms".
+    s3_server_side_encryption: str | None = None
+    speech_bucket: str = "speech-audio"
+
+    # --- Speaking (modules/speech, docs/SPEAKING.md). Speech recognition runs on this server.
+    speech_whisper_model: str = "small"
+    # Where faster-whisper models are cached; downloaded from Hugging Face on first use.
+    speech_whisper_dir: str = ".cache/whisper"
+    speech_whisper_device: Literal["cpu", "cuda", "auto"] = "cpu"
+    speech_whisper_compute_type: str = "int8"
+    # A style prompt for the recogniser: example text that shows it to write what was said,
+    # errors and fillers included, instead of correct German. Never the expected sentence.
+    speech_whisper_prompt: str | None = None
+    speech_max_seconds: int = Field(default=90, ge=5, le=600)
+    speech_max_upload_bytes: int = Field(default=5_000_000, ge=10_000)
+    # Audio a learner may have recognised per UTC day, in seconds.
+    speech_daily_seconds_per_user: int = Field(default=1800, ge=0)
+    # Kept recordings are deleted after this many days (X-NFR-11).
+    speech_recording_retention_days: int = Field(default=30, ge=1, le=365)
+
     # Either a JSON array or a comma-separated list: different .env parsers treat quotes
     # differently, so the plain form is the most portable.
     cors_allowed_origins: Annotated[list[str], NoDecode] = Field(default_factory=list)
@@ -111,6 +137,11 @@ class Settings(BaseSettings):
                 )
             if self.ai_pseudonym_key is None:
                 raise ValueError("DEUTSCHAI_AI_PSEUDONYM_KEY is required in staging and production")
+        if self.environment is Environment.PRODUCTION and not self.s3_access_key_id:
+            raise ValueError(
+                "DEUTSCHAI_S3_ACCESS_KEY_ID is required in production: recordings must be kept "
+                "in object storage, not in memory"
+            )
         if self.environment is Environment.PRODUCTION and self.ai_allow_unapproved_routes:
             raise ValueError(
                 "DEUTSCHAI_AI_ALLOW_UNAPPROVED_ROUTES must be false in production: only routes "

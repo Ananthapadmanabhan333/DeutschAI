@@ -1,0 +1,28 @@
+# Sentences with typical learner errors (phase 11 speech check, docs/SPEAKING.md). Each is
+# read aloud by the text-to-speech voice exactly as written, error included, and then
+# recognised. A recogniser that quietly "fixes" the error would hide it from the learner.
+# The correct version is also read aloud, as a control. Written by DeutschAI, not reviewed by
+# a teacher. Synthetic speech: it shows what the recogniser does with the words, not how it
+# copes with learners' accents.
+version: 1
+items:
+  - {id: l01, said: "Ich habe nach Berlin gefahren.", correct: "Ich bin nach Berlin gefahren.", error: [habe]}
+  - {id: l02, said: "Er gehen jeden Tag zur Arbeit.", correct: "Er geht jeden Tag zur Arbeit.", error: [gehen]}
+  - {id: l03, said: "Ich fahre mit der Bus.", correct: "Ich fahre mit dem Bus.", error: [der]}
+  - {id: l04, said: "Das ist ein gute Idee.", correct: "Das ist eine gute Idee.", error: [ein]}
+  - {id: l05, said: "Wir haben gestern ins Kino gegangen.", correct: "Wir sind gestern ins Kino gegangen.", error: [haben]}
+  - {id: l06, said: "Ich möchte ein Kaffee, bitte.", correct: "Ich möchte einen Kaffee, bitte.", error: [ein]}
+  - {id: l07, said: "Meine Bruder wohnt in Hamburg.", correct: "Mein Bruder wohnt in Hamburg.", error: [meine]}
+  - {id: l08, said: "Kannst du mir mit die Hausaufgaben helfen?", correct: "Kannst du mir mit den Hausaufgaben helfen?", error: [die]}
+  - {id: l09, said: "Sie hat zwei Kind.", correct: "Sie hat zwei Kinder.", error: [kind]}
+  - {id: l10, said: "Ich bin zwanzig Jahre alt und ich wohnen in Köln.", correct: "Ich bin zwanzig Jahre alt und ich wohne in Köln.", error: [wohnen]}
+  - {id: l11, said: "Der Mädchen spielt im Garten.", correct: "Das Mädchen spielt im Garten.", error: [der]}
+  - {id: l12, said: "Ich gebe die Buch meiner Schwester.", correct: "Ich gebe das Buch meiner Schwester.", error: [die]}
+  - {id: l13, said: "Wir treffen uns vor der Bahnhof.", correct: "Wir treffen uns vor dem Bahnhof.", error: [der]}
+  - {id: l14, said: "Er hat das Buch gelest.", correct: "Er hat das Buch gelesen.", error: [gelest]}
+  - {id: l15, said: "Ich bin nach Hause gegeht.", correct: "Ich bin nach Hause gegangen.", error: [gegeht]}
+  - {id: l16, said: "Das Wetter ist heute sehr schöner.", correct: "Das Wetter ist heute sehr schön.", error: [schöner]}
+  - {id: l17, said: "Kommst du morgen zu meine Party?", correct: "Kommst du morgen zu meiner Party?", error: [meine]}
+  - {id: l18, said: "Gestern ich habe Fußball gespielt.", correct: "Gestern habe ich Fußball gespielt.", error_order: true}
+  - {id: l19, said: "Ich kenne nicht ihn.", correct: "Ich kenne ihn nicht.", error_order: true}
+  - {id: l20, said: "Weil ich habe keine Zeit, ich komme nicht.", correct: "Weil ich keine Zeit habe, komme ich nicht.", error_order: true}

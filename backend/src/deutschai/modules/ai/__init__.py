@@ -12,10 +12,25 @@ from deutschai.modules.ai.ledger import DbLedger
 from deutschai.modules.ai.limits import RedisLimits
 from deutschai.modules.ai.prompts import PromptRegistry
 from deutschai.modules.ai.providers.base import TextModel
+from deutschai.modules.ai.speech import SpeechError, SpeechRecognizer, Transcript, probe_audio
 from deutschai.modules.ai.types import Provider
 from deutschai.platform.config import Settings
 
-__all__ = ["AI", "AIGateway", "CallContext", "TaskResult", "build_gateway", "get_ai"]
+__all__ = [
+    "AI",
+    "AIGateway",
+    "CallContext",
+    "Recognizer",
+    "SpeechError",
+    "SpeechRecognizer",
+    "TaskResult",
+    "Transcript",
+    "build_gateway",
+    "build_speech_recognizer",
+    "get_ai",
+    "get_speech_recognizer",
+    "probe_audio",
+]
 
 
 def build_providers(settings: Settings) -> dict[Provider, TextModel]:
@@ -51,3 +66,23 @@ def get_ai(request: Request) -> AIGateway:
 
 
 AI = Annotated[AIGateway, Depends(get_ai)]
+
+
+def build_speech_recognizer(settings: Settings) -> SpeechRecognizer:
+    from deutschai.modules.ai.providers.whisper_stt import WhisperRecognizer
+
+    return WhisperRecognizer(
+        settings.speech_whisper_model,
+        settings.speech_whisper_dir,
+        settings.speech_whisper_device,
+        settings.speech_whisper_compute_type,
+        settings.speech_whisper_prompt,
+    )
+
+
+def get_speech_recognizer(request: Request) -> SpeechRecognizer:
+    recognizer: SpeechRecognizer = request.app.state.speech_recognizer
+    return recognizer
+
+
+Recognizer = Annotated[SpeechRecognizer, Depends(get_speech_recognizer)]

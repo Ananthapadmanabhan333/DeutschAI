@@ -110,3 +110,23 @@ tasks:
     routes:
       - { provider: gemini, model: gemini-3.8-flash, timeout_s: 90, attempts: 2, reasoning: low, approved_by: null }
       - { provider: openai, model: gpt-6.1-terra, timeout_s: 90, attempts: 2, reasoning: low, approved_by: null }
+
+  # --- speaking (phase 11, docs/SPEAKING.md) -----------------------------------------------------
+  # Speech recognition runs on the server (faster-whisper), not through these routes.
+
+  speech.synthesize:
+    description: Reads a short German text aloud (model sentences, tutor replies); cached per text.
+    prompt: speech/synthesize@1
+    voice: Kore
+    routes:
+      - { provider: gemini, model: gemini-3.8-flash-lite-tts, timeout_s: 30, attempts: 2, approved_by: null }
+      - { provider: gemini, model: gemini-3.8-flash-tts, timeout_s: 30, attempts: 1, approved_by: null }
+
+  speaking.evaluate:
+    description: Feedback on a spoken answer from its transcript; words the recogniser was unsure of are never corrected.
+    prompt: speaking/evaluate@1
+    output: SpeakingFeedback
+    max_output_tokens: 3000
+    routes:
+      - { provider: gemini, model: gemini-3.8-flash, timeout_s: 40, attempts: 2, reasoning: low, approved_by: null }
+      - { provider: openai, model: gpt-6.1-terra, timeout_s: 40, attempts: 2, reasoning: low, approved_by: null }

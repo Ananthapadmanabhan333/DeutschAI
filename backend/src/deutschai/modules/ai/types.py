@@ -34,6 +34,9 @@ class GenerateRequest:
     safety_id: str | None = None
     # Reasoning effort for models that think; None leaves the provider's default.
     reasoning: Literal["minimal", "low", "medium", "high"] | None = None
+    # A voice name asks for speech instead of text: the system prompt is the speaking style and
+    # the last user message the words to say (text-to-speech models only).
+    voice: str | None = None
 
 
 @dataclass(frozen=True)
@@ -59,6 +62,8 @@ class GenerateResult:
     usage: Usage
     finish_reason: str
     provider_request_id: str | None = None
+    audio: bytes | None = None  # speech, for requests with a voice
+    audio_mime: str | None = None
 
 
 @dataclass(frozen=True)

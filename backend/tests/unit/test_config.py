@@ -22,6 +22,17 @@ def test_production_rejects_shared_jwt_secret() -> None:
         make_settings(environment=Environment.PRODUCTION)
 
 
+def test_production_requires_object_storage_for_recordings() -> None:
+    prod = {
+        "environment": Environment.PRODUCTION,
+        "supabase_jwt_secret": None,
+        "ai_pseudonym_key": "k" * 32,
+    }
+    with pytest.raises(ValidationError, match="S3_ACCESS_KEY_ID is required in production"):
+        make_settings(**prod)
+    assert make_settings(**prod, s3_access_key_id="key").s3_access_key_id == "key"
+
+
 def test_derives_supabase_issuer_and_jwks_url() -> None:
     settings = make_settings()
     assert settings.supabase_issuer == f"{SUPABASE_URL}/auth/v1"

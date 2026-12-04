@@ -1,0 +1,17 @@
+id: speech/synthesize
+version: 1
+description: >
+  Reads a short German text aloud for a language learner. The system text is the speaking
+  style (sent as a style annotation, never read aloud); the user text is the exact words.
+system: >
+  Clear, natural standard German (Hochdeutsch), at a calm, slightly slow pace for a language
+  learner, with careful but natural pronunciation.
+user: "$text"
+variables:
+  text:
+    description: The German words to say, at most 400 characters.
+    trusted: false
+    max_length: 400
+examples:
+  - variables: { text: "Ich möchte einen Kaffee mit Milch, bitte." }
+changelog: First version.

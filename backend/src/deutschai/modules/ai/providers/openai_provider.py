@@ -62,6 +62,11 @@ class OpenAIModel:
         return params
 
     async def generate(self, request: GenerateRequest, timeout_s: float) -> GenerateResult:
+        if request.voice:
+            # Not built: no OpenAI key exists to test speech output against.
+            raise ProviderError(
+                ErrorKind.BAD_REQUEST, Provider.OPENAI, "Speech output is not supported"
+            )
         try:
             completion = await self._client.chat.completions.create(
                 **self._params(request), timeout=timeout_s

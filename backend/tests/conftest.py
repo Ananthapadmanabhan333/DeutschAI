@@ -26,6 +26,7 @@ def make_settings(**overrides: Any) -> Settings:
         "supabase_url": SUPABASE_URL,
         "supabase_jwt_secret": TEST_SECRET,
         "supabase_internal_url": None,  # never inherit a local .env value
+        "s3_access_key_id": None,  # objects in memory unless a test asks for storage
         "log_level": "INFO",
         "log_format": "json",
     }

@@ -38,6 +38,7 @@ from deutschai.modules.insights.schemas import (
     WordSummary,
 )
 from deutschai.modules.learning import public as learning
+from deutschai.modules.speech.public import ai_observed_error_categories as speech_observations
 from deutschai.modules.tutor.public import ai_observed_error_categories as tutor_observations
 from deutschai.modules.writing.public import ai_observed_error_categories as writing_observations
 from deutschai.platform.config import Settings
@@ -81,10 +82,9 @@ class InsightsService:
         days. AI observations, never evidence."""
         since = self.now - AI_WINDOW
         counts = dict(await tutor_observations(self.session, self.user_id, since=since))
-        for category, count in (
-            await writing_observations(self.session, self.user_id, since=since)
-        ).items():
-            counts[category] = counts.get(category, 0) + count
+        for source in (writing_observations, speech_observations):
+            for category, count in (await source(self.session, self.user_id, since=since)).items():
+                counts[category] = counts.get(category, 0) + count
         return counts
 
     def __init__(

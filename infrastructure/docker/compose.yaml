@@ -62,7 +62,12 @@ services:
     build:
       context: ../../backend
       target: dev
-    environment: *backend-env
+    environment:
+      <<: *backend-env
+      # Supabase Storage's S3 endpoint on the host (speaking recordings), and the speech model
+      # cache shared with the host (docs/SPEAKING.md).
+      DEUTSCHAI_S3_ENDPOINT_URL: http://host.docker.internal:58321/storage/v1/s3
+      DEUTSCHAI_SPEECH_WHISPER_DIR: /app/.cache/whisper
     env_file:
       - path: ../../backend/.env
         required: false
@@ -75,6 +80,7 @@ services:
       - ../../backend/src:/app/src
       - ../../backend/alembic:/app/alembic
       - ../../backend/tests:/app/tests
+      - ../../backend/.cache:/app/.cache
     depends_on:
       postgres:
         condition: service_healthy

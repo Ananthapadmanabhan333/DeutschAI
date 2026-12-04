@@ -38,7 +38,8 @@ USER = uuid.uuid4()
 
 
 class Scripted:
-    """A provider that answers from a script: each item is a text, an exception, or a delay."""
+    """A provider that answers from a script: each item is a text, audio bytes, an exception,
+    or a delay."""
 
     def __init__(self, provider: Provider, script: list[Any]) -> None:
         self.provider = provider
@@ -53,6 +54,8 @@ class Scripted:
             return GenerateResult(GOOD, USAGE, "stop")
         if isinstance(step, Exception):
             raise step
+        if isinstance(step, bytes):  # speech
+            return GenerateResult("", USAGE, "stop", audio=step or None, audio_mime="audio/mpeg")
         return GenerateResult(step, USAGE, "stop", provider_request_id="req-1")
 
     async def stream(
@@ -327,6 +330,7 @@ def test_production_never_allows_unapproved_routes() -> None:
         "environment": Environment.PRODUCTION,
         "supabase_jwt_secret": None,
         "ai_pseudonym_key": "k" * 32,
+        "s3_access_key_id": "key",
     }
     assert not make_settings(**prod).ai_unapproved_routes_allowed
     with pytest.raises(ValueError, match="UNAPPROVED"):

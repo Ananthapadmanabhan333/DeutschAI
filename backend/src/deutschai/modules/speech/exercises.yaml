@@ -1,0 +1,228 @@
+# Speaking content (phase 11, docs/SPEAKING.md). All sentences and tasks are original
+# DeutschAI material. None has been reviewed by a qualified German teacher yet
+# (reviewed_by: null).
+#
+# kinds:
+#   pronunciation  read the sentence aloud; one set per difficult sound, with tips
+#   repeat         listen to the model sentence, then repeat it (shadowing)
+# Speaking tasks (free answers with AI feedback) are listed under ``tasks``.
+
+reviewed_by: null
+
+sets:
+  - id: sound_ue
+    kind: pronunciation
+    level: A1
+    title: "ü and u"
+    focus: "ü is i with rounded lips: say i, keep the tongue still, round your lips. u is further back."
+    sentences:
+      - "Die Tür ist offen."
+      - "Ich fühle mich heute gut."
+      - "Mein Bruder kauft fünf Bücher."
+      - "Wir üben jeden Tag zusammen."
+      - "Die Mütter warten vor der Schule."
+
+  - id: sound_oe
+    kind: pronunciation
+    level: A1
+    title: "ö and o"
+    focus: "ö is e with rounded lips: say e, keep the tongue still, round your lips."
+    sentences:
+      - "Ich möchte einen Kaffee."
+      - "Die Brötchen sind schön warm."
+      - "Er hört gern Musik."
+      - "Wir öffnen das Fenster."
+      - "Können Sie mir helfen?"
+
+  - id: sound_ch
+    kind: pronunciation
+    level: A1
+    title: "ch: ich and ach"
+    focus: "After e, i, ä, ö, ü and consonants, ch is soft (ich). After a, o, u and au it comes from the back of the mouth (ach)."
+    sentences:
+      - "Ich spreche ein bisschen Deutsch."
+      - "Das Buch liegt auf dem Tisch."
+      - "Wir machen heute nichts."
+      - "Die Küche ist sehr hell."
+      - "Ich lache, weil die Woche gut war."
+
+  - id: sound_r
+    kind: pronunciation
+    level: A1
+    title: "The German r"
+    focus: "Before a vowel, r is made at the back of the throat. At the end of a word (der, Bruder) it sounds almost like a short a."
+    sentences:
+      - "Mein Freund wohnt in Bremen."
+      - "Der Zug fährt um drei Uhr."
+      - "Rot und grün sind schöne Farben."
+      - "Wir trinken Tee am Morgen."
+      - "Mein Bruder arbeitet in Frankfurt."
+
+  - id: sound_final_devoicing
+    kind: pronunciation
+    level: A2
+    title: "Final b, d and g"
+    focus: "At the end of a word or syllable, b, d and g sound like p, t and k: Hund sounds like 'Hunt', Tag like 'Tak'."
+    sentences:
+      - "Der Hund ist sehr lieb."
+      - "Ich fahre mit dem Rad."
+      - "Das Kind spielt im Wald."
+      - "Am Abend gehe ich ins Bad."
+      - "Jeden Tag lese ich ein Buch."
+
+  - id: sound_vowel_length
+    kind: pronunciation
+    level: A2
+    title: "Long and short vowels"
+    focus: "A vowel before one consonant is often long (Miete); before two consonants it is often short (Mitte). Vowel length can change the word."
+    sentences:
+      - "Wir sehen den See."
+      - "Die Miete ist zu hoch."
+      - "Er kam mit einem Kamm."
+      - "Ich bitte um ein Bett."
+      - "Der Saal ist sehr voll."
+
+  - id: sound_ei_ie
+    kind: pronunciation
+    level: A1
+    title: "ei and ie"
+    focus: "ei sounds like English 'eye'; ie is a long i, as in 'see'. Read the second letter: ie says i, ei says 'eye'."
+    sentences:
+      - "Ich schreibe einen Brief."
+      - "Wie viel kostet das Eis?"
+      - "Wir spielen zu zweit."
+      - "Die Zeit vergeht wie im Flug."
+      - "Sie liest ein kleines Buch."
+
+  - id: sound_z_s
+    kind: pronunciation
+    level: A1
+    title: "z, s and sch"
+    focus: "z is ts (Zeit). s before a vowel is soft, like English z (Sonne). sch is like English sh, and st or sp at the start of a word say 'sht' and 'shp'."
+    sentences:
+      - "Die Zeitung liegt auf dem Sofa."
+      - "Zehn Sätze sind genug."
+      - "Sie sitzt in der Sonne."
+      - "Wir spielen am Strand."
+      - "Die Schule beginnt um acht."
+
+  - id: repeat_a1_meeting
+    kind: repeat
+    level: A1
+    title: "Meeting people"
+    focus: "Listen first, then repeat at the same speed. Copy the melody, not only the words."
+    sentences:
+      - "Guten Morgen! Wie geht es Ihnen?"
+      - "Ich heiße Anna und komme aus Indien."
+      - "Ich wohne seit einem Jahr in Köln."
+      - "Ich lerne Deutsch, weil ich hier arbeite."
+      - "Freut mich, Sie kennenzulernen!"
+
+  - id: repeat_a1_cafe
+    kind: repeat
+    level: A1
+    title: "In the café"
+    focus: "Listen first, then repeat. Polite requests rise a little at the end."
+    sentences:
+      - "Ich hätte gern einen Tee, bitte."
+      - "Was kostet ein Stück Kuchen?"
+      - "Kann ich mit Karte bezahlen?"
+      - "Das ist alles, danke."
+      - "Entschuldigung, wo ist die Toilette?"
+
+  - id: repeat_a2_appointments
+    kind: repeat
+    level: A2
+    title: "Making appointments"
+    focus: "Listen first, then repeat. Stress the important word: the day, the time."
+    sentences:
+      - "Ich möchte einen Termin beim Arzt machen."
+      - "Haben Sie am Donnerstag Zeit?"
+      - "Leider kann ich erst um vier Uhr kommen."
+      - "Können wir den Termin verschieben?"
+      - "Ich rufe morgen noch einmal an."
+
+  - id: repeat_a2_travel
+    kind: repeat
+    level: A2
+    title: "Travelling by train"
+    focus: "Listen first, then repeat. Link the words in a group together."
+    sentences:
+      - "Wann fährt der nächste Zug nach Berlin?"
+      - "Ich brauche eine Fahrkarte, hin und zurück."
+      - "Muss ich in Frankfurt umsteigen?"
+      - "Der Zug hat leider zwanzig Minuten Verspätung."
+      - "Von welchem Gleis fährt der Zug ab?"
+
+  - id: repeat_b1_work
+    kind: repeat
+    level: B1
+    title: "At work"
+    focus: "Listen first, then repeat. In long sentences, pause briefly at the comma."
+    sentences:
+      - "Könnten Sie mir die Unterlagen bis Freitag schicken?"
+      - "Ich habe die Präsentation schon vorbereitet, aber sie ist noch nicht fertig."
+      - "Wir sollten das Problem in der nächsten Besprechung klären."
+      - "Wenn Sie Fragen haben, können Sie mich jederzeit anrufen."
+      - "Ich würde gern im Homeoffice arbeiten, wenn das möglich ist."
+
+tasks:
+  - id: a1_introduce
+    level: A1
+    title: "Introduce yourself"
+    prompt_de: "Stellen Sie sich vor."
+    instructions: "Introduce yourself in a few sentences, as in the first part of an A1 speaking exam."
+    content_points: ["Name", "Alter", "Land", "Wohnort", "Sprachen", "Beruf", "Hobby"]
+    prep_seconds: 30
+    max_seconds: 60
+    min_words: 20
+
+  - id: a1_day
+    level: A1
+    title: "My day"
+    prompt_de: "Wie sieht Ihr Tag aus? Erzählen Sie."
+    instructions: "Describe an ordinary day, from morning to evening."
+    content_points: ["Wann Sie aufstehen", "Frühstück", "Arbeit oder Kurs", "Der Abend"]
+    prep_seconds: 30
+    max_seconds: 60
+    min_words: 20
+
+  - id: a2_weekend
+    level: A2
+    title: "Last weekend"
+    prompt_de: "Was haben Sie am letzten Wochenende gemacht?"
+    instructions: "Tell someone about your last weekend. Use the Perfekt (ich bin gefahren, ich habe gegessen)."
+    content_points: ["Wo Sie waren", "Mit wem", "Was Sie gemacht haben", "Wie es war"]
+    prep_seconds: 45
+    max_seconds: 90
+    min_words: 35
+
+  - id: a2_home
+    level: A2
+    title: "Your home"
+    prompt_de: "Beschreiben Sie Ihre Wohnung."
+    instructions: "Describe where you live."
+    content_points: ["Wo die Wohnung ist", "Die Zimmer", "Ihr Lieblingszimmer und warum", "Was Sie ändern möchten"]
+    prep_seconds: 45
+    max_seconds: 90
+    min_words: 35
+
+  - id: b1_opinion
+    level: B1
+    title: "Languages at primary school"
+    prompt_de: "Sollen Kinder schon in der Grundschule eine Fremdsprache lernen? Sagen Sie Ihre Meinung."
+    instructions: "Give and support your opinion, as in a B1 speaking exam."
+    content_points: ["Ihre Meinung", "Zwei Gründe", "Ein Beispiel aus Ihrer Erfahrung", "Ein Gegenargument"]
+    prep_seconds: 60
+    max_seconds: 120
+    min_words: 60
+
+  - id: b1_presentation
+    level: B1
+    title: "Learning online or in a class"
+    prompt_de: "Halten Sie eine kurze Präsentation: Online lernen oder im Kurs lernen?"
+    instructions: "Give a short presentation with a clear structure, as in a B1 speaking exam."
+    content_points: ["Thema vorstellen", "Ihre Erfahrung", "Die Situation in Ihrem Land", "Vor- und Nachteile", "Abschluss und Ihre Meinung"]
+    prep_seconds: 90
+    max_seconds: 150
+    min_words: 80

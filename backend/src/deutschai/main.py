@@ -11,7 +11,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from deutschai import __version__
-from deutschai.modules.ai import build_gateway
+from deutschai.modules.ai import build_gateway, build_speech_recognizer
 from deutschai.modules.registry import ROUTERS
 from deutschai.platform.auth import JwtVerifier
 from deutschai.platform.config import Settings, get_settings
@@ -21,6 +21,7 @@ from deutschai.platform.health import router as health_router
 from deutschai.platform.logging import configure_logging, get_logger
 from deutschai.platform.redis import create_redis
 from deutschai.platform.request_context import RequestContextMiddleware
+from deutschai.platform.storage import build_object_store
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -40,11 +41,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.http = httpx.AsyncClient(timeout=10)
         app.state.jwt_verifier = JwtVerifier(settings, app.state.http)
         app.state.ai = build_gateway(settings, app.state.database.sessionmaker, app.state.redis)
+        app.state.speech_recognizer = build_speech_recognizer(settings)
+        app.state.speech_store = build_object_store(settings, settings.speech_bucket)
         log.info("app.started", version=__version__)
         try:
             yield
         finally:
             await app.state.ai.aclose()
+            await app.state.speech_recognizer.aclose()
             await app.state.http.aclose()
             await app.state.redis.aclose()
             await app.state.database.dispose()

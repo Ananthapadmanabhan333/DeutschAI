@@ -4,6 +4,7 @@ Only this file imports the Gemini SDK. The SDK's own retries are off: the gatewa
 to retry and when to fall back.
 """
 
+import base64
 from collections.abc import AsyncIterator
 from typing import Any
 
@@ -78,6 +79,8 @@ class GeminiModel:
         ]
 
     async def generate(self, request: GenerateRequest, timeout_s: float) -> GenerateResult:
+        if request.voice:
+            return await self._speak(request, timeout_s)
         try:
             response = await self._client.aio.models.generate_content(
                 model=request.model,
@@ -121,6 +124,59 @@ class GeminiModel:
                 ErrorKind.TRUNCATED, Provider.GEMINI, "The answer reached max_output_tokens"
             )
         yield StreamEnd(usage=usage, finish_reason=finish, provider_request_id=request_id)
+
+    async def _speak(self, request: GenerateRequest, timeout_s: float) -> GenerateResult:
+        """Text-to-speech through the Interactions API (Gemini 3.8 TTS models). The words go
+        in as the transcript, the system prompt as a style annotation, so the style is never
+        read aloud."""
+        words = request.messages[-1].text
+        try:
+            interaction = await self._client.aio.interactions.create(
+                api_version="v1beta",
+                timeout=timeout_s,
+                model=request.model,
+                input=[
+                    {
+                        "type": "user_input",
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": words,
+                                "annotations": [
+                                    {"type": "speech_metadata", "style": request.system}
+                                ],
+                            }
+                        ],
+                    }
+                ],
+                response_format={"type": "audio", "mime_type": "audio/mp3"},
+                generation_config={"speech_config": [{"voice": request.voice}]},
+            )
+        except Exception as exc:
+            raise _normalise(exc) from exc
+        audio = getattr(interaction, "output_audio", None)
+        data = getattr(audio, "data", None)
+        usage = getattr(interaction, "usage", None)
+        return GenerateResult(
+            text="",
+            usage=Usage(
+                input_tokens=getattr(usage, "total_input_tokens", None) or 0,
+                output_tokens=getattr(usage, "total_output_tokens", None) or 0,
+            ),
+            finish_reason="STOP",
+            provider_request_id=getattr(interaction, "id", None),
+            audio=_audio_bytes(data),
+            audio_mime="audio/mpeg",
+        )
+
+
+def _audio_bytes(data: object) -> bytes | None:
+    """The SDK gives base64 text or already decoded bytes, depending on the version."""
+    if isinstance(data, bytes | bytearray):
+        return bytes(data) or None
+    if isinstance(data, str) and data:
+        return base64.b64decode(data)
+    return None
 
 
 def _text(response: types.GenerateContentResponse) -> str:
@@ -183,6 +239,16 @@ def _normalise(exc: Exception) -> ProviderError:
         if isinstance(exc, errors.ServerError) or (status or 0) >= 500:
             return ProviderError(ErrorKind.PROVIDER_DOWN, provider, message, status)
         return ProviderError(ErrorKind.BAD_REQUEST, provider, message, status)
+    status_code = getattr(exc, "status_code", None)  # Interactions API errors
+    if isinstance(status_code, int):
+        message = str(exc)[:200]
+        if status_code == 429:
+            return ProviderError(ErrorKind.RATE_LIMITED, provider, message, status_code)
+        if status_code in (401, 403):
+            return ProviderError(ErrorKind.AUTH, provider, message, status_code)
+        if status_code >= 500:
+            return ProviderError(ErrorKind.PROVIDER_DOWN, provider, message, status_code)
+        return ProviderError(ErrorKind.BAD_REQUEST, provider, message, status_code)
     if isinstance(exc, httpx.TimeoutException | httpx2.TimeoutException | TimeoutError):
         return ProviderError(ErrorKind.TIMEOUT, provider, "The request timed out")
     if isinstance(exc, httpx.TransportError | httpx2.TransportError | ConnectionError):

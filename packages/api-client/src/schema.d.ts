@@ -1797,6 +1797,229 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/speech/attempts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Speaking history */
+        get: operations["history_v1_speech_attempts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/speech/attempts/{attempt_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Attempt */
+        get: operations["get_attempt_v1_speech_attempts__attempt_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Attempt */
+        delete: operations["delete_attempt_v1_speech_attempts__attempt_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/speech/attempts/{attempt_id}/recording": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The learner's own kept recording */
+        get: operations["get_recording_v1_speech_attempts__attempt_id__recording_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/speech/consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The learner's voice consent */
+        get: operations["get_consent_v1_speech_consent_get"];
+        /** Give, change or withdraw consent */
+        put: operations["put_consent_v1_speech_consent_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/speech/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Speaking progress, last 8 weeks */
+        get: operations["progress_v1_speech_progress_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/speech/sets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pronunciation and repeat sets */
+        get: operations["list_sets_v1_speech_sets_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/speech/sets/{set_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Set */
+        get: operations["get_set_v1_speech_sets__set_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/speech/sets/{set_id}/sentences/{index}/attempts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record a sentence: recognised and scored for clarity (multipart upload) */
+        post: operations["attempt_sentence_v1_speech_sets__set_id__sentences__index__attempts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/speech/speak": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** German text read aloud (model sentences, tutor replies); cached */
+        post: operations["speak_v1_speech_speak_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/speech/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Speaking tasks */
+        get: operations["list_tasks_v1_speech_tasks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/speech/tasks/{task_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Task */
+        get: operations["get_task_v1_speech_tasks__task_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/speech/tasks/{task_id}/attempts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record an answer to a speaking task: transcript, fluency and AI feedback */
+        post: operations["attempt_task_v1_speech_tasks__task_id__attempts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/speech/transcriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Recognise a voice turn for the learner to confirm (nothing is stored) */
+        post: operations["transcribe_v1_speech_transcriptions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/vocabulary": {
         parameters: {
             query?: never;
@@ -2075,41 +2298,6 @@ export interface components {
          * @enum {string}
          */
         Article: "der" | "die" | "das";
-        /** AttemptOut */
-        AttemptOut: {
-            /**
-             * Exercise Id
-             * Format: uuid
-             */
-            exercise_id: string;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Max Points */
-            max_points: number | null;
-            /** Passed */
-            passed: boolean | null;
-            /** Pending Review Count */
-            pending_review_count: number;
-            /** Responses */
-            responses: components["schemas"]["ResponseOut"][];
-            /** Score Percent */
-            score_percent: string | null;
-            /** Score Points */
-            score_points: number | null;
-            /** Session Id */
-            session_id: string | null;
-            /**
-             * Started At
-             * Format: date-time
-             */
-            started_at: string;
-            status: components["schemas"]["AttemptStatus"];
-            /** Submitted At */
-            submitted_at: string | null;
-        };
         /** AttemptStart */
         AttemptStart: {
             /** Session Id */
@@ -2125,11 +2313,72 @@ export interface components {
             /** Responses */
             responses: components["schemas"]["ResponseIn"][];
         };
+        /** AttemptSummary */
+        AttemptSummary: {
+            /** Clarity Percent */
+            clarity_percent: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Has Recording */
+            has_recording: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Item Id */
+            item_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "pronunciation" | "repeat" | "task";
+            level: components["schemas"]["CefrLevel"];
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "scored" | "repeat" | "no_speech";
+            /** Title */
+            title: string;
+            /** Words Per Minute */
+            words_per_minute: number | null;
+        };
         /**
          * BlockKind
          * @enum {string}
          */
         BlockKind: "text" | "example" | "grammar_note" | "vocabulary_list" | "exercise";
+        /** Body_attempt_sentence_v1_speech_sets__set_id__sentences__index__attempts_post */
+        Body_attempt_sentence_v1_speech_sets__set_id__sentences__index__attempts_post: {
+            /**
+             * Audio
+             * Format: binary
+             * @description The recording (WebM, Ogg, MP4, MP3 or WAV)
+             */
+            audio: string;
+        };
+        /** Body_attempt_task_v1_speech_tasks__task_id__attempts_post */
+        Body_attempt_task_v1_speech_tasks__task_id__attempts_post: {
+            /**
+             * Audio
+             * Format: binary
+             * @description The recording (WebM, Ogg, MP4, MP3 or WAV)
+             */
+            audio: string;
+        };
+        /** Body_transcribe_v1_speech_transcriptions_post */
+        Body_transcribe_v1_speech_transcriptions_post: {
+            /**
+             * Audio
+             * Format: binary
+             * @description The recording (WebM, Ogg, MP4, MP3 or WAV)
+             */
+            audio: string;
+        };
         /** BuiltSentence */
         BuiltSentence: {
             /** German */
@@ -2270,6 +2519,33 @@ export interface components {
             /** Vocabulary Item Ids */
             vocabulary_item_ids: string[];
         };
+        /** ConsentIn */
+        ConsentIn: {
+            /**
+             * Keep Recordings
+             * @default false
+             */
+            keep_recordings: boolean;
+            /** Processing */
+            processing: boolean;
+        };
+        /** ConsentOut */
+        ConsentOut: {
+            /** Current Version */
+            current_version: number;
+            /** Keep Recordings */
+            keep_recordings: boolean;
+            /** Processing */
+            processing: boolean;
+            /** Retention Days */
+            retention_days: number;
+            /** Text */
+            text: string[];
+            /** Updated At */
+            updated_at: string | null;
+            /** Version */
+            version: number | null;
+        };
         /** ContentPoint */
         ContentPoint: {
             /** Addressed */
@@ -2278,6 +2554,18 @@ export interface components {
             comment: string;
             /** Point */
             point: string;
+        };
+        /** ContentPointCheck */
+        ContentPointCheck: {
+            /** Note */
+            note: string;
+            /** Point */
+            point: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "covered" | "partly" | "missing";
         };
         /** ConversationCreate */
         ConversationCreate: {
@@ -2694,6 +2982,19 @@ export interface components {
          * @enum {string}
          */
         ExplanationLanguage: "en" | "hi" | "ml" | "ta" | "te";
+        /** FluencyOut */
+        FluencyOut: {
+            /** Longest Pause Seconds */
+            longest_pause_seconds: number;
+            /** Pauses */
+            pauses: number;
+            /** Speaking Seconds */
+            speaking_seconds: number;
+            /** Words */
+            words: number;
+            /** Words Per Minute */
+            words_per_minute: number | null;
+        };
         /** ForecastOut */
         ForecastOut: {
             /** Earliest Date */
@@ -3069,7 +3370,7 @@ export interface components {
         };
         /** LessonCompletion */
         LessonCompletion: {
-            progress: components["schemas"]["ProgressOut"];
+            progress: components["schemas"]["deutschai__modules__learning__schemas__ProgressOut"];
             /**
              * Review Cards Added
              * @description Words from this lesson added to your reviews
@@ -3572,7 +3873,14 @@ export interface components {
         /** Page[AttemptOut] */
         Page_AttemptOut_: {
             /** Items */
-            items: components["schemas"]["AttemptOut"][];
+            items: components["schemas"]["deutschai__modules__learning__schemas__AttemptOut"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** Page[AttemptSummary] */
+        Page_AttemptSummary_: {
+            /** Items */
+            items: components["schemas"]["AttemptSummary"][];
             /** Next Cursor */
             next_cursor: string | null;
         };
@@ -3670,7 +3978,7 @@ export interface components {
         /** Page[ProgressOut] */
         Page_ProgressOut_: {
             /** Items */
-            items: components["schemas"]["ProgressOut"][];
+            items: components["schemas"]["deutschai__modules__learning__schemas__ProgressOut"][];
             /** Next Cursor */
             next_cursor: string | null;
         };
@@ -3944,29 +4252,6 @@ export interface components {
         ProgressIn: {
             /** Progress Percent */
             progress_percent: number;
-            status: components["schemas"]["ProgressStatus"];
-        };
-        /** ProgressOut */
-        ProgressOut: {
-            /** Completed At */
-            completed_at: string | null;
-            /**
-             * Last Activity At
-             * Format: date-time
-             */
-            last_activity_at: string;
-            /**
-             * Lesson Id
-             * Format: uuid
-             */
-            lesson_id: string;
-            /** Progress Percent */
-            progress_percent: number;
-            /**
-             * Started At
-             * Format: date-time
-             */
-            started_at: string;
             status: components["schemas"]["ProgressStatus"];
         };
         /**
@@ -4339,6 +4624,25 @@ export interface components {
             /** Idea */
             idea: string;
         };
+        /** SentenceSetOut */
+        SentenceSetOut: {
+            /** Focus */
+            focus: string;
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "pronunciation" | "repeat";
+            level: components["schemas"]["CefrLevel"];
+            /** Reviewed */
+            reviewed: boolean;
+            /** Sentences */
+            sentences: string[];
+            /** Title */
+            title: string;
+        };
         /** SessionOut */
         SessionOut: {
             client: components["schemas"]["Client"];
@@ -4361,6 +4665,17 @@ export interface components {
         SessionStart: {
             client: components["schemas"]["Client"];
         };
+        /** SetProgress */
+        SetProgress: {
+            /** Attempts */
+            attempts: number;
+            /** Best Clarity */
+            best_clarity: number | null;
+            /** Set Id */
+            set_id: string;
+            /** Title */
+            title: string;
+        };
         /** SingleChoiceSpec */
         SingleChoiceSpec: {
             /** Correct Option Id */
@@ -4378,6 +4693,64 @@ export interface components {
          * @enum {string}
          */
         Skill: "reading" | "listening" | "writing" | "speaking" | "grammar" | "vocabulary";
+        /** SpeakIn */
+        SpeakIn: {
+            /** Text */
+            text: string;
+        };
+        /** SpeakingCorrection */
+        SpeakingCorrection: {
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "gender" | "case" | "adjective_ending" | "verb_position" | "conjugation" | "preposition" | "spelling" | "vocabulary" | "other";
+            /** Explanation */
+            explanation: string;
+            /** Right */
+            right: string;
+            /** Wrong */
+            wrong: string;
+        };
+        /** SpeakingFeedback */
+        SpeakingFeedback: {
+            /** Better Version */
+            better_version: string;
+            /** Content Points */
+            content_points: components["schemas"]["ContentPointCheck"][];
+            /** Corrections */
+            corrections: components["schemas"]["SpeakingCorrection"][];
+            /** Improvements */
+            improvements: string[];
+            /** Strengths */
+            strengths: string[];
+            /** Summary */
+            summary: string;
+            /** Vocabulary */
+            vocabulary: string[];
+        };
+        /** SpeakingTaskOut */
+        SpeakingTaskOut: {
+            /** Content Points */
+            content_points: string[];
+            /** Id */
+            id: string;
+            /** Instructions */
+            instructions: string;
+            level: components["schemas"]["CefrLevel"];
+            /** Max Seconds */
+            max_seconds: number;
+            /** Min Words */
+            min_words: number;
+            /** Prep Seconds */
+            prep_seconds: number;
+            /** Prompt De */
+            prompt_de: string;
+            /** Reviewed */
+            reviewed: boolean;
+            /** Title */
+            title: string;
+        };
         /** StatusChangeIn */
         StatusChangeIn: {
             status: components["schemas"]["UserStatus"];
@@ -4554,6 +4927,27 @@ export interface components {
             answer: components["schemas"]["MessageOut"];
             conversation: components["schemas"]["ConversationOut"];
             request: components["schemas"]["MessageOut"];
+        };
+        /**
+         * TranscriptionOut
+         * @description A voice turn for the role play: shown to the learner to confirm before it is sent.
+         */
+        TranscriptionOut: {
+            /** Duration Seconds */
+            duration_seconds: number;
+            /** Hint */
+            hint: string | null;
+            /** Marked */
+            marked: string;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "scored" | "repeat" | "no_speech";
+            /** Transcript */
+            transcript: string;
+            /** Unsure Words */
+            unsure_words: string[];
         };
         /** TranslateIn */
         TranslateIn: {
@@ -4803,6 +5197,20 @@ export interface components {
              */
             vocabulary_item_id: string;
         };
+        /** WeekOut */
+        WeekOut: {
+            /** Attempts */
+            attempts: number;
+            /** Clarity Avg */
+            clarity_avg: number | null;
+            /**
+             * Week Start
+             * Format: date
+             */
+            week_start: string;
+            /** Words Per Minute Avg */
+            words_per_minute_avg: number | null;
+        };
         /** WhoAmIResponse */
         WhoAmIResponse: {
             /** Aal */
@@ -4813,6 +5221,13 @@ export interface components {
             role: string;
             /** User Id */
             user_id: string;
+        };
+        /** WordCount */
+        WordCount: {
+            /** Count */
+            count: number;
+            /** Word */
+            word: string;
         };
         /** WordIn */
         WordIn: {
@@ -4861,6 +5276,20 @@ export interface components {
             suggestion?: string | null;
             /** Verified */
             verified: components["schemas"]["VerifiedWord"][];
+        };
+        /** WordResultOut */
+        WordResultOut: {
+            /** Heard */
+            heard: string | null;
+            /** Probability */
+            probability: number | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "clear" | "unsure" | "different" | "missing";
+            /** Word */
+            word: string;
         };
         /** WordSummary */
         WordSummary: {
@@ -4916,6 +5345,146 @@ export interface components {
             title: string;
             /** Tone */
             tone: string;
+        };
+        /** AttemptOut */
+        deutschai__modules__learning__schemas__AttemptOut: {
+            /**
+             * Exercise Id
+             * Format: uuid
+             */
+            exercise_id: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Max Points */
+            max_points: number | null;
+            /** Passed */
+            passed: boolean | null;
+            /** Pending Review Count */
+            pending_review_count: number;
+            /** Responses */
+            responses: components["schemas"]["ResponseOut"][];
+            /** Score Percent */
+            score_percent: string | null;
+            /** Score Points */
+            score_points: number | null;
+            /** Session Id */
+            session_id: string | null;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            status: components["schemas"]["AttemptStatus"];
+            /** Submitted At */
+            submitted_at: string | null;
+        };
+        /** ProgressOut */
+        deutschai__modules__learning__schemas__ProgressOut: {
+            /** Completed At */
+            completed_at: string | null;
+            /**
+             * Last Activity At
+             * Format: date-time
+             */
+            last_activity_at: string;
+            /**
+             * Lesson Id
+             * Format: uuid
+             */
+            lesson_id: string;
+            /** Progress Percent */
+            progress_percent: number;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            status: components["schemas"]["ProgressStatus"];
+        };
+        /** AttemptOut */
+        deutschai__modules__speech__schemas__AttemptOut: {
+            /** Clarity Percent */
+            clarity_percent: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Extra Words */
+            extra_words: string[];
+            feedback: components["schemas"]["SpeakingFeedback"] | null;
+            /** Feedback Model */
+            feedback_model: string | null;
+            /**
+             * Feedback Status
+             * @enum {string}
+             */
+            feedback_status: "ready" | "not_requested" | "unavailable" | "skipped";
+            fluency: components["schemas"]["FluencyOut"];
+            /** Has Recording */
+            has_recording: boolean;
+            /** Hint */
+            hint: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Item Id */
+            item_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "pronunciation" | "repeat" | "task";
+            level: components["schemas"]["CefrLevel"];
+            /** Note */
+            note: string;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "scored" | "repeat" | "no_speech";
+            /** Recording Expires At */
+            recording_expires_at: string | null;
+            /** Stt Model */
+            stt_model: string;
+            /** Target Text */
+            target_text: string | null;
+            /** Title */
+            title: string;
+            /** Transcript */
+            transcript: string;
+            /** Unsure Words */
+            unsure_words: string[];
+            /** Words */
+            words: components["schemas"]["WordResultOut"][] | null;
+        };
+        /** ProgressOut */
+        deutschai__modules__speech__schemas__ProgressOut: {
+            /** Attempts */
+            attempts: number;
+            /** Clarity Avg */
+            clarity_avg: number | null;
+            /** Daily Limit Seconds */
+            daily_limit_seconds: number;
+            /** Hardest Words */
+            hardest_words: components["schemas"]["WordCount"][];
+            /** Note */
+            note: string;
+            /** Scored */
+            scored: number;
+            /** Seconds Today */
+            seconds_today: number;
+            /** Sets */
+            sets: components["schemas"]["SetProgress"][];
+            /** Weeks */
+            weeks: components["schemas"]["WeekOut"][];
+            /** Words Per Minute Avg */
+            words_per_minute_avg: number | null;
         };
     };
     responses: never;
@@ -7829,7 +8398,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AttemptOut"];
+                    "application/json": components["schemas"]["deutschai__modules__learning__schemas__AttemptOut"];
                 };
             };
             /** @description Validation Error */
@@ -7899,7 +8468,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AttemptOut"];
+                    "application/json": components["schemas"]["deutschai__modules__learning__schemas__AttemptOut"];
                 };
             };
             /** @description Validation Error */
@@ -8340,7 +8909,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AttemptOut"];
+                    "application/json": components["schemas"]["deutschai__modules__learning__schemas__AttemptOut"];
                 };
             };
             /** @description Validation Error */
@@ -9097,7 +9666,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProgressOut"];
+                    "application/json": components["schemas"]["deutschai__modules__learning__schemas__ProgressOut"];
                 };
             };
             /** @description Validation Error */
@@ -9290,6 +9859,455 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReviewStats"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    history_v1_speech_attempts_get: {
+        parameters: {
+            query?: {
+                kind?: ("pronunciation" | "repeat" | "task") | null;
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque cursor from `next_cursor` */
+                cursor?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_AttemptSummary_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_attempt_v1_speech_attempts__attempt_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attempt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["deutschai__modules__speech__schemas__AttemptOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_attempt_v1_speech_attempts__attempt_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attempt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_recording_v1_speech_attempts__attempt_id__recording_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attempt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "audio/*": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_consent_v1_speech_consent_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentOut"];
+                };
+            };
+        };
+    };
+    put_consent_v1_speech_consent_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    progress_v1_speech_progress_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["deutschai__modules__speech__schemas__ProgressOut"];
+                };
+            };
+        };
+    };
+    list_sets_v1_speech_sets_get: {
+        parameters: {
+            query?: {
+                kind?: ("pronunciation" | "repeat") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SentenceSetOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_set_v1_speech_sets__set_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                set_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SentenceSetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    attempt_sentence_v1_speech_sets__set_id__sentences__index__attempts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                set_id: string;
+                index: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_attempt_sentence_v1_speech_sets__set_id__sentences__index__attempts_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["deutschai__modules__speech__schemas__AttemptOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    speak_v1_speech_speak_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SpeakIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "audio/mpeg": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_tasks_v1_speech_tasks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpeakingTaskOut"][];
+                };
+            };
+        };
+    };
+    get_task_v1_speech_tasks__task_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpeakingTaskOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    attempt_task_v1_speech_tasks__task_id__attempts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_attempt_task_v1_speech_tasks__task_id__attempts_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["deutschai__modules__speech__schemas__AttemptOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    transcribe_v1_speech_transcriptions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_transcribe_v1_speech_transcriptions_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TranscriptionOut"];
                 };
             };
             /** @description Validation Error */

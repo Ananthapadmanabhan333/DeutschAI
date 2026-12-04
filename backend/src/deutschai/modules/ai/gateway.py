@@ -84,6 +84,8 @@ class TaskResult:
     route_index: int
     attempts: int
     approved_route: bool
+    audio: bytes | None = None  # speech tasks (tasks.yaml ``voice``)
+    audio_mime: str | None = None
 
 
 class _Attempts:
@@ -346,6 +348,7 @@ class AIGateway:
                 else None
             ),
             reasoning=route.reasoning,
+            voice=task.voice,
         )
 
     # --- complete answers -----------------------------------------------------------------
@@ -394,6 +397,22 @@ class AIGateway:
                     break  # next route
                 elapsed = _ms(started)
                 cost = model_info.cost(result.usage, self._now().date())
+                if task.voice and not result.audio:
+                    attempts.add(
+                        index,
+                        route,
+                        attempt,
+                        CallStatus.INVALID_OUTPUT,
+                        usage=result.usage,
+                        cost=cost,
+                        latency_ms=elapsed,
+                        error="No audio in the answer",
+                        provider_request_id=result.provider_request_id,
+                    )
+                    last_error = ProviderError(
+                        ErrorKind.INVALID_OUTPUT, route.provider, "No audio in the answer"
+                    )
+                    continue
                 if output_model is None:
                     attempts.add(
                         index,
@@ -486,6 +505,8 @@ class AIGateway:
             route_index=index,
             attempts=len(attempts.rows),
             approved_route=route.approved_by is not None,
+            audio=result.audio,
+            audio_mime=result.audio_mime,
         )
 
     # --- streaming ------------------------------------------------------------------------

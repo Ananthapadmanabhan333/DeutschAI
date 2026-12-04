@@ -87,6 +87,8 @@ class Task(_Strict):
     history: int = Field(default=0, ge=0, le=100)
     max_history_chars: int = Field(default=12_000, ge=500, le=200_000)
     routes: tuple[Route, ...] = Field(min_length=1)
+    # Text-to-speech tasks name a voice and return audio instead of text.
+    voice: str | None = Field(default=None, min_length=1, max_length=80)
 
     @property
     def prompt_id(self) -> str:
@@ -106,6 +108,8 @@ class Catalog:
                 raise ValueError(f"{task.name}: prompt must be '<id>@<version>'")
             if task.stream and task.output:
                 raise ValueError(f"{task.name}: streamed tasks return text, not structured output")
+            if task.voice and (task.stream or task.output):
+                raise ValueError(f"{task.name}: speech tasks return audio, not text")
             for route in task.routes:
                 if (route.provider, route.model) not in self.models:
                     raise ValueError(

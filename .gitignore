@@ -44,3 +44,6 @@ Thumbs.db
 # AI benchmark runs (python -m deutschai.evals.run)
 backend/evals-output/
 evals-output/
+
+# Speech models downloaded at run time (faster-whisper)
+backend/.cache/
