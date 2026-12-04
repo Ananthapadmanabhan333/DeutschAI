@@ -299,6 +299,20 @@ class ContentRepository:
         by_id = {v.id: v for v in rows.all()}
         return [by_id[i] for i in dict.fromkeys(ids) if i in by_id]
 
+    async def published_vocabulary_by_lemma(self, lemma: str) -> list[VocabularyItem]:
+        """Published words whose lemma matches, ignoring case (one lemma can have several
+        entries, for example der See and die See)."""
+        rows = await self.session.scalars(
+            select(VocabularyItem)
+            .where(
+                func.lower(VocabularyItem.lemma) == lemma.casefold(),
+                VocabularyItem.status == PUBLISHED,
+            )
+            .order_by(VocabularyItem.cefr_level, VocabularyItem.id)
+            .limit(5)
+        )
+        return list(rows.all())
+
     async def published_vocabulary_item(self, item_id: uuid.UUID) -> VocabularyItem | None:
         return await self.session.scalar(
             select(VocabularyItem).where(

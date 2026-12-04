@@ -1,11 +1,8 @@
-"""AI tutor conversations, scoped to one user.
-
-Writing messages belongs to the AI gateway, which is not built yet; the write methods exist so
-the gateway can use them and so storage and isolation are tested now.
-"""
+"""AI tutor conversations and messages, scoped to one user."""
 
 import uuid
 from datetime import UTC, datetime
+from typing import Any
 
 from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -14,6 +11,7 @@ from deutschai.modules.tutor.models import (
     AIConversation,
     AIMessage,
     ConversationMode,
+    MessageKind,
     MessageRole,
 )
 from deutschai.platform.pagination import PageParams, keyset_page
@@ -41,6 +39,9 @@ class TutorRepository:
         role: MessageRole,
         content: str,
         *,
+        kind: MessageKind = MessageKind.TEXT,
+        payload: dict[str, Any] | None = None,
+        reply_to_id: uuid.UUID | None = None,
         provider: str | None = None,
         model: str | None = None,
         prompt_version: str | None = None,
@@ -51,7 +52,10 @@ class TutorRepository:
             conversation_id=conversation_id,
             user_id=self.user_id,
             role=role,
+            kind=kind,
             content=content,
+            payload=payload,
+            reply_to_id=reply_to_id,
             provider=provider,
             model=model,
             prompt_version=prompt_version,
@@ -67,6 +71,20 @@ class TutorRepository:
         )
         await self.session.refresh(row)
         return row
+
+    async def recent_text_messages(self, conversation_id: uuid.UUID, limit: int) -> list[AIMessage]:
+        """The newest plain conversation turns (not tool results or feedback), oldest first."""
+        rows = await self.session.scalars(
+            select(AIMessage)
+            .where(
+                AIMessage.conversation_id == conversation_id,
+                AIMessage.user_id == self.user_id,
+                AIMessage.kind == MessageKind.TEXT,
+            )
+            .order_by(AIMessage.created_at.desc(), AIMessage.id.desc())
+            .limit(limit)
+        )
+        return list(reversed(rows.all()))
 
     async def get_conversation(self, conversation_id: uuid.UUID) -> AIConversation | None:
         return await self.session.scalar(

@@ -76,6 +76,10 @@ class Task(_Strict):
     output: str | None = None  # a registered output model; None means free text
     stream: bool = False
     max_output_tokens: int = Field(default=1024, ge=16, le=32_000)
+    # Earlier conversation turns the task may receive (0: none). The oldest are dropped first,
+    # also when they exceed ``max_history_chars``.
+    history: int = Field(default=0, ge=0, le=100)
+    max_history_chars: int = Field(default=12_000, ge=500, le=200_000)
     routes: tuple[Route, ...] = Field(min_length=1)
 
     @property

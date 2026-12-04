@@ -7,6 +7,7 @@ import {
   LayersIcon,
   LayoutDashboardIcon,
   ListRestartIcon,
+  MessagesSquareIcon,
   ScrollTextIcon,
   SettingsIcon,
 } from "lucide-react";
@@ -22,6 +23,7 @@ export const navItems = [
   { href: "/grammar", label: "Grammar", icon: ScrollTextIcon },
   { href: "/vocabulary", label: "Vocabulary", icon: LanguagesIcon },
   { href: "/review", label: "Review", icon: LayersIcon },
+  { href: "/tutor", label: "Tutor", icon: MessagesSquareIcon },
   { href: "/mistakes", label: "Mistakes", icon: ListRestartIcon },
   { href: "/history", label: "History", icon: HistoryIcon },
   { href: "/settings", label: "Settings", icon: SettingsIcon },

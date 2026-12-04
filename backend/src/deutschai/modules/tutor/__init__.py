@@ -1,1 +1,1 @@
-"""AI tutor conversation storage. Reply generation arrives with the AI gateway (not built yet)."""
+"""The AI tutor: conversations, corrections, explanations and practice (docs/TUTOR.md)."""

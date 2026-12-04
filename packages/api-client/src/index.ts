@@ -130,3 +130,6 @@ export async function unwrap<T>(
   }
   return data as T;
 }
+
+export { EventParser, postEventStream } from "./sse";
+export type { PostEventStreamOptions, ServerEvent } from "./sse";

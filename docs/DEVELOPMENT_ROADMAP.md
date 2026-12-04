@@ -51,20 +51,26 @@ Phases 16 and 17 overlap: the admin dashboard's billing and AI-usage screens nee
 monetisation and AI phases first, so its user, role, content and audit parts can come
 earlier.
 
-## Next phase: 7, the AI tutor
+## Next phase: 8, learner intelligence
 
-Phase 6 (the AI gateway, [AI_GATEWAY.md](AI_GATEWAY.md)) is built. The tutor builds on it:
+Phase 7 (the AI tutor, [TUTOR.md](TUTOR.md)) is built and tested locally. It still needs:
 
-- teaching tasks with versioned prompts and closed output models: grammar explanations,
-  translation, sentence correction in the structured feedback format (original, corrected,
-  error category, explanation, correct examples, follow-up exercises), vocabulary
-  explanations, sentence construction and short exercises;
-- the conversation modes from the brief, each a reviewed scenario brief rather than generic chat;
-- explanations adapted to the learner's CEFR level and explanation language, from their profile;
-- streamed answers over SSE, conversations stored in the existing `tutor` tables;
-- the scaffolding rule in code: no answer keys for graded items;
-- a first German learner-error benchmark set to evaluate corrections against. It needs to be
-  built and checked by a qualified teacher, or licensed.
+- a live run of its tests and of the correction benchmark;
+- teacher review of the scenario briefs and the benchmark.
 
-It needs a working provider key for development (the Gemini adapter is verified live; the
-OpenAI one is not yet) and teacher input on the feedback format.
+Phase 8 builds the learner model on the learning engine's records:
+
+- mistakes, exercise accuracy, review performance, lesson completion and history;
+- error profiles and weaknesses by category, grammar topic and word;
+- mastery estimates with their evidence;
+- explainable recommendations ("review these 12 words; you missed the dative 4 times this
+  week").
+
+Rules for this phase:
+
+- **AI findings are not facts.** Tutor corrections and other AI findings stay separate from
+  verified facts. Only checked results (scored exercises, reviews) count as evidence, and AI
+  findings are kept as unverified signals.
+- **Prove that personalisation helps.** Personalised practice is compared with
+  non-personalised practice in an A/B design before claims are made. That needs real learner
+  activity.

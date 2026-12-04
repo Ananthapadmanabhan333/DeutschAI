@@ -1,0 +1,320 @@
+# Learner-error benchmark for the tutor's sentence correction (tutor.correct), version 1.
+#
+# Original DeutschAI items, written to cover common errors of A1–B1 learners (with English or
+# an Indian language as their first language) and correct sentences that must not be "fixed".
+# NOT YET REVIEWED by a qualified German teacher: `reviewed_by` stays null until one has
+# checked every item. Until then, results show how the tutor does on these items only; they
+# are not a validated measure of correction quality.
+#
+# Fields:
+#   id, level         the item and the CEFR level of the learner it is written for
+#   text              what the learner wrote
+#   correct           true if the text is already correct German
+#   accepted          corrected versions that count as right (minimal corrections; empty when
+#                     the text is correct)
+#   categories        error categories that describe the main error (any one counts)
+#   note              what the item tests
+
+version: 1
+reviewed_by: null
+items:
+  # --- verbs: conjugation and the Perfekt auxiliary ---------------------------------------------
+  - id: c01
+    level: A1
+    text: "Ich habe nach Berlin gefahren."
+    correct: false
+    accepted: ["Ich bin nach Berlin gefahren."]
+    categories: [conjugation]
+    note: fahren (movement to a place) takes sein in the Perfekt.
+  - id: c02
+    level: A1
+    text: "Er wohnen in Hamburg."
+    correct: false
+    accepted: ["Er wohnt in Hamburg."]
+    categories: [conjugation]
+    note: third person singular ending -t.
+  - id: c03
+    level: A1
+    text: "Die Kinder spielt im Garten."
+    correct: false
+    accepted: ["Die Kinder spielen im Garten."]
+    categories: [conjugation]
+    note: plural subject, plural verb.
+  - id: c04
+    level: A2
+    text: "Er hat das Buch gelest."
+    correct: false
+    accepted: ["Er hat das Buch gelesen."]
+    categories: [conjugation]
+    note: irregular participle gelesen.
+  - id: c05
+    level: A2
+    text: "Ich habe gestern um 8 Uhr aufgestanden."
+    correct: false
+    accepted: ["Ich bin gestern um 8 Uhr aufgestanden."]
+    categories: [conjugation]
+    note: aufstehen takes sein in the Perfekt.
+
+  # --- articles, gender and case -----------------------------------------------------------------
+  - id: c06
+    level: A1
+    text: "Ich habe ein Hund."
+    correct: false
+    accepted: ["Ich habe einen Hund."]
+    categories: [case, gender]
+    note: masculine accusative einen.
+  - id: c07
+    level: A1
+    text: "Das ist der Auto von mein Vater."
+    correct: false
+    accepted: ["Das ist das Auto von meinem Vater."]
+    categories: [gender, case]
+    note: das Auto; von takes the dative (meinem).
+  - id: c08
+    level: A1
+    text: "Wir trinken ein Kaffee."
+    correct: false
+    accepted: ["Wir trinken einen Kaffee."]
+    categories: [case, gender]
+    note: masculine accusative einen.
+  - id: c09
+    level: A2
+    text: "Ich fahre mit der Bus zur Arbeit."
+    correct: false
+    accepted: ["Ich fahre mit dem Bus zur Arbeit."]
+    categories: [case, gender]
+    note: mit takes the dative; der Bus becomes dem Bus.
+  - id: c10
+    level: A2
+    text: "Ich warte auf dem Bus."
+    correct: false
+    accepted: ["Ich warte auf den Bus."]
+    categories: [case, preposition]
+    note: warten auf takes the accusative.
+  - id: c11
+    level: B1
+    text: "Der Mann, der ich gestern gesehen habe, ist mein Lehrer."
+    correct: false
+    accepted: ["Der Mann, den ich gestern gesehen habe, ist mein Lehrer."]
+    categories: [case]
+    note: relative pronoun in the accusative (den).
+  - id: c12
+    level: B1
+    text: "Ich freue mich auf deinem Besuch."
+    correct: false
+    accepted: ["Ich freue mich auf deinen Besuch."]
+    categories: [case]
+    note: sich freuen auf takes the accusative.
+  - id: c13
+    level: A2
+    text: "Er geht zu der Arzt."
+    correct: false
+    accepted: ["Er geht zum Arzt.", "Er geht zu dem Arzt."]
+    categories: [gender, case]
+    note: der Arzt; zu takes the dative, usually contracted to zum.
+  - id: c14
+    level: A1
+    text: "Das ist meine Schwester. Er heißt Maria."
+    correct: false
+    accepted: ["Das ist meine Schwester. Sie heißt Maria."]
+    categories: [gender, other]
+    note: the pronoun for die Schwester is sie.
+
+  # --- adjective endings -------------------------------------------------------------------------
+  - id: c15
+    level: A2
+    text: "Das ist ein schöne Haus."
+    correct: false
+    accepted: ["Das ist ein schönes Haus."]
+    categories: [adjective_ending]
+    note: neuter nominative after ein takes -es.
+  - id: c16
+    level: A2
+    text: "Ich habe einen neuen Auto gekauft."
+    correct: false
+    accepted: ["Ich habe ein neues Auto gekauft."]
+    categories: [gender, adjective_ending]
+    note: das Auto, so ein neues Auto.
+
+  # --- word order --------------------------------------------------------------------------------
+  - id: c17
+    level: A1
+    text: "Morgen ich gehe ins Kino."
+    correct: false
+    accepted: ["Morgen gehe ich ins Kino."]
+    categories: [verb_position]
+    note: the verb comes second after a time expression.
+  - id: c18
+    level: A2
+    text: "Ich weiß nicht, wo ist der Bahnhof."
+    correct: false
+    accepted: ["Ich weiß nicht, wo der Bahnhof ist."]
+    categories: [verb_position]
+    note: verb last in an indirect question.
+  - id: c19
+    level: A2
+    text: "Ich lerne Deutsch, weil ich will in Deutschland arbeiten."
+    correct: false
+    accepted: ["Ich lerne Deutsch, weil ich in Deutschland arbeiten will."]
+    categories: [verb_position]
+    note: verb last after weil.
+  - id: c20
+    level: A2
+    text: "Gestern ich habe meine Freundin getroffen."
+    correct: false
+    accepted: ["Gestern habe ich meine Freundin getroffen."]
+    categories: [verb_position]
+    note: the verb comes second.
+  - id: c21
+    level: A2
+    text: "Am Wochenende ich besuche meine Eltern."
+    correct: false
+    accepted: ["Am Wochenende besuche ich meine Eltern."]
+    categories: [verb_position]
+    note: the verb comes second.
+  - id: c22
+    level: B1
+    text: "Wenn ich Zeit habe, ich gehe schwimmen."
+    correct: false
+    accepted: ["Wenn ich Zeit habe, gehe ich schwimmen."]
+    categories: [verb_position]
+    note: after a subordinate clause the main clause starts with the verb.
+  - id: c23
+    level: B1
+    text: "Ich denke, dass er hat recht."
+    correct: false
+    accepted: ["Ich denke, dass er recht hat.", "Ich denke, dass er Recht hat."]
+    categories: [verb_position]
+    note: verb last after dass.
+  - id: c24
+    level: B1
+    text: "Wenn ich reich wäre, ich würde ein Haus kaufen."
+    correct: false
+    accepted: ["Wenn ich reich wäre, würde ich ein Haus kaufen."]
+    categories: [verb_position]
+    note: the main clause starts with the verb after the wenn clause.
+  - id: c25
+    level: A2
+    text: "Ich habe Hunger, deshalb ich esse jetzt."
+    correct: false
+    accepted: ["Ich habe Hunger, deshalb esse ich jetzt."]
+    categories: [verb_position]
+    note: deshalb takes the verb directly after it.
+
+  # --- prepositions and word choice --------------------------------------------------------------
+  - id: c26
+    level: A2
+    text: "Ich interessiere mich an Musik."
+    correct: false
+    accepted: ["Ich interessiere mich für Musik."]
+    categories: [preposition]
+    note: sich interessieren für.
+  - id: c27
+    level: A2
+    text: "Sie ist größer wie ihr Bruder."
+    correct: false
+    accepted: ["Sie ist größer als ihr Bruder."]
+    categories: [vocabulary, other]
+    note: comparatives take als.
+  - id: c28
+    level: A1
+    text: "Ich heiße Anna und ich bin 25 Jahre."
+    correct: false
+    accepted: ["Ich heiße Anna und ich bin 25 Jahre alt.", "Ich heiße Anna und bin 25 Jahre alt."]
+    categories: [vocabulary, other]
+    note: age needs alt.
+
+  # --- spelling ----------------------------------------------------------------------------------
+  - id: c29
+    level: A1
+    text: "ich komme aus indien."
+    correct: false
+    accepted: ["Ich komme aus Indien."]
+    categories: [spelling]
+    note: capital letters at the start and for names.
+  - id: c30
+    level: A1
+    text: "Ich trinke gern Tee mit milch."
+    correct: false
+    accepted: ["Ich trinke gern Tee mit Milch."]
+    categories: [spelling]
+    note: nouns are capitalised.
+
+  # --- correct sentences: the tutor must leave them as they are ---------------------------------
+  - id: k01
+    level: A1
+    text: "Mein Name ist Ravi. Ich bin Ingenieur."
+    correct: true
+    accepted: []
+    categories: []
+    note: no article before a profession.
+  - id: k02
+    level: A1
+    text: "Ich spreche nicht gut Deutsch."
+    correct: true
+    accepted: []
+    categories: []
+    note: correct negation.
+  - id: k03
+    level: A1
+    text: "Wie alt bist du? Ich bin zwanzig Jahre alt."
+    correct: true
+    accepted: []
+    categories: []
+    note: correct question and answer.
+  - id: k04
+    level: A2
+    text: "Ich gebe das Buch meinem Freund."
+    correct: true
+    accepted: []
+    categories: []
+    note: the neutral order is "meinem Freund das Buch"; this order, stressing the friend, is also correct.
+  - id: k05
+    level: A2
+    text: "Kannst du mir bitte das Salz geben?"
+    correct: true
+    accepted: []
+    categories: []
+    note: modal verb with the infinitive at the end.
+  - id: k06
+    level: A2
+    text: "Wir sind gestern ins Restaurant gegangen und haben Pizza gegessen."
+    correct: true
+    accepted: []
+    categories: []
+    note: two Perfekt forms with sein and haben.
+  - id: k07
+    level: B1
+    text: "Er hat mir gesagt, dass er morgen nicht kommen kann."
+    correct: true
+    accepted: []
+    categories: []
+    note: modal verb last in the dass clause.
+  - id: k08
+    level: B1
+    text: "Ich habe keine Lust, heute zu arbeiten."
+    correct: true
+    accepted: []
+    categories: []
+    note: infinitive with zu.
+  - id: k09
+    level: B1
+    text: "Obwohl es regnet, gehen wir spazieren."
+    correct: true
+    accepted: []
+    categories: []
+    note: verb first in the main clause after obwohl.
+  - id: k10
+    level: B1
+    text: "Das Buch, das ich gerade lese, ist sehr spannend."
+    correct: true
+    accepted: []
+    categories: []
+    note: neuter relative pronoun.
+  - id: k11
+    level: B1
+    text: "Ich habe mich entschieden, nach Deutschland zu ziehen."
+    correct: true
+    accepted: []
+    categories: []
+    note: reflexive verb with an infinitive clause.

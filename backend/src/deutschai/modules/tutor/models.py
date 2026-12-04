@@ -1,6 +1,7 @@
 import uuid
 from datetime import datetime
 from enum import StrEnum
+from typing import Any
 
 from sqlalchemy import (
     CheckConstraint,
@@ -14,6 +15,7 @@ from sqlalchemy import (
     UniqueConstraint,
     text,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from deutschai.platform.models import Base, CreatedAt, Timestamps, UUIDPrimaryKey, str_enum
@@ -23,8 +25,8 @@ USERS = "identity.users.id"
 
 
 class ConversationMode(StrEnum):
-    QA = "qa"
-    ROLE_PLAY = "role_play"
+    QA = "qa"  # "Ask the tutor": corrections, explanations, translations, practice
+    ROLE_PLAY = "role_play"  # a conversation in one of the scenarios (scenarios.yaml)
 
 
 class ConversationStatus(StrEnum):
@@ -36,6 +38,18 @@ class MessageRole(StrEnum):
     USER = "user"
     ASSISTANT = "assistant"
     SYSTEM = "system"
+
+
+class MessageKind(StrEnum):
+    """What a message holds. Tool results keep their structured answer in ``payload``."""
+
+    TEXT = "text"
+    CORRECTION = "correction"
+    GRAMMAR = "grammar"
+    TRANSLATION = "translation"
+    WORD = "word"
+    SENTENCES = "sentences"
+    EXERCISES = "exercises"
 
 
 class AIConversation(UUIDPrimaryKey, Timestamps, Base):
@@ -83,7 +97,15 @@ class AIMessage(UUIDPrimaryKey, CreatedAt, Base):
             "role = 'assistant' OR (provider IS NULL AND model IS NULL AND prompt_version IS NULL)",
             name="ai_metadata_only_on_assistant",
         ),
+        CheckConstraint(
+            "kind = 'text' OR role <> 'assistant' OR payload IS NOT NULL",
+            name="tool_answers_have_payload",
+        ),
+        CheckConstraint(
+            "payload IS NULL OR jsonb_typeof(payload) = 'object'", name="payload_is_object"
+        ),
         Index("ix_ai_messages_conversation_created", "conversation_id", "created_at"),
+        Index("ix_ai_messages_reply_to", "reply_to_id"),
         Index("ix_ai_messages_user", "user_id"),
         {"schema": SCHEMA},
     )
@@ -93,7 +115,19 @@ class AIMessage(UUIDPrimaryKey, CreatedAt, Base):
         ForeignKey(USERS, ondelete="CASCADE"), nullable=False
     )
     role: Mapped[MessageRole] = mapped_column(str_enum(MessageRole, "role", 16), nullable=False)
+    kind: Mapped[MessageKind] = mapped_column(
+        str_enum(MessageKind, "kind", 16),
+        default=MessageKind.TEXT,
+        server_default=MessageKind.TEXT.value,
+        nullable=False,
+    )
     content: Mapped[str] = mapped_column(Text, nullable=False)
+    # Structured answer of a tool (validated output model), or a tool request's options.
+    payload: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
+    # The learner message this message answers (a tool result, or feedback in a role play).
+    reply_to_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey(f"{SCHEMA}.ai_messages.id", ondelete="CASCADE")
+    )
     provider: Mapped[str | None] = mapped_column(String(40))
     model: Mapped[str | None] = mapped_column(String(120))
     prompt_version: Mapped[str | None] = mapped_column(String(80))

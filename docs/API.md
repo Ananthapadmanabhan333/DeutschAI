@@ -185,16 +185,56 @@ Submitting an attempt:
 The response shapes above are for `single_choice`, `multiple_choice`, `gap_fill`, `word_order`
 and `free_text`. Free text is stored for review and leaves `passed` as `null`.
 
-### AI tutor history
+### AI tutor
+
+See [TUTOR.md](TUTOR.md) for what each endpoint does and what is stored.
 
 | Method | Path | Notes |
 | --- | --- | --- |
+| GET | `/v1/ai/scenarios` | the ten conversation scenarios, with goals, phrases, level and review status |
+| GET | `/v1/ai/tutor/context` | the level and explanation language the tutor adapts to |
 | GET | `/v1/ai/conversations` | paginated, newest first |
+| POST | `/v1/ai/conversations` | 201; `{"mode": "role_play", "scenario_code": …}` (stores the scenario's opening line) or `{"mode": "qa"}` |
 | GET | `/v1/ai/conversations/{conversation_id}` | |
 | GET | `/v1/ai/conversations/{conversation_id}/messages` | paginated, oldest first |
+| POST | `/v1/ai/conversations/{conversation_id}/messages` | role plays only; `{"text": …}`; answers with server-sent events (below) |
 | DELETE | `/v1/ai/conversations/{conversation_id}` | 204; deletes all its messages |
+| POST | `/v1/ai/tutor/correct` | `{"text"}` |
+| POST | `/v1/ai/tutor/explain-grammar` | `{"question"}` |
+| POST | `/v1/ai/tutor/translate` | `{"text", "direction": "to_german" \| "from_german"}` |
+| POST | `/v1/ai/tutor/explain-word` | `{"word"}`; the answer includes reviewed DeutschAI entries (`verified`) |
+| POST | `/v1/ai/tutor/build-sentence` | `{"idea"}` |
+| POST | `/v1/ai/tutor/exercises` | `{"topic"}`; ungraded practice |
 
-There is no endpoint that sends a message to the tutor yet.
+The six tool endpoints take an optional `conversation_id` of an "Ask the tutor" conversation;
+without one they start a new conversation. They return
+`{"conversation", "request", "answer"}`. A message's structured answer is in the field named
+by its `kind`: `correction`, `grammar`, `translation`, `word`, `sentences` or `exercises`.
+
+A role-play message is answered with `text/event-stream` events, in this order:
+
+1. `message`: the saved learner message;
+2. `delta` (many): `{"text"}`;
+3. `reply`: the saved reply;
+4. `feedback`: the saved correction, or `feedback_unavailable`;
+5. `done`.
+
+If the reply breaks off after it started, an `error` event carries problem details and the
+stream ends there.
+
+Errors before anything is stored come back as normal problem-details responses:
+
+| Code | Meaning |
+| --- | --- |
+| `tutor_graded_question` (409) | the text is from a graded exercise in progress |
+| `tutor_wrong_mode` (409) | a tool used in a role play, or a message sent to an "Ask the tutor" conversation |
+| `tutor_unknown_scenario` (422) | no such scenario |
+| `ai_not_configured` (503) | no usable route for the task |
+| `ai_rate_limited` (429) | the learner is sending requests too fast |
+| `ai_daily_limit_reached` (429) | the learner's daily AI allowance is used up |
+| `ai_paused` (503) | the service's daily AI spending limit has been reached |
+| `ai_unavailable` (503) | every route failed |
+| `ai_content_blocked` (422) | the provider's safety filter declined the request |
 
 ### Billing
 

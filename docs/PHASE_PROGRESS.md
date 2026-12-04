@@ -12,10 +12,12 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | 4 | Design systems, auth, onboarding, dashboards | Done (commit `4b7b561`) | web and mobile apps on real Supabase auth |
 | 5 | Core learning engine, A1–A2 curriculum | **Done (commit `4b7b561`); curriculum awaits teacher review** | see below |
 | 6 | AI service layer | **Done; Gemini verified live, OpenAI not yet** | see below |
-| 7–20 | Tutor, intelligence, writing, benchmark, speaking, listening, exams, mobile completion, gamification, admin, monetisation, analytics, audit, launch | Not started | [roadmap](DEVELOPMENT_ROADMAP.md) |
+| 7 | AI tutor | **Done locally; not yet run against a real provider** | see below |
+| 8–20 | Intelligence, writing, benchmark, speaking, listening, exams, mobile completion, gamification, admin, monetisation, analytics, audit, launch | Not started | [roadmap](DEVELOPMENT_ROADMAP.md) |
 
 Phases 3–5 are committed as `4b7b561` on `feature/core-platform-learning-engine`; phase 6 is on
-`feature/ai-service-layer`, branched from it. `main` still holds only the foundation (`78939cd`).
+`feature/ai-service-layer`, branched from it, and phase 7 on `feature/ai-tutor`, branched from
+phase 6. `main` still holds only the foundation (`78939cd`).
 
 ## Phase 5: core learning engine
 
@@ -211,7 +213,105 @@ phone numbers, and the card pattern swallowed the following space.
 
 ### Next recommended task
 
-Start **phase 7, the AI tutor** (see the
-[roadmap](DEVELOPMENT_ROADMAP.md#next-phase-7-the-ai-tutor)). When an OpenAI key is available,
-add `DEUTSCHAI_OPENAI_API_KEY` to `backend/.env` and run `pnpm backend:test:providers` to verify
-the second adapter.
+Phase 7 (below). When an OpenAI key is available, add `DEUTSCHAI_OPENAI_API_KEY` to
+`backend/.env` and run `pnpm backend:test:providers` to verify the second adapter.
+
+## Phase 7: AI tutor
+
+Full description: [TUTOR.md](TUTOR.md).
+
+### What was built
+
+- **Tutor tasks.** Each task has a versioned prompt and a closed output model:
+  - sentence correction in the structured feedback format: original, corrected, error
+    category, explanation, examples, practice;
+  - grammar explanations;
+  - translation in both directions;
+  - word explanations;
+  - sentence construction;
+  - ungraded practice sets;
+  - a streamed role-play turn.
+- **Conversation practice.** Ten scenario briefs, one per conversation mode the product brief
+  asks for:
+  - beginner, daily life, shopping, restaurant, travel;
+  - university, professional, job interview;
+  - free conversation, exam practice.
+
+  Each turn streams the reply over server-sent events, and the learner's message is corrected
+  in parallel. The correction is stored and linked to the message.
+- **Adaptation.** Every prompt gets the learner's CEFR level and explanation language from
+  their profile. `GET /v1/ai/tutor/context` shows both.
+- **Teaching rules in code:**
+  - the scaffolding rule: no answers to graded questions while the attempt is in progress;
+  - reviewed vocabulary shown beside, and over, AI word explanations;
+  - nothing stored when a request fails before its answer;
+  - AI answers labelled as AI-generated, and the authored opening line not.
+- **Gateway.** Conversation history for tasks that accept it: trimmed, merged, starting with
+  the learner, redacted.
+- **Correction benchmark.** 41 original items (30 learner errors across all nine categories, 11
+  correct sentences), plus a runner. It measures valid output, detection, false alarms, exact
+  corrections, categories, latency and cost, per route.
+- **Web.**
+  - `/tutor`: tools, scenarios and the learner's conversations, with delete.
+  - "Ask the tutor": tool tabs and answer cards, with exercises answered in place.
+  - Role play: streamed replies, corrections marked like a teacher's pen under each message,
+    useful phrases, and Stop.
+  - Tutor added to the navigation.
+- **Shared packages:**
+  - `postEventStream` in `@deutschai/api-client`: an event-stream client with auth, request
+    IDs and problem details;
+  - `wordDiff` and `checkPracticeAnswer` in `@deutschai/domain`.
+
+### Database changes
+
+Migration `0005`, on `tutor.ai_messages`:
+
+- `kind`, with a check constraint;
+- `payload` (JSONB), which must be an object and is required on assistant tool answers;
+- `reply_to_id`, a foreign key to `ai_messages` with cascade, and its index.
+
+Upgrade, downgrade and re-upgrade were run. `alembic check` reports no drift, and the new
+constraints were confirmed in Postgres.
+
+### Tests run (4 December 2026)
+
+| Suite | Result |
+| --- | --- |
+| Backend lint and strict mypy (85 files) | clean |
+| Backend unit tests (27 new) | 244 passed |
+| Backend integration tests (7 new, real Postgres and Redis, scripted providers) | 84 passed |
+| TypeScript: format, lint, typecheck; tests across all packages (17 new: web 6, api-client 5, domain 6) | 194 passed |
+| Production builds, web and admin | succeeded; `/tutor`, `/tutor/ask`, `/tutor/[id]` built |
+| Browser, web app against the local API | tutor page on real data (level A2, Malayalam); a Restaurant role play started with its opening line; a message sent without a provider key showed "The tutor isn't available right now", kept the draft and stored nothing |
+| **Live tutor tests** (`tests/providers/test_live_tutor.py`) | **not run: they need a provider key. 8 tests skipped, not faked.** |
+| **Correction benchmark** | **not run: it needs a provider key.** |
+
+The tests found and fixed:
+
+- a `<form>` with a tab-panel role;
+- a button whose spoken name did not include its visible text (WCAG 2.5.3);
+- stream errors shown as generic text instead of the problem's message.
+
+### Known issues and limits
+
+- **No tutor answer has come from a real model yet.** The prompts, the streamed role play and
+  the corrections are verified with scripted providers only. Correction quality is unknown
+  until the benchmark runs.
+- The scenario briefs, the prompts' teaching approach and the benchmark items have not been
+  reviewed by a qualified teacher. Explanations in Hindi, Malayalam, Tamil and Telugu are
+  unchecked.
+- No route is approved by an evaluation, so production refuses tutor calls.
+- Tutor corrections are not added to the learner's mistake profile (phase 8 decides what AI
+  findings may become learner facts).
+- Tool answers are not streamed; only role plays are. There are no mobile tutor screens yet
+  (phase 14).
+- Docker Desktop on this machine stopped responding during the phase. Its engine came back
+  only after stale socket files (`%LOCALAPPDATA%\Docker\run`, `docker-secrets-engine`) were
+  moved aside. This has happened before here; the moved folders are named `*.stale-*`.
+
+### Next recommended task
+
+1. Run the live tutor tests and the correction benchmark with a provider key, and record the
+   numbers in [TUTOR.md](TUTOR.md#the-correction-benchmark).
+2. Then start **phase 8, learner intelligence** (see the
+   [roadmap](DEVELOPMENT_ROADMAP.md#next-phase-8-learner-intelligence)).

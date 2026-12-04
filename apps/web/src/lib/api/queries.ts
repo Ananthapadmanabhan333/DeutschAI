@@ -425,3 +425,152 @@ export function useHistory(days = 30) {
       unwrap(browserApi().GET("/v1/history", { params: { query: { tz: timeZone(), days } } })),
   });
 }
+
+// --- AI tutor --------------------------------------------------------------------------------
+
+export type Scenario = Schemas["ScenarioOut"];
+export type Conversation = Schemas["ConversationOut"];
+export type TutorMessage = Schemas["MessageOut"];
+export type ToolResult = Schemas["ToolResultOut"];
+export type TeachingContext = Schemas["TeachingContext"];
+export type Correction = Schemas["Correction"];
+export type TutorExercise = Schemas["ExerciseItem"];
+
+export const tutorKeys = {
+  scenarios: ["tutor", "scenarios"] as const,
+  context: ["tutor", "context"] as const,
+  conversations: ["tutor", "conversations"] as const,
+  conversation: (id: string) => ["tutor", "conversation", id] as const,
+  messages: (id: string) => ["tutor", "messages", id] as const,
+};
+
+export function useScenarios() {
+  return useQuery({
+    queryKey: tutorKeys.scenarios,
+    queryFn: () => unwrap(browserApi().GET("/v1/ai/scenarios")),
+    staleTime: 10 * 60_000,
+  });
+}
+
+export function useTeachingContext() {
+  return useQuery({
+    queryKey: tutorKeys.context,
+    queryFn: () => unwrap(browserApi().GET("/v1/ai/tutor/context")),
+  });
+}
+
+export function useConversations() {
+  return useInfiniteQuery({
+    queryKey: tutorKeys.conversations,
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam }) =>
+      unwrap(
+        browserApi().GET("/v1/ai/conversations", {
+          params: { query: { cursor: pageParam, limit: 20 } },
+        }),
+      ),
+    getNextPageParam: (page) => page.next_cursor ?? undefined,
+  });
+}
+
+export function useConversation(id: string) {
+  return useQuery({
+    queryKey: tutorKeys.conversation(id),
+    queryFn: () =>
+      unwrap(
+        browserApi().GET("/v1/ai/conversations/{conversation_id}", {
+          params: { path: { conversation_id: id } },
+        }),
+      ),
+  });
+}
+
+/** Every message of a conversation, oldest first (conversations are short). */
+export function useConversationMessages(id: string) {
+  return useQuery({
+    queryKey: tutorKeys.messages(id),
+    queryFn: async () => {
+      const all: TutorMessage[] = [];
+      let cursor: string | undefined;
+      for (let page = 0; page < 20; page++) {
+        const result = await unwrap(
+          browserApi().GET("/v1/ai/conversations/{conversation_id}/messages", {
+            params: { path: { conversation_id: id }, query: { cursor, limit: 100 } },
+          }),
+        );
+        all.push(...result.items);
+        if (!result.next_cursor) break;
+        cursor = result.next_cursor;
+      }
+      return all;
+    },
+  });
+}
+
+export function useStartConversation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Schemas["ConversationCreate"]) =>
+      unwrap(browserApi().POST("/v1/ai/conversations", { body })),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: tutorKeys.conversations }),
+  });
+}
+
+export function useDeleteConversation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      unwrap(
+        browserApi().DELETE("/v1/ai/conversations/{conversation_id}", {
+          params: { path: { conversation_id: id } },
+        }),
+      ),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: tutorKeys.conversations }),
+  });
+}
+
+export type ToolName = "correct" | "grammar" | "translate" | "word" | "sentence" | "exercises";
+
+export type ToolRequest =
+  | { tool: "correct"; text: string }
+  | { tool: "grammar"; question: string }
+  | { tool: "translate"; text: string; direction: "to_german" | "from_german" }
+  | { tool: "word"; word: string }
+  | { tool: "sentence"; idea: string }
+  | { tool: "exercises"; topic: string };
+
+/** Runs one tutor tool; the request and the answer are stored in the conversation. */
+export function runTool(request: ToolRequest, conversationId: string | null) {
+  const api = browserApi();
+  const conversation_id = conversationId ?? undefined;
+  switch (request.tool) {
+    case "correct":
+      return unwrap(
+        api.POST("/v1/ai/tutor/correct", { body: { text: request.text, conversation_id } }),
+      );
+    case "grammar":
+      return unwrap(
+        api.POST("/v1/ai/tutor/explain-grammar", {
+          body: { question: request.question, conversation_id },
+        }),
+      );
+    case "translate":
+      return unwrap(
+        api.POST("/v1/ai/tutor/translate", {
+          body: { text: request.text, direction: request.direction, conversation_id },
+        }),
+      );
+    case "word":
+      return unwrap(
+        api.POST("/v1/ai/tutor/explain-word", { body: { word: request.word, conversation_id } }),
+      );
+    case "sentence":
+      return unwrap(
+        api.POST("/v1/ai/tutor/build-sentence", { body: { idea: request.idea, conversation_id } }),
+      );
+    case "exercises":
+      return unwrap(
+        api.POST("/v1/ai/tutor/exercises", { body: { topic: request.topic, conversation_id } }),
+      );
+  }
+}

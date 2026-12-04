@@ -126,8 +126,26 @@ system.connectivity_check:
 - `attempts` is the number of tries on a route for transient errors. `temperature` is sent only
   if a route sets it (some reasoning models accept only their default). `reasoning` sets the
   thinking effort (`minimal` to `high`).
-- Only two tasks exist so far, both technical checks: `system.connectivity_check` (structured)
-  and `system.stream_check` (streamed). Teaching tasks arrive with the tutor (phase 7).
+- `history` (default 0) is the number of earlier conversation turns a task accepts, and
+  `max_history_chars` caps their length.
+- Tasks: `system.connectivity_check` (structured) and `system.stream_check` (streamed) are
+  technical checks. The tutor's seven tasks (`tutor.correct`, `tutor.explain_grammar`,
+  `tutor.translate`, `tutor.explain_word`, `tutor.build_sentence`, `tutor.exercises`, and
+  the streamed `tutor.converse`) are described in [TUTOR.md](TUTOR.md).
+
+### Conversation history
+
+`run()` and `stream()` take `history`: earlier turns, oldest first, for tasks that declare
+`history`. The rendered prompt becomes the newest user turn. The gateway:
+
+- keeps the newest turns that fit the task's limits;
+- merges consecutive turns of one role;
+- drops leading assistant turns, so history starts with the learner;
+- drops a trailing learner turn that never got an answer;
+- redacts learner turns like any other learner text.
+
+Passing history to a task that doesn't declare it is an error. History never enters the
+system prompt.
 
 ## Prompts and versioning
 

@@ -1,0 +1,376 @@
+"use client";
+
+import { ApiError, isProblemDetails } from "@deutschai/api-client";
+import { Button } from "@deutschai/ui/button";
+import { Spinner } from "@deutschai/ui/spinner";
+import { Textarea } from "@deutschai/ui/textarea";
+import { useQueryClient } from "@tanstack/react-query";
+import { CheckCircle2Icon, ChevronDownIcon, SendIcon, SquareIcon } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+
+import { browserEventStream } from "@/lib/api/client";
+import { tutorKeys, type Conversation, type Scenario, type TutorMessage } from "@/lib/api/queries";
+import { cn } from "@/lib/utils";
+
+import { AiNote, tutorErrorMessage } from "./answer-view";
+import { CorrectionView, MarkedSentence } from "./correction-view";
+
+const MAX_LENGTH = 1000;
+
+type FeedbackState = "checking" | "unavailable";
+
+/** A practice conversation in one scenario: the tutor plays its role, every learner message
+ * is checked, and the corrections appear under the message itself. */
+export function RolePlay({
+  conversation,
+  scenario,
+  messages,
+}: {
+  conversation: Conversation;
+  scenario: Scenario | undefined;
+  messages: TutorMessage[];
+}) {
+  const queryClient = useQueryClient();
+  const [draft, setDraft] = useState("");
+  const [streaming, setStreaming] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [feedbackState, setFeedbackState] = useState<Record<string, FeedbackState>>({});
+  const [announcement, setAnnouncement] = useState("");
+  const abort = useRef<AbortController | null>(null);
+  const bottom = useRef<HTMLDivElement>(null);
+  const composer = useRef<HTMLTextAreaElement>(null);
+
+  const { turns, feedback } = useMemo(() => {
+    const feedback = new Map<string, TutorMessage>();
+    const turns: TutorMessage[] = [];
+    for (const message of messages) {
+      if (message.kind === "correction" && message.reply_to_id) {
+        feedback.set(message.reply_to_id, message);
+      } else {
+        turns.push(message);
+      }
+    }
+    return { turns, feedback };
+  }, [messages]);
+
+  useEffect(() => {
+    bottom.current?.scrollIntoView({ block: "end", behavior: "smooth" });
+  }, [turns.length, streaming, feedback.size]);
+
+  useEffect(() => () => abort.current?.abort(), []);
+
+  function append(message: TutorMessage) {
+    queryClient.setQueryData<TutorMessage[]>(tutorKeys.messages(conversation.id), (old) =>
+      old?.some((m) => m.id === message.id) ? old : [...(old ?? []), message],
+    );
+  }
+
+  async function send() {
+    const text = draft.trim();
+    if (!text || sending) return;
+    setSending(true);
+    setError(null);
+    const controller = new AbortController();
+    abort.current = controller;
+    let sentId: string | null = null;
+    try {
+      await browserEventStream(
+        `/v1/ai/conversations/${conversation.id}/messages`,
+        { text },
+        ({ event, data }) => {
+          switch (event) {
+            case "message": {
+              const message = data as TutorMessage;
+              sentId = message.id;
+              append(message);
+              setDraft("");
+              setStreaming("");
+              setFeedbackState((s) => ({ ...s, [message.id]: "checking" }));
+              break;
+            }
+            case "delta":
+              setStreaming((text) => (text ?? "") + (data as { text: string }).text);
+              break;
+            case "reply": {
+              const reply = data as TutorMessage;
+              append(reply);
+              setStreaming(null);
+              setAnnouncement(reply.content);
+              break;
+            }
+            case "feedback":
+              append(data as TutorMessage);
+              break;
+            case "feedback_unavailable":
+              if (sentId) setFeedbackState((s) => ({ ...s, [sentId!]: "unavailable" }));
+              break;
+            case "error":
+              setError(tutorErrorMessage(isProblemDetails(data) ? new ApiError(data) : data));
+              setStreaming(null);
+              break;
+          }
+        },
+        controller.signal,
+      );
+    } catch (e) {
+      if (!controller.signal.aborted) setError(tutorErrorMessage(e));
+    } finally {
+      setStreaming(null);
+      setSending(false);
+      if (sentId) {
+        const id = sentId;
+        setFeedbackState((s) => (s[id] === "checking" ? { ...s, [id]: "unavailable" } : s));
+      }
+      abort.current = null;
+      void queryClient.invalidateQueries({ queryKey: tutorKeys.conversations });
+      composer.current?.focus();
+    }
+  }
+
+  return (
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
+      <section aria-label="Conversation" className="flex min-h-[60vh] flex-col">
+        <ol className="flex-1 space-y-5">
+          {turns.map((message) =>
+            message.role === "user" ? (
+              <LearnerTurn
+                key={message.id}
+                message={message}
+                feedback={feedback.get(message.id)}
+                state={feedbackState[message.id]}
+              />
+            ) : (
+              <TutorTurn key={message.id} message={message} />
+            ),
+          )}
+          {streaming !== null && (
+            <li className="max-w-[85%]">
+              <div className="rounded-lg rounded-tl-sm border bg-card px-4 py-3" lang="de">
+                {streaming ? (
+                  <p className="whitespace-pre-wrap">
+                    {streaming}
+                    <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-primary/60 align-middle" />
+                  </p>
+                ) : (
+                  <span className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Spinner className="size-4" /> Writing…
+                  </span>
+                )}
+              </div>
+            </li>
+          )}
+        </ol>
+        <div ref={bottom} />
+        <p className="sr-only" aria-live="polite">
+          {announcement}
+        </p>
+
+        <form
+          className="sticky bottom-0 mt-6 space-y-2 border-t bg-background pt-4 pb-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void send();
+          }}
+        >
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
+          <label htmlFor="tutor-message" className="sr-only">
+            Your message in German
+          </label>
+          <div className="flex items-end gap-2">
+            <Textarea
+              id="tutor-message"
+              ref={composer}
+              lang="de"
+              rows={2}
+              maxLength={MAX_LENGTH}
+              value={draft}
+              disabled={sending}
+              placeholder="Antworte auf Deutsch …"
+              className="max-h-48 resize-none"
+              onChange={(event) => setDraft(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                  event.preventDefault();
+                  void send();
+                }
+              }}
+            />
+            {sending ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                aria-label="Stop the reply"
+                onClick={() => abort.current?.abort()}
+              >
+                <SquareIcon aria-hidden />
+              </Button>
+            ) : (
+              <Button type="submit" size="icon" aria-label="Send" disabled={!draft.trim()}>
+                <SendIcon aria-hidden />
+              </Button>
+            )}
+          </div>
+          <p className="flex justify-between gap-4 text-xs text-muted-foreground">
+            <span>Enter sends, Shift+Enter starts a new line.</span>
+            {draft.length > MAX_LENGTH - 100 && (
+              <span>
+                {draft.length}/{MAX_LENGTH}
+              </span>
+            )}
+          </p>
+        </form>
+      </section>
+
+      <ScenarioPanel
+        scenario={scenario}
+        onPhrase={(phrase) => {
+          setDraft((d) => (d.trim() ? `${d.trimEnd()} ${phrase}` : phrase));
+          composer.current?.focus();
+        }}
+      />
+    </div>
+  );
+}
+
+function TutorTurn({ message }: { message: TutorMessage }) {
+  return (
+    <li className="max-w-[85%] space-y-1">
+      <div className="rounded-lg rounded-tl-sm border bg-card px-4 py-3">
+        <p className="whitespace-pre-wrap" lang="de">
+          {message.content}
+        </p>
+      </div>
+      {message.ai_generated && <AiNote model={message.model} />}
+    </li>
+  );
+}
+
+function LearnerTurn({
+  message,
+  feedback,
+  state,
+}: {
+  message: TutorMessage;
+  feedback?: TutorMessage;
+  state?: FeedbackState;
+}) {
+  const [open, setOpen] = useState(false);
+  const correction = feedback?.correction;
+  return (
+    <li className="ml-auto flex max-w-[85%] flex-col items-end gap-1.5">
+      <div className="rounded-lg rounded-tr-sm bg-primary/10 px-4 py-3">
+        <p className="whitespace-pre-wrap" lang="de">
+          {message.content}
+        </p>
+      </div>
+      {correction ? (
+        correction.is_correct ? (
+          <p className="flex items-center gap-1.5 text-sm text-success">
+            <CheckCircle2Icon className="size-4" aria-hidden />
+            Correct German
+          </p>
+        ) : (
+          <div className="w-full rounded-lg border border-destructive/25 bg-card px-4 py-3 text-left">
+            <p className="sr-only">Correction:</p>
+            <MarkedSentence original={message.content} corrected={correction.corrected} />
+            <Button
+              variant="ghost"
+              size="sm"
+              className="mt-1 -ml-2 h-8"
+              aria-expanded={open}
+              onClick={() => setOpen((o) => !o)}
+            >
+              <ChevronDownIcon
+                className={cn("transition-transform", open && "rotate-180")}
+                aria-hidden
+              />
+              {open
+                ? "Hide explanation"
+                : `Why? ${correction.errors.length} ${correction.errors.length === 1 ? "correction" : "corrections"}`}
+            </Button>
+            {open && (
+              <div className="mt-2 space-y-3">
+                <CorrectionView
+                  original={message.content}
+                  correction={correction}
+                  showSentence={false}
+                />
+                <AiNote model={feedback.model} />
+              </div>
+            )}
+          </div>
+        )
+      ) : state === "checking" ? (
+        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <Spinner className="size-3" /> Checking your German…
+        </p>
+      ) : state === "unavailable" ? (
+        <p className="text-xs text-muted-foreground">No feedback for this message.</p>
+      ) : null}
+    </li>
+  );
+}
+
+function ScenarioPanel({
+  scenario,
+  onPhrase,
+}: {
+  scenario: Scenario | undefined;
+  onPhrase: (phrase: string) => void;
+}) {
+  if (!scenario) return null;
+  return (
+    <aside className="space-y-6 lg:sticky lg:top-6 lg:self-start" aria-label="About this scenario">
+      <section className="space-y-2">
+        <h2 className="text-base font-semibold">What you practise</h2>
+        <ul className="list-disc space-y-1 pl-5 text-sm">
+          {scenario.goals.map((goal) => (
+            <li key={goal}>{goal}</li>
+          ))}
+        </ul>
+        <dl className="space-y-2 text-sm">
+          <div>
+            <dt className="font-medium">Your role</dt>
+            <dd className="text-muted-foreground">{scenario.learner_role}</dd>
+          </div>
+          <div>
+            <dt className="font-medium">The tutor&apos;s role</dt>
+            <dd className="text-muted-foreground">{scenario.tutor_role}</dd>
+          </div>
+        </dl>
+      </section>
+      <section className="space-y-2">
+        <h2 className="text-base font-semibold">Useful phrases</h2>
+        <p className="text-xs text-muted-foreground">Select one to add it to your message.</p>
+        <ul className="space-y-1.5">
+          {scenario.phrases.map((phrase) => (
+            <li key={phrase.german}>
+              <button
+                type="button"
+                className="w-full rounded-md border bg-card px-3 py-2 text-left text-sm hover:border-primary/50 hover:bg-primary/5"
+                onClick={() => onPhrase(phrase.german.replace(/\s*…\s*$/, " "))}
+              >
+                <span lang="de" className="block font-medium">
+                  {phrase.german}
+                </span>
+                <span className="block text-muted-foreground">{phrase.english}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+      {!scenario.reviewed && (
+        <p className="text-xs text-muted-foreground">
+          This scenario is original DeutschAI material that a German teacher hasn&apos;t reviewed
+          yet.
+        </p>
+      )}
+    </aside>
+  );
+}

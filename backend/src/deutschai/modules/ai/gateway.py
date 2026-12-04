@@ -18,7 +18,7 @@ import random
 import re
 import time
 import uuid
-from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
+from collections.abc import AsyncIterator, Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -195,13 +195,18 @@ class AIGateway:
         ctx: CallContext,
         *,
         only_route: int | None = None,
+        history: Sequence[Message] = (),
     ) -> TaskResult:
-        """A complete answer: structured (validated against the task's output model) or text."""
+        """A complete answer: structured (validated against the task's output model) or text.
+
+        ``history`` holds earlier turns of a conversation, oldest first, for tasks that accept
+        it; the rendered prompt becomes the newest user turn.
+        """
         task = self.catalog.task(task_name)
         if task.stream:
             raise ValueError(f"{task_name} is a streamed task; use stream()")
         routes = self._usable_routes(task, only_route)
-        prompt, meta = self._prepare(task, variables)
+        prompt, meta = self._prepare(task, variables, history)
         await self._check_limits(ctx)
         attempts = _Attempts(task, prompt, ctx, meta)
         try:
@@ -210,7 +215,12 @@ class AIGateway:
             await self._record(attempts)
 
     async def stream(
-        self, task_name: str, variables: dict[str, str], ctx: CallContext
+        self,
+        task_name: str,
+        variables: dict[str, str],
+        ctx: CallContext,
+        *,
+        history: Sequence[Message] = (),
     ) -> AsyncIterator[str | TaskResult]:
         """Text as it is generated, then one TaskResult. Falls back to the next route only
         before the first text arrives; an interruption after that is reported, not hidden."""
@@ -218,7 +228,7 @@ class AIGateway:
         if not task.stream:
             raise ValueError(f"{task_name} is not a streamed task; use run()")
         routes = self._usable_routes(task, None)
-        prompt, meta = self._prepare(task, variables)
+        prompt, meta = self._prepare(task, variables, history)
         await self._check_limits(ctx)
         attempts = _Attempts(task, prompt, ctx, meta)
         try:
@@ -246,7 +256,7 @@ class AIGateway:
         return routes
 
     def _prepare(
-        self, task: Task, variables: dict[str, str]
+        self, task: Task, variables: dict[str, str], history: Sequence[Message] = ()
     ) -> tuple[RenderedPrompt, dict[str, Any]]:
         prompt = self.prompts.get(task.prompt_id, task.prompt_version)
         untrusted = [v for k, v in variables.items() if not _trusted(prompt.spec.variables, k)]
@@ -268,7 +278,14 @@ class AIGateway:
                 title="This text can't be sent",
                 detail=str(exc),
             ) from exc
-        return rendered, {"redactions": redactions, "injection": injection}
+        if history and not task.history:
+            raise ValueError(f"{task.name} does not take conversation history")
+        turns, history_redactions = _history(history, task.history, task.max_history_chars)
+        return rendered, {
+            "redactions": redactions + history_redactions,
+            "injection": injection,
+            "history": turns,
+        }
 
     async def _check_limits(self, ctx: CallContext) -> None:
         today = start_of_utc_day(self._now())
@@ -304,13 +321,18 @@ class AIGateway:
             )
 
     def _request(
-        self, task: Task, route: Route, prompt: RenderedPrompt, ctx: CallContext
+        self,
+        task: Task,
+        route: Route,
+        prompt: RenderedPrompt,
+        ctx: CallContext,
+        history: tuple[Message, ...] = (),
     ) -> GenerateRequest:
         output = OUTPUT_MODELS[task.output] if task.output else None
         return GenerateRequest(
             model=route.model,
             system=prompt.system,
-            messages=(Message("user", prompt.user),),
+            messages=(*history, Message("user", prompt.user)),
             temperature=route.temperature,
             max_output_tokens=task.max_output_tokens,
             json_schema=output.model_json_schema() if output else None,
@@ -339,7 +361,7 @@ class AIGateway:
             if await self.limits.breaker_open(route.key):
                 attempts.add(index, route, 1, CallStatus.CIRCUIT_OPEN)
                 continue
-            request = self._request(task, route, prompt, ctx)
+            request = self._request(task, route, prompt, ctx, attempts.meta["history"])
             model_info = self.catalog.model(route.provider, route.model)
             repaired = False
             attempt = 0
@@ -476,7 +498,7 @@ class AIGateway:
             if await self.limits.breaker_open(route.key):
                 attempts.add(index, route, 1, CallStatus.CIRCUIT_OPEN, streamed=True)
                 continue
-            request = self._request(task, route, prompt, ctx)
+            request = self._request(task, route, prompt, ctx, attempts.meta["history"])
             model_info = self.catalog.model(route.provider, route.model)
             for attempt in range(1, route.attempts + 1):
                 started = time.perf_counter()
@@ -583,6 +605,39 @@ class AIGateway:
                 redactions=row.redactions,
                 injection_suspected=row.injection_suspected,
             )
+
+
+def _history(
+    turns: Sequence[Message], limit: int, max_chars: int
+) -> tuple[tuple[Message, ...], int]:
+    """Earlier turns as the providers expect them: the newest ``limit`` turns that fit in
+    ``max_chars``, consecutive turns of one role merged, starting with a user turn and ending
+    with an assistant turn (the new message is the next user turn; an earlier message that
+    never got an answer is dropped). Learner turns are redacted like any other learner text."""
+    kept: list[Message] = []
+    used = 0
+    for turn in reversed(turns[-limit:] if limit else ()):
+        if used + len(turn.text) > max_chars:
+            break
+        kept.append(turn)
+        used += len(turn.text)
+    kept.reverse()
+    merged: list[Message] = []
+    redactions = 0
+    for turn in kept:
+        text = turn.text
+        if turn.role == "user":
+            text, count = redact(text)
+            redactions += count
+        if merged and merged[-1].role == turn.role:
+            merged[-1] = Message(turn.role, f"{merged[-1].text}\n\n{text}")
+        else:
+            merged.append(Message(turn.role, text))
+    while merged and merged[0].role != "user":
+        merged.pop(0)
+    if merged and merged[-1].role == "user":
+        merged.pop()
+    return tuple(merged), redactions
 
 
 def _trusted(declared: Mapping[str, Any], name: str) -> bool:

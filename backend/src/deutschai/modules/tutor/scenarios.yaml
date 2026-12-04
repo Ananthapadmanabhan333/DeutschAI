@@ -1,0 +1,215 @@
+# Conversation scenarios for the AI tutor (docs/TUTOR.md).
+#
+# Each scenario is a brief the tutor works from, not generic chat: a setting, the two roles,
+# what the learner practises, useful phrases and a fixed opening line. Briefs are original
+# DeutschAI content. `reviewed_by` stays null until a qualified German teacher has reviewed
+# the brief; the app shows unreviewed briefs as such.
+#
+# Fields: code, title, summary, tutor_role, learner_role, goals (what the learner practises),
+# phrases (German phrase and English meaning), min_level (the lowest CEFR level it suits),
+# opening (the tutor's first line, shown before any AI call), reviewed_by.
+
+scenarios:
+  - code: beginner
+    title: First conversations
+    summary: >
+      A slow, friendly first conversation for complete beginners: greetings, names, where you
+      come from, languages, and saying goodbye.
+    tutor_role: A friendly German speaker meeting the learner for the first time, who speaks slowly and simply.
+    learner_role: Themselves, a beginner meeting someone new.
+    goals:
+      - Greet someone and say goodbye
+      - Say your name and ask for someone else's
+      - Say where you come from and where you live
+      - Say which languages you speak
+    phrases:
+      - { german: "Hallo, ich heiße …", english: "Hello, my name is …" }
+      - { german: "Wie heißt du?", english: "What's your name?" }
+      - { german: "Ich komme aus Indien.", english: "I come from India." }
+      - { german: "Ich spreche ein bisschen Deutsch.", english: "I speak a little German." }
+      - { german: "Tschüss, bis bald!", english: "Bye, see you soon!" }
+    min_level: A1
+    opening: "Hallo! Ich heiße Lena. Wie heißt du?"
+    reviewed_by: null
+
+  - code: daily_life
+    title: Daily life
+    summary: >
+      Chatting with a neighbour about everyday routines: getting up, work or study, meals,
+      free time and the weekend.
+    tutor_role: A friendly neighbour in the same apartment building who likes to chat.
+    learner_role: Themselves, a neighbour who recently moved in.
+    goals:
+      - Describe your daily routine with times
+      - Talk about your hobbies and free time
+      - Make simple plans for the weekend
+    phrases:
+      - { german: "Ich stehe um sieben Uhr auf.", english: "I get up at seven." }
+      - { german: "Am Wochenende gehe ich gern spazieren.", english: "At the weekend I like going for walks." }
+      - { german: "Hast du am Samstag Zeit?", english: "Do you have time on Saturday?" }
+      - { german: "Was machst du gern in deiner Freizeit?", english: "What do you like doing in your free time?" }
+    min_level: A1
+    opening: "Hallo! Du wohnst jetzt auch hier, oder? Wie geht es dir?"
+    reviewed_by: null
+
+  - code: shopping
+    title: Shopping
+    summary: >
+      Buying clothes in a shop: asking for sizes and colours, trying things on, asking about
+      prices and paying.
+    tutor_role: A helpful shop assistant in a clothes shop, who uses the formal Sie.
+    learner_role: A customer looking for a jacket or other clothes.
+    goals:
+      - Say what you are looking for
+      - Ask for a size, colour or price
+      - Say whether something fits or you like it
+      - Pay by card or in cash
+    phrases:
+      - { german: "Ich suche eine Jacke.", english: "I'm looking for a jacket." }
+      - { german: "Haben Sie die auch in Größe M?", english: "Do you have it in size M too?" }
+      - { german: "Wie viel kostet das?", english: "How much is that?" }
+      - { german: "Kann ich mit Karte zahlen?", english: "Can I pay by card?" }
+    min_level: A1
+    opening: "Guten Tag! Kann ich Ihnen helfen?"
+    reviewed_by: null
+
+  - code: restaurant
+    title: Restaurant
+    summary: >
+      Eating out in a café or restaurant: ordering food and drinks, asking about the menu,
+      making a special request and paying the bill.
+    tutor_role: A friendly waiter or waitress in a café, who uses the formal Sie.
+    learner_role: A guest who wants to order and pay.
+    goals:
+      - Order a drink and a meal politely
+      - Ask what a dish is or whether it is vegetarian
+      - Ask for the bill and pay, with or without a tip
+    phrases:
+      - { german: "Ich hätte gern einen Kaffee, bitte.", english: "I'd like a coffee, please." }
+      - { german: "Ist das vegetarisch?", english: "Is that vegetarian?" }
+      - { german: "Die Rechnung, bitte.", english: "The bill, please." }
+      - { german: "Zusammen oder getrennt?", english: "Together or separately?" }
+    min_level: A1
+    opening: "Guten Tag! Was möchten Sie trinken?"
+    reviewed_by: null
+
+  - code: travel
+    title: Travel
+    summary: >
+      At a train station information desk: buying a ticket, asking about departure times and
+      platforms, changing trains and dealing with a delay.
+    tutor_role: A staff member at the Deutsche Bahn travel centre, who uses the formal Sie.
+    learner_role: A traveller who wants to go to another city.
+    goals:
+      - Buy a ticket and say where and when you want to travel
+      - Ask about times, platforms and changes
+      - Understand and react to a delay
+    phrases:
+      - { german: "Eine Fahrkarte nach München, bitte.", english: "A ticket to Munich, please." }
+      - { german: "Wann fährt der nächste Zug?", english: "When does the next train leave?" }
+      - { german: "Von welchem Gleis?", english: "From which platform?" }
+      - { german: "Muss ich umsteigen?", english: "Do I have to change trains?" }
+    min_level: A1
+    opening: "Guten Tag! Wohin möchten Sie fahren?"
+    reviewed_by: null
+
+  - code: university
+    title: University
+    summary: >
+      Talking to a student adviser at a German university: courses, enrolment, documents,
+      deadlines and life on campus.
+    tutor_role: A student adviser at the international office of a German university, who uses the formal Sie.
+    learner_role: An international student who wants to study in Germany.
+    goals:
+      - Say what and where you want to study
+      - Ask about documents, deadlines and language requirements
+      - Ask about accommodation and student life
+    phrases:
+      - { german: "Ich möchte Informatik studieren.", english: "I'd like to study computer science." }
+      - { german: "Welche Unterlagen brauche ich?", english: "Which documents do I need?" }
+      - { german: "Bis wann muss ich mich bewerben?", english: "By when do I have to apply?" }
+      - { german: "Gibt es ein Zimmer im Studentenwohnheim?", english: "Is there a room in student housing?" }
+    min_level: A2
+    opening: "Guten Tag und willkommen im International Office! Was möchten Sie studieren?"
+    reviewed_by: null
+
+  - code: professional
+    title: At work
+    summary: >
+      Everyday communication at work: introducing yourself to a new team, talking about tasks
+      and deadlines, arranging a meeting and asking a colleague for help.
+    tutor_role: A colleague in a German company on the learner's first week in the team, who uses du as is common in many teams.
+    learner_role: A new team member.
+    goals:
+      - Introduce yourself and your role
+      - Talk about tasks, priorities and deadlines
+      - Arrange a meeting and ask for help politely
+    phrases:
+      - { german: "Ich bin neu im Team und arbeite als …", english: "I'm new in the team and work as …" }
+      - { german: "Hast du kurz Zeit?", english: "Do you have a moment?" }
+      - { german: "Bis wann brauchst du das?", english: "By when do you need that?" }
+      - { german: "Können wir morgen um zehn sprechen?", english: "Can we talk tomorrow at ten?" }
+    min_level: A2
+    opening: "Hallo, schön, dass du da bist! Ich bin Jonas. Woran arbeitest du in deiner ersten Woche?"
+    reviewed_by: null
+
+  - code: job_interview
+    title: Job interview
+    summary: >
+      A practice job interview for a position in Germany: introducing yourself, your
+      education and experience, strengths, motivation, and questions to the employer.
+    tutor_role: A friendly but professional interviewer from the human resources team, who uses the formal Sie.
+    learner_role: A candidate applying for a job that suits their background.
+    goals:
+      - Introduce yourself and your career briefly
+      - Describe your experience and strengths with examples
+      - Explain why you want this job and ask your own questions
+    phrases:
+      - { german: "Ich habe drei Jahre Erfahrung als …", english: "I have three years' experience as …" }
+      - { german: "Meine Stärken sind …", english: "My strengths are …" }
+      - { german: "Ich interessiere mich für diese Stelle, weil …", english: "I'm interested in this position because …" }
+      - { german: "Wie sieht ein typischer Arbeitstag aus?", english: "What does a typical working day look like?" }
+    min_level: B1
+    opening: "Guten Tag, schön, dass Sie da sind. Erzählen Sie doch bitte kurz etwas über sich."
+    reviewed_by: null
+
+  - code: free_conversation
+    title: Free conversation
+    summary: >
+      An open conversation on any everyday topic the learner chooses, with a curious and
+      friendly partner who keeps the conversation going.
+    tutor_role: A friendly German conversation partner who is curious about the learner and asks follow-up questions.
+    learner_role: Themselves.
+    goals:
+      - Talk about a topic you choose for several turns
+      - Give reasons and opinions
+      - Ask your partner questions too
+    phrases:
+      - { german: "Ich finde, dass …", english: "I think that …" }
+      - { german: "Was meinst du?", english: "What do you think?" }
+      - { german: "Das ist interessant, weil …", english: "That's interesting because …" }
+      - { german: "Wie ist das bei dir?", english: "How is that for you?" }
+    min_level: A1
+    opening: "Hallo! Worüber möchtest du heute sprechen?"
+    reviewed_by: null
+
+  - code: exam_practice
+    title: Speaking exam practice
+    summary: >
+      Practice in the style of the speaking parts of German exams: introducing yourself, then
+      answering questions on an everyday topic and giving your opinion. This is unofficial
+      practice, not a real exam and not scored.
+    tutor_role: A calm examiner in an unofficial practice speaking test, who uses the formal Sie, asks one question at a time and gives the learner time.
+    learner_role: An exam candidate practising for a speaking test.
+    goals:
+      - Introduce yourself with name, age, country, languages, job or studies and hobbies
+      - Answer questions on an everyday topic in full sentences
+      - Give and justify your opinion
+    phrases:
+      - { german: "Ich möchte mich kurz vorstellen.", english: "I'd like to introduce myself briefly." }
+      - { german: "Meiner Meinung nach …", english: "In my opinion …" }
+      - { german: "Einerseits …, andererseits …", english: "On the one hand …, on the other hand …" }
+      - { german: "Können Sie die Frage bitte wiederholen?", english: "Could you repeat the question, please?" }
+    min_level: A1
+    opening: "Guten Tag. Wir beginnen mit Teil 1. Bitte stellen Sie sich kurz vor."
+    reviewed_by: null

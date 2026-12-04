@@ -5,9 +5,9 @@ JSON schema works for OpenAI's strict mode and for Gemini. Answers are validated
 models; an invalid answer gets one repair attempt, then the next route.
 """
 
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 
 class Output(BaseModel):
@@ -19,6 +19,144 @@ class ConnectivityCheck(Output):
     english: str = Field(min_length=1, max_length=60)
 
 
+# --- AI tutor (phase 7) ----------------------------------------------------------------------
+# The error categories are the learner error profile's (content.ErrorCategory), so tutor
+# feedback and exercise mistakes describe errors in the same terms.
+
+ErrorCategory = Literal[
+    "gender",
+    "case",
+    "adjective_ending",
+    "verb_position",
+    "conjugation",
+    "preposition",
+    "spelling",
+    "vocabulary",
+    "other",
+]
+Short = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)]
+Sentence = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=600)]
+Paragraph = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
+
+
+class Example(Output):
+    german: Sentence
+    translation: Sentence
+
+
+class PracticeItem(Output):
+    """A short follow-up exercise. The answer is shown only when the learner asks for it."""
+
+    instruction: Short
+    question: Sentence
+    answer: Sentence
+
+
+class CorrectionError(Output):
+    category: ErrorCategory
+    wrong: Short  # the words as the learner wrote them
+    right: Short  # the corrected words
+    explanation: Paragraph
+
+
+class Correction(Output):
+    is_correct: bool
+    corrected: Paragraph
+    errors: list[CorrectionError] = Field(max_length=8)
+    explanation: Paragraph
+    examples: list[Example] = Field(max_length=3)
+    exercises: list[PracticeItem] = Field(max_length=3)
+
+    @model_validator(mode="after")
+    def _consistent(self) -> "Correction":
+        if self.is_correct and self.errors:
+            raise ValueError("a correct sentence has no errors")
+        if not self.is_correct and not self.errors:
+            raise ValueError("an incorrect sentence needs at least one error")
+        return self
+
+
+class GrammarRule(Output):
+    rule: Paragraph
+    example: Example
+
+
+class GrammarExplanation(Output):
+    topic: Short
+    summary: Paragraph
+    rules: list[GrammarRule] = Field(min_length=1, max_length=6)
+    common_mistakes: list[Short] = Field(max_length=4)
+    exercises: list[PracticeItem] = Field(min_length=1, max_length=3)
+
+
+class Translation(Output):
+    translation: Paragraph
+    alternatives: list[Paragraph] = Field(max_length=3)
+    notes: list[Short] = Field(max_length=4)
+
+
+class WordExplanation(Output):
+    lemma: Short
+    part_of_speech: Literal[
+        "noun",
+        "verb",
+        "adjective",
+        "adverb",
+        "preposition",
+        "conjunction",
+        "pronoun",
+        "phrase",
+        "other",
+    ]
+    article: Literal["der", "die", "das"] | None
+    plural: Short | None
+    meanings: list[Short] = Field(min_length=1, max_length=4)
+    examples: list[Example] = Field(min_length=1, max_length=3)
+    notes: list[Short] = Field(max_length=3)
+
+
+class BuiltSentence(Output):
+    german: Sentence
+    translation: Sentence
+    note: Paragraph
+
+
+class SentenceBuilding(Output):
+    sentences: list[BuiltSentence] = Field(min_length=1, max_length=3)
+    explanation: Paragraph
+
+
+class ExerciseItem(Output):
+    kind: Literal["gap_fill", "choice", "transform"]
+    instruction: Short
+    question: Sentence
+    options: list[Short] = Field(max_length=4)  # only for "choice"
+    answer: Sentence
+    explanation: Paragraph
+
+    @model_validator(mode="after")
+    def _options(self) -> "ExerciseItem":
+        if self.kind == "choice":
+            if len(self.options) < 2:
+                raise ValueError("a choice item needs at least two options")
+            if self.answer not in self.options:
+                raise ValueError("the answer of a choice item must be one of its options")
+        elif self.options:
+            raise ValueError("only choice items have options")
+        return self
+
+
+class ExerciseSet(Output):
+    topic: Short
+    items: list[ExerciseItem] = Field(min_length=3, max_length=6)
+
+
 OUTPUT_MODELS: dict[str, type[Output]] = {
     "ConnectivityCheck": ConnectivityCheck,
+    "Correction": Correction,
+    "GrammarExplanation": GrammarExplanation,
+    "Translation": Translation,
+    "WordExplanation": WordExplanation,
+    "SentenceBuilding": SentenceBuilding,
+    "ExerciseSet": ExerciseSet,
 }

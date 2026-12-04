@@ -329,7 +329,10 @@ erDiagram
         uuid conversation_id "FK (conversation_id, user_id) CASCADE"
         uuid user_id FK "CASCADE"
         varchar role "user assistant system"
+        varchar kind "text correction grammar translation word sentences exercises"
         text content "1..20000 chars"
+        jsonb payload "structured answer, or a request's options"
+        uuid reply_to_id FK "the message it answers, CASCADE"
         varchar provider "assistant only"
         varchar model "assistant only"
         varchar prompt_version "assistant only"
@@ -341,8 +344,17 @@ erDiagram
 
 Each assistant message records which provider, model and prompt version produced it, so answers
 can be audited and token costs reported. A check constraint forbids that metadata on user and
-system messages. The repository stores conversations and messages; no endpoint generates AI
-replies yet (that is the AI gateway's job, see "Not built yet").
+system messages.
+
+The AI tutor ([TUTOR.md](TUTOR.md)) writes these tables, as of migration 0005:
+
+- `kind` says what a message holds. Tool answers keep their validated structured answer in
+  `payload`; a check constraint requires a payload on every assistant tool answer, and
+  `payload` must be a JSON object.
+- `reply_to_id` links a tool answer, or the correction of a role-play message, to the learner
+  message it answers. Deleting a message deletes its answers.
+- A scenario's opening line is an assistant message without a model: it is written by
+  DeutschAI, not generated.
 
 ## Billing
 

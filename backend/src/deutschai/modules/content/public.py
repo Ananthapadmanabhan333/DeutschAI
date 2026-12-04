@@ -24,6 +24,7 @@ __all__ = [
     "ScoringQuestion",
     "VocabularyPublic",
     "exercise_for_attempt",
+    "find_words",
     "has_article",
     "lesson_is_visible",
     "lesson_requirements",
@@ -125,6 +126,19 @@ async def words(session: AsyncSession, ids: list[uuid.UUID]) -> dict[uuid.UUID, 
     """Published words by ID, for review cards and collections."""
     rows = await ContentRepository(session).published_vocabulary_by_ids(ids)
     return {w.id: VocabularyPublic.model_validate(w) for w in rows}
+
+
+async def find_words(session: AsyncSession, text: str) -> list[VocabularyPublic]:
+    """Published words for a lemma the learner typed, with or without its article
+    ("Haus", "das Haus"), for showing reviewed data next to AI explanations."""
+    words = text.strip().split()
+    if len(words) == 2 and words[0].casefold() in {"der", "die", "das"}:
+        words = words[1:]
+    lemma = " ".join(words)
+    if not lemma or len(lemma) > 120:
+        return []
+    rows = await ContentRepository(session).published_vocabulary_by_lemma(lemma)
+    return [VocabularyPublic.model_validate(w) for w in rows]
 
 
 def published_word_ids() -> Select[uuid.UUID]:

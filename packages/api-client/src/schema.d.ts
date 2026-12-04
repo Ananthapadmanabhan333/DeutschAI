@@ -845,7 +845,8 @@ export interface paths {
         /** Your AI tutor conversations */
         get: operations["list_conversations_v1_ai_conversations_get"];
         put?: never;
-        post?: never;
+        /** Start a role play in a scenario, or an 'Ask the tutor' conversation */
+        post: operations["create_conversation_v1_ai_conversations_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -880,7 +881,158 @@ export interface paths {
         /** List Messages */
         get: operations["list_messages_v1_ai_conversations__conversation_id__messages_get"];
         put?: never;
+        /**
+         * Send a role-play message; the reply is streamed
+         * @description Server-sent events, in this order:
+         *
+         *     - `message`: the learner's saved message (MessageOut)
+         *     - `delta`: `{"text": ...}`, the tutor's reply as it is written (many)
+         *     - `reply`: the tutor's saved reply (MessageOut)
+         *     - `feedback`: the saved correction of the learner's message (MessageOut, kind `correction`),
+         *       or `feedback_unavailable` if it could not be made (the reply is kept)
+         *     - `error`: problem details if the reply failed after it started; nothing more is stored
+         *     - `done`
+         *
+         *     Errors before the reply starts (limits, no provider, the scaffolding rule) are normal
+         *     problem-details responses, and nothing is stored.
+         */
+        post: operations["send_message_v1_ai_conversations__conversation_id__messages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ai/scenarios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Conversation scenarios */
+        get: operations["list_scenarios_v1_ai_scenarios_get"];
+        put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ai/tutor/build-sentence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Build German sentences from what you want to say */
+        post: operations["build_sentence_v1_ai_tutor_build_sentence_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ai/tutor/context": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The level and explanation language the tutor adapts to */
+        get: operations["teaching_context_v1_ai_tutor_context_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ai/tutor/correct": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Correct a German sentence */
+        post: operations["correct_v1_ai_tutor_correct_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ai/tutor/exercises": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Practice exercises on a topic (ungraded, no points) */
+        post: operations["exercises_v1_ai_tutor_exercises_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ai/tutor/explain-grammar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Explain a grammar point */
+        post: operations["explain_grammar_v1_ai_tutor_explain_grammar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ai/tutor/explain-word": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Explain a German word, beside reviewed DeutschAI vocabulary when it exists */
+        post: operations["explain_word_v1_ai_tutor_explain_word_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ai/tutor/translate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Translate to or from German, with teaching notes */
+        post: operations["translate_v1_ai_tutor_translate_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1751,6 +1903,15 @@ export interface components {
          * @enum {string}
          */
         BlockKind: "text" | "example" | "grammar_note" | "vocabulary_list" | "exercise";
+        /** BuiltSentence */
+        BuiltSentence: {
+            /** German */
+            german: string;
+            /** Note */
+            note: string;
+            /** Translation */
+            translation: string;
+        };
         /**
          * CardKind
          * @enum {string}
@@ -1882,6 +2043,12 @@ export interface components {
             /** Vocabulary Item Ids */
             vocabulary_item_ids: string[];
         };
+        /** ConversationCreate */
+        ConversationCreate: {
+            mode: components["schemas"]["ConversationMode"];
+            /** Scenario Code */
+            scenario_code?: string | null;
+        };
         /**
          * ConversationMode
          * @enum {string}
@@ -1913,6 +2080,42 @@ export interface components {
          * @enum {string}
          */
         ConversationStatus: "active" | "archived";
+        /** CorrectIn */
+        CorrectIn: {
+            /** Conversation Id */
+            conversation_id?: string | null;
+            /** Text */
+            text: string;
+        };
+        /** Correction */
+        Correction: {
+            /** Corrected */
+            corrected: string;
+            /** Errors */
+            errors: components["schemas"]["CorrectionError"][];
+            /** Examples */
+            examples: components["schemas"]["Example"][];
+            /** Exercises */
+            exercises: components["schemas"]["PracticeItem"][];
+            /** Explanation */
+            explanation: string;
+            /** Is Correct */
+            is_correct: boolean;
+        };
+        /** CorrectionError */
+        CorrectionError: {
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "gender" | "case" | "adjective_ending" | "verb_position" | "conjugation" | "preposition" | "spelling" | "vocabulary" | "other";
+            /** Explanation */
+            explanation: string;
+            /** Right */
+            right: string;
+            /** Wrong */
+            wrong: string;
+        };
         /** CourseCreate */
         CourseCreate: {
             cefr_level: components["schemas"]["CefrLevel"];
@@ -2014,6 +2217,13 @@ export interface components {
          * @enum {string}
          */
         ErrorCategory: "gender" | "case" | "adjective_ending" | "verb_position" | "conjugation" | "preposition" | "spelling" | "vocabulary" | "other";
+        /** Example */
+        Example: {
+            /** German */
+            german: string;
+            /** Translation */
+            translation: string;
+        };
         /** ExampleBlock */
         ExampleBlock: {
             /** German */
@@ -2067,6 +2277,24 @@ export interface components {
             skill: components["schemas"]["Skill"];
             /** Title */
             title: string;
+        };
+        /** ExerciseItem */
+        ExerciseItem: {
+            /** Answer */
+            answer: string;
+            /** Explanation */
+            explanation: string;
+            /** Instruction */
+            instruction: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "gap_fill" | "choice" | "transform";
+            /** Options */
+            options: string[];
+            /** Question */
+            question: string;
         };
         /**
          * ExerciseKind
@@ -2142,6 +2370,13 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** ExerciseSet */
+        ExerciseSet: {
+            /** Items */
+            items: components["schemas"]["ExerciseItem"][];
+            /** Topic */
+            topic: string;
+        };
         /** ExerciseSummary */
         ExerciseSummary: {
             cefr_level: components["schemas"]["CefrLevel"];
@@ -2173,6 +2408,13 @@ export interface components {
             skill?: components["schemas"]["Skill"] | null;
             /** Title */
             title?: string | null;
+        };
+        /** ExercisesIn */
+        ExercisesIn: {
+            /** Conversation Id */
+            conversation_id?: string | null;
+            /** Topic */
+            topic: string;
         };
         /**
          * ExplanationLanguage
@@ -2217,6 +2459,26 @@ export interface components {
                 [key: string]: string;
             };
         };
+        /** GrammarExplanation */
+        GrammarExplanation: {
+            /** Common Mistakes */
+            common_mistakes: string[];
+            /** Exercises */
+            exercises: components["schemas"]["PracticeItem"][];
+            /** Rules */
+            rules: components["schemas"]["GrammarRule"][];
+            /** Summary */
+            summary: string;
+            /** Topic */
+            topic: string;
+        };
+        /** GrammarIn */
+        GrammarIn: {
+            /** Conversation Id */
+            conversation_id?: string | null;
+            /** Question */
+            question: string;
+        };
         /** GrammarNoteBlock */
         GrammarNoteBlock: {
             /**
@@ -2229,6 +2491,12 @@ export interface components {
              * @enum {string}
              */
             kind: "grammar_note";
+        };
+        /** GrammarRule */
+        GrammarRule: {
+            example: components["schemas"]["Example"];
+            /** Rule */
+            rule: string;
         };
         /** GrammarTopicCreate */
         GrammarTopicCreate: {
@@ -2675,27 +2943,55 @@ export interface components {
              */
             user_id: string;
         };
-        /** MessageOut */
+        /**
+         * MessageKind
+         * @description What a message holds. Tool results keep their structured answer in ``payload``.
+         * @enum {string}
+         */
+        MessageKind: "text" | "correction" | "grammar" | "translation" | "word" | "sentences" | "exercises";
+        /**
+         * MessageOut
+         * @description One message. A tool answer carries its structured result in the field named by
+         *     ``kind``; a learner's tool request may carry its ``options`` (for example a direction).
+         */
         MessageOut: {
             /** Ai Generated */
             ai_generated: boolean;
             /** Content */
             content: string;
             /**
+             * Conversation Id
+             * Format: uuid
+             */
+            conversation_id: string;
+            correction?: components["schemas"]["Correction"] | null;
+            /**
              * Created At
              * Format: date-time
              */
             created_at: string;
+            exercises?: components["schemas"]["ExerciseSet"] | null;
+            grammar?: components["schemas"]["GrammarExplanation"] | null;
             /**
              * Id
              * Format: uuid
              */
             id: string;
+            kind: components["schemas"]["MessageKind"];
             /** Model */
             model: string | null;
+            /** Options */
+            options?: {
+                [key: string]: string;
+            } | null;
             /** Prompt Version */
             prompt_version: string | null;
+            /** Reply To Id */
+            reply_to_id: string | null;
             role: components["schemas"]["MessageRole"];
+            sentences?: components["schemas"]["SentenceBuilding"] | null;
+            translation?: components["schemas"]["Translation"] | null;
+            word?: components["schemas"]["WordOut"] | null;
         };
         /**
          * MessageRole
@@ -3049,6 +3345,25 @@ export interface components {
          * @enum {string}
          */
         Permission: "content:read_all" | "content:write" | "content:publish" | "users:read" | "users:manage" | "roles:manage" | "billing:read" | "achievements:manage" | "ai:read_usage" | "ai:manage";
+        /** PhraseOut */
+        PhraseOut: {
+            /** English */
+            english: string;
+            /** German */
+            german: string;
+        };
+        /**
+         * PracticeItem
+         * @description A short follow-up exercise. The answer is shown only when the learner asks for it.
+         */
+        PracticeItem: {
+            /** Answer */
+            answer: string;
+            /** Instruction */
+            instruction: string;
+            /** Question */
+            question: string;
+        };
         /** PriceOut */
         PriceOut: {
             /** Cached Input Per Million Usd */
@@ -3399,6 +3714,45 @@ export interface components {
             /** Usable */
             usable: boolean;
         };
+        /** ScenarioOut */
+        ScenarioOut: {
+            /** Code */
+            code: string;
+            /** Goals */
+            goals: string[];
+            /** Learner Role */
+            learner_role: string;
+            min_level: components["schemas"]["CefrLevel"];
+            /** Phrases */
+            phrases: components["schemas"]["PhraseOut"][];
+            /** Reviewed */
+            reviewed: boolean;
+            /** Summary */
+            summary: string;
+            /** Title */
+            title: string;
+            /** Tutor Role */
+            tutor_role: string;
+        };
+        /** SendMessageIn */
+        SendMessageIn: {
+            /** Text */
+            text: string;
+        };
+        /** SentenceBuilding */
+        SentenceBuilding: {
+            /** Explanation */
+            explanation: string;
+            /** Sentences */
+            sentences: components["schemas"]["BuiltSentence"][];
+        };
+        /** SentenceIn */
+        SentenceIn: {
+            /** Conversation Id */
+            conversation_id?: string | null;
+            /** Idea */
+            idea: string;
+        };
         /** SessionOut */
         SessionOut: {
             client: components["schemas"]["Client"];
@@ -3495,6 +3849,16 @@ export interface components {
             /** Stream */
             stream: boolean;
         };
+        /**
+         * TeachingContext
+         * @description What the tutor adapts to, so the learner can see and change it in their profile.
+         */
+        TeachingContext: {
+            explanation_language: components["schemas"]["ExplanationLanguage"];
+            level: components["schemas"]["CefrLevel"];
+            /** Level Is Known */
+            level_is_known: boolean;
+        };
         /** TextBlock */
         TextBlock: {
             /**
@@ -3506,6 +3870,33 @@ export interface components {
             text: {
                 [key: string]: string;
             };
+        };
+        /** ToolResultOut */
+        ToolResultOut: {
+            answer: components["schemas"]["MessageOut"];
+            conversation: components["schemas"]["ConversationOut"];
+            request: components["schemas"]["MessageOut"];
+        };
+        /** TranslateIn */
+        TranslateIn: {
+            /** Conversation Id */
+            conversation_id?: string | null;
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "to_german" | "from_german";
+            /** Text */
+            text: string;
+        };
+        /** Translation */
+        Translation: {
+            /** Alternatives */
+            alternatives: string[];
+            /** Notes */
+            notes: string[];
+            /** Translation */
+            translation: string;
         };
         /**
          * UiLanguage
@@ -3564,6 +3955,30 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /**
+         * VerifiedWord
+         * @description A reviewed DeutschAI vocabulary entry, shown beside the AI's explanation.
+         */
+        VerifiedWord: {
+            /** Article */
+            article: string | null;
+            cefr_level: components["schemas"]["CefrLevel"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Lemma */
+            lemma: string;
+            /** Part Of Speech */
+            part_of_speech: string;
+            /** Plural */
+            plural: string | null;
+            /** Translations */
+            translations: {
+                [key: string]: string;
+            };
         };
         /** VocabularyCreate */
         VocabularyCreate: {
@@ -3695,6 +4110,13 @@ export interface components {
             /** User Id */
             user_id: string;
         };
+        /** WordIn */
+        WordIn: {
+            /** Conversation Id */
+            conversation_id?: string | null;
+            /** Word */
+            word: string;
+        };
         /** WordOrderSpec */
         WordOrderSpec: {
             /** Accepted Orders */
@@ -3706,6 +4128,28 @@ export interface components {
              * @enum {string}
              */
             type: "word_order";
+        };
+        /** WordOut */
+        WordOut: {
+            /** Article */
+            article: ("der" | "die" | "das") | null;
+            /** Examples */
+            examples: components["schemas"]["Example"][];
+            /** Lemma */
+            lemma: string;
+            /** Meanings */
+            meanings: string[];
+            /** Notes */
+            notes: string[];
+            /**
+             * Part Of Speech
+             * @enum {string}
+             */
+            part_of_speech: "noun" | "verb" | "adjective" | "adverb" | "preposition" | "conjunction" | "pronoun" | "phrase" | "other";
+            /** Plural */
+            plural: string | null;
+            /** Verified */
+            verified: components["schemas"]["VerifiedWord"][];
         };
     };
     responses: never;
@@ -6145,6 +6589,39 @@ export interface operations {
             };
         };
     };
+    create_conversation_v1_ai_conversations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConversationCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_conversation_v1_ai_conversations__conversation_id__get: {
         parameters: {
             query?: never;
@@ -6228,6 +6705,279 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Page_MessageOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_message_v1_ai_conversations__conversation_id__messages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendMessageIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_scenarios_v1_ai_scenarios_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioOut"][];
+                };
+            };
+        };
+    };
+    build_sentence_v1_ai_tutor_build_sentence_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SentenceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolResultOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    teaching_context_v1_ai_tutor_context_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeachingContext"];
+                };
+            };
+        };
+    };
+    correct_v1_ai_tutor_correct_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CorrectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolResultOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    exercises_v1_ai_tutor_exercises_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExercisesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolResultOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    explain_grammar_v1_ai_tutor_explain_grammar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GrammarIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolResultOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    explain_word_v1_ai_tutor_explain_word_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WordIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolResultOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    translate_v1_ai_tutor_translate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TranslateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolResultOut"];
                 };
             };
             /** @description Validation Error */

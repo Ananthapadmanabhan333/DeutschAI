@@ -491,6 +491,36 @@
         "title": "BlockKind",
         "type": "string"
       },
+      "BuiltSentence": {
+        "additionalProperties": false,
+        "properties": {
+          "german": {
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "German",
+            "type": "string"
+          },
+          "note": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Note",
+            "type": "string"
+          },
+          "translation": {
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Translation",
+            "type": "string"
+          }
+        },
+        "required": [
+          "german",
+          "translation",
+          "note"
+        ],
+        "title": "BuiltSentence",
+        "type": "object"
+      },
       "CardKind": {
         "enum": [
           "meaning",
@@ -837,6 +867,30 @@
         "title": "CollectionWordsIn",
         "type": "object"
       },
+      "ConversationCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "$ref": "#/components/schemas/ConversationMode"
+          },
+          "scenario_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario Code"
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "title": "ConversationCreate",
+        "type": "object"
+      },
       "ConversationMode": {
         "enum": [
           "qa",
@@ -917,6 +971,135 @@
         ],
         "title": "ConversationStatus",
         "type": "string"
+      },
+      "CorrectIn": {
+        "additionalProperties": false,
+        "properties": {
+          "conversation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conversation Id"
+          },
+          "text": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "CorrectIn",
+        "type": "object"
+      },
+      "Correction": {
+        "additionalProperties": false,
+        "properties": {
+          "corrected": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Corrected",
+            "type": "string"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/CorrectionError"
+            },
+            "maxItems": 8,
+            "title": "Errors",
+            "type": "array"
+          },
+          "examples": {
+            "items": {
+              "$ref": "#/components/schemas/Example"
+            },
+            "maxItems": 3,
+            "title": "Examples",
+            "type": "array"
+          },
+          "exercises": {
+            "items": {
+              "$ref": "#/components/schemas/PracticeItem"
+            },
+            "maxItems": 3,
+            "title": "Exercises",
+            "type": "array"
+          },
+          "explanation": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Explanation",
+            "type": "string"
+          },
+          "is_correct": {
+            "title": "Is Correct",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "is_correct",
+          "corrected",
+          "errors",
+          "explanation",
+          "examples",
+          "exercises"
+        ],
+        "title": "Correction",
+        "type": "object"
+      },
+      "CorrectionError": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "enum": [
+              "gender",
+              "case",
+              "adjective_ending",
+              "verb_position",
+              "conjugation",
+              "preposition",
+              "spelling",
+              "vocabulary",
+              "other"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "explanation": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Explanation",
+            "type": "string"
+          },
+          "right": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Right",
+            "type": "string"
+          },
+          "wrong": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Wrong",
+            "type": "string"
+          }
+        },
+        "required": [
+          "category",
+          "wrong",
+          "right",
+          "explanation"
+        ],
+        "title": "CorrectionError",
+        "type": "object"
       },
       "CourseCreate": {
         "additionalProperties": false,
@@ -1243,6 +1426,29 @@
         "title": "ErrorCategory",
         "type": "string"
       },
+      "Example": {
+        "additionalProperties": false,
+        "properties": {
+          "german": {
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "German",
+            "type": "string"
+          },
+          "translation": {
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Translation",
+            "type": "string"
+          }
+        },
+        "required": [
+          "german",
+          "translation"
+        ],
+        "title": "Example",
+        "type": "object"
+      },
       "ExampleBlock": {
         "additionalProperties": false,
         "properties": {
@@ -1401,6 +1607,64 @@
           "instructions"
         ],
         "title": "ExerciseCreate",
+        "type": "object"
+      },
+      "ExerciseItem": {
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Answer",
+            "type": "string"
+          },
+          "explanation": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Explanation",
+            "type": "string"
+          },
+          "instruction": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Instruction",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "gap_fill",
+              "choice",
+              "transform"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "options": {
+            "items": {
+              "maxLength": 300,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 4,
+            "title": "Options",
+            "type": "array"
+          },
+          "question": {
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "instruction",
+          "question",
+          "options",
+          "answer",
+          "explanation"
+        ],
+        "title": "ExerciseItem",
         "type": "object"
       },
       "ExerciseKind": {
@@ -1639,6 +1903,32 @@
         "title": "ExercisePublic",
         "type": "object"
       },
+      "ExerciseSet": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ExerciseItem"
+            },
+            "maxItems": 6,
+            "minItems": 3,
+            "title": "Items",
+            "type": "array"
+          },
+          "topic": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topic",
+          "items"
+        ],
+        "title": "ExerciseSet",
+        "type": "object"
+      },
       "ExerciseSummary": {
         "properties": {
           "cefr_level": {
@@ -1779,6 +2069,34 @@
         "title": "ExerciseUpdate",
         "type": "object"
       },
+      "ExercisesIn": {
+        "additionalProperties": false,
+        "properties": {
+          "conversation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conversation Id"
+          },
+          "topic": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topic"
+        ],
+        "title": "ExercisesIn",
+        "type": "object"
+      },
       "ExplanationLanguage": {
         "description": "Languages learners can read explanations in (PRD X-NFR-08).",
         "enum": [
@@ -1917,6 +2235,88 @@
         "title": "GrammarExample",
         "type": "object"
       },
+      "GrammarExplanation": {
+        "additionalProperties": false,
+        "properties": {
+          "common_mistakes": {
+            "items": {
+              "maxLength": 300,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 4,
+            "title": "Common Mistakes",
+            "type": "array"
+          },
+          "exercises": {
+            "items": {
+              "$ref": "#/components/schemas/PracticeItem"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Exercises",
+            "type": "array"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/GrammarRule"
+            },
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Rules",
+            "type": "array"
+          },
+          "summary": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Summary",
+            "type": "string"
+          },
+          "topic": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topic",
+          "summary",
+          "rules",
+          "common_mistakes",
+          "exercises"
+        ],
+        "title": "GrammarExplanation",
+        "type": "object"
+      },
+      "GrammarIn": {
+        "additionalProperties": false,
+        "properties": {
+          "conversation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conversation Id"
+          },
+          "question": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "title": "GrammarIn",
+        "type": "object"
+      },
       "GrammarNoteBlock": {
         "additionalProperties": false,
         "properties": {
@@ -1936,6 +2336,26 @@
           "grammar_topic_id"
         ],
         "title": "GrammarNoteBlock",
+        "type": "object"
+      },
+      "GrammarRule": {
+        "additionalProperties": false,
+        "properties": {
+          "example": {
+            "$ref": "#/components/schemas/Example"
+          },
+          "rule": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Rule",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rule",
+          "example"
+        ],
+        "title": "GrammarRule",
         "type": "object"
       },
       "GrammarTopicCreate": {
@@ -3214,7 +3634,22 @@
         "title": "MeOut",
         "type": "object"
       },
+      "MessageKind": {
+        "description": "What a message holds. Tool results keep their structured answer in ``payload``.",
+        "enum": [
+          "text",
+          "correction",
+          "grammar",
+          "translation",
+          "word",
+          "sentences",
+          "exercises"
+        ],
+        "title": "MessageKind",
+        "type": "string"
+      },
       "MessageOut": {
+        "description": "One message. A tool answer carries its structured result in the field named by\n``kind``; a learner's tool request may carry its ``options`` (for example a direction).",
         "properties": {
           "ai_generated": {
             "title": "Ai Generated",
@@ -3224,15 +3659,53 @@
             "title": "Content",
             "type": "string"
           },
+          "conversation_id": {
+            "format": "uuid",
+            "title": "Conversation Id",
+            "type": "string"
+          },
+          "correction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Correction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
             "type": "string"
           },
+          "exercises": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExerciseSet"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "grammar": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GrammarExplanation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/MessageKind"
           },
           "model": {
             "anyOf": [
@@ -3245,6 +3718,20 @@
             ],
             "title": "Model"
           },
+          "options": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Options"
+          },
           "prompt_version": {
             "anyOf": [
               {
@@ -3256,18 +3743,63 @@
             ],
             "title": "Prompt Version"
           },
+          "reply_to_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply To Id"
+          },
           "role": {
             "$ref": "#/components/schemas/MessageRole"
+          },
+          "sentences": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SentenceBuilding"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "translation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Translation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "word": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WordOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "id",
+          "conversation_id",
           "role",
+          "kind",
           "content",
-          "model",
-          "prompt_version",
           "created_at",
-          "ai_generated"
+          "reply_to_id",
+          "ai_generated",
+          "model",
+          "prompt_version"
         ],
         "title": "MessageOut",
         "type": "object"
@@ -4477,6 +5009,55 @@
         "title": "Permission",
         "type": "string"
       },
+      "PhraseOut": {
+        "properties": {
+          "english": {
+            "title": "English",
+            "type": "string"
+          },
+          "german": {
+            "title": "German",
+            "type": "string"
+          }
+        },
+        "required": [
+          "german",
+          "english"
+        ],
+        "title": "PhraseOut",
+        "type": "object"
+      },
+      "PracticeItem": {
+        "additionalProperties": false,
+        "description": "A short follow-up exercise. The answer is shown only when the learner asks for it.",
+        "properties": {
+          "answer": {
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Answer",
+            "type": "string"
+          },
+          "instruction": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Instruction",
+            "type": "string"
+          },
+          "question": {
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "instruction",
+          "question",
+          "answer"
+        ],
+        "title": "PracticeItem",
+        "type": "object"
+      },
       "PriceOut": {
         "properties": {
           "cached_input_per_million_usd": {
@@ -5477,6 +6058,134 @@
         "title": "RouteOut",
         "type": "object"
       },
+      "ScenarioOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "goals": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Goals",
+            "type": "array"
+          },
+          "learner_role": {
+            "title": "Learner Role",
+            "type": "string"
+          },
+          "min_level": {
+            "$ref": "#/components/schemas/CefrLevel"
+          },
+          "phrases": {
+            "items": {
+              "$ref": "#/components/schemas/PhraseOut"
+            },
+            "title": "Phrases",
+            "type": "array"
+          },
+          "reviewed": {
+            "title": "Reviewed",
+            "type": "boolean"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "tutor_role": {
+            "title": "Tutor Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "title",
+          "summary",
+          "tutor_role",
+          "learner_role",
+          "goals",
+          "phrases",
+          "min_level",
+          "reviewed"
+        ],
+        "title": "ScenarioOut",
+        "type": "object"
+      },
+      "SendMessageIn": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "SendMessageIn",
+        "type": "object"
+      },
+      "SentenceBuilding": {
+        "additionalProperties": false,
+        "properties": {
+          "explanation": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Explanation",
+            "type": "string"
+          },
+          "sentences": {
+            "items": {
+              "$ref": "#/components/schemas/BuiltSentence"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Sentences",
+            "type": "array"
+          }
+        },
+        "required": [
+          "sentences",
+          "explanation"
+        ],
+        "title": "SentenceBuilding",
+        "type": "object"
+      },
+      "SentenceIn": {
+        "additionalProperties": false,
+        "properties": {
+          "conversation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conversation Id"
+          },
+          "idea": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Idea",
+            "type": "string"
+          }
+        },
+        "required": [
+          "idea"
+        ],
+        "title": "SentenceIn",
+        "type": "object"
+      },
       "SessionOut": {
         "properties": {
           "client": {
@@ -5721,6 +6430,28 @@
         "title": "TaskOut",
         "type": "object"
       },
+      "TeachingContext": {
+        "description": "What the tutor adapts to, so the learner can see and change it in their profile.",
+        "properties": {
+          "explanation_language": {
+            "$ref": "#/components/schemas/ExplanationLanguage"
+          },
+          "level": {
+            "$ref": "#/components/schemas/CefrLevel"
+          },
+          "level_is_known": {
+            "title": "Level Is Known",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "level",
+          "level_is_known",
+          "explanation_language"
+        ],
+        "title": "TeachingContext",
+        "type": "object"
+      },
       "TextBlock": {
         "additionalProperties": false,
         "properties": {
@@ -5747,6 +6478,101 @@
           "text"
         ],
         "title": "TextBlock",
+        "type": "object"
+      },
+      "ToolResultOut": {
+        "properties": {
+          "answer": {
+            "$ref": "#/components/schemas/MessageOut"
+          },
+          "conversation": {
+            "$ref": "#/components/schemas/ConversationOut"
+          },
+          "request": {
+            "$ref": "#/components/schemas/MessageOut"
+          }
+        },
+        "required": [
+          "conversation",
+          "request",
+          "answer"
+        ],
+        "title": "ToolResultOut",
+        "type": "object"
+      },
+      "TranslateIn": {
+        "additionalProperties": false,
+        "properties": {
+          "conversation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conversation Id"
+          },
+          "direction": {
+            "enum": [
+              "to_german",
+              "from_german"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "direction"
+        ],
+        "title": "TranslateIn",
+        "type": "object"
+      },
+      "Translation": {
+        "additionalProperties": false,
+        "properties": {
+          "alternatives": {
+            "items": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 3,
+            "title": "Alternatives",
+            "type": "array"
+          },
+          "notes": {
+            "items": {
+              "maxLength": 300,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 4,
+            "title": "Notes",
+            "type": "array"
+          },
+          "translation": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Translation",
+            "type": "string"
+          }
+        },
+        "required": [
+          "translation",
+          "alternatives",
+          "notes"
+        ],
+        "title": "Translation",
         "type": "object"
       },
       "UiLanguage": {
@@ -5888,6 +6714,67 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "VerifiedWord": {
+        "description": "A reviewed DeutschAI vocabulary entry, shown beside the AI's explanation.",
+        "properties": {
+          "article": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Article"
+          },
+          "cefr_level": {
+            "$ref": "#/components/schemas/CefrLevel"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "lemma": {
+            "title": "Lemma",
+            "type": "string"
+          },
+          "part_of_speech": {
+            "title": "Part Of Speech",
+            "type": "string"
+          },
+          "plural": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plural"
+          },
+          "translations": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Translations",
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "lemma",
+          "article",
+          "plural",
+          "part_of_speech",
+          "cefr_level",
+          "translations"
+        ],
+        "title": "VerifiedWord",
         "type": "object"
       },
       "VocabularyCreate": {
@@ -6376,6 +7263,34 @@
         "title": "WhoAmIResponse",
         "type": "object"
       },
+      "WordIn": {
+        "additionalProperties": false,
+        "properties": {
+          "conversation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conversation Id"
+          },
+          "word": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Word",
+            "type": "string"
+          }
+        },
+        "required": [
+          "word"
+        ],
+        "title": "WordIn",
+        "type": "object"
+      },
       "WordOrderSpec": {
         "additionalProperties": false,
         "properties": {
@@ -6416,6 +7331,110 @@
           "accepted_orders"
         ],
         "title": "WordOrderSpec",
+        "type": "object"
+      },
+      "WordOut": {
+        "additionalProperties": false,
+        "properties": {
+          "article": {
+            "anyOf": [
+              {
+                "enum": [
+                  "der",
+                  "die",
+                  "das"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Article"
+          },
+          "examples": {
+            "items": {
+              "$ref": "#/components/schemas/Example"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Examples",
+            "type": "array"
+          },
+          "lemma": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Lemma",
+            "type": "string"
+          },
+          "meanings": {
+            "items": {
+              "maxLength": 300,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Meanings",
+            "type": "array"
+          },
+          "notes": {
+            "items": {
+              "maxLength": 300,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 3,
+            "title": "Notes",
+            "type": "array"
+          },
+          "part_of_speech": {
+            "enum": [
+              "noun",
+              "verb",
+              "adjective",
+              "adverb",
+              "preposition",
+              "conjunction",
+              "pronoun",
+              "phrase",
+              "other"
+            ],
+            "title": "Part Of Speech",
+            "type": "string"
+          },
+          "plural": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plural"
+          },
+          "verified": {
+            "items": {
+              "$ref": "#/components/schemas/VerifiedWord"
+            },
+            "title": "Verified",
+            "type": "array"
+          }
+        },
+        "required": [
+          "lemma",
+          "part_of_speech",
+          "article",
+          "plural",
+          "meanings",
+          "examples",
+          "notes",
+          "verified"
+        ],
+        "title": "WordOut",
         "type": "object"
       }
     },
@@ -10919,6 +11938,50 @@
         "tags": [
           "ai tutor"
         ]
+      },
+      "post": {
+        "operationId": "create_conversation_v1_ai_conversations_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConversationCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start a role play in a scenario, or an 'Ask the tutor' conversation",
+        "tags": [
+          "ai tutor"
+        ]
       }
     },
     "/v1/ai/conversations/{conversation_id}": {
@@ -11084,6 +12147,395 @@
           }
         ],
         "summary": "List Messages",
+        "tags": [
+          "ai tutor"
+        ]
+      },
+      "post": {
+        "description": "Server-sent events, in this order:\n\n- `message`: the learner's saved message (MessageOut)\n- `delta`: `{\"text\": ...}`, the tutor's reply as it is written (many)\n- `reply`: the tutor's saved reply (MessageOut)\n- `feedback`: the saved correction of the learner's message (MessageOut, kind `correction`),\n  or `feedback_unavailable` if it could not be made (the reply is kept)\n- `error`: problem details if the reply failed after it started; nothing more is stored\n- `done`\n\nErrors before the reply starts (limits, no provider, the scaffolding rule) are normal\nproblem-details responses, and nothing is stored.",
+        "operationId": "send_message_v1_ai_conversations__conversation_id__messages_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Conversation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendMessageIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Send a role-play message; the reply is streamed",
+        "tags": [
+          "ai tutor"
+        ]
+      }
+    },
+    "/v1/ai/scenarios": {
+      "get": {
+        "operationId": "list_scenarios_v1_ai_scenarios_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ScenarioOut"
+                  },
+                  "title": "Response List Scenarios V1 Ai Scenarios Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Conversation scenarios",
+        "tags": [
+          "ai tutor"
+        ]
+      }
+    },
+    "/v1/ai/tutor/build-sentence": {
+      "post": {
+        "operationId": "build_sentence_v1_ai_tutor_build_sentence_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SentenceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolResultOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Build German sentences from what you want to say",
+        "tags": [
+          "ai tutor"
+        ]
+      }
+    },
+    "/v1/ai/tutor/context": {
+      "get": {
+        "operationId": "teaching_context_v1_ai_tutor_context_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeachingContext"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The level and explanation language the tutor adapts to",
+        "tags": [
+          "ai tutor"
+        ]
+      }
+    },
+    "/v1/ai/tutor/correct": {
+      "post": {
+        "operationId": "correct_v1_ai_tutor_correct_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorrectIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolResultOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Correct a German sentence",
+        "tags": [
+          "ai tutor"
+        ]
+      }
+    },
+    "/v1/ai/tutor/exercises": {
+      "post": {
+        "operationId": "exercises_v1_ai_tutor_exercises_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExercisesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolResultOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Practice exercises on a topic (ungraded, no points)",
+        "tags": [
+          "ai tutor"
+        ]
+      }
+    },
+    "/v1/ai/tutor/explain-grammar": {
+      "post": {
+        "operationId": "explain_grammar_v1_ai_tutor_explain_grammar_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GrammarIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolResultOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Explain a grammar point",
+        "tags": [
+          "ai tutor"
+        ]
+      }
+    },
+    "/v1/ai/tutor/explain-word": {
+      "post": {
+        "operationId": "explain_word_v1_ai_tutor_explain_word_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WordIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolResultOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Explain a German word, beside reviewed DeutschAI vocabulary when it exists",
+        "tags": [
+          "ai tutor"
+        ]
+      }
+    },
+    "/v1/ai/tutor/translate": {
+      "post": {
+        "operationId": "translate_v1_ai_tutor_translate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TranslateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolResultOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Translate to or from German, with teaching notes",
         "tags": [
           "ai tutor"
         ]
