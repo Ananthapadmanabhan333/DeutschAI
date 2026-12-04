@@ -344,6 +344,17 @@ their error codes (`speech_consent_required`, `speech_too_short`, `speech_too_lo
 `speech_daily_limit`, `speech_unavailable`) are documented in
 [SPEAKING.md](SPEAKING.md#api-and-web-app).
 
+## Exam endpoints
+
+Learners: formats (`/v1/exams/blueprints`), the plan (`/v1/exams/plan`), published papers,
+readiness, mock and practice attempts (start, start a timed block, save answers, count a
+listening play, answer a speaking part, hand in, score writing again, end early), reported
+results with their consent text, and mock orals (`/v1/exams/checkpoints`). Staff: mock orals
+(`/v1/admin/exams/checkpoints`, permission `exams:checkpoints`), result verification and
+calibration (`/v1/admin/exams/results`, `/calibration`, permission `exams:results`), and papers
+under `/v1/admin/content/exam-papers` with `publish_blockers`. The full list and the error codes
+are in [EXAMS.md](EXAMS.md#api).
+
 ## Listening endpoints
 
 Learners: `GET /v1/listening` (listening lessons with recordings heard), `GET` and

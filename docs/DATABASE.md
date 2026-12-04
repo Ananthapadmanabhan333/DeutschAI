@@ -490,7 +490,6 @@ These tables or columns are deliberately absent until the feature that needs the
 
 - Spaced-repetition review state for vocabulary and mistakes.
 - Speaking, pronunciation and writing submissions (the `learner_mistakes.source` values exist).
-- Mock exams and exam-specific scoring (Goethe, telc, TestDaF, ÖSD).
 - AI reply generation, embeddings and retrieval (the `vector` extension is installed, unused).
 - Streaks, XP and leaderboards; push or email notification delivery.
 - Payment provider webhooks, invoices, refunds workflow, coupons and plan catalogue tables.
@@ -578,3 +577,27 @@ Migration `0009` (deny-all RLS on the new tables):
 
 See [LISTENING.md](LISTENING.md).
 
+## Exams
+
+Migration `0010_exams` (deny-all RLS on every new table):
+
+- `content.exam_papers`: an original practice paper, publishable like other content: slug,
+  title, blueprint (`goethe_a1@1`), level and `body` (`jsonb`, validated by `PaperBody`: modules,
+  parts, texts, recordings, items with answers and explanations, writing and speaking task ids).
+- `content.audio_assets.purpose`: `lesson` (default) or `exam`. Only exam recordings may be
+  computer-generated.
+- `exams.plans`: one row per learner: the exam format, the date and the focus modules for a re-sit.
+- `exams.attempts`: a mock or a practice part, with the blueprint version it was scored on, the
+  modules (and part) included, the status and the result (`jsonb`).
+- `exams.attempt_blocks`: one row per timed block of an attempt (primary key on both): when it
+  started, the server's deadline, when it was handed in, the answers, the listening plays and
+  the part scores.
+- `exams.reported_results`: official results learners reported, with the consent version and
+  staff verification; kept apart from practice data.
+- `exams.calibrations`: each run of the calibration rule per exam module (matched results,
+  rank correlation, label, band).
+- `exams.checkpoints`: mock orals: availability, time zone, the scheduled time and link, the
+  examiner, the scores per speaking part and the report.
+- The `examiner` role is added to the role check.
+
+See [EXAMS.md](EXAMS.md).

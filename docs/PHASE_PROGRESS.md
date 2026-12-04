@@ -18,14 +18,16 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | 10 | AI benchmark and evaluation framework | **Done; run live on Gemini; suites await teacher review, no route approved** | see below |
 | 11 | Speaking and pronunciation | **Done; verified with native and generated German audio; no learner voices or fairness check yet** | see below |
 | 12 | Listening and immersion, audio content workflow | **Done; A1–A2 with native recordings; two dialogues await a human recording; no teacher review** | see below |
-| 13–20 | Exams, mobile completion, gamification, admin, monetisation, analytics, audit, launch | Not started | [roadmap](DEVELOPMENT_ROADMAP.md) |
+| 13 | Exam preparation environment | **Done; four formats, two A1 papers; formats not signed off, papers not reviewed, no calibration data** | see below |
+| 14–20 | Mobile completion, gamification, admin, monetisation, analytics, audit, launch | Not started | [roadmap](DEVELOPMENT_ROADMAP.md) |
 
 Phases 3–5 are committed as `4b7b561` on `feature/core-platform-learning-engine`; phase 6 is on
 `feature/ai-service-layer`, branched from it, phase 7 on `feature/ai-tutor`, branched from
 phase 6, phase 8 on `feature/learner-intelligence`, branched from phase 7, phase 9 on
 `feature/writing-evaluation`, branched from phase 8, phase 10 on `feature/ai-benchmark`,
-branched from phase 9, phase 11 on `feature/speaking`, branched from phase 10, and phase 12 on
-`feature/listening`, branched from phase 11. `main` still holds only the foundation
+branched from phase 9, phase 11 on `feature/speaking`, branched from phase 10, phase 12 on
+`feature/listening`, branched from phase 11, and phase 13 on `feature/exams`, branched from
+phase 12. `main` still holds only the foundation
 (`78939cd`).
 
 ## Phase 5: core learning engine
@@ -771,3 +773,91 @@ test; `alembic check` reports no drift.
 **Phase 13, exam preparation environment.** To finish phase 12's content: record the two
 dialogue scripts (two voices each, about 30 seconds), upload them at `/audio` in the admin
 app, check the drafted transcripts and submit them for review.
+
+## Phase 13: exam preparation environment
+
+Full description: [EXAMS.md](EXAMS.md).
+
+### What was built
+
+- **Exam formats as configuration.** Four versioned blueprints: Goethe A1, telc A1, Goethe B1
+  and telc B1. Each has its modules, parts, items, points, play counts, timed blocks and pass
+  rules, and lists which facts were checked on the certifier's page and which are still to
+  confirm. No exam logic is coded anywhere else.
+- **Practice papers.** Two original A1 papers (Goethe-style and telc-style), each with 30
+  listening and reading items, a form, a writing task, three speaking parts and an explanation
+  for every item. They are reviewed and published like other content, and only when they match
+  their blueprint.
+- **Listening voices.** 30 listening texts voiced by five computer voices (the owner's choice),
+  labelled on every screen. Recordings now have a purpose, so lessons stay human-recorded.
+- **Mocks and practice.**
+  - Timed mocks: server-side deadlines, autosave, closing a part at its deadline, parts in the
+    exam's order, listening play limits counted on the server, re-sit focus.
+  - Untimed practice of any part, with answers, explanations and transcripts.
+- **Scoring in code.**
+  - Choice and form items are checked directly; raw points are scaled to the certifier's points.
+  - Writing is scored on the phase 9 rubrics and speaking from the phase 11 feedback, both
+    clearly labelled.
+  - Pass rules are applied only when every module they cover is fully scored.
+- **Readiness, labelled as a practice estimate.**
+  - Per module: the last mock, its trend, a status and the three weakest parts, linked to practice.
+  - In the learner model and the recommendations: weekly mocks in the last 28 days, a light final
+    48 hours, and reporting the result afterwards.
+- **Results and calibration.** Opt-in reported results with consent, verified by support staff
+  (never by the learner themselves). The calibration rule (200 results, ρ ≥ 0.7, back below 0.6)
+  runs from the admin app.
+- **Mock orals.** Request, schedule with a video link, examiner scores per speaking part and a
+  written report the learner sees. New role: examiner.
+- **Admin:** exam papers (review view, JSON corrections), mock orals, exam results and
+  calibration; staff with only exam permissions can use the admin app.
+- **Web:** `/exams`, `/exams/papers/[id]`, `/exams/attempts/[id]`, and Exams in the navigation.
+
+### Database changes
+
+Migration `0010` adds `content.exam_papers`, `content.audio_assets.purpose`, the `exams` schema
+(`plans`, `attempts`, `attempt_blocks`, `reported_results`, `calibrations`, `checkpoints`) and
+the `examiner` role, with deny-all RLS. Upgrade, downgrade and re-upgrade were run;
+`alembic check` reports no drift.
+
+### Tests run (4 December 2026)
+
+| Suite | Result |
+| --- | --- |
+| Backend lint, format and strict mypy (133 files) | clean |
+| Backend unit tests (23 new) | 362 passed |
+| Backend integration tests (7 new) | 123 passed |
+| Web tests (9 new), admin, domain | 74, 17 and 53 passed |
+| TypeScript format, lint, typecheck; API client regenerated | clean |
+| Exam voices, live on Gemini (owner's key, that run only) | 30 recordings from 53 lines, 6 minutes, all calls succeeded, $0.07; key not in any log |
+| Speech recognition over all 30 recordings | every script's words heard; the only differences were numbers written as digits (mean match 0.93 before counting those) |
+| Browser, local API | plan and sprint; a full mock (countdown, reload keeping answers, plays and time, play limit, ads, form, writing that couldn't be scored, speaking cards); result and readiness; practice with explanations and transcripts; mock oral requested, scheduled, scored and read by the learner; result reported, self-verification refused, calibration run. Test data removed afterwards |
+
+Found and fixed:
+
+1. A deadline came out microseconds short, because the clock was read twice. The service now
+   uses one instant per request.
+2. Exam schema names clashed in the OpenAPI document; they are now prefixed.
+3. A recording without a purpose skipped the human-voice rule; it now defaults to lesson rules.
+4. Ads showed their name twice, and items were numbered per part instead of through the module.
+5. Wrong answers showed only the letter; they now show the option.
+6. Writing task instructions showed an internal note to learners.
+7. The examiner's score error and the reported-result list showed internal ids.
+8. `/exams` was missing from the protected routes (caught by the route test).
+
+### Known issues and limits
+
+- **Formats not signed off.** Durations and modules are checked; item counts, points, plays and
+  pass marks must be checked against the official model tests by a curriculum lead.
+- **Two A1 papers, unreviewed**, against at least four per exam in the PRD; no B1 papers.
+- **Computer voices** for exam listening.
+- **AI practice scores** for writing and speaking; no examiner validation.
+- **No calibration data**, so every readiness figure is a practice estimate.
+- **Not built:** exam-day guide, in-app examiner scheduling and reminders, the paid add-on, result
+  photos, item statistics, a calibration schedule, ÖSD and TestDaF formats, mobile screens.
+- The local test learner was given the examiner and support roles in the local database to test
+  the staff screens.
+
+### Next recommended task
+
+**Phase 14, Android and iOS completion with offline lessons.** For exams: have a curriculum lead
+check the four blueprints against the official model tests, and a teacher review the two papers.

@@ -4,6 +4,7 @@
 export const APP_SECTIONS = [
   "/courses",
   "/dashboard",
+  "/exams",
   "/grammar",
   "/history",
   "/lessons",

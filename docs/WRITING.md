@@ -31,13 +31,13 @@ appears.
 
 ## Tasks
 
-`modules/writing/tasks.yaml` holds ten original tasks:
+`modules/writing/tasks.yaml` holds twelve original tasks:
 
 | Exam style | Tasks |
 | --- | --- |
 | Everyday | A1: my weekend; A1: email to a language partner; A2: where I live; B1: smartphones for children (opinion) |
-| Goethe-style | A2: declining an invitation (informal email); B1: forum opinion; B1: cancelling an appointment (formal email) |
-| telc-style | B1: asking a language school about a course (semi-formal letter, four guiding points) |
+| Goethe-style | A1: a message to a course friend (used in the A1 practice paper); A2: declining an invitation (informal email); B1: forum opinion; B1: cancelling an appointment (formal email) |
+| telc-style | A1: asking about a flat (used in the A1 practice paper); B1: asking a language school about a course (semi-formal letter, four guiding points) |
 | TestDaF-style | B2: online lectures (argumentative text, about 60 minutes) |
 | ÖSD-style | B1: reporting a broken heating to the property management (formal email) |
 

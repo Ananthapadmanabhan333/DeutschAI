@@ -51,7 +51,9 @@ audio recorded by people (CRS-NFR-02).
 The two dialogues are original DeutschAI scripts. They are imported as drafts, with their
 lessons and exercises, and stay unpublished until a person records them and the recording is
 uploaded in the admin app. Nothing synthetic is published as lesson audio: an asset marked
-"computer-generated voice" cannot be published.
+"computer-generated voice" cannot be published as lesson audio. Since phase 13, recordings
+have a purpose; exam recordings may use computer voices, labelled, and lessons can't use them
+([EXAMS.md](EXAMS.md#the-listening-voices)).
 
 All lesson and question text is original and **no German teacher has reviewed it yet**. The
 four lessons are published locally with `content_import --publish-unreviewed`, which records

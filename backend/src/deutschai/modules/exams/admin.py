@@ -74,20 +74,21 @@ class ExamAdminService:
         speaking = next((m for m in bp.modules if m.skill == "speaking"), None) if bp else None
         if speaking is None:
             raise not_found("Speaking module")
-        expected = {p.key: p.max_points for p in speaking.parts}
-        if set(body.scores) != set(expected):
+        parts = {p.key: p for p in speaking.parts}
+        if set(body.scores) != set(parts):
             raise AppError(
                 status=422,
                 code="checkpoint_scores_incomplete",
                 title="Score every speaking part",
-                detail=f"Parts: {', '.join(expected)}.",
+                detail=f"Parts: {', '.join(p.title for p in parts.values())}.",
             )
         for key, points in body.scores.items():
-            if not 0 <= points <= expected[key]:
+            part = parts[key]
+            if not 0 <= points <= part.max_points:
                 raise AppError(
                     status=422,
                     code="checkpoint_score_range",
-                    title=f"{key} is scored from 0 to {expected[key]:g}",
+                    title=f"{speaking.title} {part.title} is scored from 0 to {part.max_points:g}",
                 )
         row.scores = dict(body.scores)
         row.report = body.report

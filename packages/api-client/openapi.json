@@ -670,6 +670,10 @@
             ],
             "title": "Notes"
           },
+          "purpose": {
+            "$ref": "#/components/schemas/AudioPurpose",
+            "default": "lesson"
+          },
           "segments": {
             "items": {
               "$ref": "#/components/schemas/Segment"
@@ -828,6 +832,9 @@
             ],
             "title": "Published At"
           },
+          "purpose": {
+            "$ref": "#/components/schemas/AudioPurpose"
+          },
           "review_note": {
             "anyOf": [
               {
@@ -948,6 +955,7 @@
           "segments",
           "speakers",
           "is_synthetic",
+          "purpose",
           "licence",
           "licence_url",
           "attribution",
@@ -1030,6 +1038,16 @@
               }
             ],
             "title": "Notes"
+          },
+          "purpose": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AudioPurpose"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "segments": {
             "anyOf": [
@@ -1413,6 +1431,15 @@
         "title": "AudioPublic",
         "type": "object"
       },
+      "AudioPurpose": {
+        "description": "What a recording is for. Lesson audio is recorded by people (PRD CRS-NFR-02); exam\nlistening texts may use computer-generated voices, labelled as such (docs/EXAMS.md).",
+        "enum": [
+          "lesson",
+          "exam"
+        ],
+        "title": "AudioPurpose",
+        "type": "string"
+      },
       "BlockKind": {
         "enum": [
           "text",
@@ -1424,6 +1451,321 @@
         ],
         "title": "BlockKind",
         "type": "string"
+      },
+      "BlueprintBlockOut": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "modules": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Modules",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "minutes",
+          "modules"
+        ],
+        "title": "BlueprintBlockOut",
+        "type": "object"
+      },
+      "BlueprintModuleOut": {
+        "properties": {
+          "block": {
+            "title": "Block",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/BlueprintPartOut"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "reported_max": {
+            "title": "Reported Max",
+            "type": "number"
+          },
+          "skill": {
+            "title": "Skill",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "unscored_criteria": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unscored Criteria",
+            "type": "array"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "skill",
+          "reported_max",
+          "minutes",
+          "block",
+          "parts",
+          "unscored_criteria"
+        ],
+        "title": "BlueprintModuleOut",
+        "type": "object"
+      },
+      "BlueprintOut": {
+        "properties": {
+          "blocks": {
+            "items": {
+              "$ref": "#/components/schemas/BlueprintBlockOut"
+            },
+            "title": "Blocks",
+            "type": "array"
+          },
+          "certifier": {
+            "title": "Certifier",
+            "type": "string"
+          },
+          "exam_name": {
+            "title": "Exam Name",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "level": {
+            "$ref": "#/components/schemas/CefrLevel"
+          },
+          "modular": {
+            "title": "Modular",
+            "type": "boolean"
+          },
+          "modules": {
+            "items": {
+              "$ref": "#/components/schemas/BlueprintModuleOut"
+            },
+            "title": "Modules",
+            "type": "array"
+          },
+          "note": {
+            "default": "DeutschAI is independent. It is not affiliated with the Goethe-Institut, telc gGmbH, \u00d6SD or the TestDaF-Institut, issues no certificates and cannot guarantee a pass. Exam names only describe which format a practice paper follows.",
+            "title": "Note",
+            "type": "string"
+          },
+          "official_url": {
+            "title": "Official Url",
+            "type": "string"
+          },
+          "papers": {
+            "title": "Papers",
+            "type": "integer"
+          },
+          "pass_rules": {
+            "items": {
+              "$ref": "#/components/schemas/BlueprintPassRuleOut"
+            },
+            "title": "Pass Rules",
+            "type": "array"
+          },
+          "short_name": {
+            "title": "Short Name",
+            "type": "string"
+          },
+          "speaking_format": {
+            "title": "Speaking Format",
+            "type": "string"
+          },
+          "total_minutes": {
+            "title": "Total Minutes",
+            "type": "integer"
+          },
+          "verification": {
+            "$ref": "#/components/schemas/BlueprintVerificationOut"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "certifier",
+          "level",
+          "exam_name",
+          "short_name",
+          "official_url",
+          "modular",
+          "speaking_format",
+          "total_minutes",
+          "blocks",
+          "modules",
+          "pass_rules",
+          "verification",
+          "papers"
+        ],
+        "title": "BlueprintOut",
+        "type": "object"
+      },
+      "BlueprintPartOut": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "items": {
+            "title": "Items",
+            "type": "integer"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "max_points": {
+            "title": "Max Points",
+            "type": "number"
+          },
+          "plays": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plays"
+          },
+          "points": {
+            "title": "Points",
+            "type": "number"
+          },
+          "preparation_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preparation Minutes"
+          },
+          "task": {
+            "title": "Task",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "task",
+          "description",
+          "items",
+          "points",
+          "max_points",
+          "plays",
+          "preparation_minutes"
+        ],
+        "title": "BlueprintPartOut",
+        "type": "object"
+      },
+      "BlueprintPassRuleOut": {
+        "properties": {
+          "min_percent": {
+            "title": "Min Percent",
+            "type": "integer"
+          },
+          "modules": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Modules",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "modules",
+          "min_percent"
+        ],
+        "title": "BlueprintPassRuleOut",
+        "type": "object"
+      },
+      "BlueprintVerificationOut": {
+        "properties": {
+          "checked_on": {
+            "title": "Checked On",
+            "type": "string"
+          },
+          "confirmed": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Confirmed",
+            "type": "array"
+          },
+          "signed_off": {
+            "title": "Signed Off",
+            "type": "boolean"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "to_confirm": {
+            "items": {
+              "type": "string"
+            },
+            "title": "To Confirm",
+            "type": "array"
+          }
+        },
+        "required": [
+          "checked_on",
+          "sources",
+          "confirmed",
+          "to_confirm",
+          "signed_off"
+        ],
+        "title": "BlueprintVerificationOut",
+        "type": "object"
       },
       "Body_attempt_sentence_v1_speech_sets__set_id__sentences__index__attempts_post": {
         "properties": {
@@ -1486,6 +1828,22 @@
           "file"
         ],
         "title": "Body_replace_file_v1_admin_content_audio__asset_id__file_post",
+        "type": "object"
+      },
+      "Body_speak_v1_exams_attempts__attempt_id__speaking__part_key__post": {
+        "properties": {
+          "audio": {
+            "contentMediaType": "application/octet-stream",
+            "description": "The recording (WebM, Ogg, MP4, MP3 or WAV)",
+            "format": "binary",
+            "title": "Audio",
+            "type": "string"
+          }
+        },
+        "required": [
+          "audio"
+        ],
+        "title": "Body_speak_v1_exams_attempts__attempt_id__speaking__part_key__post",
         "type": "object"
       },
       "Body_transcribe_v1_speech_transcriptions_post": {
@@ -1558,6 +1916,64 @@
           "note"
         ],
         "title": "BuiltSentence",
+        "type": "object"
+      },
+      "CalibrationOut": {
+        "properties": {
+          "band_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Band Percent"
+          },
+          "blueprint_id": {
+            "title": "Blueprint Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "matched": {
+            "title": "Matched",
+            "type": "integer"
+          },
+          "module_key": {
+            "title": "Module Key",
+            "type": "string"
+          },
+          "rho": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rho"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "blueprint_id",
+          "module_key",
+          "matched",
+          "rho",
+          "status",
+          "band_percent",
+          "created_at"
+        ],
+        "title": "CalibrationOut",
         "type": "object"
       },
       "CardKind": {
@@ -1757,6 +2173,420 @@
           "estimated_cost_usd"
         ],
         "title": "CheckOut",
+        "type": "object"
+      },
+      "CheckpointAdminOut": {
+        "properties": {
+          "availability": {
+            "title": "Availability",
+            "type": "string"
+          },
+          "blueprint_id": {
+            "title": "Blueprint Id",
+            "type": "string"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "examiner_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Examiner Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "learner_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Learner Name"
+          },
+          "meeting_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meeting Url"
+          },
+          "note": {
+            "default": "DeutschAI is independent. It is not affiliated with the Goethe-Institut, telc gGmbH, \u00d6SD or the TestDaF-Institut, issues no certificates and cannot guarantee a pass. Exam names only describe which format a practice paper follows.",
+            "title": "Note",
+            "type": "string"
+          },
+          "report": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report"
+          },
+          "scheduled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scheduled At"
+          },
+          "scores": {
+            "items": {
+              "$ref": "#/components/schemas/CheckpointScore"
+            },
+            "title": "Scores",
+            "type": "array"
+          },
+          "short_name": {
+            "title": "Short Name",
+            "type": "string"
+          },
+          "staff_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Staff Note"
+          },
+          "status": {
+            "enum": [
+              "requested",
+              "scheduled",
+              "completed",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "time_zone": {
+            "title": "Time Zone",
+            "type": "string"
+          },
+          "total_percent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Percent"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "blueprint_id",
+          "short_name",
+          "status",
+          "availability",
+          "time_zone",
+          "scheduled_at",
+          "meeting_url",
+          "scores",
+          "total_percent",
+          "report",
+          "completed_at",
+          "created_at",
+          "user_id",
+          "learner_name",
+          "examiner_id",
+          "staff_note"
+        ],
+        "title": "CheckpointAdminOut",
+        "type": "object"
+      },
+      "CheckpointIn": {
+        "additionalProperties": false,
+        "properties": {
+          "availability": {
+            "maxLength": 1000,
+            "minLength": 3,
+            "title": "Availability",
+            "type": "string"
+          },
+          "blueprint_id": {
+            "pattern": "^[a-z0-9_]{1,40}$",
+            "title": "Blueprint Id",
+            "type": "string"
+          },
+          "time_zone": {
+            "maxLength": 60,
+            "pattern": "^[A-Za-z_]+(/[A-Za-z0-9_+-]+){0,2}$",
+            "title": "Time Zone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "blueprint_id",
+          "availability",
+          "time_zone"
+        ],
+        "title": "CheckpointIn",
+        "type": "object"
+      },
+      "CheckpointOut": {
+        "properties": {
+          "availability": {
+            "title": "Availability",
+            "type": "string"
+          },
+          "blueprint_id": {
+            "title": "Blueprint Id",
+            "type": "string"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "meeting_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meeting Url"
+          },
+          "note": {
+            "default": "DeutschAI is independent. It is not affiliated with the Goethe-Institut, telc gGmbH, \u00d6SD or the TestDaF-Institut, issues no certificates and cannot guarantee a pass. Exam names only describe which format a practice paper follows.",
+            "title": "Note",
+            "type": "string"
+          },
+          "report": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report"
+          },
+          "scheduled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scheduled At"
+          },
+          "scores": {
+            "items": {
+              "$ref": "#/components/schemas/CheckpointScore"
+            },
+            "title": "Scores",
+            "type": "array"
+          },
+          "short_name": {
+            "title": "Short Name",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "requested",
+              "scheduled",
+              "completed",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "time_zone": {
+            "title": "Time Zone",
+            "type": "string"
+          },
+          "total_percent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Percent"
+          }
+        },
+        "required": [
+          "id",
+          "blueprint_id",
+          "short_name",
+          "status",
+          "availability",
+          "time_zone",
+          "scheduled_at",
+          "meeting_url",
+          "scores",
+          "total_percent",
+          "report",
+          "completed_at",
+          "created_at"
+        ],
+        "title": "CheckpointOut",
+        "type": "object"
+      },
+      "CheckpointReportIn": {
+        "additionalProperties": false,
+        "properties": {
+          "report": {
+            "maxLength": 6000,
+            "minLength": 20,
+            "title": "Report",
+            "type": "string"
+          },
+          "scores": {
+            "maxProperties": 8,
+            "minProperties": 1,
+            "patternProperties": {
+              "^[a-z0-9_]{1,40}$": {
+                "type": "number"
+              }
+            },
+            "title": "Scores",
+            "type": "object"
+          }
+        },
+        "required": [
+          "scores",
+          "report"
+        ],
+        "title": "CheckpointReportIn",
+        "type": "object"
+      },
+      "CheckpointScheduleIn": {
+        "additionalProperties": false,
+        "properties": {
+          "meeting_url": {
+            "maxLength": 500,
+            "pattern": "^https://",
+            "title": "Meeting Url",
+            "type": "string"
+          },
+          "scheduled_at": {
+            "format": "date-time",
+            "title": "Scheduled At",
+            "type": "string"
+          },
+          "staff_note": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Staff Note"
+          }
+        },
+        "required": [
+          "scheduled_at",
+          "meeting_url"
+        ],
+        "title": "CheckpointScheduleIn",
+        "type": "object"
+      },
+      "CheckpointScore": {
+        "properties": {
+          "max": {
+            "title": "Max",
+            "type": "number"
+          },
+          "part_key": {
+            "title": "Part Key",
+            "type": "string"
+          },
+          "points": {
+            "title": "Points",
+            "type": "number"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "part_key",
+          "title",
+          "points",
+          "max"
+        ],
+        "title": "CheckpointScore",
         "type": "object"
       },
       "ChoiceOption": {
@@ -2671,6 +3501,1492 @@
         ],
         "title": "ErrorCategory",
         "type": "string"
+      },
+      "ExamAnswersIn": {
+        "additionalProperties": false,
+        "properties": {
+          "answers": {
+            "maxProperties": 60,
+            "patternProperties": {
+              "^[a-z0-9_]{1,40}$": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            },
+            "title": "Answers",
+            "type": "object"
+          },
+          "texts": {
+            "maxProperties": 6,
+            "patternProperties": {
+              "^[a-z0-9_]{1,40}$": {
+                "maxLength": 6000,
+                "type": "string"
+              }
+            },
+            "title": "Texts",
+            "type": "object"
+          }
+        },
+        "title": "ExamAnswersIn",
+        "type": "object"
+      },
+      "ExamAttemptCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "enum": [
+              "mock",
+              "practice"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "module_key": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9_]{1,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Module Key"
+          },
+          "modules": {
+            "anyOf": [
+              {
+                "items": {
+                  "pattern": "^[a-z0-9_]{1,40}$",
+                  "type": "string"
+                },
+                "maxItems": 6,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modules"
+          },
+          "paper_id": {
+            "format": "uuid",
+            "title": "Paper Id",
+            "type": "string"
+          },
+          "part_key": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9_]{1,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Part Key"
+          }
+        },
+        "required": [
+          "paper_id",
+          "mode"
+        ],
+        "title": "ExamAttemptCreate",
+        "type": "object"
+      },
+      "ExamAttemptOut": {
+        "properties": {
+          "blocks": {
+            "items": {
+              "$ref": "#/components/schemas/ExamBlockOut"
+            },
+            "title": "Blocks",
+            "type": "array"
+          },
+          "blueprint_id": {
+            "title": "Blueprint Id",
+            "type": "string"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "mock",
+              "practice"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "modules": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Modules",
+            "type": "array"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "paper_id": {
+            "format": "uuid",
+            "title": "Paper Id",
+            "type": "string"
+          },
+          "paper_title": {
+            "title": "Paper Title",
+            "type": "string"
+          },
+          "part_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Part Key"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExamResultOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "server_now": {
+            "format": "date-time",
+            "title": "Server Now",
+            "type": "string"
+          },
+          "short_name": {
+            "title": "Short Name",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "in_progress",
+              "completed",
+              "abandoned"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "mode",
+          "status",
+          "paper_id",
+          "paper_title",
+          "blueprint_id",
+          "short_name",
+          "modules",
+          "part_key",
+          "created_at",
+          "completed_at",
+          "server_now",
+          "blocks",
+          "result",
+          "notes"
+        ],
+        "title": "ExamAttemptOut",
+        "type": "object"
+      },
+      "ExamAttemptSummary": {
+        "properties": {
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mode": {
+            "enum": [
+              "mock",
+              "practice"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "modules": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Modules",
+            "type": "array"
+          },
+          "paper_title": {
+            "title": "Paper Title",
+            "type": "string"
+          },
+          "part_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Part Key"
+          },
+          "percent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percent"
+          },
+          "short_name": {
+            "title": "Short Name",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "mode",
+          "status",
+          "paper_title",
+          "short_name",
+          "modules",
+          "part_key",
+          "created_at",
+          "completed_at",
+          "percent"
+        ],
+        "title": "ExamAttemptSummary",
+        "type": "object"
+      },
+      "ExamAudioOut": {
+        "properties": {
+          "duration_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Ms"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "plays_allowed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plays Allowed"
+          },
+          "plays_used": {
+            "title": "Plays Used",
+            "type": "integer"
+          },
+          "speakers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Speakers",
+            "type": "array"
+          },
+          "synthetic": {
+            "title": "Synthetic",
+            "type": "boolean"
+          },
+          "transcript": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transcript"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "url_expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url Expires At"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "url_expires_at",
+          "plays_allowed",
+          "plays_used",
+          "duration_ms",
+          "speakers",
+          "synthetic",
+          "transcript"
+        ],
+        "title": "ExamAudioOut",
+        "type": "object"
+      },
+      "ExamBlockOut": {
+        "properties": {
+          "deadline_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadline At"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
+          },
+          "modules": {
+            "items": {
+              "$ref": "#/components/schemas/PaperModuleOut"
+            },
+            "title": "Modules",
+            "type": "array"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "status": {
+            "enum": [
+              "not_started",
+              "in_progress",
+              "submitted"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted At"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "minutes",
+          "status",
+          "started_at",
+          "deadline_at",
+          "submitted_at",
+          "modules"
+        ],
+        "title": "ExamBlockOut",
+        "type": "object"
+      },
+      "ExamModuleOut": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "enum": [
+              "practice_estimate",
+              "readiness_estimate"
+            ],
+            "title": "Label",
+            "type": "string"
+          },
+          "latest_percent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Percent"
+          },
+          "status": {
+            "enum": [
+              "no_evidence",
+              "not_ready",
+              "getting_close",
+              "practice_ready"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "target_percent": {
+            "title": "Target Percent",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "status",
+          "latest_percent",
+          "target_percent",
+          "label"
+        ],
+        "title": "ExamModuleOut",
+        "type": "object"
+      },
+      "ExamModuleReadinessOut": {
+        "properties": {
+          "band_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Band Percent"
+          },
+          "gaps": {
+            "items": {
+              "$ref": "#/components/schemas/ReadinessGapOut"
+            },
+            "title": "Gaps",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "enum": [
+              "practice_estimate",
+              "readiness_estimate"
+            ],
+            "title": "Label",
+            "type": "string"
+          },
+          "latest_percent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Percent"
+          },
+          "mocks": {
+            "items": {
+              "$ref": "#/components/schemas/ReadinessMockPoint"
+            },
+            "title": "Mocks",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "no_evidence",
+              "not_ready",
+              "getting_close",
+              "practice_ready"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "target_percent": {
+            "title": "Target Percent",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "trend": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trend"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "target_percent",
+          "latest_percent",
+          "trend",
+          "status",
+          "mocks",
+          "gaps",
+          "label",
+          "band_percent"
+        ],
+        "title": "ExamModuleReadinessOut",
+        "type": "object"
+      },
+      "ExamModuleResultOut": {
+        "properties": {
+          "complete": {
+            "title": "Complete",
+            "type": "boolean"
+          },
+          "max": {
+            "title": "Max",
+            "type": "number"
+          },
+          "parts": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ExamPartScoreOut"
+            },
+            "title": "Parts",
+            "type": "object"
+          },
+          "percent": {
+            "title": "Percent",
+            "type": "integer"
+          },
+          "points": {
+            "title": "Points",
+            "type": "number"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "points",
+          "max",
+          "percent",
+          "complete",
+          "parts"
+        ],
+        "title": "ExamModuleResultOut",
+        "type": "object"
+      },
+      "ExamPaperCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "blueprint": {
+            "pattern": "^[a-z0-9_]{1,40}@[0-9]{1,4}$",
+            "title": "Blueprint",
+            "type": "string"
+          },
+          "body": {
+            "$ref": "#/components/schemas/PaperBody"
+          },
+          "cefr_level": {
+            "$ref": "#/components/schemas/CefrLevel"
+          },
+          "slug": {
+            "maxLength": 80,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "title": "Slug",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "blueprint",
+          "cefr_level"
+        ],
+        "title": "ExamPaperCreate",
+        "type": "object"
+      },
+      "ExamPaperOut": {
+        "properties": {
+          "blueprint": {
+            "title": "Blueprint",
+            "type": "string"
+          },
+          "blueprint_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blueprint Name"
+          },
+          "body": {
+            "$ref": "#/components/schemas/PaperBody"
+          },
+          "cefr_level": {
+            "$ref": "#/components/schemas/CefrLevel"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "publish_blockers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Publish Blockers",
+            "type": "array"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "review_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Note"
+          },
+          "reviewed_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed By"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PublicationStatus"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted At"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "published_at",
+          "submitted_at",
+          "reviewed_by",
+          "review_note",
+          "created_at",
+          "updated_at",
+          "slug",
+          "title",
+          "blueprint",
+          "blueprint_name",
+          "cefr_level",
+          "body",
+          "publish_blockers"
+        ],
+        "title": "ExamPaperOut",
+        "type": "object"
+      },
+      "ExamPaperSummary": {
+        "properties": {
+          "blueprint_id": {
+            "title": "Blueprint Id",
+            "type": "string"
+          },
+          "cefr_level": {
+            "$ref": "#/components/schemas/CefrLevel"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mocks_taken": {
+            "title": "Mocks Taken",
+            "type": "integer"
+          },
+          "practised_parts": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Practised Parts",
+            "type": "array"
+          },
+          "short_name": {
+            "title": "Short Name",
+            "type": "string"
+          },
+          "synthetic_voices": {
+            "title": "Synthetic Voices",
+            "type": "boolean"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "blueprint_id",
+          "short_name",
+          "cefr_level",
+          "synthetic_voices",
+          "mocks_taken",
+          "practised_parts"
+        ],
+        "title": "ExamPaperSummary",
+        "type": "object"
+      },
+      "ExamPaperUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PaperBody"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "ExamPaperUpdate",
+        "type": "object"
+      },
+      "ExamPartScoreOut": {
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "max": {
+            "title": "Max",
+            "type": "number"
+          },
+          "points": {
+            "title": "Points",
+            "type": "number"
+          },
+          "source_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Id"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "points",
+          "max",
+          "status",
+          "detail"
+        ],
+        "title": "ExamPartScoreOut",
+        "type": "object"
+      },
+      "ExamPlanIn": {
+        "additionalProperties": false,
+        "properties": {
+          "blueprint_id": {
+            "pattern": "^[a-z0-9_]{1,40}$",
+            "title": "Blueprint Id",
+            "type": "string"
+          },
+          "exam_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exam Date"
+          },
+          "focus_modules": {
+            "items": {
+              "pattern": "^[a-z0-9_]{1,40}$",
+              "type": "string"
+            },
+            "maxItems": 6,
+            "title": "Focus Modules",
+            "type": "array"
+          }
+        },
+        "required": [
+          "blueprint_id"
+        ],
+        "title": "ExamPlanIn",
+        "type": "object"
+      },
+      "ExamPlanOut": {
+        "properties": {
+          "blueprint_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blueprint Id"
+          },
+          "days_left": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days Left"
+          },
+          "exam_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exam Date"
+          },
+          "focus_modules": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Focus Modules",
+            "type": "array"
+          },
+          "phase": {
+            "anyOf": [
+              {
+                "enum": [
+                  "preparing",
+                  "sprint",
+                  "final_days",
+                  "after_exam"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phase"
+          },
+          "short_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Short Name"
+          },
+          "suggested_blueprint_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Blueprint Id"
+          }
+        },
+        "required": [
+          "blueprint_id",
+          "short_name",
+          "exam_date",
+          "focus_modules",
+          "days_left",
+          "phase",
+          "suggested_blueprint_id"
+        ],
+        "title": "ExamPlanOut",
+        "type": "object"
+      },
+      "ExamPlayIn": {
+        "additionalProperties": false,
+        "properties": {
+          "audio_id": {
+            "pattern": "^[a-z0-9_]{1,40}$",
+            "title": "Audio Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "audio_id"
+        ],
+        "title": "ExamPlayIn",
+        "type": "object"
+      },
+      "ExamPlayOut": {
+        "properties": {
+          "audio_id": {
+            "title": "Audio Id",
+            "type": "string"
+          },
+          "plays_left": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plays Left"
+          },
+          "plays_used": {
+            "title": "Plays Used",
+            "type": "integer"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          },
+          "url_expires_at": {
+            "format": "date-time",
+            "title": "Url Expires At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "audio_id",
+          "plays_used",
+          "plays_left",
+          "url",
+          "url_expires_at"
+        ],
+        "title": "ExamPlayOut",
+        "type": "object"
+      },
+      "ExamReadinessOut": {
+        "properties": {
+          "modules": {
+            "items": {
+              "$ref": "#/components/schemas/ExamModuleReadinessOut"
+            },
+            "title": "Modules",
+            "type": "array"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/ExamPlanOut"
+          }
+        },
+        "required": [
+          "plan",
+          "modules",
+          "notes"
+        ],
+        "title": "ExamReadinessOut",
+        "type": "object"
+      },
+      "ExamResultConsentOut": {
+        "properties": {
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "text"
+        ],
+        "title": "ExamResultConsentOut",
+        "type": "object"
+      },
+      "ExamResultOut": {
+        "properties": {
+          "counts_for_readiness": {
+            "title": "Counts For Readiness",
+            "type": "boolean"
+          },
+          "label": {
+            "enum": [
+              "practice_estimate",
+              "readiness_estimate"
+            ],
+            "title": "Label",
+            "type": "string"
+          },
+          "modules": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ExamModuleResultOut"
+            },
+            "title": "Modules",
+            "type": "object"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "pass_rules": {
+            "items": {
+              "$ref": "#/components/schemas/ExamRuleResultOut"
+            },
+            "title": "Pass Rules",
+            "type": "array"
+          }
+        },
+        "required": [
+          "modules",
+          "pass_rules",
+          "label",
+          "counts_for_readiness",
+          "notes"
+        ],
+        "title": "ExamResultOut",
+        "type": "object"
+      },
+      "ExamRuleResultOut": {
+        "properties": {
+          "min_percent": {
+            "title": "Min Percent",
+            "type": "integer"
+          },
+          "modules": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Modules",
+            "type": "array"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          },
+          "percent": {
+            "title": "Percent",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "modules",
+          "percent",
+          "min_percent",
+          "passed"
+        ],
+        "title": "ExamRuleResultOut",
+        "type": "object"
+      },
+      "ExamSavedOut": {
+        "properties": {
+          "saved_at": {
+            "format": "date-time",
+            "title": "Saved At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "saved_at"
+        ],
+        "title": "ExamSavedOut",
+        "type": "object"
+      },
+      "ExamSpeakingTaskOut": {
+        "properties": {
+          "content_points": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Content Points",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "instructions": {
+            "title": "Instructions",
+            "type": "string"
+          },
+          "max_seconds": {
+            "title": "Max Seconds",
+            "type": "integer"
+          },
+          "prep_seconds": {
+            "title": "Prep Seconds",
+            "type": "integer"
+          },
+          "prompt_de": {
+            "title": "Prompt De",
+            "type": "string"
+          },
+          "speech_attempt_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speech Attempt Id"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "transcript": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transcript"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "prompt_de",
+          "instructions",
+          "content_points",
+          "prep_seconds",
+          "max_seconds",
+          "transcript",
+          "speech_attempt_id"
+        ],
+        "title": "ExamSpeakingTaskOut",
+        "type": "object"
+      },
+      "ExamSummary": {
+        "description": "Exam readiness from mock exams (docs/EXAMS.md): practice estimates, not predictions.",
+        "properties": {
+          "days_left": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days Left"
+          },
+          "modules": {
+            "items": {
+              "$ref": "#/components/schemas/ExamModuleOut"
+            },
+            "title": "Modules",
+            "type": "array"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "phase": {
+            "anyOf": [
+              {
+                "enum": [
+                  "preparing",
+                  "sprint",
+                  "final_days",
+                  "after_exam"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phase"
+          },
+          "short_name": {
+            "title": "Short Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "short_name",
+          "phase",
+          "days_left",
+          "modules",
+          "note"
+        ],
+        "title": "ExamSummary",
+        "type": "object"
+      },
+      "ExamWritingTaskOut": {
+        "properties": {
+          "content_points": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Content Points",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "instructions": {
+            "title": "Instructions",
+            "type": "string"
+          },
+          "max_words": {
+            "title": "Max Words",
+            "type": "integer"
+          },
+          "min_words": {
+            "title": "Min Words",
+            "type": "integer"
+          },
+          "prompt_de": {
+            "title": "Prompt De",
+            "type": "string"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "text_type": {
+            "title": "Text Type",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "text_type",
+          "prompt_de",
+          "instructions",
+          "content_points",
+          "min_words",
+          "max_words",
+          "text"
+        ],
+        "title": "ExamWritingTaskOut",
+        "type": "object"
       },
       "Example": {
         "additionalProperties": false,
@@ -4498,6 +6814,16 @@
           "evidence_note": {
             "title": "Evidence Note",
             "type": "string"
+          },
+          "exam": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExamSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "forecast": {
             "$ref": "#/components/schemas/ForecastOut"
@@ -6334,6 +8660,34 @@
         "title": "Page[CourseSummary]",
         "type": "object"
       },
+      "Page_ExamPaperOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ExamPaperOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "Page[ExamPaperOut]",
+        "type": "object"
+      },
       "Page_ExerciseOut_": {
         "properties": {
           "items": {
@@ -6838,6 +9192,624 @@
         "title": "Page[VocabularyPublic]",
         "type": "object"
       },
+      "PaperAudio": {
+        "additionalProperties": false,
+        "description": "A listening text: a recording in the content library, used for exams.",
+        "properties": {
+          "asset_id": {
+            "format": "uuid",
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[a-z0-9_]{1,40}$",
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "asset_id"
+        ],
+        "title": "PaperAudio",
+        "type": "object"
+      },
+      "PaperBody": {
+        "additionalProperties": false,
+        "properties": {
+          "modules": {
+            "items": {
+              "$ref": "#/components/schemas/PaperModule"
+            },
+            "maxItems": 6,
+            "title": "Modules",
+            "type": "array"
+          }
+        },
+        "title": "PaperBody",
+        "type": "object"
+      },
+      "PaperItem": {
+        "additionalProperties": false,
+        "properties": {
+          "accepted": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 400,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 8,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accepted"
+          },
+          "audio_id": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9_]{1,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audio Id"
+          },
+          "correct": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9]{1,8}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correct"
+          },
+          "explanation": {
+            "anyOf": [
+              {
+                "maxLength": 400,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explanation"
+          },
+          "id": {
+            "pattern": "^[a-z0-9_]{1,40}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "options": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PaperOption"
+                },
+                "maxItems": 12,
+                "minItems": 2,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Options"
+          },
+          "prompt": {
+            "maxLength": 400,
+            "minLength": 1,
+            "title": "Prompt",
+            "type": "string"
+          },
+          "text_id": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9_]{1,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text Id"
+          }
+        },
+        "required": [
+          "id",
+          "prompt"
+        ],
+        "title": "PaperItem",
+        "type": "object"
+      },
+      "PaperItemOut": {
+        "properties": {
+          "answer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer"
+          },
+          "audio_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audio Id"
+          },
+          "correct": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correct"
+          },
+          "explanation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explanation"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "options": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PaperOptionOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Options"
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          },
+          "response": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Response"
+          },
+          "text_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text Id"
+          }
+        },
+        "required": [
+          "id",
+          "prompt",
+          "text_id",
+          "audio_id",
+          "options",
+          "response",
+          "correct",
+          "answer",
+          "explanation"
+        ],
+        "title": "PaperItemOut",
+        "type": "object"
+      },
+      "PaperModule": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "pattern": "^[a-z0-9_]{1,40}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/PaperPart"
+            },
+            "maxItems": 8,
+            "title": "Parts",
+            "type": "array"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "title": "PaperModule",
+        "type": "object"
+      },
+      "PaperModuleOut": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/PaperPartOut"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "skill": {
+            "title": "Skill",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "skill",
+          "parts"
+        ],
+        "title": "PaperModuleOut",
+        "type": "object"
+      },
+      "PaperOption": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "pattern": "^[a-z0-9]{1,8}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 400,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "text_id": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9_]{1,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text Id"
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ],
+        "title": "PaperOption",
+        "type": "object"
+      },
+      "PaperOptionOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "text_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text Id"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "text_id"
+        ],
+        "title": "PaperOptionOut",
+        "type": "object"
+      },
+      "PaperPart": {
+        "additionalProperties": false,
+        "properties": {
+          "audio": {
+            "items": {
+              "$ref": "#/components/schemas/PaperAudio"
+            },
+            "maxItems": 12,
+            "title": "Audio",
+            "type": "array"
+          },
+          "instructions": {
+            "maxLength": 400,
+            "minLength": 1,
+            "title": "Instructions",
+            "type": "string"
+          },
+          "instructions_en": {
+            "maxLength": 400,
+            "minLength": 1,
+            "title": "Instructions En",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PaperItem"
+            },
+            "maxItems": 40,
+            "title": "Items",
+            "type": "array"
+          },
+          "key": {
+            "pattern": "^[a-z0-9_]{1,40}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "speaking_task_id": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9_]{1,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speaking Task Id"
+          },
+          "texts": {
+            "items": {
+              "$ref": "#/components/schemas/PaperText"
+            },
+            "maxItems": 12,
+            "title": "Texts",
+            "type": "array"
+          },
+          "writing_task_id": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9_]{1,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Writing Task Id"
+          }
+        },
+        "required": [
+          "key",
+          "instructions",
+          "instructions_en"
+        ],
+        "title": "PaperPart",
+        "type": "object"
+      },
+      "PaperPartOut": {
+        "properties": {
+          "audio": {
+            "items": {
+              "$ref": "#/components/schemas/ExamAudioOut"
+            },
+            "title": "Audio",
+            "type": "array"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "instructions": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instructions"
+          },
+          "instructions_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instructions En"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PaperItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExamPartScoreOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "speaking": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExamSpeakingTaskOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "task": {
+            "title": "Task",
+            "type": "string"
+          },
+          "texts": {
+            "items": {
+              "$ref": "#/components/schemas/PaperTextOut"
+            },
+            "title": "Texts",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "writing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExamWritingTaskOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "task",
+          "description",
+          "instructions",
+          "instructions_en",
+          "texts",
+          "audio",
+          "items",
+          "writing",
+          "speaking",
+          "score"
+        ],
+        "title": "PaperPartOut",
+        "type": "object"
+      },
+      "PaperText": {
+        "additionalProperties": false,
+        "description": "A reading text, a sign, an ad or a form, in German.",
+        "properties": {
+          "body": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Body",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[a-z0-9_]{1,40}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 400,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "id",
+          "body"
+        ],
+        "title": "PaperText",
+        "type": "object"
+      },
+      "PaperTextOut": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "body"
+        ],
+        "title": "PaperTextOut",
+        "type": "object"
+      },
       "PartOfSpeech": {
         "enum": [
           "noun",
@@ -6953,7 +9925,9 @@
           "achievements:manage",
           "ai:read_usage",
           "ai:manage",
-          "insights:read_experiments"
+          "insights:read_experiments",
+          "exams:checkpoints",
+          "exams:results"
         ],
         "title": "Permission",
         "type": "string"
@@ -8056,6 +11030,94 @@
         "title": "ReadAllOut",
         "type": "object"
       },
+      "ReadinessGapOut": {
+        "properties": {
+          "module_key": {
+            "title": "Module Key",
+            "type": "string"
+          },
+          "part_key": {
+            "title": "Part Key",
+            "type": "string"
+          },
+          "percent": {
+            "title": "Percent",
+            "type": "integer"
+          },
+          "practice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReadinessPracticeLink"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "module_key",
+          "part_key",
+          "title",
+          "percent",
+          "practice"
+        ],
+        "title": "ReadinessGapOut",
+        "type": "object"
+      },
+      "ReadinessMockPoint": {
+        "properties": {
+          "attempt_id": {
+            "format": "uuid",
+            "title": "Attempt Id",
+            "type": "string"
+          },
+          "completed_at": {
+            "format": "date-time",
+            "title": "Completed At",
+            "type": "string"
+          },
+          "percent": {
+            "title": "Percent",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "attempt_id",
+          "completed_at",
+          "percent"
+        ],
+        "title": "ReadinessMockPoint",
+        "type": "object"
+      },
+      "ReadinessPracticeLink": {
+        "properties": {
+          "module_key": {
+            "title": "Module Key",
+            "type": "string"
+          },
+          "paper_id": {
+            "format": "uuid",
+            "title": "Paper Id",
+            "type": "string"
+          },
+          "part_key": {
+            "title": "Part Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "paper_id",
+          "module_key",
+          "part_key"
+        ],
+        "title": "ReadinessPracticeLink",
+        "type": "object"
+      },
       "ReadyResponse": {
         "properties": {
           "checks": {
@@ -8129,6 +11191,161 @@
           "action"
         ],
         "title": "RecommendationOut",
+        "type": "object"
+      },
+      "ReportedModuleIn": {
+        "additionalProperties": false,
+        "properties": {
+          "max": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 300.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          },
+          "points": {
+            "anyOf": [
+              {
+                "maximum": 300.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Points"
+          }
+        },
+        "required": [
+          "passed"
+        ],
+        "title": "ReportedModuleIn",
+        "type": "object"
+      },
+      "ReportedResultAdminOut": {
+        "properties": {
+          "blueprint_id": {
+            "title": "Blueprint Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "exam_date": {
+            "format": "date",
+            "title": "Exam Date",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "modules": {
+            "additionalProperties": true,
+            "title": "Modules",
+            "type": "object"
+          },
+          "staff_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Staff Note"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          },
+          "verification": {
+            "title": "Verification",
+            "type": "string"
+          },
+          "verified_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified At"
+          }
+        },
+        "required": [
+          "id",
+          "blueprint_id",
+          "exam_date",
+          "modules",
+          "verification",
+          "created_at",
+          "user_id",
+          "staff_note",
+          "verified_at"
+        ],
+        "title": "ReportedResultAdminOut",
+        "type": "object"
+      },
+      "ReportedResultOut": {
+        "properties": {
+          "blueprint_id": {
+            "title": "Blueprint Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "exam_date": {
+            "format": "date",
+            "title": "Exam Date",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "modules": {
+            "additionalProperties": true,
+            "title": "Modules",
+            "type": "object"
+          },
+          "verification": {
+            "title": "Verification",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "blueprint_id",
+          "exam_date",
+          "modules",
+          "verification",
+          "created_at"
+        ],
+        "title": "ReportedResultOut",
         "type": "object"
       },
       "ResponseIn": {
@@ -8211,6 +11428,75 @@
         "title": "ResponseOut",
         "type": "object"
       },
+      "ResultReportIn": {
+        "additionalProperties": false,
+        "properties": {
+          "blueprint_id": {
+            "pattern": "^[a-z0-9_]{1,40}$",
+            "title": "Blueprint Id",
+            "type": "string"
+          },
+          "consent": {
+            "const": true,
+            "title": "Consent",
+            "type": "boolean"
+          },
+          "exam_date": {
+            "format": "date",
+            "title": "Exam Date",
+            "type": "string"
+          },
+          "modules": {
+            "maxProperties": 6,
+            "minProperties": 1,
+            "patternProperties": {
+              "^[a-z0-9_]{1,40}$": {
+                "$ref": "#/components/schemas/ReportedModuleIn"
+              }
+            },
+            "title": "Modules",
+            "type": "object"
+          }
+        },
+        "required": [
+          "blueprint_id",
+          "exam_date",
+          "modules",
+          "consent"
+        ],
+        "title": "ResultReportIn",
+        "type": "object"
+      },
+      "ResultVerifyIn": {
+        "additionalProperties": false,
+        "properties": {
+          "staff_note": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Staff Note"
+          },
+          "verification": {
+            "enum": [
+              "verified",
+              "rejected"
+            ],
+            "title": "Verification",
+            "type": "string"
+          }
+        },
+        "required": [
+          "verification"
+        ],
+        "title": "ResultVerifyIn",
+        "type": "object"
+      },
       "ReviewStats": {
         "properties": {
           "due_now": {
@@ -8249,6 +11535,7 @@
           "content_editor",
           "content_reviewer",
           "support",
+          "examiner",
           "finance",
           "admin"
         ],
@@ -12842,6 +16129,498 @@
         ]
       }
     },
+    "/v1/admin/content/exam-papers": {
+      "get": {
+        "operationId": "list_items_v1_admin_content_exam_papers_get",
+        "parameters": [
+          {
+            "description": "Unused",
+            "in": "query",
+            "name": "parent_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Unused",
+              "title": "Parent Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/PublicationStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "description": "Only drafts submitted for review",
+            "in": "query",
+            "name": "awaiting_review",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only drafts submitted for review",
+              "title": "Awaiting Review"
+            }
+          },
+          {
+            "description": "Search titles (or words and meanings)",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 60,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Search titles (or words and meanings)",
+              "title": "Q"
+            }
+          },
+          {
+            "description": "Page size",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Page size",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Opaque cursor from `next_cursor`",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Opaque cursor from `next_cursor`",
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_ExamPaperOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List exam-papers (all statuses)",
+        "tags": [
+          "admin: content \u00b7 exam-papers"
+        ]
+      },
+      "post": {
+        "operationId": "create_item_v1_admin_content_exam_papers_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExamPaperCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamPaperOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Item",
+        "tags": [
+          "admin: content \u00b7 exam-papers"
+        ]
+      }
+    },
+    "/v1/admin/content/exam-papers/{item_id}": {
+      "delete": {
+        "operationId": "delete_item_v1_admin_content_exam_papers__item_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Item",
+        "tags": [
+          "admin: content \u00b7 exam-papers"
+        ]
+      },
+      "get": {
+        "operationId": "get_item_v1_admin_content_exam_papers__item_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamPaperOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Item",
+        "tags": [
+          "admin: content \u00b7 exam-papers"
+        ]
+      },
+      "patch": {
+        "operationId": "update_item_v1_admin_content_exam_papers__item_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExamPaperUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamPaperOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Item",
+        "tags": [
+          "admin: content \u00b7 exam-papers"
+        ]
+      }
+    },
+    "/v1/admin/content/exam-papers/{item_id}/archive": {
+      "post": {
+        "operationId": "archive_item_v1_admin_content_exam_papers__item_id__archive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamPaperOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Archive Item",
+        "tags": [
+          "admin: content \u00b7 exam-papers"
+        ]
+      }
+    },
+    "/v1/admin/content/exam-papers/{item_id}/publish": {
+      "post": {
+        "operationId": "publish_item_v1_admin_content_exam_papers__item_id__publish_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PublishIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamPaperOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Review and publish",
+        "tags": [
+          "admin: content \u00b7 exam-papers"
+        ]
+      }
+    },
+    "/v1/admin/content/exam-papers/{item_id}/submit": {
+      "post": {
+        "operationId": "submit_item_v1_admin_content_exam_papers__item_id__submit_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamPaperOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Submit for review",
+        "tags": [
+          "admin: content \u00b7 exam-papers"
+        ]
+      }
+    },
     "/v1/admin/content/exercises": {
       "get": {
         "operationId": "list_items_v1_admin_content_exercises_get",
@@ -15964,6 +19743,415 @@
         ]
       }
     },
+    "/v1/admin/exams/calibration": {
+      "get": {
+        "operationId": "calibration_v1_admin_exams_calibration_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CalibrationOut"
+                  },
+                  "title": "Response Calibration V1 Admin Exams Calibration Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Calibration",
+        "tags": [
+          "admin: exams"
+        ]
+      }
+    },
+    "/v1/admin/exams/calibration/run": {
+      "post": {
+        "operationId": "run_calibration_v1_admin_exams_calibration_run_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CalibrationOut"
+                  },
+                  "title": "Response Run Calibration V1 Admin Exams Calibration Run Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Apply the calibration rule to every exam module now",
+        "tags": [
+          "admin: exams"
+        ]
+      }
+    },
+    "/v1/admin/exams/checkpoints": {
+      "get": {
+        "operationId": "admin_checkpoints_v1_admin_exams_checkpoints_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "requested",
+                    "scheduled",
+                    "completed",
+                    "cancelled"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CheckpointAdminOut"
+                  },
+                  "title": "Response Admin Checkpoints V1 Admin Exams Checkpoints Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Checkpoints",
+        "tags": [
+          "admin: exams"
+        ]
+      }
+    },
+    "/v1/admin/exams/checkpoints/{checkpoint_id}/cancel": {
+      "post": {
+        "operationId": "admin_cancel_checkpoint_v1_admin_exams_checkpoints__checkpoint_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "checkpoint_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Checkpoint Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckpointAdminOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Cancel Checkpoint",
+        "tags": [
+          "admin: exams"
+        ]
+      }
+    },
+    "/v1/admin/exams/checkpoints/{checkpoint_id}/report": {
+      "post": {
+        "operationId": "report_checkpoint_v1_admin_exams_checkpoints__checkpoint_id__report_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "checkpoint_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Checkpoint Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckpointReportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckpointAdminOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The examiner's scores per speaking part and written report",
+        "tags": [
+          "admin: exams"
+        ]
+      }
+    },
+    "/v1/admin/exams/checkpoints/{checkpoint_id}/schedule": {
+      "post": {
+        "operationId": "schedule_checkpoint_v1_admin_exams_checkpoints__checkpoint_id__schedule_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "checkpoint_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Checkpoint Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckpointScheduleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckpointAdminOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Schedule Checkpoint",
+        "tags": [
+          "admin: exams"
+        ]
+      }
+    },
+    "/v1/admin/exams/results": {
+      "get": {
+        "operationId": "admin_results_v1_admin_exams_results_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "verification",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "unverified",
+                    "verified",
+                    "rejected"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Verification"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ReportedResultAdminOut"
+                  },
+                  "title": "Response Admin Results V1 Admin Exams Results Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Results",
+        "tags": [
+          "admin: exams"
+        ]
+      }
+    },
+    "/v1/admin/exams/results/{result_id}/verify": {
+      "post": {
+        "operationId": "verify_result_v1_admin_exams_results__result_id__verify_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "result_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Result Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResultVerifyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportedResultAdminOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Verify Result",
+        "tags": [
+          "admin: exams"
+        ]
+      }
+    },
     "/v1/admin/insights/experiments/practice": {
       "get": {
         "operationId": "experiment_report_v1_admin_insights_experiments_practice_get",
@@ -18031,6 +22219,1025 @@
         "summary": "Get Course",
         "tags": [
           "content"
+        ]
+      }
+    },
+    "/v1/exams/attempts": {
+      "get": {
+        "operationId": "history_v1_exams_attempts_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ExamAttemptSummary"
+                  },
+                  "title": "Response History V1 Exams Attempts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "History",
+        "tags": [
+          "exams"
+        ]
+      },
+      "post": {
+        "operationId": "start_attempt_v1_exams_attempts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExamAttemptCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamAttemptOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start a mock exam or practise one part",
+        "tags": [
+          "exams"
+        ]
+      }
+    },
+    "/v1/exams/attempts/{attempt_id}": {
+      "get": {
+        "operationId": "get_attempt_v1_exams_attempts__attempt_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attempt_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Attempt Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamAttemptOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Attempt",
+        "tags": [
+          "exams"
+        ]
+      }
+    },
+    "/v1/exams/attempts/{attempt_id}/abandon": {
+      "post": {
+        "operationId": "abandon_v1_exams_attempts__attempt_id__abandon_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attempt_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Attempt Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamAttemptOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Abandon",
+        "tags": [
+          "exams"
+        ]
+      }
+    },
+    "/v1/exams/attempts/{attempt_id}/blocks/{block_key}/answers": {
+      "put": {
+        "operationId": "save_answers_v1_exams_attempts__attempt_id__blocks__block_key__answers_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attempt_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Attempt Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "block_key",
+            "required": true,
+            "schema": {
+              "title": "Block Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExamAnswersIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamSavedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save answers (refused after the deadline)",
+        "tags": [
+          "exams"
+        ]
+      }
+    },
+    "/v1/exams/attempts/{attempt_id}/blocks/{block_key}/start": {
+      "post": {
+        "operationId": "start_block_v1_exams_attempts__attempt_id__blocks__block_key__start_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attempt_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Attempt Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "block_key",
+            "required": true,
+            "schema": {
+              "title": "Block Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamAttemptOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start a timed block: the server sets its deadline",
+        "tags": [
+          "exams"
+        ]
+      }
+    },
+    "/v1/exams/attempts/{attempt_id}/blocks/{block_key}/submit": {
+      "post": {
+        "operationId": "submit_block_v1_exams_attempts__attempt_id__blocks__block_key__submit_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attempt_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Attempt Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "block_key",
+            "required": true,
+            "schema": {
+              "title": "Block Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamAttemptOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Hand in a block: it is scored (writing takes some seconds)",
+        "tags": [
+          "exams"
+        ]
+      }
+    },
+    "/v1/exams/attempts/{attempt_id}/plays": {
+      "post": {
+        "operationId": "play_v1_exams_attempts__attempt_id__plays_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attempt_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Attempt Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExamPlayIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamPlayOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Play a listening text: counts the play and returns its link",
+        "tags": [
+          "exams"
+        ]
+      }
+    },
+    "/v1/exams/attempts/{attempt_id}/rescore": {
+      "post": {
+        "operationId": "rescore_v1_exams_attempts__attempt_id__rescore_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attempt_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Attempt Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamAttemptOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Score again writing parts whose evaluation failed",
+        "tags": [
+          "exams"
+        ]
+      }
+    },
+    "/v1/exams/attempts/{attempt_id}/speaking/{part_key}": {
+      "post": {
+        "operationId": "speak_v1_exams_attempts__attempt_id__speaking__part_key__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "attempt_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Attempt Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "part_key",
+            "required": true,
+            "schema": {
+              "title": "Part Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_speak_v1_exams_attempts__attempt_id__speaking__part_key__post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamAttemptOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Answer a speaking part with a recording (needs voice consent)",
+        "tags": [
+          "exams"
+        ]
+      }
+    },
+    "/v1/exams/blueprints": {
+      "get": {
+        "operationId": "list_blueprints_v1_exams_blueprints_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BlueprintOut"
+                  },
+                  "title": "Response List Blueprints V1 Exams Blueprints Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Exam formats",
+        "tags": [
+          "exams"
+        ]
+      }
+    },
+    "/v1/exams/blueprints/{blueprint_id}": {
+      "get": {
+        "operationId": "get_blueprint_v1_exams_blueprints__blueprint_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "blueprint_id",
+            "required": true,
+            "schema": {
+              "title": "Blueprint Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlueprintOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Blueprint",
+        "tags": [
+          "exams"
+        ]
+      }
+    },
+    "/v1/exams/checkpoints": {
+      "get": {
+        "operationId": "my_checkpoints_v1_exams_checkpoints_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CheckpointOut"
+                  },
+                  "title": "Response My Checkpoints V1 Exams Checkpoints Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My mock orals",
+        "tags": [
+          "exams"
+        ]
+      },
+      "post": {
+        "operationId": "request_checkpoint_v1_exams_checkpoints_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckpointIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckpointOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Request a mock oral with a human examiner",
+        "tags": [
+          "exams"
+        ]
+      }
+    },
+    "/v1/exams/checkpoints/{checkpoint_id}/cancel": {
+      "post": {
+        "operationId": "cancel_checkpoint_v1_exams_checkpoints__checkpoint_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "checkpoint_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Checkpoint Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckpointOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel Checkpoint",
+        "tags": [
+          "exams"
+        ]
+      }
+    },
+    "/v1/exams/papers": {
+      "get": {
+        "operationId": "list_papers_v1_exams_papers_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "blueprint",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Blueprint"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ExamPaperSummary"
+                  },
+                  "title": "Response List Papers V1 Exams Papers Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Published practice papers",
+        "tags": [
+          "exams"
+        ]
+      }
+    },
+    "/v1/exams/plan": {
+      "get": {
+        "operationId": "get_plan_v1_exams_plan_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamPlanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The exam the learner prepares for",
+        "tags": [
+          "exams"
+        ]
+      },
+      "put": {
+        "operationId": "set_plan_v1_exams_plan_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExamPlanIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamPlanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Plan",
+        "tags": [
+          "exams"
+        ]
+      }
+    },
+    "/v1/exams/readiness": {
+      "get": {
+        "operationId": "readiness_v1_exams_readiness_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamReadinessOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Readiness per exam module",
+        "tags": [
+          "exams"
+        ]
+      }
+    },
+    "/v1/exams/results": {
+      "get": {
+        "operationId": "my_results_v1_exams_results_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ReportedResultOut"
+                  },
+                  "title": "Response My Results V1 Exams Results Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Results I reported",
+        "tags": [
+          "exams"
+        ]
+      },
+      "post": {
+        "operationId": "report_result_v1_exams_results_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResultReportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportedResultOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Report an official exam result (opt-in, for calibration)",
+        "tags": [
+          "exams"
+        ]
+      }
+    },
+    "/v1/exams/results/consent": {
+      "get": {
+        "operationId": "result_consent_v1_exams_results_consent_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamResultConsentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Result Consent",
+        "tags": [
+          "exams"
+        ]
+      }
+    },
+    "/v1/exams/results/{result_id}": {
+      "delete": {
+        "operationId": "delete_result_v1_exams_results__result_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "result_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Result Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Result",
+        "tags": [
+          "exams"
         ]
       }
     },

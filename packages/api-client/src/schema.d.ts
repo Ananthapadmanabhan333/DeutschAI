@@ -391,6 +391,94 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/content/exam-papers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List exam-papers (all statuses) */
+        get: operations["list_items_v1_admin_content_exam_papers_get"];
+        put?: never;
+        /** Create Item */
+        post: operations["create_item_v1_admin_content_exam_papers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/content/exam-papers/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Item */
+        get: operations["get_item_v1_admin_content_exam_papers__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Item */
+        delete: operations["delete_item_v1_admin_content_exam_papers__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Item */
+        patch: operations["update_item_v1_admin_content_exam_papers__item_id__patch"];
+        trace?: never;
+    };
+    "/v1/admin/content/exam-papers/{item_id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archive Item */
+        post: operations["archive_item_v1_admin_content_exam_papers__item_id__archive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/content/exam-papers/{item_id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Review and publish */
+        post: operations["publish_item_v1_admin_content_exam_papers__item_id__publish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/content/exam-papers/{item_id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit for review */
+        post: operations["submit_item_v1_admin_content_exam_papers__item_id__submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/content/exercises": {
         parameters: {
             query?: never;
@@ -899,6 +987,142 @@ export interface paths {
         put?: never;
         /** Submit for review */
         post: operations["submit_item_v1_admin_content_vocabulary__item_id__submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/exams/calibration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Calibration */
+        get: operations["calibration_v1_admin_exams_calibration_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/exams/calibration/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Apply the calibration rule to every exam module now */
+        post: operations["run_calibration_v1_admin_exams_calibration_run_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/exams/checkpoints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin Checkpoints */
+        get: operations["admin_checkpoints_v1_admin_exams_checkpoints_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/exams/checkpoints/{checkpoint_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admin Cancel Checkpoint */
+        post: operations["admin_cancel_checkpoint_v1_admin_exams_checkpoints__checkpoint_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/exams/checkpoints/{checkpoint_id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The examiner's scores per speaking part and written report */
+        post: operations["report_checkpoint_v1_admin_exams_checkpoints__checkpoint_id__report_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/exams/checkpoints/{checkpoint_id}/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Schedule Checkpoint */
+        post: operations["schedule_checkpoint_v1_admin_exams_checkpoints__checkpoint_id__schedule_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/exams/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin Results */
+        get: operations["admin_results_v1_admin_exams_results_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/exams/results/{result_id}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify Result */
+        post: operations["verify_result_v1_admin_exams_results__result_id__verify_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1468,6 +1692,333 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/exams/attempts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** History */
+        get: operations["history_v1_exams_attempts_get"];
+        put?: never;
+        /** Start a mock exam or practise one part */
+        post: operations["start_attempt_v1_exams_attempts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/exams/attempts/{attempt_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Attempt */
+        get: operations["get_attempt_v1_exams_attempts__attempt_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/exams/attempts/{attempt_id}/abandon": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Abandon */
+        post: operations["abandon_v1_exams_attempts__attempt_id__abandon_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/exams/attempts/{attempt_id}/blocks/{block_key}/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save answers (refused after the deadline) */
+        put: operations["save_answers_v1_exams_attempts__attempt_id__blocks__block_key__answers_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/exams/attempts/{attempt_id}/blocks/{block_key}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start a timed block: the server sets its deadline */
+        post: operations["start_block_v1_exams_attempts__attempt_id__blocks__block_key__start_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/exams/attempts/{attempt_id}/blocks/{block_key}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hand in a block: it is scored (writing takes some seconds) */
+        post: operations["submit_block_v1_exams_attempts__attempt_id__blocks__block_key__submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/exams/attempts/{attempt_id}/plays": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Play a listening text: counts the play and returns its link */
+        post: operations["play_v1_exams_attempts__attempt_id__plays_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/exams/attempts/{attempt_id}/rescore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Score again writing parts whose evaluation failed */
+        post: operations["rescore_v1_exams_attempts__attempt_id__rescore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/exams/attempts/{attempt_id}/speaking/{part_key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answer a speaking part with a recording (needs voice consent) */
+        post: operations["speak_v1_exams_attempts__attempt_id__speaking__part_key__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/exams/blueprints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Exam formats */
+        get: operations["list_blueprints_v1_exams_blueprints_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/exams/blueprints/{blueprint_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Blueprint */
+        get: operations["get_blueprint_v1_exams_blueprints__blueprint_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/exams/checkpoints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My mock orals */
+        get: operations["my_checkpoints_v1_exams_checkpoints_get"];
+        put?: never;
+        /** Request a mock oral with a human examiner */
+        post: operations["request_checkpoint_v1_exams_checkpoints_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/exams/checkpoints/{checkpoint_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Checkpoint */
+        post: operations["cancel_checkpoint_v1_exams_checkpoints__checkpoint_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/exams/papers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Published practice papers */
+        get: operations["list_papers_v1_exams_papers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/exams/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The exam the learner prepares for */
+        get: operations["get_plan_v1_exams_plan_get"];
+        /** Set Plan */
+        put: operations["set_plan_v1_exams_plan_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/exams/readiness": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Readiness per exam module */
+        get: operations["readiness_v1_exams_readiness_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/exams/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Results I reported */
+        get: operations["my_results_v1_exams_results_get"];
+        put?: never;
+        /** Report an official exam result (opt-in, for calibration) */
+        post: operations["report_result_v1_exams_results_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/exams/results/consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Result Consent */
+        get: operations["result_consent_v1_exams_results_consent_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/exams/results/{result_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Result */
+        delete: operations["delete_result_v1_exams_results__result_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2608,6 +3159,8 @@ export interface components {
             licence_url?: string | null;
             /** Notes */
             notes?: string | null;
+            /** @default lesson */
+            purpose: components["schemas"]["AudioPurpose"];
             /** Segments */
             segments?: components["schemas"]["Segment"][];
             /** Source Url */
@@ -2654,6 +3207,7 @@ export interface components {
             publish_blockers: string[];
             /** Published At */
             published_at: string | null;
+            purpose: components["schemas"]["AudioPurpose"];
             /** Review Note */
             review_note: string | null;
             /** Reviewed By */
@@ -2695,6 +3249,7 @@ export interface components {
             licence_url?: string | null;
             /** Notes */
             notes?: string | null;
+            purpose?: components["schemas"]["AudioPurpose"] | null;
             /** Segments */
             segments?: components["schemas"]["Segment"][] | null;
             /** Source Url */
@@ -2837,10 +3392,126 @@ export interface components {
             vocabulary: components["schemas"]["VocabularyPublic"][];
         };
         /**
+         * AudioPurpose
+         * @description What a recording is for. Lesson audio is recorded by people (PRD CRS-NFR-02); exam
+         *     listening texts may use computer-generated voices, labelled as such (docs/EXAMS.md).
+         * @enum {string}
+         */
+        AudioPurpose: "lesson" | "exam";
+        /**
          * BlockKind
          * @enum {string}
          */
         BlockKind: "text" | "example" | "grammar_note" | "vocabulary_list" | "exercise" | "audio";
+        /** BlueprintBlockOut */
+        BlueprintBlockOut: {
+            /** Key */
+            key: string;
+            /** Minutes */
+            minutes: number;
+            /** Modules */
+            modules: string[];
+            /** Title */
+            title: string;
+        };
+        /** BlueprintModuleOut */
+        BlueprintModuleOut: {
+            /** Block */
+            block: string;
+            /** Key */
+            key: string;
+            /** Minutes */
+            minutes: number;
+            /** Parts */
+            parts: components["schemas"]["BlueprintPartOut"][];
+            /** Reported Max */
+            reported_max: number;
+            /** Skill */
+            skill: string;
+            /** Title */
+            title: string;
+            /** Unscored Criteria */
+            unscored_criteria: string[];
+        };
+        /** BlueprintOut */
+        BlueprintOut: {
+            /** Blocks */
+            blocks: components["schemas"]["BlueprintBlockOut"][];
+            /** Certifier */
+            certifier: string;
+            /** Exam Name */
+            exam_name: string;
+            /** Id */
+            id: string;
+            /** Key */
+            key: string;
+            level: components["schemas"]["CefrLevel"];
+            /** Modular */
+            modular: boolean;
+            /** Modules */
+            modules: components["schemas"]["BlueprintModuleOut"][];
+            /**
+             * Note
+             * @default DeutschAI is independent. It is not affiliated with the Goethe-Institut, telc gGmbH, ÖSD or the TestDaF-Institut, issues no certificates and cannot guarantee a pass. Exam names only describe which format a practice paper follows.
+             */
+            note: string;
+            /** Official Url */
+            official_url: string;
+            /** Papers */
+            papers: number;
+            /** Pass Rules */
+            pass_rules: components["schemas"]["BlueprintPassRuleOut"][];
+            /** Short Name */
+            short_name: string;
+            /** Speaking Format */
+            speaking_format: string;
+            /** Total Minutes */
+            total_minutes: number;
+            verification: components["schemas"]["BlueprintVerificationOut"];
+        };
+        /** BlueprintPartOut */
+        BlueprintPartOut: {
+            /** Description */
+            description: string;
+            /** Items */
+            items: number;
+            /** Key */
+            key: string;
+            /** Max Points */
+            max_points: number;
+            /** Plays */
+            plays: number | null;
+            /** Points */
+            points: number;
+            /** Preparation Minutes */
+            preparation_minutes: number | null;
+            /** Task */
+            task: string;
+            /** Title */
+            title: string;
+        };
+        /** BlueprintPassRuleOut */
+        BlueprintPassRuleOut: {
+            /** Min Percent */
+            min_percent: number;
+            /** Modules */
+            modules: string[];
+            /** Title */
+            title: string;
+        };
+        /** BlueprintVerificationOut */
+        BlueprintVerificationOut: {
+            /** Checked On */
+            checked_on: string;
+            /** Confirmed */
+            confirmed: string[];
+            /** Signed Off */
+            signed_off: boolean;
+            /** Sources */
+            sources: string[];
+            /** To Confirm */
+            to_confirm: string[];
+        };
         /** Body_attempt_sentence_v1_speech_sets__set_id__sentences__index__attempts_post */
         Body_attempt_sentence_v1_speech_sets__set_id__sentences__index__attempts_post: {
             /**
@@ -2876,6 +3547,15 @@ export interface components {
              */
             file: string;
         };
+        /** Body_speak_v1_exams_attempts__attempt_id__speaking__part_key__post */
+        Body_speak_v1_exams_attempts__attempt_id__speaking__part_key__post: {
+            /**
+             * Audio
+             * Format: binary
+             * @description The recording (WebM, Ogg, MP4, MP3 or WAV)
+             */
+            audio: string;
+        };
         /** Body_transcribe_v1_speech_transcriptions_post */
         Body_transcribe_v1_speech_transcriptions_post: {
             /**
@@ -2904,6 +3584,26 @@ export interface components {
             note: string;
             /** Translation */
             translation: string;
+        };
+        /** CalibrationOut */
+        CalibrationOut: {
+            /** Band Percent */
+            band_percent: number | null;
+            /** Blueprint Id */
+            blueprint_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Matched */
+            matched: number;
+            /** Module Key */
+            module_key: string;
+            /** Rho */
+            rho: number | null;
+            /** Status */
+            status: string;
         };
         /**
          * CardKind
@@ -2967,6 +3667,144 @@ export interface components {
             ok: boolean;
             /** Provider */
             provider: string;
+        };
+        /** CheckpointAdminOut */
+        CheckpointAdminOut: {
+            /** Availability */
+            availability: string;
+            /** Blueprint Id */
+            blueprint_id: string;
+            /** Completed At */
+            completed_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Examiner Id */
+            examiner_id: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Learner Name */
+            learner_name: string | null;
+            /** Meeting Url */
+            meeting_url: string | null;
+            /**
+             * Note
+             * @default DeutschAI is independent. It is not affiliated with the Goethe-Institut, telc gGmbH, ÖSD or the TestDaF-Institut, issues no certificates and cannot guarantee a pass. Exam names only describe which format a practice paper follows.
+             */
+            note: string;
+            /** Report */
+            report: string | null;
+            /** Scheduled At */
+            scheduled_at: string | null;
+            /** Scores */
+            scores: components["schemas"]["CheckpointScore"][];
+            /** Short Name */
+            short_name: string;
+            /** Staff Note */
+            staff_note: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "requested" | "scheduled" | "completed" | "cancelled";
+            /** Time Zone */
+            time_zone: string;
+            /** Total Percent */
+            total_percent: number | null;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+        };
+        /** CheckpointIn */
+        CheckpointIn: {
+            /** Availability */
+            availability: string;
+            /** Blueprint Id */
+            blueprint_id: string;
+            /** Time Zone */
+            time_zone: string;
+        };
+        /** CheckpointOut */
+        CheckpointOut: {
+            /** Availability */
+            availability: string;
+            /** Blueprint Id */
+            blueprint_id: string;
+            /** Completed At */
+            completed_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Meeting Url */
+            meeting_url: string | null;
+            /**
+             * Note
+             * @default DeutschAI is independent. It is not affiliated with the Goethe-Institut, telc gGmbH, ÖSD or the TestDaF-Institut, issues no certificates and cannot guarantee a pass. Exam names only describe which format a practice paper follows.
+             */
+            note: string;
+            /** Report */
+            report: string | null;
+            /** Scheduled At */
+            scheduled_at: string | null;
+            /** Scores */
+            scores: components["schemas"]["CheckpointScore"][];
+            /** Short Name */
+            short_name: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "requested" | "scheduled" | "completed" | "cancelled";
+            /** Time Zone */
+            time_zone: string;
+            /** Total Percent */
+            total_percent: number | null;
+        };
+        /** CheckpointReportIn */
+        CheckpointReportIn: {
+            /** Report */
+            report: string;
+            /** Scores */
+            scores: {
+                [key: string]: number;
+            };
+        };
+        /** CheckpointScheduleIn */
+        CheckpointScheduleIn: {
+            /** Meeting Url */
+            meeting_url: string;
+            /**
+             * Scheduled At
+             * Format: date-time
+             */
+            scheduled_at: string;
+            /** Staff Note */
+            staff_note?: string | null;
+        };
+        /** CheckpointScore */
+        CheckpointScore: {
+            /** Max */
+            max: number;
+            /** Part Key */
+            part_key: string;
+            /** Points */
+            points: number;
+            /** Title */
+            title: string;
         };
         /** ChoiceOption */
         ChoiceOption: {
@@ -3286,6 +4124,479 @@ export interface components {
          * @enum {string}
          */
         ErrorCategory: "gender" | "case" | "adjective_ending" | "verb_position" | "conjugation" | "preposition" | "spelling" | "vocabulary" | "other";
+        /** ExamAnswersIn */
+        ExamAnswersIn: {
+            /** Answers */
+            answers?: {
+                [key: string]: {
+                    [key: string]: unknown;
+                };
+            };
+            /** Texts */
+            texts?: {
+                [key: string]: string;
+            };
+        };
+        /** ExamAttemptCreate */
+        ExamAttemptCreate: {
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "mock" | "practice";
+            /** Module Key */
+            module_key?: string | null;
+            /** Modules */
+            modules?: string[] | null;
+            /**
+             * Paper Id
+             * Format: uuid
+             */
+            paper_id: string;
+            /** Part Key */
+            part_key?: string | null;
+        };
+        /** ExamAttemptOut */
+        ExamAttemptOut: {
+            /** Blocks */
+            blocks: components["schemas"]["ExamBlockOut"][];
+            /** Blueprint Id */
+            blueprint_id: string;
+            /** Completed At */
+            completed_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "mock" | "practice";
+            /** Modules */
+            modules: string[];
+            /** Notes */
+            notes: string[];
+            /**
+             * Paper Id
+             * Format: uuid
+             */
+            paper_id: string;
+            /** Paper Title */
+            paper_title: string;
+            /** Part Key */
+            part_key: string | null;
+            result: components["schemas"]["ExamResultOut"] | null;
+            /**
+             * Server Now
+             * Format: date-time
+             */
+            server_now: string;
+            /** Short Name */
+            short_name: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "in_progress" | "completed" | "abandoned";
+        };
+        /** ExamAttemptSummary */
+        ExamAttemptSummary: {
+            /** Completed At */
+            completed_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "mock" | "practice";
+            /** Modules */
+            modules: string[];
+            /** Paper Title */
+            paper_title: string;
+            /** Part Key */
+            part_key: string | null;
+            /** Percent */
+            percent: number | null;
+            /** Short Name */
+            short_name: string;
+            /** Status */
+            status: string;
+        };
+        /** ExamAudioOut */
+        ExamAudioOut: {
+            /** Duration Ms */
+            duration_ms: number | null;
+            /** Id */
+            id: string;
+            /** Plays Allowed */
+            plays_allowed: number | null;
+            /** Plays Used */
+            plays_used: number;
+            /** Speakers */
+            speakers: string[];
+            /** Synthetic */
+            synthetic: boolean;
+            /** Transcript */
+            transcript: string | null;
+            /** Url */
+            url: string | null;
+            /** Url Expires At */
+            url_expires_at: string | null;
+        };
+        /** ExamBlockOut */
+        ExamBlockOut: {
+            /** Deadline At */
+            deadline_at: string | null;
+            /** Key */
+            key: string;
+            /** Minutes */
+            minutes: number | null;
+            /** Modules */
+            modules: components["schemas"]["PaperModuleOut"][];
+            /** Started At */
+            started_at: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "not_started" | "in_progress" | "submitted";
+            /** Submitted At */
+            submitted_at: string | null;
+            /** Title */
+            title: string;
+        };
+        /** ExamModuleOut */
+        ExamModuleOut: {
+            /** Key */
+            key: string;
+            /**
+             * Label
+             * @enum {string}
+             */
+            label: "practice_estimate" | "readiness_estimate";
+            /** Latest Percent */
+            latest_percent: number | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "no_evidence" | "not_ready" | "getting_close" | "practice_ready";
+            /** Target Percent */
+            target_percent: number;
+            /** Title */
+            title: string;
+        };
+        /** ExamModuleReadinessOut */
+        ExamModuleReadinessOut: {
+            /** Band Percent */
+            band_percent: number | null;
+            /** Gaps */
+            gaps: components["schemas"]["ReadinessGapOut"][];
+            /** Key */
+            key: string;
+            /**
+             * Label
+             * @enum {string}
+             */
+            label: "practice_estimate" | "readiness_estimate";
+            /** Latest Percent */
+            latest_percent: number | null;
+            /** Mocks */
+            mocks: components["schemas"]["ReadinessMockPoint"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "no_evidence" | "not_ready" | "getting_close" | "practice_ready";
+            /** Target Percent */
+            target_percent: number;
+            /** Title */
+            title: string;
+            /** Trend */
+            trend: number | null;
+        };
+        /** ExamModuleResultOut */
+        ExamModuleResultOut: {
+            /** Complete */
+            complete: boolean;
+            /** Max */
+            max: number;
+            /** Parts */
+            parts: {
+                [key: string]: components["schemas"]["ExamPartScoreOut"];
+            };
+            /** Percent */
+            percent: number;
+            /** Points */
+            points: number;
+            /** Title */
+            title: string;
+        };
+        /** ExamPaperCreate */
+        ExamPaperCreate: {
+            /** Blueprint */
+            blueprint: string;
+            body?: components["schemas"]["PaperBody"];
+            cefr_level: components["schemas"]["CefrLevel"];
+            /** Slug */
+            slug: string;
+            /** Title */
+            title: string;
+        };
+        /** ExamPaperOut */
+        ExamPaperOut: {
+            /** Blueprint */
+            blueprint: string;
+            /** Blueprint Name */
+            blueprint_name: string | null;
+            body: components["schemas"]["PaperBody"];
+            cefr_level: components["schemas"]["CefrLevel"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Publish Blockers */
+            publish_blockers: string[];
+            /** Published At */
+            published_at: string | null;
+            /** Review Note */
+            review_note: string | null;
+            /** Reviewed By */
+            reviewed_by: string | null;
+            /** Slug */
+            slug: string;
+            status: components["schemas"]["PublicationStatus"];
+            /** Submitted At */
+            submitted_at: string | null;
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** ExamPaperSummary */
+        ExamPaperSummary: {
+            /** Blueprint Id */
+            blueprint_id: string;
+            cefr_level: components["schemas"]["CefrLevel"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Mocks Taken */
+            mocks_taken: number;
+            /** Practised Parts */
+            practised_parts: string[];
+            /** Short Name */
+            short_name: string;
+            /** Synthetic Voices */
+            synthetic_voices: boolean;
+            /** Title */
+            title: string;
+        };
+        /** ExamPaperUpdate */
+        ExamPaperUpdate: {
+            body?: components["schemas"]["PaperBody"] | null;
+            /** Title */
+            title?: string | null;
+        };
+        /** ExamPartScoreOut */
+        ExamPartScoreOut: {
+            /** Detail */
+            detail: string | null;
+            /** Max */
+            max: number;
+            /** Points */
+            points: number;
+            /** Source Id */
+            source_id?: string | null;
+            /** Status */
+            status: string;
+        };
+        /** ExamPlanIn */
+        ExamPlanIn: {
+            /** Blueprint Id */
+            blueprint_id: string;
+            /** Exam Date */
+            exam_date?: string | null;
+            /** Focus Modules */
+            focus_modules?: string[];
+        };
+        /** ExamPlanOut */
+        ExamPlanOut: {
+            /** Blueprint Id */
+            blueprint_id: string | null;
+            /** Days Left */
+            days_left: number | null;
+            /** Exam Date */
+            exam_date: string | null;
+            /** Focus Modules */
+            focus_modules: string[];
+            /** Phase */
+            phase: ("preparing" | "sprint" | "final_days" | "after_exam") | null;
+            /** Short Name */
+            short_name: string | null;
+            /** Suggested Blueprint Id */
+            suggested_blueprint_id: string | null;
+        };
+        /** ExamPlayIn */
+        ExamPlayIn: {
+            /** Audio Id */
+            audio_id: string;
+        };
+        /** ExamPlayOut */
+        ExamPlayOut: {
+            /** Audio Id */
+            audio_id: string;
+            /** Plays Left */
+            plays_left: number | null;
+            /** Plays Used */
+            plays_used: number;
+            /** Url */
+            url: string;
+            /**
+             * Url Expires At
+             * Format: date-time
+             */
+            url_expires_at: string;
+        };
+        /** ExamReadinessOut */
+        ExamReadinessOut: {
+            /** Modules */
+            modules: components["schemas"]["ExamModuleReadinessOut"][];
+            /** Notes */
+            notes: string[];
+            plan: components["schemas"]["ExamPlanOut"];
+        };
+        /** ExamResultConsentOut */
+        ExamResultConsentOut: {
+            /** Text */
+            text: string;
+            /** Version */
+            version: number;
+        };
+        /** ExamResultOut */
+        ExamResultOut: {
+            /** Counts For Readiness */
+            counts_for_readiness: boolean;
+            /**
+             * Label
+             * @enum {string}
+             */
+            label: "practice_estimate" | "readiness_estimate";
+            /** Modules */
+            modules: {
+                [key: string]: components["schemas"]["ExamModuleResultOut"];
+            };
+            /** Notes */
+            notes: string[];
+            /** Pass Rules */
+            pass_rules: components["schemas"]["ExamRuleResultOut"][];
+        };
+        /** ExamRuleResultOut */
+        ExamRuleResultOut: {
+            /** Min Percent */
+            min_percent: number;
+            /** Modules */
+            modules: string[];
+            /** Passed */
+            passed: boolean;
+            /** Percent */
+            percent: number;
+            /** Title */
+            title: string;
+        };
+        /** ExamSavedOut */
+        ExamSavedOut: {
+            /**
+             * Saved At
+             * Format: date-time
+             */
+            saved_at: string;
+        };
+        /** ExamSpeakingTaskOut */
+        ExamSpeakingTaskOut: {
+            /** Content Points */
+            content_points: string[];
+            /** Id */
+            id: string;
+            /** Instructions */
+            instructions: string;
+            /** Max Seconds */
+            max_seconds: number;
+            /** Prep Seconds */
+            prep_seconds: number;
+            /** Prompt De */
+            prompt_de: string;
+            /** Speech Attempt Id */
+            speech_attempt_id: string | null;
+            /** Title */
+            title: string;
+            /** Transcript */
+            transcript: string | null;
+        };
+        /**
+         * ExamSummary
+         * @description Exam readiness from mock exams (docs/EXAMS.md): practice estimates, not predictions.
+         */
+        ExamSummary: {
+            /** Days Left */
+            days_left: number | null;
+            /** Modules */
+            modules: components["schemas"]["ExamModuleOut"][];
+            /** Note */
+            note: string;
+            /** Phase */
+            phase: ("preparing" | "sprint" | "final_days" | "after_exam") | null;
+            /** Short Name */
+            short_name: string;
+        };
+        /** ExamWritingTaskOut */
+        ExamWritingTaskOut: {
+            /** Content Points */
+            content_points: string[];
+            /** Id */
+            id: string;
+            /** Instructions */
+            instructions: string;
+            /** Max Words */
+            max_words: number;
+            /** Min Words */
+            min_words: number;
+            /** Prompt De */
+            prompt_de: string;
+            /** Text */
+            text: string | null;
+            /** Text Type */
+            text_type: string;
+            /** Title */
+            title: string;
+        };
         /** Example */
         Example: {
             /** German */
@@ -3852,6 +5163,7 @@ export interface components {
             categories: components["schemas"]["MasteryOut"][];
             /** Evidence Note */
             evidence_note: string;
+            exam?: components["schemas"]["ExamSummary"] | null;
             forecast: components["schemas"]["ForecastOut"];
             /**
              * Generated At
@@ -4466,6 +5778,13 @@ export interface components {
             /** Next Cursor */
             next_cursor: string | null;
         };
+        /** Page[ExamPaperOut] */
+        Page_ExamPaperOut_: {
+            /** Items */
+            items: components["schemas"]["ExamPaperOut"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
         /** Page[ExerciseOut] */
         Page_ExerciseOut_: {
             /** Items */
@@ -4593,6 +5912,166 @@ export interface components {
             next_cursor: string | null;
         };
         /**
+         * PaperAudio
+         * @description A listening text: a recording in the content library, used for exams.
+         */
+        PaperAudio: {
+            /**
+             * Asset Id
+             * Format: uuid
+             */
+            asset_id: string;
+            /** Id */
+            id: string;
+        };
+        /** PaperBody */
+        PaperBody: {
+            /** Modules */
+            modules?: components["schemas"]["PaperModule"][];
+        };
+        /** PaperItem */
+        PaperItem: {
+            /** Accepted */
+            accepted?: string[] | null;
+            /** Audio Id */
+            audio_id?: string | null;
+            /** Correct */
+            correct?: string | null;
+            /** Explanation */
+            explanation?: string | null;
+            /** Id */
+            id: string;
+            /** Options */
+            options?: components["schemas"]["PaperOption"][] | null;
+            /** Prompt */
+            prompt: string;
+            /** Text Id */
+            text_id?: string | null;
+        };
+        /** PaperItemOut */
+        PaperItemOut: {
+            /** Answer */
+            answer: string | null;
+            /** Audio Id */
+            audio_id: string | null;
+            /** Correct */
+            correct: boolean | null;
+            /** Explanation */
+            explanation: string | null;
+            /** Id */
+            id: string;
+            /** Options */
+            options: components["schemas"]["PaperOptionOut"][] | null;
+            /** Prompt */
+            prompt: string;
+            /** Response */
+            response: {
+                [key: string]: unknown;
+            } | null;
+            /** Text Id */
+            text_id: string | null;
+        };
+        /** PaperModule */
+        PaperModule: {
+            /** Key */
+            key: string;
+            /** Parts */
+            parts?: components["schemas"]["PaperPart"][];
+        };
+        /** PaperModuleOut */
+        PaperModuleOut: {
+            /** Key */
+            key: string;
+            /** Parts */
+            parts: components["schemas"]["PaperPartOut"][];
+            /** Skill */
+            skill: string;
+            /** Title */
+            title: string;
+        };
+        /** PaperOption */
+        PaperOption: {
+            /** Id */
+            id: string;
+            /** Text */
+            text: string;
+            /** Text Id */
+            text_id?: string | null;
+        };
+        /** PaperOptionOut */
+        PaperOptionOut: {
+            /** Id */
+            id: string;
+            /** Text */
+            text: string;
+            /** Text Id */
+            text_id: string | null;
+        };
+        /** PaperPart */
+        PaperPart: {
+            /** Audio */
+            audio?: components["schemas"]["PaperAudio"][];
+            /** Instructions */
+            instructions: string;
+            /** Instructions En */
+            instructions_en: string;
+            /** Items */
+            items?: components["schemas"]["PaperItem"][];
+            /** Key */
+            key: string;
+            /** Speaking Task Id */
+            speaking_task_id?: string | null;
+            /** Texts */
+            texts?: components["schemas"]["PaperText"][];
+            /** Writing Task Id */
+            writing_task_id?: string | null;
+        };
+        /** PaperPartOut */
+        PaperPartOut: {
+            /** Audio */
+            audio: components["schemas"]["ExamAudioOut"][];
+            /** Description */
+            description: string;
+            /** Instructions */
+            instructions: string | null;
+            /** Instructions En */
+            instructions_en: string | null;
+            /** Items */
+            items: components["schemas"]["PaperItemOut"][];
+            /** Key */
+            key: string;
+            score: components["schemas"]["ExamPartScoreOut"] | null;
+            speaking: components["schemas"]["ExamSpeakingTaskOut"] | null;
+            /** Task */
+            task: string;
+            /** Texts */
+            texts: components["schemas"]["PaperTextOut"][];
+            /** Title */
+            title: string;
+            writing: components["schemas"]["ExamWritingTaskOut"] | null;
+        };
+        /**
+         * PaperText
+         * @description A reading text, a sign, an ad or a form, in German.
+         */
+        PaperText: {
+            /** Body */
+            body: string;
+            /** Id */
+            id: string;
+            /** Title */
+            title?: string | null;
+        };
+        /** PaperTextOut */
+        PaperTextOut: {
+            /** Body */
+            body: string;
+            /** Id */
+            id: string;
+            /** Title */
+            title: string | null;
+        };
+        /**
          * PartOfSpeech
          * @enum {string}
          */
@@ -4631,7 +6110,7 @@ export interface components {
          * Permission
          * @enum {string}
          */
-        Permission: "content:read_all" | "content:write" | "content:publish" | "users:read" | "users:manage" | "roles:manage" | "billing:read" | "achievements:manage" | "ai:read_usage" | "ai:manage" | "insights:read_experiments";
+        Permission: "content:read_all" | "content:write" | "content:publish" | "users:read" | "users:manage" | "roles:manage" | "billing:read" | "achievements:manage" | "ai:read_usage" | "ai:manage" | "insights:read_experiments" | "exams:checkpoints" | "exams:results";
         /** PhraseOut */
         PhraseOut: {
             /** English */
@@ -5002,6 +6481,45 @@ export interface components {
             /** Marked Read */
             marked_read: number;
         };
+        /** ReadinessGapOut */
+        ReadinessGapOut: {
+            /** Module Key */
+            module_key: string;
+            /** Part Key */
+            part_key: string;
+            /** Percent */
+            percent: number;
+            practice: components["schemas"]["ReadinessPracticeLink"] | null;
+            /** Title */
+            title: string;
+        };
+        /** ReadinessMockPoint */
+        ReadinessMockPoint: {
+            /**
+             * Attempt Id
+             * Format: uuid
+             */
+            attempt_id: string;
+            /**
+             * Completed At
+             * Format: date-time
+             */
+            completed_at: string;
+            /** Percent */
+            percent: number;
+        };
+        /** ReadinessPracticeLink */
+        ReadinessPracticeLink: {
+            /** Module Key */
+            module_key: string;
+            /**
+             * Paper Id
+             * Format: uuid
+             */
+            paper_id: string;
+            /** Part Key */
+            part_key: string;
+        };
         /** ReadyResponse */
         ReadyResponse: {
             /** Checks */
@@ -5032,6 +6550,76 @@ export interface components {
             reason: string;
             /** Title */
             title: string;
+        };
+        /** ReportedModuleIn */
+        ReportedModuleIn: {
+            /** Max */
+            max?: number | null;
+            /** Passed */
+            passed: boolean;
+            /** Points */
+            points?: number | null;
+        };
+        /** ReportedResultAdminOut */
+        ReportedResultAdminOut: {
+            /** Blueprint Id */
+            blueprint_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Exam Date
+             * Format: date
+             */
+            exam_date: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Modules */
+            modules: {
+                [key: string]: unknown;
+            };
+            /** Staff Note */
+            staff_note: string | null;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /** Verification */
+            verification: string;
+            /** Verified At */
+            verified_at: string | null;
+        };
+        /** ReportedResultOut */
+        ReportedResultOut: {
+            /** Blueprint Id */
+            blueprint_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Exam Date
+             * Format: date
+             */
+            exam_date: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Modules */
+            modules: {
+                [key: string]: unknown;
+            };
+            /** Verification */
+            verification: string;
         };
         /** ResponseIn */
         ResponseIn: {
@@ -5071,6 +6659,35 @@ export interface components {
                 [key: string]: unknown;
             } | null;
         };
+        /** ResultReportIn */
+        ResultReportIn: {
+            /** Blueprint Id */
+            blueprint_id: string;
+            /**
+             * Consent
+             * @constant
+             */
+            consent: true;
+            /**
+             * Exam Date
+             * Format: date
+             */
+            exam_date: string;
+            /** Modules */
+            modules: {
+                [key: string]: components["schemas"]["ReportedModuleIn"];
+            };
+        };
+        /** ResultVerifyIn */
+        ResultVerifyIn: {
+            /** Staff Note */
+            staff_note?: string | null;
+            /**
+             * Verification
+             * @enum {string}
+             */
+            verification: "verified" | "rejected";
+        };
         /** ReviewStats */
         ReviewStats: {
             /** Due Now */
@@ -5088,7 +6705,7 @@ export interface components {
          * Role
          * @enum {string}
          */
-        Role: "content_editor" | "content_reviewer" | "support" | "finance" | "admin";
+        Role: "content_editor" | "content_reviewer" | "support" | "examiner" | "finance" | "admin";
         /**
          * Route
          * @description Why the learner needs German (PRD ONB-FR-01).
@@ -6995,6 +8612,272 @@ export interface operations {
             };
         };
     };
+    list_items_v1_admin_content_exam_papers_get: {
+        parameters: {
+            query?: {
+                /** @description Unused */
+                parent_id?: string | null;
+                status?: components["schemas"]["PublicationStatus"] | null;
+                /** @description Only drafts submitted for review */
+                awaiting_review?: boolean | null;
+                /** @description Search titles (or words and meanings) */
+                q?: string | null;
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque cursor from `next_cursor` */
+                cursor?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_ExamPaperOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_item_v1_admin_content_exam_papers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamPaperCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamPaperOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_item_v1_admin_content_exam_papers__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamPaperOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_item_v1_admin_content_exam_papers__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_item_v1_admin_content_exam_papers__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamPaperUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamPaperOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    archive_item_v1_admin_content_exam_papers__item_id__archive_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamPaperOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    publish_item_v1_admin_content_exam_papers__item_id__publish_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PublishIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamPaperOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_item_v1_admin_content_exam_papers__item_id__submit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamPaperOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_items_v1_admin_content_exercises_get: {
         parameters: {
             query?: {
@@ -8663,6 +10546,244 @@ export interface operations {
             };
         };
     };
+    calibration_v1_admin_exams_calibration_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalibrationOut"][];
+                };
+            };
+        };
+    };
+    run_calibration_v1_admin_exams_calibration_run_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalibrationOut"][];
+                };
+            };
+        };
+    };
+    admin_checkpoints_v1_admin_exams_checkpoints_get: {
+        parameters: {
+            query?: {
+                status?: ("requested" | "scheduled" | "completed" | "cancelled") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckpointAdminOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_cancel_checkpoint_v1_admin_exams_checkpoints__checkpoint_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                checkpoint_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckpointAdminOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    report_checkpoint_v1_admin_exams_checkpoints__checkpoint_id__report_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                checkpoint_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckpointReportIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckpointAdminOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    schedule_checkpoint_v1_admin_exams_checkpoints__checkpoint_id__schedule_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                checkpoint_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckpointScheduleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckpointAdminOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_results_v1_admin_exams_results_get: {
+        parameters: {
+            query?: {
+                verification?: ("unverified" | "verified" | "rejected") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportedResultAdminOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_result_v1_admin_exams_results__result_id__verify_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                result_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResultVerifyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportedResultAdminOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     experiment_report_v1_admin_insights_experiments_practice_get: {
         parameters: {
             query?: never;
@@ -9881,6 +12002,664 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CourseDetail"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    history_v1_exams_attempts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamAttemptSummary"][];
+                };
+            };
+        };
+    };
+    start_attempt_v1_exams_attempts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamAttemptCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamAttemptOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_attempt_v1_exams_attempts__attempt_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attempt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamAttemptOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    abandon_v1_exams_attempts__attempt_id__abandon_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attempt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamAttemptOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_answers_v1_exams_attempts__attempt_id__blocks__block_key__answers_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attempt_id: string;
+                block_key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamAnswersIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamSavedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_block_v1_exams_attempts__attempt_id__blocks__block_key__start_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attempt_id: string;
+                block_key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamAttemptOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_block_v1_exams_attempts__attempt_id__blocks__block_key__submit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attempt_id: string;
+                block_key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamAttemptOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    play_v1_exams_attempts__attempt_id__plays_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attempt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamPlayIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamPlayOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rescore_v1_exams_attempts__attempt_id__rescore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attempt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamAttemptOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    speak_v1_exams_attempts__attempt_id__speaking__part_key__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attempt_id: string;
+                part_key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_speak_v1_exams_attempts__attempt_id__speaking__part_key__post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamAttemptOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_blueprints_v1_exams_blueprints_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlueprintOut"][];
+                };
+            };
+        };
+    };
+    get_blueprint_v1_exams_blueprints__blueprint_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                blueprint_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlueprintOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_checkpoints_v1_exams_checkpoints_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckpointOut"][];
+                };
+            };
+        };
+    };
+    request_checkpoint_v1_exams_checkpoints_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckpointIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckpointOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_checkpoint_v1_exams_checkpoints__checkpoint_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                checkpoint_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckpointOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_papers_v1_exams_papers_get: {
+        parameters: {
+            query?: {
+                blueprint?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamPaperSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_plan_v1_exams_plan_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamPlanOut"];
+                };
+            };
+        };
+    };
+    set_plan_v1_exams_plan_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamPlanIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamPlanOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    readiness_v1_exams_readiness_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamReadinessOut"];
+                };
+            };
+        };
+    };
+    my_results_v1_exams_results_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportedResultOut"][];
+                };
+            };
+        };
+    };
+    report_result_v1_exams_results_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResultReportIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportedResultOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    result_consent_v1_exams_results_consent_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExamResultConsentOut"];
+                };
+            };
+        };
+    };
+    delete_result_v1_exams_results__result_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                result_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

@@ -934,3 +934,226 @@ export function submitShadowing(assetId: string, index: number, recording: Blob)
     }),
   );
 }
+
+// --- exams (docs/EXAMS.md) ---------------------------------------------------------------------
+
+export type ExamBlueprint = Schemas["BlueprintOut"];
+export type ExamPlan = Schemas["ExamPlanOut"];
+export type ExamPlanInput = Schemas["ExamPlanIn"];
+export type ExamPaper = Schemas["ExamPaperSummary"];
+export type ExamAttempt = Schemas["ExamAttemptOut"];
+export type ExamAttemptSummary = Schemas["ExamAttemptSummary"];
+export type ExamBlock = Schemas["ExamBlockOut"];
+export type PaperPart = Schemas["PaperPartOut"];
+export type PaperItem = Schemas["PaperItemOut"];
+export type ExamAudio = Schemas["ExamAudioOut"];
+export type ExamResult = Schemas["ExamResultOut"];
+export type ExamReadiness = Schemas["ExamReadinessOut"];
+export type ExamCheckpoint = Schemas["CheckpointOut"];
+export type ReportedResult = Schemas["ReportedResultOut"];
+
+export const examKeys = {
+  blueprints: ["exams", "blueprints"] as const,
+  plan: ["exams", "plan"] as const,
+  papers: (blueprint?: string) => ["exams", "papers", blueprint ?? "all"] as const,
+  readiness: ["exams", "readiness"] as const,
+  attempts: ["exams", "attempts"] as const,
+  attempt: (id: string) => ["exams", "attempt", id] as const,
+  checkpoints: ["exams", "checkpoints"] as const,
+  results: ["exams", "results"] as const,
+};
+
+export function useExamBlueprints() {
+  return useQuery({
+    queryKey: examKeys.blueprints,
+    queryFn: () => unwrap(browserApi().GET("/v1/exams/blueprints")),
+    staleTime: 5 * 60_000,
+  });
+}
+
+export function useExamPlan() {
+  return useQuery({
+    queryKey: examKeys.plan,
+    queryFn: () => unwrap(browserApi().GET("/v1/exams/plan")),
+  });
+}
+
+export function useSetExamPlan() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: ExamPlanInput) => unwrap(browserApi().PUT("/v1/exams/plan", { body })),
+    onSuccess: (plan) => {
+      queryClient.setQueryData(examKeys.plan, plan);
+      void queryClient.invalidateQueries({ queryKey: examKeys.readiness });
+      void queryClient.invalidateQueries({ queryKey: ["insights"] });
+    },
+  });
+}
+
+export function useExamPapers(blueprint?: string) {
+  return useQuery({
+    queryKey: examKeys.papers(blueprint),
+    queryFn: () =>
+      unwrap(browserApi().GET("/v1/exams/papers", { params: { query: { blueprint } } })),
+  });
+}
+
+export function useExamReadiness() {
+  return useQuery({
+    queryKey: examKeys.readiness,
+    queryFn: () => unwrap(browserApi().GET("/v1/exams/readiness")),
+  });
+}
+
+export function useExamAttempts() {
+  return useQuery({
+    queryKey: examKeys.attempts,
+    queryFn: () => unwrap(browserApi().GET("/v1/exams/attempts")),
+  });
+}
+
+export function useExamAttempt(id: string) {
+  return useQuery({
+    queryKey: examKeys.attempt(id),
+    queryFn: () =>
+      unwrap(
+        browserApi().GET("/v1/exams/attempts/{attempt_id}", {
+          params: { path: { attempt_id: id } },
+        }),
+      ),
+  });
+}
+
+export function startExamAttempt(body: Schemas["ExamAttemptCreate"]) {
+  return unwrap(browserApi().POST("/v1/exams/attempts", { body }));
+}
+
+export function startExamBlock(attemptId: string, blockKey: string) {
+  return unwrap(
+    browserApi().POST("/v1/exams/attempts/{attempt_id}/blocks/{block_key}/start", {
+      params: { path: { attempt_id: attemptId, block_key: blockKey } },
+    }),
+  );
+}
+
+export function saveExamAnswers(
+  attemptId: string,
+  blockKey: string,
+  body: Schemas["ExamAnswersIn"],
+) {
+  return unwrap(
+    browserApi().PUT("/v1/exams/attempts/{attempt_id}/blocks/{block_key}/answers", {
+      params: { path: { attempt_id: attemptId, block_key: blockKey } },
+      body,
+    }),
+  );
+}
+
+export function submitExamBlock(attemptId: string, blockKey: string) {
+  return unwrap(
+    browserApi().POST("/v1/exams/attempts/{attempt_id}/blocks/{block_key}/submit", {
+      params: { path: { attempt_id: attemptId, block_key: blockKey } },
+    }),
+  );
+}
+
+export function playExamAudio(attemptId: string, audioId: string) {
+  return unwrap(
+    browserApi().POST("/v1/exams/attempts/{attempt_id}/plays", {
+      params: { path: { attempt_id: attemptId } },
+      body: { audio_id: audioId },
+    }),
+  );
+}
+
+export function submitExamSpeaking(attemptId: string, partKey: string, recording: Blob) {
+  return unwrap(
+    browserApi().POST("/v1/exams/attempts/{attempt_id}/speaking/{part_key}", {
+      params: { path: { attempt_id: attemptId, part_key: partKey } },
+      body: AUDIO_BODY,
+      bodySerializer: audioForm(recording),
+    }),
+  );
+}
+
+export function rescoreExamAttempt(attemptId: string) {
+  return unwrap(
+    browserApi().POST("/v1/exams/attempts/{attempt_id}/rescore", {
+      params: { path: { attempt_id: attemptId } },
+    }),
+  );
+}
+
+export function abandonExamAttempt(attemptId: string) {
+  return unwrap(
+    browserApi().POST("/v1/exams/attempts/{attempt_id}/abandon", {
+      params: { path: { attempt_id: attemptId } },
+    }),
+  );
+}
+
+export function useExamCheckpoints() {
+  return useQuery({
+    queryKey: examKeys.checkpoints,
+    queryFn: () => unwrap(browserApi().GET("/v1/exams/checkpoints")),
+  });
+}
+
+export function useRequestCheckpoint() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Schemas["CheckpointIn"]) =>
+      unwrap(browserApi().POST("/v1/exams/checkpoints", { body })),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: examKeys.checkpoints }),
+  });
+}
+
+export function useCancelCheckpoint() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      unwrap(
+        browserApi().POST("/v1/exams/checkpoints/{checkpoint_id}/cancel", {
+          params: { path: { checkpoint_id: id } },
+        }),
+      ),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: examKeys.checkpoints }),
+  });
+}
+
+export function useReportedResults() {
+  return useQuery({
+    queryKey: examKeys.results,
+    queryFn: () => unwrap(browserApi().GET("/v1/exams/results")),
+  });
+}
+
+export function useResultConsent() {
+  return useQuery({
+    queryKey: ["exams", "results", "consent"],
+    queryFn: () => unwrap(browserApi().GET("/v1/exams/results/consent")),
+    staleTime: Infinity,
+  });
+}
+
+export function useReportResult() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Schemas["ResultReportIn"]) =>
+      unwrap(browserApi().POST("/v1/exams/results", { body })),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: examKeys.results }),
+  });
+}
+
+export function useDeleteResult() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      unwrap(
+        browserApi().DELETE("/v1/exams/results/{result_id}", {
+          params: { path: { result_id: id } },
+        }),
+      ),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: examKeys.results }),
+  });
+}

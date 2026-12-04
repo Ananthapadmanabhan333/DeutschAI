@@ -81,6 +81,13 @@ export default function RecordingPage() {
         title={a.title}
         actions={<StatusBadge status={a.status} submittedAt={a.submitted_at} />}
       />
+      {a.purpose === "exam" && (
+        <p className="mb-4 text-sm text-muted-foreground">
+          Exam recording: used only in exam papers, so a computer-generated voice is allowed
+          {a.is_synthetic ? " (this one is computer-generated, and learners are told)" : ""}. Lesson
+          audio must be recorded by people.
+        </p>
+      )}
       <LifecycleActions
         type="audio"
         item={a}
@@ -130,8 +137,9 @@ export default function RecordingPage() {
           </>
         ) : (
           <p>
-            This is still a script. It can be published once a person has recorded it and the
-            recording is uploaded here.
+            {a.purpose === "exam"
+              ? "This is an exam listening script. It gets its file from the exam voices command (python -m deutschai.exam_audio, computer-generated voices), or a person's recording can be uploaded here."
+              : "This is still a script. It can be published once a person has recorded it and the recording is uploaded here."}
           </p>
         )}
         {editable && <FileActions asset={a} />}

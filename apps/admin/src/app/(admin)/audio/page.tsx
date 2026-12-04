@@ -69,6 +69,7 @@ export default function RecordingsPage() {
               ) : (
                 <Badge variant="outline">Script: needs recording</Badge>
               )}
+              {r.purpose === "exam" && <Badge variant="secondary">Exam</Badge>}
               <StatusBadge status={r.status} submittedAt={r.submitted_at} />
             </li>
           ))}

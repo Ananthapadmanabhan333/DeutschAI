@@ -9,7 +9,7 @@ import Link from "next/link";
 
 import { LifecycleActions } from "@/components/lifecycle-actions";
 import { PageHeader } from "@/components/page-header";
-import { useList, type ContentType } from "@/lib/admin-api";
+import { can, useList, useMe, type ContentType } from "@/lib/admin-api";
 
 interface Reviewable {
   id: string;
@@ -31,6 +31,7 @@ const SECTIONS: { type: ContentType; label: string }[] = [
   { type: "grammar-topics", label: "Grammar topics" },
   { type: "vocabulary", label: "Words" },
   { type: "audio", label: "Recordings" },
+  { type: "exam-papers", label: "Exam papers" },
 ];
 
 function href(type: ContentType, item: Reviewable): string {
@@ -47,12 +48,41 @@ function href(type: ContentType, item: Reviewable): string {
       return `/grammar/${item.id}`;
     case "audio":
       return `/audio/${item.id}`;
+    case "exam-papers":
+      return `/exams/${item.id}`;
     default:
       return `/vocabulary?q=${encodeURIComponent(item.lemma ?? "")}`;
   }
 }
 
 export default function ReviewQueuePage() {
+  const { data: me } = useMe();
+  if (me && !can(me, "content:read_all")) {
+    return (
+      <>
+        <PageHeader title="DeutschAI Admin" description="Your sections are in the menu." />
+        <ul className="space-y-2">
+          {can(me, "exams:checkpoints") && (
+            <li>
+              <Link href="/mock-orals" className="text-primary underline-offset-4 hover:underline">
+                Mock orals
+              </Link>
+            </li>
+          )}
+          {can(me, "exams:results") && (
+            <li>
+              <Link
+                href="/exam-results"
+                className="text-primary underline-offset-4 hover:underline"
+              >
+                Exam results
+              </Link>
+            </li>
+          )}
+        </ul>
+      </>
+    );
+  }
   return (
     <>
       <PageHeader

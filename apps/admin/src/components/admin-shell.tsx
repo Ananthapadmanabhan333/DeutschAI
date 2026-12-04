@@ -9,25 +9,44 @@ import {
   AudioLinesIcon,
   BookOpenIcon,
   ClipboardCheckIcon,
+  FileCheck2Icon,
+  GraduationCapIcon,
   LanguagesIcon,
   LogOutIcon,
   SpellCheckIcon,
+  VideoIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 
-import { can, useMe } from "@/lib/admin-api";
+import { can, useMe, type Me } from "@/lib/admin-api";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
+const CONTENT = "content:read_all";
 const nav = [
-  { href: "/", label: "Review queue", icon: ClipboardCheckIcon },
-  { href: "/courses", label: "Courses", icon: BookOpenIcon },
-  { href: "/grammar", label: "Grammar", icon: SpellCheckIcon },
-  { href: "/vocabulary", label: "Vocabulary", icon: LanguagesIcon },
-  { href: "/audio", label: "Recordings", icon: AudioLinesIcon },
+  { href: "/", label: "Review queue", icon: ClipboardCheckIcon, permission: CONTENT },
+  { href: "/courses", label: "Courses", icon: BookOpenIcon, permission: CONTENT },
+  { href: "/grammar", label: "Grammar", icon: SpellCheckIcon, permission: CONTENT },
+  { href: "/vocabulary", label: "Vocabulary", icon: LanguagesIcon, permission: CONTENT },
+  { href: "/audio", label: "Recordings", icon: AudioLinesIcon, permission: CONTENT },
+  { href: "/exams", label: "Exam papers", icon: GraduationCapIcon, permission: CONTENT },
+  { href: "/mock-orals", label: "Mock orals", icon: VideoIcon, permission: "exams:checkpoints" },
+  {
+    href: "/exam-results",
+    label: "Exam results",
+    icon: FileCheck2Icon,
+    permission: "exams:results",
+  },
 ];
+
+/** Staff with any of these may use the admin app; each sees only the sections they can use. */
+const STAFF = [CONTENT, "exams:checkpoints", "exams:results"];
+
+function navFor(me: Me | undefined) {
+  return nav.filter((item) => can(me, item.permission));
+}
 
 function useSignOut() {
   const router = useRouter();
@@ -44,7 +63,7 @@ function useSignOut() {
 export function AdminShell({ children }: { children: ReactNode }) {
   const me = useMe();
   const signOut = useSignOut();
-  const allowed = can(me.data, "content:read_all");
+  const allowed = STAFF.some((p) => can(me.data, p));
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[14rem_minmax(0,1fr)]">
@@ -60,7 +79,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           className="mt-4 flex gap-1 overflow-x-auto lg:mt-8 lg:flex-1 lg:flex-col"
         >
           {/* The current page is only known in the browser, so the static shell shows plain links. */}
-          <Suspense fallback={<NavLinks pathname={null} />}>
+          <Suspense fallback={<NavLinks pathname={null} items={navFor(me.data)} />}>
             <CurrentNavLinks />
           </Suspense>
         </nav>
@@ -95,10 +114,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
           />
         ) : !allowed ? (
           <div className="max-w-lg space-y-4">
-            <h1 className="text-2xl font-semibold">This account has no content access</h1>
+            <h1 className="text-2xl font-semibold">This account has no staff access</h1>
             <p className="text-muted-foreground">
-              Ask an administrator to give you the content editor or content reviewer role, then
-              sign in again.
+              Ask an administrator for a staff role (content editor or reviewer, examiner or
+              support), then sign in again.
             </p>
             <Button variant="outline" onClick={() => void signOut()}>
               Sign out
@@ -114,12 +133,13 @@ export function AdminShell({ children }: { children: ReactNode }) {
 }
 
 function CurrentNavLinks() {
-  return <NavLinks pathname={usePathname()} />;
+  const me = useMe();
+  return <NavLinks pathname={usePathname()} items={navFor(me.data)} />;
 }
 
 /** The main links; the current page is marked once the URL is known. */
-function NavLinks({ pathname }: { pathname: string | null }) {
-  return nav.map(({ href, label, icon: Icon }) => {
+function NavLinks({ pathname, items = nav }: { pathname: string | null; items?: typeof nav }) {
+  return items.map(({ href, label, icon: Icon }) => {
     const active =
       pathname !== null && (href === "/" ? pathname === "/" : pathname.startsWith(href));
     return (

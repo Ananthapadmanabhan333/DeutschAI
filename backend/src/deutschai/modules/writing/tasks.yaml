@@ -92,7 +92,7 @@ tasks:
     text_type: short message
     register: informal
     title: "Goethe-style A1: a message to a friend"
-    instructions: Write a short message (about 30 words) that covers all three points. Used in the Goethe-style A1 practice paper.
+    instructions: Write a short message (about 30 words) that covers all three points.
     prompt_de: "Sie machen einen Deutschkurs. Am Mittwoch können Sie nicht kommen. Schreiben Sie Ihrer Kursfreundin Petra eine kurze Nachricht."
     content_points:
       - Warum Sie nicht kommen können.
@@ -165,7 +165,7 @@ tasks:
     text_type: short email
     register: formal
     title: "telc-style A1: asking about a flat"
-    instructions: Write a short email (about 30 words) that covers all three points. Used in the telc-style A1 practice paper.
+    instructions: Write a short email (about 30 words) that covers all three points.
     prompt_de: "Sie haben eine Anzeige für eine Wohnung gelesen. Schreiben Sie Frau Krüger, der Vermieterin, eine kurze E-Mail."
     content_points:
       - Sie möchten die Wohnung sehen.

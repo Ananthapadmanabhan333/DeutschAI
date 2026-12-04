@@ -51,20 +51,17 @@ Phases 16 and 17 overlap: the admin dashboard's billing and AI-usage screens nee
 monetisation and AI phases first, so its user, role, content and audit parts can come
 earlier.
 
-## Next phase: 13, exam preparation environment
+## Next phase: 14, Android and iOS completion, offline lessons
 
-Phase 12 (listening, [LISTENING.md](LISTENING.md)) is built: A1–A2 listening lessons with
-native-speaker recordings (Tatoeba, CC BY 4.0), dictation, shadowing, listening progress in the
-learner model, and an admin workflow for recordings with licensing. Two original dialogue
-scripts still need a human recording before they can be published.
+Phase 13 (exam preparation, [EXAMS.md](EXAMS.md)) is built: four exam formats as versioned
+blueprints (Goethe A1, telc A1, Goethe B1, telc B1), two original A1 practice papers, timed mocks
+with server-side deadlines and listening play limits, practice for every part, readiness per
+module labelled as a practice estimate, the exam sprint, mock orals with a human examiner,
+reported results and the calibration rule. Still needed from outside the codebase: a curriculum
+lead to sign off the formats against the official model tests, a teacher or examiner to review
+the papers, more papers (at least four per exam), examiners for mock orals, real results for
+calibration, and legal review of exam names and claims.
 
-Phase 13 builds the exam preparation environment:
-
-- practice papers in the format of Goethe, telc, TestDaF and ÖSD exams, with timed sections;
-- reading, listening, writing and speaking parts, reusing the writing rubrics (phase 9), the
-  speech module (phase 11) and the listening player (phase 12);
-- results per section, labelled as unofficial practice estimates;
-- exam readiness in the learner model.
-
-It needs original exam-style material: no copied exam papers. Scores must not be presented as
-predictions of real exam results until they are validated against real results.
+Phase 14 completes the mobile apps (Expo) for the features built since phase 4: lessons and
+reviews, the tutor, writing, speaking, listening and exams, with offline lessons. It needs Android
+devices or an emulator, and a Mac or EAS Build for iOS.

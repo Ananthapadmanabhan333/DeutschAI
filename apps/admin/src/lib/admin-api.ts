@@ -17,6 +17,11 @@ export type Question = Schemas["QuestionOut"];
 export type GrammarTopic = Schemas["GrammarTopicOut"];
 export type Word = Schemas["VocabularyOut"];
 export type AudioAsset = Schemas["AudioAssetOut"];
+export type ExamPaper = Schemas["ExamPaperOut"];
+export type ExamBlueprint = Schemas["BlueprintOut"];
+export type Checkpoint = Schemas["CheckpointAdminOut"];
+export type ReportedResult = Schemas["ReportedResultAdminOut"];
+export type Calibration = Schemas["CalibrationOut"];
 
 /** The admin content collections, as in /v1/admin/content/{type}. */
 export type ContentType =
@@ -28,7 +33,8 @@ export type ContentType =
   | "vocabulary"
   | "exercises"
   | "questions"
-  | "audio";
+  | "audio"
+  | "exam-papers";
 
 export const PUBLISHABLE: ContentType[] = [
   "courses",
@@ -38,6 +44,7 @@ export const PUBLISHABLE: ContentType[] = [
   "vocabulary",
   "exercises",
   "audio",
+  "exam-papers",
 ];
 
 export interface Page<T> {
@@ -240,4 +247,82 @@ export function useAudioLink(asset: Pick<AudioAsset, "id" | "sha256"> | undefine
     enabled: Boolean(asset?.sha256),
     staleTime: 60 * 60_000,
   });
+}
+
+// --- Exams (docs/EXAMS.md) ----------------------------------------------------------------------
+
+export function useExamBlueprints() {
+  return useQuery({
+    queryKey: ["exams", "blueprints"],
+    queryFn: () => request<ExamBlueprint[]>("GET", "/v1/exams/blueprints"),
+    staleTime: 5 * 60_000,
+  });
+}
+
+export function useCheckpoints(status?: string, enabled = true) {
+  return useQuery({
+    queryKey: ["exams", "checkpoints", status ?? "all"],
+    queryFn: () => request<Checkpoint[]>("GET", `/v1/admin/exams/checkpoints${query({ status })}`),
+    enabled,
+  });
+}
+
+function useExamAction<TBody, TResult>(method: "POST", pathFor: (body: TBody) => string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: TBody) => request<TResult>(method, pathFor(body), body),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["exams"] }),
+  });
+}
+
+export function useScheduleCheckpoint(id: string) {
+  return useExamAction<Schemas["CheckpointScheduleIn"], Checkpoint>(
+    "POST",
+    () => `/v1/admin/exams/checkpoints/${id}/schedule`,
+  );
+}
+
+export function useReportCheckpoint(id: string) {
+  return useExamAction<Schemas["CheckpointReportIn"], Checkpoint>(
+    "POST",
+    () => `/v1/admin/exams/checkpoints/${id}/report`,
+  );
+}
+
+export function useCancelCheckpoint(id: string) {
+  return useExamAction<Record<string, never>, Checkpoint>(
+    "POST",
+    () => `/v1/admin/exams/checkpoints/${id}/cancel`,
+  );
+}
+
+export function useReportedResults(verification?: string, enabled = true) {
+  return useQuery({
+    queryKey: ["exams", "results", verification ?? "all"],
+    queryFn: () =>
+      request<ReportedResult[]>("GET", `/v1/admin/exams/results${query({ verification })}`),
+    enabled,
+  });
+}
+
+export function useVerifyResult(id: string) {
+  return useExamAction<Schemas["ResultVerifyIn"], ReportedResult>(
+    "POST",
+    () => `/v1/admin/exams/results/${id}/verify`,
+  );
+}
+
+export function useCalibration(enabled = true) {
+  return useQuery({
+    queryKey: ["exams", "calibration"],
+    queryFn: () => request<Calibration[]>("GET", "/v1/admin/exams/calibration"),
+    enabled,
+  });
+}
+
+export function useRunCalibration() {
+  return useExamAction<Record<string, never>, Calibration[]>(
+    "POST",
+    () => "/v1/admin/exams/calibration/run",
+  );
 }

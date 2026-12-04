@@ -31,8 +31,9 @@ the admin app and must happen before anything is published in production.
 | `grammar-a1.yaml`, `grammar-a2.yaml` | Grammar Academy topics, each with an explanation, examples and a practice drill |
 | `course-a1.yaml`, `course-a2.yaml` | courses, chapters, lessons and their exercises |
 | `listening-a1.yaml`, `listening-a2.yaml` | recordings, dialogue scripts and the listening course ([below](#listening)) |
+| `exams/*.yaml` | exam practice papers, one file each ([below](#exam-papers)) |
 
-Files are loaded level by level: vocabulary, then grammar, then the course, then listening. A level may use
+Files are loaded level by level: vocabulary, then grammar, then the course, then listening, then exam papers (by the level in the file name). A level may use
 its own and lower levels' words and topics. To validate without saving anything:
 
 ```powershell
@@ -180,3 +181,62 @@ Only a recording you may use belongs here: one recorded for DeutschAI with the s
 release (`owned`), or one under an open licence that allows commercial use, credited exactly
 as the licence asks.
 
+## Exam papers
+
+Each file in `exams/` is one original practice paper in an exam's format (full description in
+`docs/EXAMS.md`). The paper must match its blueprint (`goethe_a1@1` and so on); the import
+stops with the list of differences if it doesn't.
+
+```yaml
+slug: goethe-a1-practice-1
+title: "Goethe-style A1 practice paper 1"
+blueprint: goethe_a1@1
+level: A1
+modules:
+  - key: hoeren                        # module and part keys as in the blueprint
+    parts:
+      - key: h1
+        instructions: "Sie hören kurze Gespräche. …"   # German, as on the paper
+        instructions_en: "Short conversations, each played twice. Choose a, b or c."
+        audio:                         # listening texts: one exam recording each
+          - id: g1_h1_1
+            script:                    # voices: f1, f2 (women), m1, m2 (men), announcer
+              - [m1, "Entschuldigung, was kostet ein Kaffee?"]
+              - [f1, "Ein Kaffee kostet zwei Euro achtzig."]
+        items:
+          - id: g1_1                   # unique in the paper
+            audio: g1_h1_1             # listening items name their recording
+            prompt: "Wie viel kostet der Kaffee?"
+            options: ["2,80 €", "3,00 €", "3,80 €"]   # ids a, b, c in order
+            correct: a
+            explanation: "He orders the coffee without milk …"   # English, shown after checking
+  - key: lesen
+    parts:
+      - key: l1
+        texts: [{id: g1_l1_a, title: "E-Mail", body: "Liebe Maria, …"}]
+        items:
+          - {id: g1_16, text: g1_l1_a, prompt: "Olga wohnt in Köln.", truth: richtig, explanation: "…"}
+      - key: l2
+        items:
+          - id: g1_21
+            prompt: "Sie möchten am Sonntag schwimmen gehen."
+            options:                   # an option with a body is a whole ad or web page
+              - {text: "Hallenbad Mitte", body: "Hallenbad Mitte\nMontag bis Freitag …"}
+              - {text: "Freibad am See", body: "Freibad am See\nTäglich geöffnet …"}
+            correct: b
+  - key: schreiben
+    parts:
+      - key: s1                        # form gaps: accepted answers, capitals ignored
+        items: [{id: g1_31, text: g1_s1_form, prompt: "Familienname", accepted: ["Chen"]}]
+      - key: s2
+        writing_task: goethe_a1_course_message   # a task in the writing catalogue
+  - key: sprechen
+    parts:
+      - {key: m1, instructions: "…", instructions_en: "…", speaking_task: a1_introduce}
+```
+
+Importing creates the paper as a draft and one exam recording per listening text, without a
+file. Voice them with `uv run --env-file .env python -m deutschai.exam_audio` (Gemini TTS, an AI
+provider key, run per paper with `--slug`); the recordings are marked as computer-generated and
+learners are told. A person's recording can replace any of them in the admin app. The paper can be
+published once its recordings are.

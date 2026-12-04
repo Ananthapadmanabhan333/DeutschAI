@@ -235,6 +235,17 @@ Still to do before production: CloudFront in front of the media route (or CloudF
 URLs replacing the API's links), so audio traffic doesn't load the API processes, and
 presigned uploads if recordings grow beyond the API's upload limit.
 
+### Phase 13 update (4 December 2026)
+Exam listening texts are content-audio recordings with `purpose = exam`, served through the same
+signed links. They may use computer-generated voices (the owner's decision for exam practice,
+labelled on every screen); lesson audio stays human-recorded (PRD CRS-NFR-02), and lessons can't
+use exam recordings. In a running mock the API gives a recording's link only after counting the
+play; because the link stays valid for hours, the play limit is a practice rule, not access
+control. Exam blueprints are versioned files reviewed like code rather than database rows
+edited in the CMS (PRD CMS-FR-08 asks for a blueprint editor): formats change rarely, a change
+needs checking against the certifier's materials, and every attempt records the blueprint
+version it was scored on. Exam papers are database content with the normal review workflow.
+
 ---
 
 ## ADR-007: Redis is never a source of truth
