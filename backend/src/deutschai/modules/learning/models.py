@@ -396,3 +396,36 @@ class AudioProgress(Timestamps, Base):
     max_position_ms: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     last_rate: Mapped[float] = mapped_column(Float, nullable=False, default=1.0)
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class SyncEvent(Base):
+    """A learning event made offline on a device and uploaded later (ADR-014, docs/OFFLINE.md).
+
+    The id is generated on the device, so uploading the same event twice applies it once: the
+    stored outcome is returned again. ``occurred_at`` is when it happened on the device (capped at
+    the time it arrived); ``result`` is what the server answered.
+    """
+
+    __tablename__ = "sync_events"
+    __table_args__ = (
+        CheckConstraint("status IN ('applied', 'skipped', 'rejected')", name="status_known"),
+        CheckConstraint("jsonb_typeof(result) = 'object'", name="result_is_object"),
+        Index("ix_sync_events_user_received", "user_id", text("received_at DESC")),
+        {"schema": SCHEMA},
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey(USERS, ondelete="CASCADE"), nullable=False
+    )
+    type: Mapped[str] = mapped_column(String(40), nullable=False)
+    occurred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    received_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    # applied: done; skipped: already true or overtaken (reviewed on another device);
+    # rejected: invalid (unknown exercise, wrong answer shape) and never retried.
+    status: Mapped[str] = mapped_column(String(10), nullable=False)
+    result: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, nullable=False, server_default=text("'{}'::jsonb")
+    )

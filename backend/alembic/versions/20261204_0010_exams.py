@@ -27,7 +27,8 @@ def _roles(values: tuple[str, ...]) -> None:
     listed = ", ".join(f"'{v}'" for v in values)
     op.execute("ALTER TABLE identity.user_roles DROP CONSTRAINT ck_user_roles_role")
     op.execute(
-        f"ALTER TABLE identity.user_roles ADD CONSTRAINT ck_user_roles_role CHECK (role IN ({listed}))"
+        "ALTER TABLE identity.user_roles ADD CONSTRAINT ck_user_roles_role "
+        f"CHECK (role IN ({listed}))"
     )
 
 

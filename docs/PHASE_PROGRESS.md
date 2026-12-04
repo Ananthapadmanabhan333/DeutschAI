@@ -19,15 +19,16 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | 11 | Speaking and pronunciation | **Done; verified with native and generated German audio; no learner voices or fairness check yet** | see below |
 | 12 | Listening and immersion, audio content workflow | **Done; A1–A2 with native recordings; two dialogues await a human recording; no teacher review** | see below |
 | 13 | Exam preparation environment | **Done; four formats, two A1 papers; formats not signed off, papers not reviewed, no calibration data** | see below |
-| 14–20 | Mobile completion, gamification, admin, monetisation, analytics, audit, launch | Not started | [roadmap](DEVELOPMENT_ROADMAP.md) |
+| 14 | Android and iOS completion, offline lessons | **Built and tested in code; the Android build failed on Windows and the app has not run on a device; iOS not built; push delivery off** | see below |
+| 15–20 | Gamification, admin, monetisation, analytics, audit, launch | Not started | [roadmap](DEVELOPMENT_ROADMAP.md) |
 
 Phases 3–5 are committed as `4b7b561` on `feature/core-platform-learning-engine`; phase 6 is on
 `feature/ai-service-layer`, branched from it, phase 7 on `feature/ai-tutor`, branched from
 phase 6, phase 8 on `feature/learner-intelligence`, branched from phase 7, phase 9 on
 `feature/writing-evaluation`, branched from phase 8, phase 10 on `feature/ai-benchmark`,
 branched from phase 9, phase 11 on `feature/speaking`, branched from phase 10, phase 12 on
-`feature/listening`, branched from phase 11, and phase 13 on `feature/exams`, branched from
-phase 12. `main` still holds only the foundation
+`feature/listening`, branched from phase 11, phase 13 on `feature/exams`, branched from
+phase 12, and phase 14 on `feature/mobile`, branched from phase 13. `main` still holds only the foundation
 (`78939cd`).
 
 ## Phase 5: core learning engine
@@ -773,6 +774,79 @@ test; `alembic check` reports no drift.
 **Phase 13, exam preparation environment.** To finish phase 12's content: record the two
 dialogue scripts (two voices each, about 30 seconds), upload them at `/audio` in the admin
 app, check the drafted transcripts and submit them for review.
+
+## Phase 14: Android and iOS completion, offline lessons
+
+Full description: [OFFLINE.md](OFFLINE.md).
+
+### What was built
+
+- **Feature parity on Android.** New tabs: Home, Learn, Practice, Exams and Me. New screens:
+  grammar, vocabulary, listening, history, progress, practice sessions, the AI tutor (tools and
+  streamed role plays), writing (tasks, editor, feedback), speaking (consent, sentence sets,
+  spoken tasks), exam papers and attempts (timed mocks on the server's clock, autosave,
+  listening play limits, speaking, results), downloads and settings.
+- **Offline lessons.**
+  - Chapter packs (`GET /v1/offline/chapters/{id}`) with lessons, exercises, answer keys and
+    recordings, a version hash, and a downloads screen with sizes, updates and removal.
+  - Offline quizzes give feedback from the keys as a preview; the server re-scores on sync.
+  - Reviews work offline for loaded cards; article cards are checked on the phone.
+  - Screens seen recently stay readable from a cache saved on the device.
+- **Sync.** An outbox of learning events (UUIDv7 ids) in SQLite, uploaded when the network or
+  the app comes back and on a back-off; `POST /v1/sync/events` applies each event once, in the
+  order it happened, through the online services.
+- **Online/offline bar**, showing answers waiting to upload; tapping it uploads at once.
+- **Data saver:** downloads on Wi-Fi only.
+- **Push, built but not delivering.** Opt-in in Settings, device registration, Android channel,
+  daily reminder rules (reviews due; exam in 28, 7 and 1 days) run by
+  `python -m deutschai.reminders`, deep links opened from a tapped notification. Delivery is
+  off until Firebase and APNs credentials exist; `log` mode records what would be sent.
+- **Microphone permission flow**: explained first, with a way to system settings if refused.
+- **Update prompt** from `GET /v1/app-config` (`DEUTSCHAI_MOBILE_MIN_VERSION`).
+- **iOS:** permissions and microphone text are in place; not built (no Mac or EAS Build).
+
+### Database changes
+
+Migration `0011` adds `learning.sync_events` and `engagement.push_devices`, with deny-all RLS.
+Upgrade, downgrade and re-upgrade were run; `alembic check` reports no drift.
+
+### Tests run (4–5 December 2026)
+
+| Suite | Result |
+| --- | --- |
+| Backend lint, format and strict mypy (138 files) | clean |
+| Backend tests (6 new integration, 3 new unit): sync applied once, out of order, attempts resumed, invalid and foreign event ids, packs, push devices, app config, daily reminders with deep links | 494 passed, 21 skipped (live AI provider tests without keys) |
+| Migration `0011` up, down, up; `alembic check` | clean |
+| Mobile typecheck, ESLint, Prettier | clean |
+| Mobile Jest (8 new): outbox and downloads against real SQLite (Node's), offline review answers queued | 35 passed |
+| Domain (offline scoring preview, UUIDv7, back-off), web, API client, design tokens, logger; web and admin typecheck | 62, 74, 14, 43 and 6 passed; clean |
+| Android development build (`expo run:android`, emulator API 36) | **failed** after 55 minutes: `react-native-screens` and `react-native-worklets` native (CMake) builds stopped with ninja's "build.ninja still dirty after 100 tries" |
+| On the emulator: downloads, airplane mode, sync, audio, recorder, notification deep link, update prompt | **not run** (the build did not finish; the owner asked to skip this part) |
+
+### Known issues and limits
+
+- **The app has not run on Android yet.** The native build failed on this Windows machine with
+  a ninja error that usually comes from file timestamps or a long or spaced path
+  (`D:\German AI\...`). Likely fixes, untried: build from a short path without spaces, clear
+  the libraries' `.cxx` folders, or build with EAS Build. Everything on the device (downloads,
+  offline mode, sync on reconnect, audio, recording, notification taps, the update prompt) is
+  tested only in unit and integration tests, not by hand.
+- **iOS not built** (needs a Mac or EAS Build).
+- **Push delivery off** until Firebase Cloud Messaging and APNs credentials exist; reminders
+  have no scheduler yet (`python -m deutschai.reminders` must be run).
+- **No web outbox** (ADR-014's IndexedDB part) and no download of server changes; devices
+  refetch instead.
+- **Answer keys are on the device** for downloaded chapters (by design; see OFFLINE.md).
+- **Not on mobile:** requesting mock orals and reporting exam results.
+- Gradle's first build downloaded the Android NDK, CMake and build tools (several GB) and ran
+  with little free memory on this 16 GB machine.
+
+### Next recommended task
+
+**First, get the Android build through** (short path or EAS Build) and run the device checks
+listed above. Then **phase 15, gamification and full UX audit.** Before a store release: add Firebase and APNs
+credentials and test delivery on real phones, build and test iOS with EAS Build or a Mac, and
+try the app on a low-end Android phone on a poor network.
 
 ## Phase 13: exam preparation environment
 

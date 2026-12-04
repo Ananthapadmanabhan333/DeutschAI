@@ -601,3 +601,15 @@ Migration `0010_exams` (deny-all RLS on every new table):
 - The `examiner` role is added to the role check.
 
 See [EXAMS.md](EXAMS.md).
+
+## Offline sync and push devices
+
+Migration `0011_offline_sync_and_push` (deny-all RLS on both tables):
+
+- `learning.sync_events`: every learning event a device uploaded, by its device-made id: user,
+  type, when it happened, when it arrived, status (`applied`, `skipped`, `rejected`) and the
+  outcome (`jsonb`). It makes uploads idempotent: an id seen before returns its stored outcome.
+- `engagement.push_devices`: a learner's registered devices for push: token (unique), platform
+  (`android`, `ios`, `web`), app version and last seen.
+
+See [OFFLINE.md](OFFLINE.md).

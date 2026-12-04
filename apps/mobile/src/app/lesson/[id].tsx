@@ -1,9 +1,11 @@
 import { ApiError } from "@deutschai/api-client";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { CheckCircle2, Clock } from "lucide-react-native";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { View } from "react-native";
 
+import { RecordingPlayer, audioSource } from "@/components/audio/players";
+import { OfflineQuiz, type OfflineResult } from "@/components/learning/offline-quiz";
 import { QuizPlayer } from "@/components/learning/quiz-player";
 import { WordRow } from "@/components/learning/word-row";
 import { Button } from "@/components/ui/button";
@@ -13,6 +15,9 @@ import { List } from "@/components/ui/list";
 import { Screen } from "@/components/ui/screen";
 import { ErrorView, LoadingView, errorMessage } from "@/components/ui/states";
 import { Text } from "@/components/ui/text";
+import { useAuth } from "@/lib/auth";
+import { offlineLesson, type OfflineLesson } from "@/lib/offline/downloads";
+import { useOffline, useSync } from "@/lib/offline/sync";
 import { useCompleteLesson, useLesson, useLessonProgress, type Lesson } from "@/lib/queries";
 
 type Block = Lesson["contents"][number];
@@ -25,7 +30,32 @@ export default function LessonScreen() {
   // Remounting Completion after a quiz result clears an earlier "pass the practice first" note.
   const [quizRound, setQuizRound] = useState(0);
   const onQuizResult = useCallback(() => setQuizRound((n) => n + 1), []);
+  const { session } = useAuth();
+  const offline = useOffline();
+  const downloaded = useMemo(
+    () => (session ? offlineLesson(session.user.id, id) : null),
+    [session, id],
+  );
+  // Offline, a downloaded lesson is played from the phone; online, from the API as before.
+  const unreachable = offline || lesson.isError || lesson.fetchStatus === "paused";
+  if (downloaded && (unreachable || !lesson.data)) {
+    return <OfflineLessonView offlineLesson={downloaded} />;
+  }
 
+  if (lesson.isPending && lesson.fetchStatus === "paused") {
+    return (
+      <Screen>
+        <ErrorView
+          title="This lesson isn't on your phone"
+          error={
+            new Error(
+              "You're offline. Download its chapter from the course page to use it without a connection.",
+            )
+          }
+        />
+      </Screen>
+    );
+  }
   if (lesson.isPending)
     return <LoadingView label="Loading the lesson" className="flex-1 bg-background" />;
   if (lesson.isError) {
@@ -85,6 +115,99 @@ export default function LessonScreen() {
       ))}
 
       <Completion key={quizRound} lesson={data} completed={completed} />
+    </Screen>
+  );
+}
+
+function AudioBlock({ lesson, assetId }: { lesson: Lesson; assetId: string }) {
+  const audio = (lesson.audio ?? []).find((a) => a.id === assetId);
+  if (!audio) return null;
+  const source = audioSource(audio.id, audio.url);
+  if (!source)
+    return <Text variant="muted">This recording isn&apos;t on your phone. Connect to listen.</Text>;
+  return (
+    <RecordingPlayer
+      source={source}
+      title={audio.title}
+      transcript={audio.transcript}
+      credit={audio.attribution ?? `${audio.licence}`}
+    />
+  );
+}
+
+/** A downloaded lesson without a connection: the same blocks, quizzes checked on the phone,
+ * and completion queued until the device is online (docs/OFFLINE.md). */
+function OfflineLessonView({ offlineLesson: data }: { offlineLesson: OfflineLesson }) {
+  const lesson = data.lesson;
+  const sync = useSync();
+  const [results, setResults] = useState<Record<string, OfflineResult>>({});
+  const [completed, setCompleted] = useState(false);
+  const exercises = new Map(data.exercises.map((e) => [e.exercise.id, e]));
+  const allPassed = data.exercises.every(
+    (e) => results[e.exercise.id]?.passed !== false && results[e.exercise.id] !== undefined,
+  );
+  const onResult = (r: OfflineResult) => setResults((all) => ({ ...all, [r.exerciseId]: r }));
+  return (
+    <Screen>
+      <Stack.Screen options={{ title: lesson.module_title }} />
+      <View className="gap-2">
+        <Text variant="muted">{lesson.course_title} · downloaded</Text>
+        <Text variant="title" accessibilityRole="header">
+          {lesson.title}
+        </Text>
+        {lesson.objective && (
+          <Text variant="body" className="text-muted-foreground">
+            {lesson.objective}
+          </Text>
+        )}
+      </View>
+      {lesson.contents.map((block) => {
+        if (block.kind === "exercise") {
+          const ex = exercises.get(String((block.body as Record<string, unknown>).exercise_id));
+          return ex ? (
+            <View key={block.id} className="gap-3">
+              <Text variant="heading" accessibilityRole="header">
+                Practice
+              </Text>
+              <OfflineQuiz data={ex} onResult={onResult} />
+            </View>
+          ) : null;
+        }
+        return (
+          <LessonBlock
+            key={block.id}
+            block={block}
+            lesson={lesson}
+            onQuizResult={() => undefined}
+          />
+        );
+      })}
+      {completed ? (
+        <Card accessibilityLiveRegion="polite" className="gap-2">
+          <View className="flex-row items-center gap-2">
+            <Icon as={CheckCircle2} color="success" />
+            <Text variant="heading">Lesson complete</Text>
+          </View>
+          <Text variant="muted" className="text-base">
+            Saved on your phone. It counts once it uploads and DeutschAI has checked your answers.
+          </Text>
+        </Card>
+      ) : (
+        <View className="gap-3 rounded-lg border border-dashed border-input p-4">
+          <Text variant="subheading">Finished?</Text>
+          <Text variant="muted" className="text-base">
+            Pass the practice above, then complete the lesson. It uploads when you&apos;re online.
+          </Text>
+          <Button
+            label="Complete lesson"
+            disabled={!allPassed}
+            onPress={() => {
+              sync.record("lesson.completed", { lesson_id: lesson.id });
+              setCompleted(true);
+            }}
+          />
+        </View>
+      )}
     </Screen>
   );
 }
@@ -169,6 +292,8 @@ function LessonBlock({
           <QuizPlayer exerciseId={String(body.exercise_id)} onResult={onQuizResult} />
         </View>
       );
+    case "audio":
+      return <AudioBlock lesson={lesson} assetId={String(body.audio_asset_id)} />;
     default:
       return null;
   }

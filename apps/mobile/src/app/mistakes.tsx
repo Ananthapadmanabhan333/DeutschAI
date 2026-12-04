@@ -33,7 +33,7 @@ export default function MistakesScreen() {
   const choose = (next?: MistakeCategory) => router.setParams({ category: next ?? "" });
 
   return (
-    <Screen edgeTop refreshing={mistakes.isRefetching} onRefresh={() => void mistakes.refetch()}>
+    <Screen refreshing={mistakes.isRefetching} onRefresh={() => void mistakes.refetch()}>
       <View className="gap-1">
         <Text variant="title">Mistakes</Text>
         <Text variant="muted">Wrong answers from your exercises, grouped by type.</Text>

@@ -88,3 +88,29 @@ class UserAchievement(Base):
     awarded_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
+
+
+class PushDevice(UUIDPrimaryKey, Timestamps, Base):
+    """A device that may receive push notifications (PRD PLT-FR-06, docs/OFFLINE.md).
+
+    Registered only after the learner opts in. The token is the platform's push token (FCM on
+    Android, APNs on iOS); it identifies the app install, not the person. A device moving to
+    another account is re-registered there.
+    """
+
+    __tablename__ = "push_devices"
+    __table_args__ = (
+        CheckConstraint("platform IN ('android', 'ios', 'web')", name="platform_known"),
+        Index("ix_push_devices_user", "user_id"),
+        {"schema": SCHEMA},
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey(USERS, ondelete="CASCADE"), nullable=False
+    )
+    token: Mapped[str] = mapped_column(String(512), unique=True, nullable=False)
+    platform: Mapped[str] = mapped_column(String(10), nullable=False)
+    app_version: Mapped[str | None] = mapped_column(String(20))
+    last_seen_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )

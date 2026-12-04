@@ -10,6 +10,7 @@ from deutschai.modules.content import admin_api as content_admin_api
 from deutschai.modules.content import api as content_api
 from deutschai.modules.content import audio_api as content_audio_api
 from deutschai.modules.content import models as content_models
+from deutschai.modules.content import offline as content_offline
 from deutschai.modules.engagement import api as engagement_api
 from deutschai.modules.engagement import models as engagement_models
 from deutschai.modules.exams import api as exams_api
@@ -22,6 +23,7 @@ from deutschai.modules.learning import api as learning_api
 from deutschai.modules.learning import engine_api as learning_engine_api
 from deutschai.modules.learning import listening_api as learning_listening_api
 from deutschai.modules.learning import models as learning_models
+from deutschai.modules.learning import sync_api as learning_sync_api
 from deutschai.modules.speech import api as speech_api
 from deutschai.modules.speech import models as speech_models
 from deutschai.modules.tutor import api as tutor_api
@@ -50,6 +52,8 @@ ROUTERS: tuple[APIRouter, ...] = (
     learning_api.router,
     learning_engine_api.router,
     learning_listening_api.router,
+    learning_sync_api.router,
+    content_offline.router,
     content_audio_api.media_router,
     tutor_api.router,
     insights_api.router,

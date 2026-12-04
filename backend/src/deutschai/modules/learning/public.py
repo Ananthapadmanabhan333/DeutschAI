@@ -31,6 +31,7 @@ __all__ = [
     "answer_evidence",
     "card_evidence",
     "completed_lessons",
+    "due_card_counts",
     "graded_question_texts",
     "review_stats",
     "streak_days",
@@ -213,3 +214,15 @@ async def streak_days(
     session: AsyncSession, user_id: uuid.UUID, tz: ZoneInfo, now: datetime | None = None
 ) -> int:
     return (await HistoryRepository(session, user_id).history(tz, days=1, now=now)).streak_days
+
+
+async def due_card_counts(session: AsyncSession, now: datetime) -> dict[uuid.UUID, int]:
+    """Learners with review cards due, and how many (for reminders)."""
+    from sqlalchemy import func
+
+    rows = await session.execute(
+        select(ReviewCard.user_id, func.count())
+        .where(ReviewCard.due_at <= now)
+        .group_by(ReviewCard.user_id)
+    )
+    return {user_id: int(count) for user_id, count in rows.all()}

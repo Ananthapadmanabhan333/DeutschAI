@@ -1436,6 +1436,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/app-config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the apps need before sign-in: the oldest supported version */
+        get: operations["app_config_v1_app_config_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/attempts": {
         parameters: {
             query?: never;
@@ -2281,6 +2298,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/push-devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Register this device for push notifications (after the learner opts in) */
+        put: operations["register_push_device_v1_me_push_devices_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/push-devices/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop push notifications on this device */
+        post: operations["remove_push_device_v1_me_push_devices_remove_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/media/audio/{asset_id}": {
         parameters: {
             query?: never;
@@ -2394,6 +2445,40 @@ export interface paths {
         put?: never;
         /** Mark Read */
         post: operations["mark_read_v1_notifications__notification_id__read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/offline/chapters/{module_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A chapter's lessons, exercises and answer keys for offline use */
+        get: operations["get_chapter_pack_v1_offline_chapters__module_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/offline/chapters/{module_id}/version": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether a downloaded chapter is current */
+        get: operations["get_chapter_version_v1_offline_chapters__module_id__version_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2812,6 +2897,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/sync/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload learning events made offline (each applied once, in the order they happened) */
+        post: operations["upload_events_v1_sync_events_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/vocabulary": {
         parameters: {
             query?: never;
@@ -3069,6 +3171,16 @@ export interface components {
                 [key: string]: unknown;
             } | null;
         };
+        /** AppConfigOut */
+        AppConfigOut: {
+            /** Min Supported Version */
+            min_supported_version: string;
+            /**
+             * Push Delivery
+             * @enum {string}
+             */
+            push_delivery: "off" | "log";
+        };
         /**
          * Arm
          * @description Which practice a session gives: chosen from the learner model, or at random.
@@ -3301,6 +3413,18 @@ export interface components {
             end_ms?: number | null;
             /** Start Ms */
             start_ms?: number | null;
+        };
+        /** AudioFile */
+        AudioFile: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Size Bytes */
+            size_bytes: number | null;
+            /** Url */
+            url: string;
         };
         /**
          * AudioLicence
@@ -3649,6 +3773,47 @@ export interface components {
          * @enum {string}
          */
         CefrLevel: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
+        /** ChapterPack */
+        ChapterPack: {
+            /** Audio */
+            audio: components["schemas"]["AudioFile"][];
+            cefr_level: components["schemas"]["CefrLevel"];
+            /**
+             * Course Id
+             * Format: uuid
+             */
+            course_id: string;
+            /** Course Title */
+            course_title: string;
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            /** Lessons */
+            lessons: components["schemas"]["OfflineLesson"][];
+            /**
+             * Module Id
+             * Format: uuid
+             */
+            module_id: string;
+            /** Module Title */
+            module_title: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Version */
+            version: string;
+        };
+        /** ChapterVersion */
+        ChapterVersion: {
+            /**
+             * Module Id
+             * Format: uuid
+             */
+            module_id: string;
+            /** Version */
+            version: string;
+        };
         /** CheckOut */
         CheckOut: {
             /** Article */
@@ -4124,6 +4289,60 @@ export interface components {
          * @enum {string}
          */
         ErrorCategory: "gender" | "case" | "adjective_ending" | "verb_position" | "conjugation" | "preposition" | "spelling" | "vocabulary" | "other";
+        /** EventIn */
+        EventIn: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /** Payload */
+            payload: {
+                [key: string]: unknown;
+            };
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "exercise.submitted" | "lesson.completed" | "review.answered";
+        };
+        /** EventOutcome */
+        EventOutcome: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Result */
+            result: {
+                [key: string]: unknown;
+            };
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "applied" | "skipped" | "rejected";
+        };
+        /** EventsIn */
+        EventsIn: {
+            /** Events */
+            events: components["schemas"]["EventIn"][];
+        };
+        /** EventsOut */
+        EventsOut: {
+            /** Outcomes */
+            outcomes: components["schemas"]["EventOutcome"][];
+            /**
+             * Synced At
+             * Format: date-time
+             */
+            synced_at: string;
+        };
         /** ExamAnswersIn */
         ExamAnswersIn: {
             /** Answers */
@@ -5736,6 +5955,18 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** OfflineExercise */
+        OfflineExercise: {
+            exercise: components["schemas"]["ExercisePublic"];
+            /** Keys */
+            keys: components["schemas"]["QuestionKey"][];
+        };
+        /** OfflineLesson */
+        OfflineLesson: {
+            /** Exercises */
+            exercises: components["schemas"]["OfflineExercise"][];
+            lesson: components["schemas"]["LessonDetail"];
+        };
         /** Page[AchievementOut] */
         Page_AchievementOut_: {
             /** Items */
@@ -6347,6 +6578,30 @@ export interface components {
             /** Note */
             note?: string | null;
         };
+        /** PushDeviceIn */
+        PushDeviceIn: {
+            /** App Version */
+            app_version?: string | null;
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "android" | "ios" | "web";
+            /** Token */
+            token: string;
+        };
+        /** PushDeviceOut */
+        PushDeviceOut: {
+            /**
+             * Delivery
+             * @enum {string}
+             */
+            delivery: "off" | "log";
+            /** Platform */
+            platform: string;
+            /** Registered */
+            registered: boolean;
+        };
         /** QuestionCreate */
         QuestionCreate: {
             audio?: components["schemas"]["AudioClip"] | null;
@@ -6375,6 +6630,22 @@ export interface components {
             spec: components["schemas"]["SingleChoiceSpec"] | components["schemas"]["MultipleChoiceSpec"] | components["schemas"]["GapFillSpec"] | components["schemas"]["WordOrderSpec"] | components["schemas"]["FreeTextSpec"] | components["schemas"]["DictationSpec"];
             /** Vocabulary Item Id */
             vocabulary_item_id?: string | null;
+        };
+        /** QuestionKey */
+        QuestionKey: {
+            /** Answer */
+            answer: {
+                [key: string]: unknown;
+            } | null;
+            /** Explanation */
+            explanation: {
+                [key: string]: string;
+            };
+            /**
+             * Question Id
+             * Format: uuid
+             */
+            question_id: string;
         };
         /**
          * QuestionOut
@@ -7257,6 +7528,11 @@ export interface components {
             text: {
                 [key: string]: string;
             };
+        };
+        /** TokenIn */
+        TokenIn: {
+            /** Token */
+            token: string;
         };
         /** ToolResultOut */
         ToolResultOut: {
@@ -11444,6 +11720,26 @@ export interface operations {
             };
         };
     };
+    app_config_v1_app_config_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppConfigOut"];
+                };
+            };
+        };
+    };
     list_attempts_v1_attempts_get: {
         parameters: {
             query?: {
@@ -13158,6 +13454,70 @@ export interface operations {
             };
         };
     };
+    register_push_device_v1_me_push_devices_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushDeviceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PushDeviceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_push_device_v1_me_push_devices_remove_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TokenIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     stream_v1_media_audio__asset_id__get: {
         parameters: {
             query: {
@@ -13361,6 +13721,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NotificationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_chapter_pack_v1_offline_chapters__module_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                module_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChapterPack"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_chapter_version_v1_offline_chapters__module_id__version_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                module_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChapterVersion"];
                 };
             };
             /** @description Validation Error */
@@ -14227,6 +14649,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TranscriptionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_events_v1_sync_events_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventsOut"];
                 };
             };
             /** @description Validation Error */

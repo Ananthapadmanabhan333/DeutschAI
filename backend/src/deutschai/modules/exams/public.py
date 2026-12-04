@@ -7,11 +7,11 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from deutschai.modules.exams.models import ExamAttempt, ReportedResult
+from deutschai.modules.exams.models import ExamAttempt, ExamPlan, ReportedResult
 from deutschai.modules.exams.service import ExamService
 from deutschai.platform.config import Settings
 
-__all__ = ["ExamModuleStatus", "ExamStatus", "exam_status"]
+__all__ = ["ExamModuleStatus", "ExamStatus", "exam_status", "learners_with_exam_dates"]
 
 
 @dataclass(frozen=True)
@@ -93,3 +93,9 @@ async def exam_status(
         weakest=weakest,
         result_reported=reported is not None,
     )
+
+
+async def learners_with_exam_dates(session: AsyncSession) -> list[uuid.UUID]:
+    """Learners whose exam plan has a date (for countdown reminders)."""
+    rows = await session.scalars(select(ExamPlan.user_id).where(ExamPlan.exam_date.is_not(None)))
+    return list(rows.all())

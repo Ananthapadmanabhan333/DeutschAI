@@ -5,6 +5,7 @@ import uuid
 from typing import Annotated, Any, Protocol
 
 from fastapi import APIRouter, Query, Request
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from deutschai.modules.content.audio import audio_public, published_assets
 from deutschai.modules.content.models import BlockKind, PartOfSpeech, Question, QuestionType
@@ -26,6 +27,7 @@ from deutschai.modules.content.schemas import (
 )
 from deutschai.modules.identity import CurrentUser
 from deutschai.platform import media
+from deutschai.platform.config import Settings
 from deutschai.platform.db import DbSession
 from deutschai.platform.errors import not_found
 from deutschai.platform.pagination import Page, Pagination
@@ -73,10 +75,20 @@ async def get_course(course_id: uuid.UUID, _: CurrentUser, session: DbSession) -
 async def get_lesson(
     lesson_id: uuid.UUID, _: CurrentUser, session: DbSession, request: Request
 ) -> LessonDetail:
+    detail = await lesson_detail(session, request.app.state.settings, lesson_id)
+    if detail is None:
+        raise not_found("Lesson")
+    return detail
+
+
+async def lesson_detail(
+    session: AsyncSession, settings: Settings, lesson_id: uuid.UUID
+) -> LessonDetail | None:
+    """A published lesson as the player needs it (also used for offline chapter downloads)."""
     repo = ContentRepository(session)
     found = await repo.lesson_context(lesson_id)
     if found is None:
-        raise not_found("Lesson")
+        return None
     lesson, module, course = found
     blocks = await repo.lesson_contents(lesson.id)
     word_ids = [
@@ -121,9 +133,7 @@ async def get_lesson(
             GrammarTopicPublic.model_validate(t)
             for t in await repo.published_topics_by_ids(topic_ids)
         ],
-        audio=await audio_public(
-            session, request.app.state.settings, await published_assets(session, audio_ids)
-        ),
+        audio=await audio_public(session, settings, await published_assets(session, audio_ids)),
         previous_lesson_id=order[index - 1] if index > 0 else None,
         next_lesson_id=order[index + 1] if index + 1 < len(order) else None,
     )
@@ -186,10 +196,18 @@ async def get_vocabulary_item(
 async def get_exercise(
     exercise_id: uuid.UUID, _: CurrentUser, session: DbSession
 ) -> ExercisePublic:
-    repo = ContentRepository(session)
+    found = await exercise_public(ContentRepository(session), exercise_id)
+    if found is None:
+        raise not_found("Exercise")
+    return found[0]
+
+
+async def exercise_public(
+    repo: ContentRepository, exercise_id: uuid.UUID
+) -> tuple[ExercisePublic, list[Question]] | None:
     exercise = await repo.visible_exercise(exercise_id)
     if exercise is None:
-        raise not_found("Exercise")
+        return None
     questions = await repo.questions(exercise.id)
     return ExercisePublic(
         id=exercise.id,
@@ -202,7 +220,7 @@ async def get_exercise(
         instructions=exercise.instructions,
         pass_mark_percent=exercise.pass_mark_percent,
         questions=[public_question(q) for q in questions],
-    )
+    ), questions
 
 
 def public_question(question: Question) -> QuestionPublic:

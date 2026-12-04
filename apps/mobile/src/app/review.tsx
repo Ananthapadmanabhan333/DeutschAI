@@ -2,7 +2,7 @@ import { articles, reviewRatings, type GermanArticle, type ReviewRating } from "
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { CheckCircle2, Layers, XCircle } from "lucide-react-native";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { AccessibilityInfo, Pressable, Text as Span, ScrollView, View } from "react-native";
 
 import { Button } from "@/components/ui/button";
@@ -20,9 +20,62 @@ import {
   type Card as ReviewCard,
   type CardResult,
 } from "@/lib/queries";
+import { useAuth } from "@/lib/auth";
+import { pending } from "@/lib/offline/outbox";
+import { useSync } from "@/lib/offline/sync";
 import { cn } from "@/lib/utils";
 
 type Mode = "all" | "meaning" | "article";
+
+/**
+ * Answers a card online, or queues the answer while offline (docs/OFFLINE.md). A queued
+ * review is scheduled by the server from the time it was made. A request that fails on the
+ * network is queued too; an answer the server refused is not.
+ */
+function useAnswerCard() {
+  const sync = useSync();
+  return useCallback(
+    async (
+      card: ReviewCard,
+      body: { rating?: ReviewRating; article?: GermanArticle },
+    ): Promise<CardResult> => {
+      const queueIt = (): CardResult => {
+        sync.record("review.answered", { card_id: card.id, ...body });
+        const correct = body.article ? body.article === card.word.article : null;
+        return {
+          card,
+          rating: body.article ? (correct ? "good" : "again") : body.rating!,
+          correct,
+          correct_article: body.article ? (card.word.article ?? null) : null,
+        };
+      };
+      if (sync.online === false) return queueIt();
+      try {
+        return await answerCard(card.id, body);
+      } catch (e) {
+        if (e instanceof TypeError) return queueIt(); // fetch failed: no network
+        throw e;
+      }
+    },
+    [sync],
+  );
+}
+
+/** Cards already answered offline and waiting to upload, so they aren't shown twice. */
+function useQueuedCardIds(): Set<string> {
+  const { session } = useAuth();
+  const { pendingCount } = useSync();
+  return useMemo(() => {
+    if (!session) return new Set<string>();
+    return new Set(
+      pending(session.user.id)
+        .filter((e) => e.type === "review.answered")
+        .map((e) => String(e.payload.card_id)),
+    );
+    // pendingCount changes when the outbox does.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session, pendingCount]);
+}
 const MODES: { value: Mode; label: string }[] = [
   { value: "all", label: "Everything due" },
   { value: "meaning", label: "Meanings" },
@@ -87,7 +140,10 @@ function ReviewSession({ kind }: { kind?: ReviewCard["kind"] }) {
   const queryClient = useQueryClient();
   const [index, setIndex] = useState(0);
   const [reviewed, setReviewed] = useState(0);
-  const cards = queue.data ?? [];
+  const queued = useQueuedCardIds();
+  // Fixed for the session: answering offline mustn't shift the cards still to come.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const cards = useMemo(() => (queue.data ?? []).filter((c) => !queued.has(c.id)), [queue.data]);
   const card = cards[index];
 
   const advance = useCallback(() => {
@@ -162,11 +218,12 @@ function MeaningCard({ card, onDone }: { card: ReviewCard; onDone: () => void })
   const [revealed, setRevealed] = useState(false);
   const [busy, setBusy] = useState<ReviewRating | null>(null);
   const word = card.word;
+  const answer = useAnswerCard();
 
   async function rate(rating: ReviewRating) {
     setBusy(rating);
     try {
-      await answerCard(card.id, { rating });
+      await answer(card, { rating });
       onDone();
     } catch (e) {
       toast(errorMessage(e), "error");
@@ -247,12 +304,13 @@ function ArticleCard({ card, onDone }: { card: ReviewCard; onDone: () => void })
   const [picked, setPicked] = useState<GermanArticle | null>(null);
   const [busy, setBusy] = useState(false);
   const word = card.word;
+  const answerCard = useAnswerCard();
 
   async function choose(article: GermanArticle) {
     setBusy(true);
     setPicked(article);
     try {
-      const answer = await answerCard(card.id, { article });
+      const answer = await answerCard(card, { article });
       setResult(answer);
       AccessibilityInfo.announceForAccessibility(
         `${answer.correct ? "Correct" : "Not quite"}: ${answer.correct_article} ${word.lemma}`,

@@ -20,7 +20,33 @@ export default function CoursesScreen() {
   const courses = useCourses(level === ALL ? undefined : level, 50);
   return (
     <Screen edgeTop refreshing={courses.isRefetching} onRefresh={() => void courses.refetch()}>
-      <Text variant="title">Courses</Text>
+      <Text variant="title">Learn</Text>
+      <List>
+        <ListRow
+          first
+          title="Grammar"
+          description="Topics with explanations and drills"
+          onPress={() => router.push("/grammar")}
+        />
+        <ListRow
+          title="Vocabulary"
+          description="Look up words, add them to reviews"
+          onPress={() => router.push("/vocabulary")}
+        />
+        <ListRow
+          title="Listening"
+          description="Native-speaker recordings"
+          onPress={() => router.push("/listening")}
+        />
+        <ListRow
+          title="Downloads"
+          description="Chapters on this phone for offline use"
+          onPress={() => router.push("/downloads")}
+        />
+      </List>
+      <Text variant="heading" className="text-lg">
+        Courses
+      </Text>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}

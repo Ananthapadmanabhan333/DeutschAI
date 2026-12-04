@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 
+import { DownloadButton } from "@/components/download-button";
 import { Button } from "@/components/ui/button";
 import { List, ListRow } from "@/components/ui/list";
 import { Screen } from "@/components/ui/screen";
@@ -65,6 +66,7 @@ export default function CourseScreen() {
             <Text variant="heading" className="text-lg">
               {module.title}
             </Text>
+            {Platform.OS !== "web" && <DownloadButton moduleId={module.id} title={module.title} />}
             <List>
               {module.lessons.map((lesson, index) => (
                 <ListRow

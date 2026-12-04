@@ -355,6 +355,16 @@ calibration (`/v1/admin/exams/results`, `/calibration`, permission `exams:result
 under `/v1/admin/content/exam-papers` with `publish_blockers`. The full list and the error codes
 are in [EXAMS.md](EXAMS.md#api).
 
+## Offline, sync and push endpoints
+
+Learners: `GET /v1/offline/chapters/{module_id}` (a chapter pack: lessons, exercises, answer
+keys, recordings with signed links, size and version) and `GET .../version`;
+`POST /v1/sync/events` (up to 100 learning events made offline, applied once each in the order
+they happened; per-event outcome `applied`, `skipped` or `rejected`); `PUT /v1/me/push-devices`
+and `POST /v1/me/push-devices/remove` (204). Without sign-in: `GET /v1/app-config` (minimum app
+version, whether push delivery is on). Rejection codes include `event_id_taken`,
+`invalid_payload` and the learning engine's own codes. See [OFFLINE.md](OFFLINE.md).
+
 ## Listening endpoints
 
 Learners: `GET /v1/listening` (listening lessons with recordings heard), `GET` and

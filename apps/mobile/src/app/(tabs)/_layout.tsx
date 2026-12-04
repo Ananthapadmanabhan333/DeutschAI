@@ -1,9 +1,9 @@
 import { Tabs } from "expo-router";
 import {
   BookOpen,
+  Dumbbell,
+  GraduationCap,
   Home,
-  Layers,
-  ListRestart,
   UserRound,
   type LucideIcon,
 } from "lucide-react-native";
@@ -32,13 +32,10 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen name="index" options={{ title: "Home", tabBarIcon: tabIcon(Home) }} />
-      <Tabs.Screen name="courses" options={{ title: "Courses", tabBarIcon: tabIcon(BookOpen) }} />
-      <Tabs.Screen name="review" options={{ title: "Review", tabBarIcon: tabIcon(Layers) }} />
-      <Tabs.Screen
-        name="mistakes"
-        options={{ title: "Mistakes", tabBarIcon: tabIcon(ListRestart) }}
-      />
-      <Tabs.Screen name="profile" options={{ title: "Profile", tabBarIcon: tabIcon(UserRound) }} />
+      <Tabs.Screen name="courses" options={{ title: "Learn", tabBarIcon: tabIcon(BookOpen) }} />
+      <Tabs.Screen name="practice" options={{ title: "Practice", tabBarIcon: tabIcon(Dumbbell) }} />
+      <Tabs.Screen name="exams" options={{ title: "Exams", tabBarIcon: tabIcon(GraduationCap) }} />
+      <Tabs.Screen name="profile" options={{ title: "Me", tabBarIcon: tabIcon(UserRound) }} />
     </Tabs>
   );
 }

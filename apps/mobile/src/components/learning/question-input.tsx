@@ -10,6 +10,7 @@ import { Check } from "lucide-react-native";
 import { Fragment } from "react";
 import { Pressable, TextInput, View } from "react-native";
 
+import { ClipPlayer, audioSource } from "@/components/audio/players";
 import { ChoiceItem } from "@/components/ui/choice";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
@@ -24,8 +25,37 @@ interface QuestionInputProps {
   disabled: boolean;
 }
 
+interface Clip {
+  asset_id: string;
+  url?: string | null;
+  start_ms?: number | null;
+  end_ms?: number | null;
+}
+
+/** The question's recording (listening and dictation), then its answer controls. */
+export function QuestionInput(props: QuestionInputProps) {
+  const clip = props.question.payload.audio as Clip | undefined;
+  const source = clip ? audioSource(clip.asset_id, clip.url) : null;
+  if (!clip) return <AnswerControls {...props} />;
+  return (
+    <View className="gap-4">
+      {source ? (
+        <ClipPlayer
+          source={source}
+          startMs={clip.start_ms ?? 0}
+          endMs={clip.end_ms}
+          label="the recording for this question"
+        />
+      ) : (
+        <Text variant="muted">This recording isn&apos;t on your phone. Connect to listen.</Text>
+      )}
+      <AnswerControls {...props} />
+    </View>
+  );
+}
+
 /** The answer controls for one question, by type. Every control is labelled for screen readers. */
-export function QuestionInput({ question, value, onChange, disabled }: QuestionInputProps) {
+function AnswerControls({ question, value, onChange, disabled }: QuestionInputProps) {
   const { colors } = useAppTheme();
   switch (question.type) {
     case "single_choice":
@@ -167,6 +197,21 @@ export function QuestionInput({ question, value, onChange, disabled }: QuestionI
         </View>
       );
     }
+    case "dictation":
+      return (
+        <TextInput
+          accessibilityLabel="What you heard"
+          value={(value?.text as string | undefined) ?? ""}
+          editable={!disabled}
+          autoCorrect={false}
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder="Write what you heard"
+          placeholderTextColor={colors.mutedForeground}
+          onChangeText={(text) => onChange({ text })}
+          className="min-h-14 rounded-md border border-input bg-card p-3 font-sans text-base text-foreground"
+        />
+      );
     default:
       return (
         <TextInput

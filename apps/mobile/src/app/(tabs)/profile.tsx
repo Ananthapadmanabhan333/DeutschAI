@@ -1,12 +1,14 @@
 import { examLabel, explanationLanguages, findRoute } from "@deutschai/domain";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 
 import { Button } from "@/components/ui/button";
 import { ChoiceGroup, ChoiceItem } from "@/components/ui/choice";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { List, ListRow } from "@/components/ui/list";
+import { removeAllChapters } from "@/lib/offline/downloads";
+import { disablePush } from "@/lib/push";
 import { Screen } from "@/components/ui/screen";
 import { Text } from "@/components/ui/text";
 import { useToast } from "@/components/ui/toast";
@@ -26,6 +28,13 @@ export default function ProfileScreen() {
 
   async function leave(scope: "local" | "global") {
     setBusy(scope);
+    // Downloads (with their answer keys) stay with the account; queued answers stay too and
+    // upload when this learner signs in again.
+    // The push token goes too, so a shared phone doesn't get this learner's reminders.
+    if (session && Platform.OS !== "web") {
+      removeAllChapters(session.user.id);
+      await disablePush();
+    }
     const { error } = await signOut(scope);
     setBusy(null);
     if (error) toast(error, "error");
@@ -59,6 +68,26 @@ export default function ProfileScreen() {
           onPress={() => router.push("/edit-profile")}
         />
       </View>
+
+      <List>
+        <ListRow
+          first
+          title="Progress"
+          description="What DeutschAI knows about your learning"
+          onPress={() => router.push("/progress")}
+        />
+        <ListRow
+          title="History"
+          description="Your last 30 days"
+          onPress={() => router.push("/history")}
+        />
+        <ListRow
+          title="Downloads"
+          description="Chapters on this phone, and offline answers"
+          onPress={() => router.push("/downloads")}
+        />
+        <ListRow title="Reminders and data saver" onPress={() => router.push("/settings")} />
+      </List>
 
       <View className="gap-3">
         <Text variant="heading" className="text-lg">

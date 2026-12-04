@@ -471,7 +471,14 @@ Three TypeScript clients consume a Python backend. Streaming is needed for tutor
 
 ## ADR-014: Event-based offline sync
 
-**Status:** Proposed · **Date:** 2026-12-03
+**Status:** Accepted, partly built (phase 14, 2026-12-04) · **Date:** 2026-12-03
+
+Built: the outbox on mobile (SQLite), idempotent batch upload (`POST /v1/sync/events`), applying
+events in order through the online services with SRS scheduled from the event time, and
+content as versioned chapter packs. Not built: the web outbox (IndexedDB), the cursor-based
+download of server changes (devices refetch instead), multi-device tests, and the
+event-type registry with JSON schemas (types live in `packages/domain/src/offline.ts` and
+`learning/sync.py`). See [OFFLINE.md](OFFLINE.md).
 
 ### Context
 Learners must complete downloaded lessons, drills and vocabulary reviews offline and sync within 60 s of reconnecting without losing progress (X-NFR-04). Data is mostly append-only learning events.
@@ -492,8 +499,9 @@ Sync **events, not records**: client-generated UUIDv7 events in a local outbox (
 - Harder: defining event types carefully and versioning them.
 
 ### Action items
-1. [ ] Event-type registry in `packages/domain` with JSON schemas.
-2. [ ] Sync property tests (duplicate, out-of-order, multi-device).
+1. [ ] Event-type registry in `packages/domain` with JSON schemas (types exist; schemas not yet).
+2. [ ] Sync property tests: duplicate, out-of-order and resumed-attempt cases have example
+   tests; generated (property) and multi-device tests do not exist yet.
 
 ---
 

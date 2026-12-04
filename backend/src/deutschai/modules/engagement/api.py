@@ -1,8 +1,12 @@
 import uuid
-from typing import Annotated
+from datetime import UTC, datetime
+from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, Request, status
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import delete, select
 
+from deutschai.modules.engagement.models import PushDevice
 from deutschai.modules.engagement.repository import AchievementCatalog, EngagementRepository
 from deutschai.modules.engagement.schemas import (
     AchievementCreate,
@@ -98,3 +102,77 @@ async def update_achievement(
     row = await catalog.update(row, payload.model_dump(exclude_unset=True))
     await session.commit()
     return AchievementOut.model_validate(row)
+
+
+# --- push devices and the app's minimum version (PRD PLT-FR-06, PLT-FR-10) --------------------
+
+
+class PushDeviceIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    token: str = Field(min_length=8, max_length=512)
+    platform: Literal["android", "ios", "web"]
+    app_version: str | None = Field(default=None, pattern=r"^\d+\.\d+\.\d+$")
+
+
+class PushDeviceOut(BaseModel):
+    platform: str
+    registered: bool
+    delivery: Literal["off", "log"]
+
+
+@router.put(
+    "/me/push-devices",
+    response_model=PushDeviceOut,
+    summary="Register this device for push notifications (after the learner opts in)",
+)
+async def register_push_device(
+    body: PushDeviceIn, user: CurrentUser, session: DbSession, request: Request
+) -> PushDeviceOut:
+    row = await session.scalar(select(PushDevice).where(PushDevice.token == body.token))
+    if row is None:
+        row = PushDevice(token=body.token, user_id=user.user_id, platform=body.platform)
+        session.add(row)
+    row.user_id = user.user_id  # a device signed in to another account moves to it
+    row.platform = body.platform
+    row.app_version = body.app_version
+    row.last_seen_at = datetime.now(UTC)
+    await session.commit()
+    return PushDeviceOut(
+        platform=body.platform,
+        registered=True,
+        delivery=request.app.state.settings.push_provider,
+    )
+
+
+class TokenIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    token: str = Field(min_length=8, max_length=512)
+
+
+@router.post(
+    "/me/push-devices/remove",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Stop push notifications on this device",
+)
+async def remove_push_device(body: TokenIn, user: CurrentUser, session: DbSession) -> None:
+    await session.execute(
+        delete(PushDevice).where(PushDevice.token == body.token, PushDevice.user_id == user.user_id)
+    )
+    await session.commit()
+
+
+class AppConfigOut(BaseModel):
+    min_supported_version: str
+    push_delivery: Literal["off", "log"]
+
+
+@router.get(
+    "/app-config",
+    response_model=AppConfigOut,
+    summary="What the apps need before sign-in: the oldest supported version",
+)
+async def app_config(request: Request) -> AppConfigOut:
+    settings = request.app.state.settings
+    return AppConfigOut(
+        min_supported_version=settings.mobile_min_version, push_delivery=settings.push_provider
+    )

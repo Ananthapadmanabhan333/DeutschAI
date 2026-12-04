@@ -255,3 +255,374 @@ export function answerCard(
     }),
   );
 }
+
+// --- grammar, vocabulary, history ------------------------------------------------------------
+
+export type GrammarTopic = Schemas["GrammarTopicPublic"];
+
+export function useGrammarTopics(level?: CefrLevel) {
+  return useQuery({
+    queryKey: ["grammar", level ?? "all"],
+    queryFn: () =>
+      unwrap(client().GET("/v1/grammar-topics", { params: { query: { level, limit: 100 } } })),
+  });
+}
+
+export function useGrammarTopic(id: string) {
+  return useQuery({
+    queryKey: ["grammar", "topic", id],
+    queryFn: () =>
+      unwrap(client().GET("/v1/grammar-topics/{topic_id}", { params: { path: { topic_id: id } } })),
+  });
+}
+
+export function useVocabulary(q: string, level?: CefrLevel) {
+  return useQuery({
+    queryKey: ["vocabulary", q, level ?? "all"],
+    queryFn: () =>
+      unwrap(
+        client().GET("/v1/vocabulary", {
+          params: { query: { q: q || undefined, level, limit: 50 } },
+        }),
+      ),
+  });
+}
+
+export function useAddCards() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (ids: string[]) =>
+      unwrap(client().POST("/v1/review/cards", { body: { vocabulary_item_ids: ids } })),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["review"] }),
+  });
+}
+
+export function useHistory(days = 30) {
+  return useQuery({
+    queryKey: ["history", days],
+    queryFn: () =>
+      unwrap(client().GET("/v1/history", { params: { query: { tz: timeZone(), days } } })),
+  });
+}
+
+// --- insights and practice -------------------------------------------------------------------
+
+export function useInsights() {
+  return useQuery({
+    queryKey: ["insights"],
+    queryFn: () => unwrap(client().GET("/v1/insights")),
+  });
+}
+
+export function useRecommendations() {
+  return useQuery({
+    queryKey: ["insights", "recommendations"],
+    queryFn: () => unwrap(client().GET("/v1/insights/recommendations")),
+  });
+}
+
+export function startPractice(topicId?: string | null) {
+  return unwrap(
+    client().POST("/v1/practice-sessions", { body: { topic_id: topicId ?? undefined } }),
+  );
+}
+
+export function answerPractice(
+  sessionId: string,
+  itemId: string,
+  response: Record<string, unknown>,
+) {
+  return unwrap(
+    client().POST("/v1/practice-sessions/{session_id}/items/{item_id}/answer", {
+      params: { path: { session_id: sessionId, item_id: itemId } },
+      body: { response },
+    }),
+  );
+}
+
+// --- tutor -------------------------------------------------------------------------------------
+
+export type ToolResult = Schemas["ToolResultOut"];
+export type TutorMessage = Schemas["MessageOut"];
+
+export function useScenarios() {
+  return useQuery({
+    queryKey: ["tutor", "scenarios"],
+    queryFn: () => unwrap(client().GET("/v1/ai/scenarios")),
+    staleTime: 60 * 60_000,
+  });
+}
+
+export function correctText(text: string) {
+  return unwrap(client().POST("/v1/ai/tutor/correct", { body: { text, conversation_id: null } }));
+}
+
+export function explainGrammar(question: string) {
+  return unwrap(
+    client().POST("/v1/ai/tutor/explain-grammar", { body: { question, conversation_id: null } }),
+  );
+}
+
+export function translate(text: string, direction: "to_german" | "from_german") {
+  return unwrap(
+    client().POST("/v1/ai/tutor/translate", {
+      body: { text, direction, conversation_id: null },
+    }),
+  );
+}
+
+export function startConversation(scenario: string) {
+  return unwrap(
+    client().POST("/v1/ai/conversations", { body: { mode: "role_play", scenario_code: scenario } }),
+  );
+}
+
+export function useConversationMessages(id: string) {
+  return useQuery({
+    queryKey: ["tutor", "messages", id],
+    queryFn: () =>
+      unwrap(
+        client().GET("/v1/ai/conversations/{conversation_id}/messages", {
+          params: { path: { conversation_id: id }, query: { limit: 100 } },
+        }),
+      ),
+  });
+}
+
+// --- writing ---------------------------------------------------------------------------------
+
+export type WritingTask = Schemas["WritingTaskOut"];
+export type WritingSubmission = Schemas["SubmissionOut"];
+
+export function useWritingTasks() {
+  return useQuery({
+    queryKey: ["writing", "tasks"],
+    queryFn: () => unwrap(client().GET("/v1/writing/tasks")),
+    staleTime: 10 * 60_000,
+  });
+}
+
+export function submitWriting(taskId: string, text: string) {
+  return unwrap(
+    client().POST("/v1/writing/submissions", {
+      body: { task_id: taskId, text, text_type: null, parent_id: null },
+    }),
+  );
+}
+
+export function useWritingSubmission(id: string) {
+  return useQuery({
+    queryKey: ["writing", "submission", id],
+    queryFn: () =>
+      unwrap(
+        client().GET("/v1/writing/submissions/{submission_id}", {
+          params: { path: { submission_id: id } },
+        }),
+      ),
+  });
+}
+
+// --- speaking --------------------------------------------------------------------------------
+
+export type SentenceSet = Schemas["SentenceSetOut"];
+export type SpeakingTask = Schemas["SpeakingTaskOut"];
+export type SpeechAttempt = Schemas["SpeechAttemptOut"];
+
+export function useSpeechConsent() {
+  return useQuery({
+    queryKey: ["speech", "consent"],
+    queryFn: () => unwrap(client().GET("/v1/speech/consent")),
+  });
+}
+
+export function useSetSpeechConsent() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Schemas["ConsentIn"]) =>
+      unwrap(client().PUT("/v1/speech/consent", { body })),
+    onSuccess: (consent) => queryClient.setQueryData(["speech", "consent"], consent),
+  });
+}
+
+export function useSentenceSets() {
+  return useQuery({
+    queryKey: ["speech", "sets"],
+    queryFn: () => unwrap(client().GET("/v1/speech/sets")),
+    staleTime: 10 * 60_000,
+  });
+}
+
+export function useSpeakingTasks() {
+  return useQuery({
+    queryKey: ["speech", "tasks"],
+    queryFn: () => unwrap(client().GET("/v1/speech/tasks")),
+    staleTime: 10 * 60_000,
+  });
+}
+
+/** Recordings go up as multipart form data in the field "audio" (a file on the phone). */
+export function recordingForm(uri: string) {
+  return () => {
+    const form = new FormData();
+    const ext = uri.split(".").pop()?.toLowerCase() ?? "m4a";
+    const type = ext === "webm" ? "audio/webm" : ext === "wav" ? "audio/wav" : "audio/mp4";
+    // React Native's FormData takes a file as {uri, name, type}.
+    form.append("audio", { uri, name: `recording.${ext}`, type } as unknown as Blob);
+    return form;
+  };
+}
+
+const AUDIO_BODY = { audio: "" };
+
+export function submitSentence(setId: string, index: number, uri: string) {
+  return unwrap(
+    client().POST("/v1/speech/sets/{set_id}/sentences/{index}/attempts", {
+      params: { path: { set_id: setId, index } },
+      body: AUDIO_BODY,
+      bodySerializer: recordingForm(uri),
+    }),
+  );
+}
+
+export function submitTaskAnswer(taskId: string, uri: string) {
+  return unwrap(
+    client().POST("/v1/speech/tasks/{task_id}/attempts", {
+      params: { path: { task_id: taskId } },
+      body: AUDIO_BODY,
+      bodySerializer: recordingForm(uri),
+    }),
+  );
+}
+
+// --- listening -------------------------------------------------------------------------------
+
+export function useListeningLessons() {
+  return useQuery({
+    queryKey: ["listening", "lessons"],
+    queryFn: () => unwrap(client().GET("/v1/listening")),
+  });
+}
+
+// --- exams -----------------------------------------------------------------------------------
+
+export type ExamBlueprint = Schemas["BlueprintOut"];
+export type ExamAttempt = Schemas["ExamAttemptOut"];
+export type ExamBlock = Schemas["ExamBlockOut"];
+export type PaperPart = Schemas["PaperPartOut"];
+export type PaperItem = Schemas["PaperItemOut"];
+export type ExamAudio = Schemas["ExamAudioOut"];
+
+export function useExamBlueprints() {
+  return useQuery({
+    queryKey: ["exams", "blueprints"],
+    queryFn: () => unwrap(client().GET("/v1/exams/blueprints")),
+    staleTime: 10 * 60_000,
+  });
+}
+
+export function useExamPlan() {
+  return useQuery({
+    queryKey: ["exams", "plan"],
+    queryFn: () => unwrap(client().GET("/v1/exams/plan")),
+  });
+}
+
+export function useSetExamPlan() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Schemas["ExamPlanIn"]) => unwrap(client().PUT("/v1/exams/plan", { body })),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["exams"] }),
+  });
+}
+
+export function useExamReadiness() {
+  return useQuery({
+    queryKey: ["exams", "readiness"],
+    queryFn: () => unwrap(client().GET("/v1/exams/readiness")),
+  });
+}
+
+export function useExamPapers(blueprint?: string) {
+  return useQuery({
+    queryKey: ["exams", "papers", blueprint ?? "all"],
+    queryFn: () => unwrap(client().GET("/v1/exams/papers", { params: { query: { blueprint } } })),
+  });
+}
+
+export function useExamAttempt(id: string) {
+  return useQuery({
+    queryKey: ["exams", "attempt", id],
+    queryFn: () =>
+      unwrap(
+        client().GET("/v1/exams/attempts/{attempt_id}", { params: { path: { attempt_id: id } } }),
+      ),
+  });
+}
+
+export function startExamAttempt(body: Schemas["ExamAttemptCreate"]) {
+  return unwrap(client().POST("/v1/exams/attempts", { body }));
+}
+
+export function startExamBlock(attemptId: string, blockKey: string) {
+  return unwrap(
+    client().POST("/v1/exams/attempts/{attempt_id}/blocks/{block_key}/start", {
+      params: { path: { attempt_id: attemptId, block_key: blockKey } },
+    }),
+  );
+}
+
+export function saveExamAnswers(
+  attemptId: string,
+  blockKey: string,
+  body: Schemas["ExamAnswersIn"],
+) {
+  return unwrap(
+    client().PUT("/v1/exams/attempts/{attempt_id}/blocks/{block_key}/answers", {
+      params: { path: { attempt_id: attemptId, block_key: blockKey } },
+      body,
+    }),
+  );
+}
+
+export function submitExamBlock(attemptId: string, blockKey: string) {
+  return unwrap(
+    client().POST("/v1/exams/attempts/{attempt_id}/blocks/{block_key}/submit", {
+      params: { path: { attempt_id: attemptId, block_key: blockKey } },
+    }),
+  );
+}
+
+export function playExamAudio(attemptId: string, audioId: string) {
+  return unwrap(
+    client().POST("/v1/exams/attempts/{attempt_id}/plays", {
+      params: { path: { attempt_id: attemptId } },
+      body: { audio_id: audioId },
+    }),
+  );
+}
+
+export function submitExamSpeaking(attemptId: string, partKey: string, uri: string) {
+  return unwrap(
+    client().POST("/v1/exams/attempts/{attempt_id}/speaking/{part_key}", {
+      params: { path: { attempt_id: attemptId, part_key: partKey } },
+      body: AUDIO_BODY,
+      bodySerializer: recordingForm(uri),
+    }),
+  );
+}
+
+export function rescoreExam(attemptId: string) {
+  return unwrap(
+    client().POST("/v1/exams/attempts/{attempt_id}/rescore", {
+      params: { path: { attempt_id: attemptId } },
+    }),
+  );
+}
+
+export function abandonExamAttempt(attemptId: string) {
+  return unwrap(
+    client().POST("/v1/exams/attempts/{attempt_id}/abandon", {
+      params: { path: { attempt_id: attemptId } },
+    }),
+  );
+}

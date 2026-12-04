@@ -51,17 +51,18 @@ Phases 16 and 17 overlap: the admin dashboard's billing and AI-usage screens nee
 monetisation and AI phases first, so its user, role, content and audit parts can come
 earlier.
 
-## Next phase: 14, Android and iOS completion, offline lessons
+## Next phase: 15, gamification and full UX audit
 
-Phase 13 (exam preparation, [EXAMS.md](EXAMS.md)) is built: four exam formats as versioned
-blueprints (Goethe A1, telc A1, Goethe B1, telc B1), two original A1 practice papers, timed mocks
-with server-side deadlines and listening play limits, practice for every part, readiness per
-module labelled as a practice estimate, the exam sprint, mock orals with a human examiner,
-reported results and the calibration rule. Still needed from outside the codebase: a curriculum
-lead to sign off the formats against the official model tests, a teacher or examiner to review
-the papers, more papers (at least four per exam), examiners for mock orals, real results for
-calibration, and legal review of exam names and claims.
+Phase 14 (mobile completion, [OFFLINE.md](OFFLINE.md)) is built and tested in code, but the
+Android build failed on Windows, so the app has not run on a device yet. The Android app covers the
+web app's learner features, with offline chapter downloads, an event outbox that syncs learning
+done offline (scored again by the server), an online/offline bar, data saver, opt-in reminders
+with deep links (review due, exam countdown), the microphone permission flow and an update
+prompt. Still needed from outside the codebase: Firebase Cloud Messaging and APNs credentials
+to deliver push, a Mac or EAS Build to build and test iOS, Play Console and App Store accounts,
+and real Android phones (low-end devices, flaky networks) beyond the emulator.
 
-Phase 14 completes the mobile apps (Expo) for the features built since phase 4: lessons and
-reviews, the tutor, writing, speaking, listening and exams, with offline lessons. It needs Android
-devices or an emulator, and a Mac or EAS Build for iOS.
+Phase 15 adds streaks, goals, achievements and other motivation features on top of the learner
+model (phase 8), then audits the whole experience on web and mobile: navigation, empty and error
+states, accessibility (screen readers, contrast, text size) and performance on low-end phones.
+It needs no outside accounts; real learner sessions would make the audit far more useful.

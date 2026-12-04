@@ -109,6 +109,11 @@ class Settings(BaseSettings):
     speech_whisper_prompt: str | None = None
     speech_max_seconds: int = Field(default=90, ge=5, le=600)
     speech_max_upload_bytes: int = Field(default=5_000_000, ge=10_000)
+    # The oldest mobile app version the API still supports; older apps are asked to update
+    # (PRD PLT-FR-10). Raise it after a change older apps can't handle.
+    mobile_min_version: str = Field(default="0.1.0", pattern=r"^\d+\.\d+\.\d+$")
+    # Push delivery: "off" until FCM and APNs credentials exist (docs/OFFLINE.md).
+    push_provider: Literal["off", "log"] = "off"
     # Audio a learner may have recognised per UTC day, in seconds.
     speech_daily_seconds_per_user: int = Field(default=1800, ge=0)
     # Kept recordings are deleted after this many days (X-NFR-11).

@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { screen, userEvent } from "@testing-library/react-native";
 import type { ReactElement } from "react";
 
-import ReviewScreen from "@/app/(tabs)/review";
+import ReviewScreen from "@/app/review";
 import { QuizPlayer } from "@/components/learning/quiz-player";
 
 import { renderWithProviders } from "./render";
@@ -52,6 +52,13 @@ const word = {
 
 jest.mock("expo-router", () => ({
   useRouter: () => ({ push: jest.fn(), navigate: jest.fn(), replace: jest.fn() }),
+}));
+const mockRecord = jest.fn();
+let mockOnline: boolean | null = true;
+jest.mock("@/lib/auth", () => ({ useAuth: () => ({ session: { user: { id: "u1" } } }) }));
+jest.mock("@/lib/offline/sync", () => ({
+  useSync: () => ({ online: mockOnline, pendingCount: 0, record: mockRecord }),
+  useOffline: () => mockOnline === false,
 }));
 jest.mock("@/lib/queries", () => ({
   useExercise: () => ({ data: exercise, isPending: false, isError: false }),
@@ -155,7 +162,11 @@ describe("QuizPlayer", () => {
 });
 
 describe("ReviewScreen", () => {
-  beforeEach(() => mockAnswerCard.mockReset());
+  beforeEach(() => {
+    mockAnswerCard.mockReset();
+    mockRecord.mockReset();
+    mockOnline = true;
+  });
 
   it("reveals a meaning card and sends the learner's rating", async () => {
     mockQueue = [{ id: "c1", kind: "meaning", word }];
@@ -183,6 +194,18 @@ describe("ReviewScreen", () => {
     expect(await screen.findByText("Not quite: der Herr")).toBeTruthy();
     await user.press(screen.getByRole("button", { name: "Next card" }));
     expect(await screen.findByText("Done for now")).toBeTruthy();
+  });
+
+  it("queues the answer while offline and checks the article on the phone", async () => {
+    mockOnline = false;
+    mockQueue = [{ id: "c3", kind: "article", word }];
+    const user = userEvent.setup();
+    await renderWithQuery(<ReviewScreen />);
+
+    await user.press(screen.getByRole("button", { name: "der" }));
+    expect(mockAnswerCard).not.toHaveBeenCalled();
+    expect(mockRecord).toHaveBeenCalledWith("review.answered", { card_id: "c3", article: "der" });
+    expect(await screen.findByText(/der Herr/)).toBeTruthy();
   });
 
   it("explains what to do when nothing is due", async () => {

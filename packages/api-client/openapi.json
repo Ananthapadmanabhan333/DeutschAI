@@ -395,6 +395,28 @@
         "title": "AnswerResult",
         "type": "object"
       },
+      "AppConfigOut": {
+        "properties": {
+          "min_supported_version": {
+            "title": "Min Supported Version",
+            "type": "string"
+          },
+          "push_delivery": {
+            "enum": [
+              "off",
+              "log"
+            ],
+            "title": "Push Delivery",
+            "type": "string"
+          }
+        },
+        "required": [
+          "min_supported_version",
+          "push_delivery"
+        ],
+        "title": "AppConfigOut",
+        "type": "object"
+      },
       "Arm": {
         "description": "Which practice a session gives: chosen from the learner model, or at random.",
         "enum": [
@@ -1211,6 +1233,37 @@
           "asset_id"
         ],
         "title": "AudioClip",
+        "type": "object"
+      },
+      "AudioFile": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "size_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size Bytes"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "size_bytes"
+        ],
+        "title": "AudioFile",
         "type": "object"
       },
       "AudioLicence": {
@@ -2091,6 +2144,91 @@
         ],
         "title": "CefrLevel",
         "type": "string"
+      },
+      "ChapterPack": {
+        "properties": {
+          "audio": {
+            "items": {
+              "$ref": "#/components/schemas/AudioFile"
+            },
+            "title": "Audio",
+            "type": "array"
+          },
+          "cefr_level": {
+            "$ref": "#/components/schemas/CefrLevel"
+          },
+          "course_id": {
+            "format": "uuid",
+            "title": "Course Id",
+            "type": "string"
+          },
+          "course_title": {
+            "title": "Course Title",
+            "type": "string"
+          },
+          "generated_at": {
+            "format": "date-time",
+            "title": "Generated At",
+            "type": "string"
+          },
+          "lessons": {
+            "items": {
+              "$ref": "#/components/schemas/OfflineLesson"
+            },
+            "title": "Lessons",
+            "type": "array"
+          },
+          "module_id": {
+            "format": "uuid",
+            "title": "Module Id",
+            "type": "string"
+          },
+          "module_title": {
+            "title": "Module Title",
+            "type": "string"
+          },
+          "size_bytes": {
+            "title": "Size Bytes",
+            "type": "integer"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "module_id",
+          "module_title",
+          "course_id",
+          "course_title",
+          "cefr_level",
+          "version",
+          "generated_at",
+          "lessons",
+          "audio",
+          "size_bytes"
+        ],
+        "title": "ChapterPack",
+        "type": "object"
+      },
+      "ChapterVersion": {
+        "properties": {
+          "module_id": {
+            "format": "uuid",
+            "title": "Module Id",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "module_id",
+          "version"
+        ],
+        "title": "ChapterVersion",
+        "type": "object"
       },
       "CheckOut": {
         "properties": {
@@ -3501,6 +3639,114 @@
         ],
         "title": "ErrorCategory",
         "type": "string"
+      },
+      "EventIn": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "title": "Payload",
+            "type": "object"
+          },
+          "type": {
+            "enum": [
+              "exercise.submitted",
+              "lesson.completed",
+              "review.answered"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "occurred_at",
+          "payload"
+        ],
+        "title": "EventIn",
+        "type": "object"
+      },
+      "EventOutcome": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "result": {
+            "additionalProperties": true,
+            "title": "Result",
+            "type": "object"
+          },
+          "status": {
+            "enum": [
+              "applied",
+              "skipped",
+              "rejected"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "result"
+        ],
+        "title": "EventOutcome",
+        "type": "object"
+      },
+      "EventsIn": {
+        "additionalProperties": false,
+        "properties": {
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/EventIn"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Events",
+            "type": "array"
+          }
+        },
+        "required": [
+          "events"
+        ],
+        "title": "EventsIn",
+        "type": "object"
+      },
+      "EventsOut": {
+        "properties": {
+          "outcomes": {
+            "items": {
+              "$ref": "#/components/schemas/EventOutcome"
+            },
+            "title": "Outcomes",
+            "type": "array"
+          },
+          "synced_at": {
+            "format": "date-time",
+            "title": "Synced At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcomes",
+          "synced_at"
+        ],
+        "title": "EventsOut",
+        "type": "object"
       },
       "ExamAnswersIn": {
         "additionalProperties": false,
@@ -8492,6 +8738,46 @@
         "title": "NotificationOut",
         "type": "object"
       },
+      "OfflineExercise": {
+        "properties": {
+          "exercise": {
+            "$ref": "#/components/schemas/ExercisePublic"
+          },
+          "keys": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionKey"
+            },
+            "title": "Keys",
+            "type": "array"
+          }
+        },
+        "required": [
+          "exercise",
+          "keys"
+        ],
+        "title": "OfflineExercise",
+        "type": "object"
+      },
+      "OfflineLesson": {
+        "properties": {
+          "exercises": {
+            "items": {
+              "$ref": "#/components/schemas/OfflineExercise"
+            },
+            "title": "Exercises",
+            "type": "array"
+          },
+          "lesson": {
+            "$ref": "#/components/schemas/LessonDetail"
+          }
+        },
+        "required": [
+          "lesson",
+          "exercises"
+        ],
+        "title": "OfflineLesson",
+        "type": "object"
+      },
       "Page_AchievementOut_": {
         "properties": {
           "items": {
@@ -10557,6 +10843,71 @@
         "title": "PublishIn",
         "type": "object"
       },
+      "PushDeviceIn": {
+        "additionalProperties": false,
+        "properties": {
+          "app_version": {
+            "anyOf": [
+              {
+                "pattern": "^\\d+\\.\\d+\\.\\d+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App Version"
+          },
+          "platform": {
+            "enum": [
+              "android",
+              "ios",
+              "web"
+            ],
+            "title": "Platform",
+            "type": "string"
+          },
+          "token": {
+            "maxLength": 512,
+            "minLength": 8,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "platform"
+        ],
+        "title": "PushDeviceIn",
+        "type": "object"
+      },
+      "PushDeviceOut": {
+        "properties": {
+          "delivery": {
+            "enum": [
+              "off",
+              "log"
+            ],
+            "title": "Delivery",
+            "type": "string"
+          },
+          "platform": {
+            "title": "Platform",
+            "type": "string"
+          },
+          "registered": {
+            "title": "Registered",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "platform",
+          "registered",
+          "delivery"
+        ],
+        "title": "PushDeviceOut",
+        "type": "object"
+      },
       "QuestionCreate": {
         "additionalProperties": false,
         "properties": {
@@ -10689,6 +11040,41 @@
           "spec"
         ],
         "title": "QuestionCreate",
+        "type": "object"
+      },
+      "QuestionKey": {
+        "properties": {
+          "answer": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer"
+          },
+          "explanation": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Explanation",
+            "type": "object"
+          },
+          "question_id": {
+            "format": "uuid",
+            "title": "Question Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question_id",
+          "answer",
+          "explanation"
+        ],
+        "title": "QuestionKey",
         "type": "object"
       },
       "QuestionOut": {
@@ -13145,6 +13531,22 @@
           "text"
         ],
         "title": "TextBlock",
+        "type": "object"
+      },
+      "TokenIn": {
+        "additionalProperties": false,
+        "properties": {
+          "token": {
+            "maxLength": 512,
+            "minLength": 8,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "TokenIn",
         "type": "object"
       },
       "ToolResultOut": {
@@ -21229,6 +21631,27 @@
         ]
       }
     },
+    "/v1/app-config": {
+      "get": {
+        "operationId": "app_config_v1_app_config_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppConfigOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "What the apps need before sign-in: the oldest supported version",
+        "tags": [
+          "engagement"
+        ]
+      }
+    },
     "/v1/attempts": {
       "get": {
         "operationId": "list_attempts_v1_attempts_get",
@@ -24021,6 +24444,91 @@
         ]
       }
     },
+    "/v1/me/push-devices": {
+      "put": {
+        "operationId": "register_push_device_v1_me_push_devices_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushDeviceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PushDeviceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Register this device for push notifications (after the learner opts in)",
+        "tags": [
+          "engagement"
+        ]
+      }
+    },
+    "/v1/me/push-devices/remove": {
+      "post": {
+        "operationId": "remove_push_device_v1_me_push_devices_remove_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stop push notifications on this device",
+        "tags": [
+          "engagement"
+        ]
+      }
+    },
     "/v1/media/audio/{asset_id}": {
       "get": {
         "operationId": "stream_v1_media_audio__asset_id__get",
@@ -24412,6 +24920,102 @@
         "summary": "Mark Read",
         "tags": [
           "engagement"
+        ]
+      }
+    },
+    "/v1/offline/chapters/{module_id}": {
+      "get": {
+        "operationId": "get_chapter_pack_v1_offline_chapters__module_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "module_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Module Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChapterPack"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "A chapter's lessons, exercises and answer keys for offline use",
+        "tags": [
+          "offline"
+        ]
+      }
+    },
+    "/v1/offline/chapters/{module_id}/version": {
+      "get": {
+        "operationId": "get_chapter_version_v1_offline_chapters__module_id__version_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "module_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Module Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChapterVersion"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Whether a downloaded chapter is current",
+        "tags": [
+          "offline"
         ]
       }
     },
@@ -25836,6 +26440,52 @@
         "summary": "Recognise a voice turn for the learner to confirm (nothing is stored)",
         "tags": [
           "speech"
+        ]
+      }
+    },
+    "/v1/sync/events": {
+      "post": {
+        "operationId": "upload_events_v1_sync_events_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Upload learning events made offline (each applied once, in the order they happened)",
+        "tags": [
+          "offline"
         ]
       }
     },
