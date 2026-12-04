@@ -36,6 +36,7 @@ which keeps referential integrity in one database without sharing code.
 | `ai` | the AI call ledger (metadata only) | `calls` |
 | `insights` | practice sessions and the practice experiment | `practice_sessions`, `practice_items`, `experiment_assignments` |
 | `writing` | evaluated writing submissions | `submissions` |
+| `speech` | speaking consent, scored recordings and audio usage | `consents`, `attempts`, `usage` |
 
 ### Overview
 
@@ -538,3 +539,22 @@ per evaluated text. Each row holds:
 
 A row is written only after the evaluation passed the rubric check. See
 [WRITING.md](WRITING.md#privacy-and-storage).
+
+## Speaking
+
+Migration `0008` adds the `speech` schema (deny-all RLS on every table):
+
+- `consents`: one row per learner. Whether voice processing is allowed (required to record),
+  whether recordings may be kept, and the consent text version agreed to.
+- `attempts`: one scored recording. The kind (`pronunciation`, `repeat` or `task`), the item
+  (`sound_ue#2` or a task id), the level, the target sentence, the transcript, the outcome
+  (`scored`, `repeat`, `no_speech`), the clarity and speed, the scoring result (`jsonb`), the
+  validated AI feedback for tasks (`jsonb`, with model and prompt version), the recogniser
+  model and the audio length. A kept recording is referenced by its object-storage key and
+  expiry date (both set or both empty); the audio itself is never in the database.
+- `usage`: audio seconds recognised per learner, including role-play voice turns that are not
+  stored otherwise, for the daily allowance.
+
+Recordings live in private object storage and are deleted after 30 days, when the learner
+withdraws consent, or when the result is deleted. See
+[SPEAKING.md](SPEAKING.md#consent-storage-and-retention).

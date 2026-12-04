@@ -447,6 +447,123 @@
         "title": "Article",
         "type": "string"
       },
+      "AttemptOut": {
+        "properties": {
+          "exercise_id": {
+            "format": "uuid",
+            "title": "Exercise Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "max_points": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Points"
+          },
+          "passed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passed"
+          },
+          "pending_review_count": {
+            "title": "Pending Review Count",
+            "type": "integer"
+          },
+          "responses": {
+            "items": {
+              "$ref": "#/components/schemas/ResponseOut"
+            },
+            "title": "Responses",
+            "type": "array"
+          },
+          "score_percent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score Percent"
+          },
+          "score_points": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score Points"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AttemptStatus"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted At"
+          }
+        },
+        "required": [
+          "id",
+          "exercise_id",
+          "session_id",
+          "status",
+          "started_at",
+          "submitted_at",
+          "score_points",
+          "max_points",
+          "score_percent",
+          "passed",
+          "pending_review_count",
+          "responses"
+        ],
+        "title": "AttemptOut",
+        "type": "object"
+      },
       "AttemptStart": {
         "additionalProperties": false,
         "properties": {
@@ -490,89 +607,6 @@
           "responses"
         ],
         "title": "AttemptSubmit",
-        "type": "object"
-      },
-      "AttemptSummary": {
-        "properties": {
-          "clarity_percent": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Clarity Percent"
-          },
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
-          },
-          "has_recording": {
-            "title": "Has Recording",
-            "type": "boolean"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "item_id": {
-            "title": "Item Id",
-            "type": "string"
-          },
-          "kind": {
-            "enum": [
-              "pronunciation",
-              "repeat",
-              "task"
-            ],
-            "title": "Kind",
-            "type": "string"
-          },
-          "level": {
-            "$ref": "#/components/schemas/CefrLevel"
-          },
-          "outcome": {
-            "enum": [
-              "scored",
-              "repeat",
-              "no_speech"
-            ],
-            "title": "Outcome",
-            "type": "string"
-          },
-          "title": {
-            "title": "Title",
-            "type": "string"
-          },
-          "words_per_minute": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Words Per Minute"
-          }
-        },
-        "required": [
-          "id",
-          "created_at",
-          "kind",
-          "item_id",
-          "title",
-          "level",
-          "outcome",
-          "clarity_percent",
-          "words_per_minute",
-          "has_recording"
-        ],
-        "title": "AttemptSummary",
         "type": "object"
       },
       "BlockKind": {
@@ -3687,7 +3721,7 @@
       "LessonCompletion": {
         "properties": {
           "progress": {
-            "$ref": "#/components/schemas/deutschai__modules__learning__schemas__ProgressOut"
+            "$ref": "#/components/schemas/ProgressOut"
           },
           "review_cards_added": {
             "description": "Words from this lesson added to your reviews",
@@ -5182,7 +5216,7 @@
         "properties": {
           "items": {
             "items": {
-              "$ref": "#/components/schemas/deutschai__modules__learning__schemas__AttemptOut"
+              "$ref": "#/components/schemas/AttemptOut"
             },
             "title": "Items",
             "type": "array"
@@ -5204,34 +5238,6 @@
           "next_cursor"
         ],
         "title": "Page[AttemptOut]",
-        "type": "object"
-      },
-      "Page_AttemptSummary_": {
-        "properties": {
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/AttemptSummary"
-            },
-            "title": "Items",
-            "type": "array"
-          },
-          "next_cursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Next Cursor"
-          }
-        },
-        "required": [
-          "items",
-          "next_cursor"
-        ],
-        "title": "Page[AttemptSummary]",
         "type": "object"
       },
       "Page_ConversationOut_": {
@@ -5602,7 +5608,7 @@
         "properties": {
           "items": {
             "items": {
-              "$ref": "#/components/schemas/deutschai__modules__learning__schemas__ProgressOut"
+              "$ref": "#/components/schemas/ProgressOut"
             },
             "title": "Items",
             "type": "array"
@@ -5680,6 +5686,34 @@
           "next_cursor"
         ],
         "title": "Page[SessionOut]",
+        "type": "object"
+      },
+      "Page_SpeechAttemptSummary_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SpeechAttemptSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "Page[SpeechAttemptSummary]",
         "type": "object"
       },
       "Page_SubmissionSummary_": {
@@ -6441,6 +6475,54 @@
           "progress_percent"
         ],
         "title": "ProgressIn",
+        "type": "object"
+      },
+      "ProgressOut": {
+        "properties": {
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "last_activity_at": {
+            "format": "date-time",
+            "title": "Last Activity At",
+            "type": "string"
+          },
+          "lesson_id": {
+            "format": "uuid",
+            "title": "Lesson Id",
+            "type": "string"
+          },
+          "progress_percent": {
+            "title": "Progress Percent",
+            "type": "integer"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ProgressStatus"
+          }
+        },
+        "required": [
+          "lesson_id",
+          "status",
+          "progress_percent",
+          "started_at",
+          "completed_at",
+          "last_activity_at"
+        ],
+        "title": "ProgressOut",
         "type": "object"
       },
       "ProgressStatus": {
@@ -7879,6 +7961,362 @@
           "reviewed"
         ],
         "title": "SpeakingTaskOut",
+        "type": "object"
+      },
+      "SpeechAttemptOut": {
+        "properties": {
+          "clarity_percent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clarity Percent"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "extra_words": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Extra Words",
+            "type": "array"
+          },
+          "feedback": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SpeakingFeedback"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "feedback_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feedback Model"
+          },
+          "feedback_status": {
+            "enum": [
+              "ready",
+              "not_requested",
+              "unavailable",
+              "skipped"
+            ],
+            "title": "Feedback Status",
+            "type": "string"
+          },
+          "fluency": {
+            "$ref": "#/components/schemas/FluencyOut"
+          },
+          "has_recording": {
+            "title": "Has Recording",
+            "type": "boolean"
+          },
+          "hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hint"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "item_id": {
+            "title": "Item Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "pronunciation",
+              "repeat",
+              "task"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "level": {
+            "$ref": "#/components/schemas/CefrLevel"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "scored",
+              "repeat",
+              "no_speech"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "recording_expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recording Expires At"
+          },
+          "stt_model": {
+            "title": "Stt Model",
+            "type": "string"
+          },
+          "target_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Text"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "transcript": {
+            "title": "Transcript",
+            "type": "string"
+          },
+          "unsure_words": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unsure Words",
+            "type": "array"
+          },
+          "words": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/WordResultOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Words"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "kind",
+          "item_id",
+          "title",
+          "level",
+          "target_text",
+          "transcript",
+          "outcome",
+          "hint",
+          "clarity_percent",
+          "words",
+          "extra_words",
+          "unsure_words",
+          "fluency",
+          "feedback",
+          "feedback_status",
+          "note",
+          "stt_model",
+          "feedback_model",
+          "has_recording",
+          "recording_expires_at"
+        ],
+        "title": "SpeechAttemptOut",
+        "type": "object"
+      },
+      "SpeechAttemptSummary": {
+        "properties": {
+          "clarity_percent": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clarity Percent"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "has_recording": {
+            "title": "Has Recording",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "item_id": {
+            "title": "Item Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "pronunciation",
+              "repeat",
+              "task"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "level": {
+            "$ref": "#/components/schemas/CefrLevel"
+          },
+          "outcome": {
+            "enum": [
+              "scored",
+              "repeat",
+              "no_speech"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "words_per_minute": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Words Per Minute"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "kind",
+          "item_id",
+          "title",
+          "level",
+          "outcome",
+          "clarity_percent",
+          "words_per_minute",
+          "has_recording"
+        ],
+        "title": "SpeechAttemptSummary",
+        "type": "object"
+      },
+      "SpeechProgressOut": {
+        "properties": {
+          "attempts": {
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "clarity_avg": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clarity Avg"
+          },
+          "daily_limit_seconds": {
+            "title": "Daily Limit Seconds",
+            "type": "integer"
+          },
+          "hardest_words": {
+            "items": {
+              "$ref": "#/components/schemas/WordCount"
+            },
+            "title": "Hardest Words",
+            "type": "array"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "scored": {
+            "title": "Scored",
+            "type": "integer"
+          },
+          "seconds_today": {
+            "title": "Seconds Today",
+            "type": "integer"
+          },
+          "sets": {
+            "items": {
+              "$ref": "#/components/schemas/SetProgress"
+            },
+            "title": "Sets",
+            "type": "array"
+          },
+          "weeks": {
+            "items": {
+              "$ref": "#/components/schemas/WeekOut"
+            },
+            "title": "Weeks",
+            "type": "array"
+          },
+          "words_per_minute_avg": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Words Per Minute Avg"
+          }
+        },
+        "required": [
+          "attempts",
+          "scored",
+          "clarity_avg",
+          "words_per_minute_avg",
+          "weeks",
+          "hardest_words",
+          "sets",
+          "seconds_today",
+          "daily_limit_seconds",
+          "note"
+        ],
+        "title": "SpeechProgressOut",
         "type": "object"
       },
       "StatusChangeIn": {
@@ -9695,444 +10133,6 @@
           "reviewed"
         ],
         "title": "WritingTaskOut",
-        "type": "object"
-      },
-      "deutschai__modules__learning__schemas__AttemptOut": {
-        "properties": {
-          "exercise_id": {
-            "format": "uuid",
-            "title": "Exercise Id",
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "max_points": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Max Points"
-          },
-          "passed": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Passed"
-          },
-          "pending_review_count": {
-            "title": "Pending Review Count",
-            "type": "integer"
-          },
-          "responses": {
-            "items": {
-              "$ref": "#/components/schemas/ResponseOut"
-            },
-            "title": "Responses",
-            "type": "array"
-          },
-          "score_percent": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Score Percent"
-          },
-          "score_points": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Score Points"
-          },
-          "session_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Session Id"
-          },
-          "started_at": {
-            "format": "date-time",
-            "title": "Started At",
-            "type": "string"
-          },
-          "status": {
-            "$ref": "#/components/schemas/AttemptStatus"
-          },
-          "submitted_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Submitted At"
-          }
-        },
-        "required": [
-          "id",
-          "exercise_id",
-          "session_id",
-          "status",
-          "started_at",
-          "submitted_at",
-          "score_points",
-          "max_points",
-          "score_percent",
-          "passed",
-          "pending_review_count",
-          "responses"
-        ],
-        "title": "AttemptOut",
-        "type": "object"
-      },
-      "deutschai__modules__learning__schemas__ProgressOut": {
-        "properties": {
-          "completed_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Completed At"
-          },
-          "last_activity_at": {
-            "format": "date-time",
-            "title": "Last Activity At",
-            "type": "string"
-          },
-          "lesson_id": {
-            "format": "uuid",
-            "title": "Lesson Id",
-            "type": "string"
-          },
-          "progress_percent": {
-            "title": "Progress Percent",
-            "type": "integer"
-          },
-          "started_at": {
-            "format": "date-time",
-            "title": "Started At",
-            "type": "string"
-          },
-          "status": {
-            "$ref": "#/components/schemas/ProgressStatus"
-          }
-        },
-        "required": [
-          "lesson_id",
-          "status",
-          "progress_percent",
-          "started_at",
-          "completed_at",
-          "last_activity_at"
-        ],
-        "title": "ProgressOut",
-        "type": "object"
-      },
-      "deutschai__modules__speech__schemas__AttemptOut": {
-        "properties": {
-          "clarity_percent": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Clarity Percent"
-          },
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
-          },
-          "extra_words": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Extra Words",
-            "type": "array"
-          },
-          "feedback": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SpeakingFeedback"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "feedback_model": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Feedback Model"
-          },
-          "feedback_status": {
-            "enum": [
-              "ready",
-              "not_requested",
-              "unavailable",
-              "skipped"
-            ],
-            "title": "Feedback Status",
-            "type": "string"
-          },
-          "fluency": {
-            "$ref": "#/components/schemas/FluencyOut"
-          },
-          "has_recording": {
-            "title": "Has Recording",
-            "type": "boolean"
-          },
-          "hint": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Hint"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "item_id": {
-            "title": "Item Id",
-            "type": "string"
-          },
-          "kind": {
-            "enum": [
-              "pronunciation",
-              "repeat",
-              "task"
-            ],
-            "title": "Kind",
-            "type": "string"
-          },
-          "level": {
-            "$ref": "#/components/schemas/CefrLevel"
-          },
-          "note": {
-            "title": "Note",
-            "type": "string"
-          },
-          "outcome": {
-            "enum": [
-              "scored",
-              "repeat",
-              "no_speech"
-            ],
-            "title": "Outcome",
-            "type": "string"
-          },
-          "recording_expires_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Recording Expires At"
-          },
-          "stt_model": {
-            "title": "Stt Model",
-            "type": "string"
-          },
-          "target_text": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Target Text"
-          },
-          "title": {
-            "title": "Title",
-            "type": "string"
-          },
-          "transcript": {
-            "title": "Transcript",
-            "type": "string"
-          },
-          "unsure_words": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Unsure Words",
-            "type": "array"
-          },
-          "words": {
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/WordResultOut"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Words"
-          }
-        },
-        "required": [
-          "id",
-          "created_at",
-          "kind",
-          "item_id",
-          "title",
-          "level",
-          "target_text",
-          "transcript",
-          "outcome",
-          "hint",
-          "clarity_percent",
-          "words",
-          "extra_words",
-          "unsure_words",
-          "fluency",
-          "feedback",
-          "feedback_status",
-          "note",
-          "stt_model",
-          "feedback_model",
-          "has_recording",
-          "recording_expires_at"
-        ],
-        "title": "AttemptOut",
-        "type": "object"
-      },
-      "deutschai__modules__speech__schemas__ProgressOut": {
-        "properties": {
-          "attempts": {
-            "title": "Attempts",
-            "type": "integer"
-          },
-          "clarity_avg": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Clarity Avg"
-          },
-          "daily_limit_seconds": {
-            "title": "Daily Limit Seconds",
-            "type": "integer"
-          },
-          "hardest_words": {
-            "items": {
-              "$ref": "#/components/schemas/WordCount"
-            },
-            "title": "Hardest Words",
-            "type": "array"
-          },
-          "note": {
-            "title": "Note",
-            "type": "string"
-          },
-          "scored": {
-            "title": "Scored",
-            "type": "integer"
-          },
-          "seconds_today": {
-            "title": "Seconds Today",
-            "type": "integer"
-          },
-          "sets": {
-            "items": {
-              "$ref": "#/components/schemas/SetProgress"
-            },
-            "title": "Sets",
-            "type": "array"
-          },
-          "weeks": {
-            "items": {
-              "$ref": "#/components/schemas/WeekOut"
-            },
-            "title": "Weeks",
-            "type": "array"
-          },
-          "words_per_minute_avg": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Words Per Minute Avg"
-          }
-        },
-        "required": [
-          "attempts",
-          "scored",
-          "clarity_avg",
-          "words_per_minute_avg",
-          "weeks",
-          "hardest_words",
-          "sets",
-          "seconds_today",
-          "daily_limit_seconds",
-          "note"
-        ],
-        "title": "ProgressOut",
         "type": "object"
       }
     },
@@ -15373,7 +15373,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/deutschai__modules__learning__schemas__AttemptOut"
+                  "$ref": "#/components/schemas/AttemptOut"
                 }
               }
             },
@@ -15489,7 +15489,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/deutschai__modules__learning__schemas__AttemptOut"
+                  "$ref": "#/components/schemas/AttemptOut"
                 }
               }
             },
@@ -16230,7 +16230,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/deutschai__modules__learning__schemas__AttemptOut"
+                  "$ref": "#/components/schemas/AttemptOut"
                 }
               }
             },
@@ -17524,7 +17524,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/deutschai__modules__learning__schemas__ProgressOut"
+                  "$ref": "#/components/schemas/ProgressOut"
                 }
               }
             },
@@ -17937,7 +17937,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Page_AttemptSummary_"
+                  "$ref": "#/components/schemas/Page_SpeechAttemptSummary_"
                 }
               }
             },
@@ -18024,7 +18024,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/deutschai__modules__speech__schemas__AttemptOut"
+                  "$ref": "#/components/schemas/SpeechAttemptOut"
                 }
               }
             },
@@ -18174,7 +18174,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/deutschai__modules__speech__schemas__ProgressOut"
+                  "$ref": "#/components/schemas/SpeechProgressOut"
                 }
               }
             },
@@ -18339,7 +18339,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/deutschai__modules__speech__schemas__AttemptOut"
+                  "$ref": "#/components/schemas/SpeechAttemptOut"
                 }
               }
             },
@@ -18515,7 +18515,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/deutschai__modules__speech__schemas__AttemptOut"
+                  "$ref": "#/components/schemas/SpeechAttemptOut"
                 }
               }
             },

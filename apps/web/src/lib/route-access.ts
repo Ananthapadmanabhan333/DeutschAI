@@ -1,13 +1,24 @@
 /** Which paths need a signed-in user, and which are only for signed-out visitors. */
-const PROTECTED = [
-  "/dashboard",
+// Every page under app/(app) needs a session (route-access.test.ts checks the list against
+// the folders), plus onboarding and setting a new password.
+export const APP_SECTIONS = [
   "/courses",
+  "/dashboard",
+  "/grammar",
+  "/history",
+  "/lessons",
   "/mistakes",
   "/notifications",
+  "/practice",
+  "/progress",
+  "/review",
   "/settings",
-  "/onboarding",
-  "/reset-password",
+  "/speaking",
+  "/tutor",
+  "/vocabulary",
+  "/writing",
 ];
+const PROTECTED = [...APP_SECTIONS, "/onboarding", "/reset-password"];
 const SIGNED_OUT_ONLY = ["/sign-in", "/sign-up", "/forgot-password"];
 
 const matches = (path: string, prefixes: string[]) =>

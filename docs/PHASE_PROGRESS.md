@@ -16,13 +16,14 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | 8 | Learner intelligence | **Done; the experiment awaits real learners** | see below |
 | 9 | Writing evaluation and exam rubrics | **Done; verified live on Gemini; no examiner validation** | see below |
 | 10 | AI benchmark and evaluation framework | **Done; run live on Gemini; suites await teacher review, no route approved** | see below |
-| 11–20 | Speaking, listening, exams, mobile completion, gamification, admin, monetisation, analytics, audit, launch | Not started | [roadmap](DEVELOPMENT_ROADMAP.md) |
+| 11 | Speaking and pronunciation | **Done; verified with native and generated German audio; no learner voices or fairness check yet** | see below |
+| 12–20 | Listening, exams, mobile completion, gamification, admin, monetisation, analytics, audit, launch | Not started | [roadmap](DEVELOPMENT_ROADMAP.md) |
 
 Phases 3–5 are committed as `4b7b561` on `feature/core-platform-learning-engine`; phase 6 is on
 `feature/ai-service-layer`, branched from it, phase 7 on `feature/ai-tutor`, branched from
 phase 6, phase 8 on `feature/learner-intelligence`, branched from phase 7, phase 9 on
-`feature/writing-evaluation`, branched from phase 8, and phase 10 on `feature/ai-benchmark`,
-branched from phase 9. `main` still holds only the foundation (`78939cd`).
+`feature/writing-evaluation`, branched from phase 8, phase 10 on `feature/ai-benchmark`,
+branched from phase 9, and phase 11 on `feature/speaking`, branched from phase 10. `main` still holds only the foundation (`78939cd`).
 
 ## Phase 5: core learning engine
 
@@ -586,3 +587,88 @@ answer key was changed.
 
 **Phase 11, speaking and pronunciation.** Before production, a teacher should review the
 benchmark suites so that routes can be approved.
+
+## Phase 11: speaking and pronunciation
+
+Full description: [SPEAKING.md](SPEAKING.md).
+
+### What was built
+
+- **Speech recognition on the server.** faster-whisper `small` behind a `SpeechRecognizer`
+  interface, with word timestamps and per-word probabilities. The expected sentence is never
+  given to it.
+- **Text-to-speech through the AI gateway.** A task can now return audio (`voice` in
+  `tasks.yaml`): `speech.synthesize` on Gemini 3.8 Flash-Lite TTS (MP3, style sent apart from
+  the words). All 71 model texts are generated in advance and cached.
+- **Speaking module** (`modules/speech`):
+  - consent, with keeping recordings as a separate choice;
+  - upload checks and a daily audio allowance;
+  - sentence scoring with a confidence gate;
+  - speaking tasks with AI feedback (`speaking.evaluate`), checked in code so that it quotes
+    the transcript and never corrects unclear words;
+  - role-play voice turns, history, progress, replay and deletion;
+  - spoken-feedback errors reaching the learner model as AI observations.
+- **Content.** 8 pronunciation sets, 5 repeat-after-me sets (65 sentences) and 6 speaking
+  tasks, A1–B1. All original and not reviewed by a teacher.
+- **Private object storage** (`platform/storage.py`, S3 API): AWS S3 in production, the Supabase
+  stack's S3 endpoint locally. Recordings are deleted after 30 days, on withdrawal or with
+  their result. A purge command also removes orphaned files.
+- **Web:** `/speaking`, the set, task and result pages; a recorder with level meter, timer and
+  clear microphone errors; a microphone and Listen buttons in the tutor's role plays; Speaking
+  in the navigation.
+- **Speech check** (`python -m deutschai.evals.speech`): 20 native-speaker clips (CC BY 4.0,
+  Tatoeba) and 40 generated sentences, half with learner errors.
+
+### Database changes
+
+Migration `0008` adds the `speech` schema with `consents`, `attempts` and `usage`, all with
+deny-all RLS. Upgrade, downgrade and re-upgrade were run; `alembic check` reports no drift.
+
+### Tests run (4 December 2026)
+
+| Suite | Result |
+| --- | --- |
+| Backend lint and strict mypy (129 files) | clean |
+| Backend unit tests (18 new) | 325 passed |
+| Backend integration tests (13 new; real PostgreSQL and audio decoding, scripted recogniser and provider) | 108 passed |
+| Web tests (12 new, with the axe check), typecheck in all 8 packages, lint, format | 59 passed; clean |
+| Production build, web | succeeded; the four speaking routes built |
+| Docker image | builds; the speech libraries import in it |
+| Object storage, local Supabase S3 | store, read and delete passed; a public read of the bucket was refused |
+| Speech check, native speakers (20 clips) | word error rate 2.6%; every clip scored 100% clarity; misheard words marked unsure |
+| Speech check, generated learner errors (20 + 20 controls) | controls 0% word errors; 14 of 20 errors kept in the transcript, 6 smoothed into correct German |
+| Browser, live (local API, owner's Gemini key, not saved) | model voice; a recording through the real recorder scored 100%; a spoken self-introduction got correct live feedback in 19 s; replay; a role-play voice turn; an empty take refused |
+| Live cost of the phase | about $0.06 estimated: the check's voice, the browser checks and pre-rendering |
+| Recordings by a real learner | **not yet** |
+
+### Found and fixed during the phase
+
+1. A native speaker's "Diät", heard as "die Eid", counted as an error. Split or merged words
+   are now unsure.
+2. Numbers transcribed as digits ("20" for "zwanzig") counted as wrong words.
+3. faster-whisper's own decoder fails with PyAV 16 and later; one decoder is now shared with
+   the upload check.
+4. API schema names clashed with the learning module (`AttemptOut`, `ProgressOut`). They are
+   renamed, and a new test fails on any module-qualified schema name.
+5. **Nine signed-in pages were not protected** by the web app's route check, including the
+   tutor, writing, grammar, vocabulary and progress pages. Signed-out visitors got broken pages
+   instead of the sign-in page; data stayed protected by the API. Every page under `(app)` is
+   now protected, and a test compares the list with the folders.
+6. Task durations read "up to 2 minute"; vocabulary notes were listed under "What to work on".
+
+### Known issues and limits
+
+- **No learner voices yet.** No learner recordings, so no fairness check across first
+  languages (SPK-NFR-01). Scores are practice estimates.
+- **Small errors can disappear in recognition:** 6 of 20 in the check.
+- **No phoneme-level scoring** (SPK-FR-12).
+- **No teacher review** of the content and the feedback prompt.
+- **The purge needs a scheduler.** No job runner exists yet.
+- **One recording at a time** per API process, on CPU.
+- **Docker key passing.** The Docker API container doesn't receive the Gemini key; the live
+  browser checks ran the API directly on the machine.
+
+### Next recommended task
+
+Record a few sentences and one task answer in the app as a real learner. Then **phase 12,
+listening and immersion**.

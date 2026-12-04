@@ -22,6 +22,7 @@ class ObjectStore(Protocol):
     async def put(self, key: str, data: bytes, content_type: str) -> None: ...
     async def get(self, key: str) -> StoredObject | None: ...
     async def delete(self, key: str) -> None: ...
+    async def keys(self, prefix: str) -> list[str]: ...
 
 
 class MemoryObjectStore:
@@ -36,6 +37,9 @@ class MemoryObjectStore:
 
     async def delete(self, key: str) -> None:
         self.objects.pop(key, None)
+
+    async def keys(self, prefix: str) -> list[str]:
+        return [k for k in self.objects if k.startswith(prefix)]
 
 
 class S3ObjectStore:
@@ -111,6 +115,17 @@ class S3ObjectStore:
     async def delete(self, key: str) -> None:
         await self._ensure_bucket()
         await asyncio.to_thread(self._client.delete_object, Bucket=self._bucket, Key=key)
+
+    async def keys(self, prefix: str) -> list[str]:
+        await self._ensure_bucket()
+
+        def run() -> list[str]:
+            pages = self._client.get_paginator("list_objects_v2").paginate(
+                Bucket=self._bucket, Prefix=prefix
+            )
+            return [o["Key"] for page in pages for o in page.get("Contents", [])]
+
+        return await asyncio.to_thread(run)
 
 
 def build_object_store(settings: Settings, bucket: str) -> ObjectStore:

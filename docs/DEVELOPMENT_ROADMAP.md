@@ -51,21 +51,20 @@ Phases 16 and 17 overlap: the admin dashboard's billing and AI-usage screens nee
 monetisation and AI phases first, so its user, role, content and audit parts can come
 earlier.
 
-## Next phase: 11, speaking and pronunciation
+## Next phase: 12, listening and immersion
 
-Phase 10 (the AI benchmark, [AI_BENCHMARK.md](AI_BENCHMARK.md) and
-[AI_EVALUATION_REPORT.md](AI_EVALUATION_REPORT.md)) is built and has run live on Gemini.
+Phase 11 (speaking, [SPEAKING.md](SPEAKING.md)) is built. Speech is recognised on the server
+with faster-whisper and model sentences are read by Gemini's TTS voice. It is checked on
+native and generated German audio, but **not yet on learners' voices**: the fairness check
+across first languages needs consented learner recordings.
 
-- **Six problems found and fixed.**
-- **Every teaching task runs on `gemini-3.8-flash`.**
-- **No route is approved yet.** That needs a teacher's review of the suites first.
+Phase 12 adds listening practice:
 
-Phase 11 adds speaking practice:
+- CEFR-based audio lessons, with transcripts and several speeds;
+- comprehension questions, gap fills, dictation and shadowing;
+- vocabulary from the audio;
+- listening progress in the learner model;
+- an audio content workflow with licensing metadata.
 
-- recording and speech-to-text for spoken answers and role plays;
-- text-to-speech for model answers;
-- pronunciation feedback.
-
-It needs speech providers chosen and added to the AI gateway, and consented German audio
-samples to test against. Like the text tasks, the speech tasks should get benchmark suites
-before any route is approved.
+It needs native German recordings with licences. The PRD asks for human recordings, not TTS,
+for lesson audio (CRS-NFR-02).

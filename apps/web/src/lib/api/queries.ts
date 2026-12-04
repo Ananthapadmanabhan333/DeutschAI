@@ -708,3 +708,181 @@ export function useDeleteSubmission() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: writingKeys.history }),
   });
 }
+
+// --- speaking ----------------------------------------------------------------------------------
+
+export type SpeechConsent = Schemas["ConsentOut"];
+export type SentenceSet = Schemas["SentenceSetOut"];
+export type SpeakingTask = Schemas["SpeakingTaskOut"];
+export type SpeechAttempt = Schemas["SpeechAttemptOut"];
+export type SpeechAttemptSummary = Schemas["SpeechAttemptSummary"];
+export type SpeechProgress = Schemas["SpeechProgressOut"];
+export type VoiceTurn = Schemas["TranscriptionOut"];
+
+export const speechKeys = {
+  consent: ["speech", "consent"] as const,
+  sets: ["speech", "sets"] as const,
+  set: (id: string) => ["speech", "set", id] as const,
+  tasks: ["speech", "tasks"] as const,
+  task: (id: string) => ["speech", "task", id] as const,
+  attempt: (id: string) => ["speech", "attempt", id] as const,
+  history: ["speech", "history"] as const,
+  progress: ["speech", "progress"] as const,
+};
+
+export function useSpeechConsent() {
+  return useQuery({
+    queryKey: speechKeys.consent,
+    queryFn: () => unwrap(browserApi().GET("/v1/speech/consent")),
+  });
+}
+
+export function useSetSpeechConsent() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Schemas["ConsentIn"]) =>
+      unwrap(browserApi().PUT("/v1/speech/consent", { body })),
+    onSuccess: (data) => {
+      queryClient.setQueryData(speechKeys.consent, data);
+      void queryClient.invalidateQueries({ queryKey: speechKeys.history });
+    },
+  });
+}
+
+export function useSentenceSets() {
+  return useQuery({
+    queryKey: speechKeys.sets,
+    queryFn: () => unwrap(browserApi().GET("/v1/speech/sets")),
+    staleTime: 10 * 60_000,
+  });
+}
+
+export function useSentenceSet(id: string) {
+  return useQuery({
+    queryKey: speechKeys.set(id),
+    queryFn: () =>
+      unwrap(browserApi().GET("/v1/speech/sets/{set_id}", { params: { path: { set_id: id } } })),
+    staleTime: 10 * 60_000,
+  });
+}
+
+export function useSpeakingTasks() {
+  return useQuery({
+    queryKey: speechKeys.tasks,
+    queryFn: () => unwrap(browserApi().GET("/v1/speech/tasks")),
+    staleTime: 10 * 60_000,
+  });
+}
+
+export function useSpeakingTask(id: string) {
+  return useQuery({
+    queryKey: speechKeys.task(id),
+    queryFn: () =>
+      unwrap(browserApi().GET("/v1/speech/tasks/{task_id}", { params: { path: { task_id: id } } })),
+    staleTime: 10 * 60_000,
+  });
+}
+
+export function useSpeechAttempt(id: string) {
+  return useQuery({
+    queryKey: speechKeys.attempt(id),
+    queryFn: () =>
+      unwrap(
+        browserApi().GET("/v1/speech/attempts/{attempt_id}", {
+          params: { path: { attempt_id: id } },
+        }),
+      ),
+  });
+}
+
+export function useSpeechHistory() {
+  return useQuery({
+    queryKey: speechKeys.history,
+    queryFn: () =>
+      unwrap(browserApi().GET("/v1/speech/attempts", { params: { query: { limit: 20 } } })),
+  });
+}
+
+export function useSpeechProgress() {
+  return useQuery({
+    queryKey: speechKeys.progress,
+    queryFn: () => unwrap(browserApi().GET("/v1/speech/progress")),
+  });
+}
+
+/** Recordings go up as multipart form data, in the field "audio". */
+function audioForm(recording: Blob) {
+  return () => {
+    const form = new FormData();
+    const type = recording.type.split(";")[0] || "audio/webm";
+    const ext = type.split("/")[1]?.replace("x-", "") ?? "webm";
+    form.append("audio", recording, `recording.${ext === "mp4" ? "m4a" : ext}`);
+    return form;
+  };
+}
+
+// The generated body type is a string ("binary"); the real body is the FormData built above.
+const AUDIO_BODY = { audio: "" };
+
+export function submitSentence(setId: string, index: number, recording: Blob) {
+  return unwrap(
+    browserApi().POST("/v1/speech/sets/{set_id}/sentences/{index}/attempts", {
+      params: { path: { set_id: setId, index } },
+      body: AUDIO_BODY,
+      bodySerializer: audioForm(recording),
+    }),
+  );
+}
+
+export function submitTaskAnswer(taskId: string, recording: Blob) {
+  return unwrap(
+    browserApi().POST("/v1/speech/tasks/{task_id}/attempts", {
+      params: { path: { task_id: taskId } },
+      body: AUDIO_BODY,
+      bodySerializer: audioForm(recording),
+    }),
+  );
+}
+
+export function transcribeVoiceTurn(recording: Blob) {
+  return unwrap(
+    browserApi().POST("/v1/speech/transcriptions", {
+      body: AUDIO_BODY,
+      bodySerializer: audioForm(recording),
+    }),
+  );
+}
+
+export async function fetchRecording(attemptId: string): Promise<Blob> {
+  const blob = await unwrap(
+    browserApi().GET("/v1/speech/attempts/{attempt_id}/recording", {
+      params: { path: { attempt_id: attemptId } },
+      parseAs: "blob",
+    }),
+  );
+  return blob as Blob;
+}
+
+/** German text read aloud by the server's voice (cached there per text). */
+export async function fetchSpeech(text: string): Promise<Blob> {
+  const blob = await unwrap(
+    browserApi().POST("/v1/speech/speak", { body: { text }, parseAs: "blob" }),
+  );
+  return blob as Blob;
+}
+
+export function useDeleteSpeechAttempt() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      unwrap(
+        browserApi().DELETE("/v1/speech/attempts/{attempt_id}", {
+          params: { path: { attempt_id: id } },
+        }),
+      ),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: speechKeys.history });
+      void queryClient.invalidateQueries({ queryKey: speechKeys.progress });
+    },
+  });
+}

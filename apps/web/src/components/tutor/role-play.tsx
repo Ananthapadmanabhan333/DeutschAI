@@ -12,6 +12,8 @@ import { browserEventStream } from "@/lib/api/client";
 import { tutorKeys, type Conversation, type Scenario, type TutorMessage } from "@/lib/api/queries";
 import { cn } from "@/lib/utils";
 
+import { ListenButton } from "../speech/listen-button";
+import { VoiceInput } from "../speech/voice-input";
 import { AiNote, tutorErrorMessage } from "./answer-view";
 import { CorrectionView, MarkedSentence } from "./correction-view";
 
@@ -200,6 +202,13 @@ export function RolePlay({
                 }
               }}
             />
+            <VoiceInput
+              disabled={sending}
+              onText={(text) => {
+                setDraft((d) => (d.trim() ? `${d.trimEnd()} ${text}` : text));
+                composer.current?.focus();
+              }}
+            />
             {sending ? (
               <Button
                 type="button"
@@ -217,7 +226,10 @@ export function RolePlay({
             )}
           </div>
           <p className="flex justify-between gap-4 text-xs text-muted-foreground">
-            <span>Enter sends, Shift+Enter starts a new line.</span>
+            <span>
+              Enter sends, Shift+Enter starts a new line. The microphone puts what you say into the
+              box, for you to check before sending.
+            </span>
             {draft.length > MAX_LENGTH - 100 && (
               <span>
                 {draft.length}/{MAX_LENGTH}
@@ -246,7 +258,10 @@ function TutorTurn({ message }: { message: TutorMessage }) {
           {message.content}
         </p>
       </div>
-      {message.ai_generated && <AiNote model={message.model} />}
+      <div className="flex flex-wrap items-center gap-3">
+        <ListenButton text={message.content.slice(0, 400)} />
+        {message.ai_generated && <AiNote model={message.model} />}
+      </div>
     </li>
   );
 }

@@ -10,14 +10,14 @@ from deutschai.modules.ai import AI, Recognizer
 from deutschai.modules.identity import CurrentUser
 from deutschai.modules.speech.catalog import catalog
 from deutschai.modules.speech.schemas import (
-    AttemptOut,
-    AttemptSummary,
     ConsentIn,
     ConsentOut,
-    ProgressOut,
     SentenceSetOut,
     SpeakIn,
     SpeakingTaskOut,
+    SpeechAttemptOut,
+    SpeechAttemptSummary,
+    SpeechProgressOut,
     TranscriptionOut,
 )
 from deutschai.modules.speech.service import SpeechService, Upload, set_out, task_out
@@ -113,25 +113,25 @@ async def get_task(task_id: str, user: CurrentUser) -> SpeakingTaskOut:
 
 @router.post(
     "/sets/{set_id}/sentences/{index}/attempts",
-    response_model=AttemptOut,
+    response_model=SpeechAttemptOut,
     status_code=status.HTTP_201_CREATED,
     summary="Record a sentence: recognised and scored for clarity (multipart upload)",
 )
 async def attempt_sentence(
     set_id: str, index: int, audio: Audio, request: Request, service: Service
-) -> AttemptOut:
+) -> SpeechAttemptOut:
     return await service.attempt_sentence(set_id, index, await _read(audio, request))
 
 
 @router.post(
     "/tasks/{task_id}/attempts",
-    response_model=AttemptOut,
+    response_model=SpeechAttemptOut,
     status_code=status.HTTP_201_CREATED,
     summary="Record an answer to a speaking task: transcript, fluency and AI feedback",
 )
 async def attempt_task(
     task_id: str, audio: Audio, request: Request, service: Service
-) -> AttemptOut:
+) -> SpeechAttemptOut:
     return await service.attempt_task(task_id, await _read(audio, request))
 
 
@@ -144,18 +144,18 @@ async def transcribe(audio: Audio, request: Request, service: Service) -> Transc
     return await service.transcribe(await _read(audio, request))
 
 
-@router.get("/attempts", response_model=Page[AttemptSummary], summary="Speaking history")
+@router.get("/attempts", response_model=Page[SpeechAttemptSummary], summary="Speaking history")
 async def history(
     service: Service,
     page: Pagination,
     kind: Literal["pronunciation", "repeat", "task"] | None = None,
-) -> Page[AttemptSummary]:
+) -> Page[SpeechAttemptSummary]:
     items, cursor = await service.history(page, kind)
     return Page(items=items, next_cursor=cursor)
 
 
-@router.get("/attempts/{attempt_id}", response_model=AttemptOut)
-async def get_attempt(attempt_id: uuid.UUID, service: Service) -> AttemptOut:
+@router.get("/attempts/{attempt_id}", response_model=SpeechAttemptOut)
+async def get_attempt(attempt_id: uuid.UUID, service: Service) -> SpeechAttemptOut:
     return await service.get(attempt_id)
 
 
@@ -179,8 +179,10 @@ async def delete_attempt(attempt_id: uuid.UUID, service: Service) -> None:
     await service.delete(attempt_id)
 
 
-@router.get("/progress", response_model=ProgressOut, summary="Speaking progress, last 8 weeks")
-async def progress(service: Service) -> ProgressOut:
+@router.get(
+    "/progress", response_model=SpeechProgressOut, summary="Speaking progress, last 8 weeks"
+)
+async def progress(service: Service) -> SpeechProgressOut:
     return await service.progress()
 
 

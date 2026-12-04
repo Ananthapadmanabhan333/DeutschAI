@@ -138,8 +138,8 @@ This document lists what DeutschAI is built with, why, and which decision record
 |---|---|---|
 | Text generation (tutor, explanations, verification, rubric scoring) | OpenAI and Google Gemini models via their APIs | Per task, by gold-set evaluation, latency and cost (ADR-009, ADR-012) |
 | Structured outputs | Both vendors' JSON-schema or structured-output modes | Validated again with Pydantic in the gateway |
-| Speech-to-text (German, Indian accents) | Vendor APIs that return word timestamps and per-word confidence; benchmarked on consented pilot recordings | WER ≤ 15% at A2–B1 and fairness gap ≤ 5 points (ADR-011, OQ-T01) |
-| Text-to-speech (AI tutor and partner voices) | Native-quality German voices from the shortlisted vendors | Listening tests with teachers; latency for first-sentence streaming |
+| Speech-to-text (German, Indian accents) | **Chosen for phase 11: faster-whisper `small` on the API server** (word timestamps and per-word probability; no vendor). Still to be benchmarked on consented pilot recordings | WER ≤ 15% at A2–B1 and fairness gap ≤ 5 points (ADR-011, OQ-T01). Native-speaker check: 2.6% ([SPEAKING.md](SPEAKING.md)) |
+| Text-to-speech (AI tutor and partner voices) | **Chosen for phase 11: Gemini 3.8 Flash-Lite TTS** through the AI gateway, cached per text | Listening tests with teachers; latency for first-sentence streaming |
 | Moderation | Vendor moderation endpoints plus in-house rules | Coverage of the X-NFR-17 categories |
 | Embeddings | One embedding model across all content languages (German, English, Hindi, Malayalam) | Retrieval quality on grammar questions in each explanation language |
 | Lesson audio | **Human native-speaker recordings**, not TTS | PRD CRS-NFR-02 |
@@ -151,8 +151,8 @@ This document lists what DeutschAI is built with, why, and which decision record
 | Supabase | Postgres, Auth | All application data; phone and email (auth) | Mumbai region |
 | AWS | Compute, storage, CDN, cache | All application data, recordings | ap-south-1 |
 | OpenAI | AI text, possibly speech | Learner text or transcript, level, language (pseudonymised; no contact data) | Outside India; no-training terms required (ADR-022) |
-| Google (Gemini API) | AI text, possibly speech | Same as above | Same |
-| Speech vendor (to be selected) | Transcription | Recordings (only with consent) | Terms reviewed before use |
+| Google (Gemini API) | AI text and text-to-speech (model sentences, tutor replies) | Same as above; the text to be read aloud | Same |
+| Speech recognition | Runs on DeutschAI's own server (faster-whisper); no external processor | Recordings stay on the server (only with consent) | — |
 | Razorpay | Web payments | Name, contact, payment details (held by Razorpay) | India |
 | RevenueCat | Store purchase handling | App user ID (DeutschAI UUID), purchase records | Outside India; DPA required |
 | Google Play, Apple App Store | Store billing and distribution | Store account data (held by the stores) | — |

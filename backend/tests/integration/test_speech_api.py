@@ -291,3 +291,31 @@ def test_content_endpoints(world: World) -> None:
     task = ok(learner.get(f"{S}/tasks/b1_opinion"))
     assert (task["max_seconds"], len(task["content_points"])) == (120, 4)
     assert learner.get(f"{S}/tasks/nope").status_code == 404
+
+
+async def _purge(world: World, store: MemoryObjectStore, now: Any) -> int:
+    from deutschai.modules.speech.service import purge_expired_recordings
+
+    async with world.client.app.state.database.sessionmaker() as session:
+        return await purge_expired_recordings(session, store, now)
+
+
+def test_expired_and_orphaned_recordings_are_purged(world: World, speech: Any) -> None:
+    from datetime import UTC, datetime, timedelta
+
+    recognizer, store, _ = speech
+    learner = world.user()
+    consent(learner)
+    recognizer.script.append(heard(("Die", 0.9), ("Tür", 0.9), ("ist", 0.9), ("offen", 0.9)))
+    attempt = ok(learner.post(f"{S}/sets/sound_ue/sentences/0/attempts", **upload()), 201)
+    store.objects["recordings/someone-gone/old.webm"] = store.objects[
+        next(iter(store.objects))
+    ]  # a file whose attempt was deleted with its account
+    now = datetime.now(UTC)
+    assert world.client.portal.call(_purge, world, store, now) == 1  # only the orphan
+    assert len(store.objects) == 1
+    later = now + timedelta(days=31)
+    assert world.client.portal.call(_purge, world, store, later) == 1  # retention over
+    assert store.objects == {}
+    kept = ok(learner.get(f"{S}/attempts/{attempt['id']}"))
+    assert (kept["has_recording"], kept["clarity_percent"]) == (False, 100)

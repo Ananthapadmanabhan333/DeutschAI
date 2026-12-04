@@ -79,7 +79,7 @@ class FluencyOut(BaseModel):
     longest_pause_seconds: float
 
 
-class AttemptOut(BaseModel):
+class SpeechAttemptOut(BaseModel):
     id: uuid.UUID
     created_at: datetime
     kind: Literal["pronunciation", "repeat", "task"]
@@ -104,7 +104,7 @@ class AttemptOut(BaseModel):
     recording_expires_at: datetime | None
 
 
-class AttemptSummary(BaseModel):
+class SpeechAttemptSummary(BaseModel):
     id: uuid.UUID
     created_at: datetime
     kind: Literal["pronunciation", "repeat", "task"]
@@ -147,7 +147,7 @@ class SetProgress(BaseModel):
     best_clarity: int | None
 
 
-class ProgressOut(BaseModel):
+class SpeechProgressOut(BaseModel):
     attempts: int
     scored: int
     clarity_avg: int | None

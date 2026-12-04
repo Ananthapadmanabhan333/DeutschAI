@@ -135,6 +135,13 @@ system.connectivity_check:
   technical checks. The tutor's seven tasks (`tutor.correct`, `tutor.explain_grammar`,
   `tutor.translate`, `tutor.explain_word`, `tutor.build_sentence`, `tutor.exercises`, and
   the streamed `tutor.converse`) are described in [TUTOR.md](TUTOR.md).
+- **Speech output.** A task with a `voice` (`speech.synthesize`) returns audio instead of text:
+  the adapter sends the prompt's system text as a style annotation and the user text as the
+  words to say, and an answer without audio counts as invalid (retried, then the next route).
+  Gemini's 3.8 TTS models are priced per audio token (25 per second) in `models.yaml`.
+  `speaking.evaluate` gives feedback on spoken answers. Both are described in
+  [SPEAKING.md](SPEAKING.md). Speech recognition is not a gateway task: it runs on the server
+  behind the `SpeechRecognizer` interface in `modules/ai/speech.py`.
 
 ### Conversation history
 
@@ -317,8 +324,8 @@ uv run --env-file .env python -m deutschai.modules.ai.check
 - **Plan allowances and AI credits** (phase 17); today's limits are safety caps.
 - **Response caching** for deterministic tasks (section 7.10 of the architecture). It will be
   added when the first cacheable teaching task exists.
-- **Moderation, speech, embeddings and retrieval** interfaces, with the tutor and speaking
-  phases.
+- **Moderation, embeddings and retrieval** interfaces. Speech recognition and speech output
+  exist since phase 11 ([SPEAKING.md](SPEAKING.md)); OpenAI speech is not built.
 - **Langfuse / OpenTelemetry tracing.** Structured logs and the ledger cover traceability for
   now.
 - **Canary releases** of prompt versions.

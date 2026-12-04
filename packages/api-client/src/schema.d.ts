@@ -2298,6 +2298,41 @@ export interface components {
          * @enum {string}
          */
         Article: "der" | "die" | "das";
+        /** AttemptOut */
+        AttemptOut: {
+            /**
+             * Exercise Id
+             * Format: uuid
+             */
+            exercise_id: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Max Points */
+            max_points: number | null;
+            /** Passed */
+            passed: boolean | null;
+            /** Pending Review Count */
+            pending_review_count: number;
+            /** Responses */
+            responses: components["schemas"]["ResponseOut"][];
+            /** Score Percent */
+            score_percent: string | null;
+            /** Score Points */
+            score_points: number | null;
+            /** Session Id */
+            session_id: string | null;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            status: components["schemas"]["AttemptStatus"];
+            /** Submitted At */
+            submitted_at: string | null;
+        };
         /** AttemptStart */
         AttemptStart: {
             /** Session Id */
@@ -2312,40 +2347,6 @@ export interface components {
         AttemptSubmit: {
             /** Responses */
             responses: components["schemas"]["ResponseIn"][];
-        };
-        /** AttemptSummary */
-        AttemptSummary: {
-            /** Clarity Percent */
-            clarity_percent: number | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Has Recording */
-            has_recording: boolean;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Item Id */
-            item_id: string;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "pronunciation" | "repeat" | "task";
-            level: components["schemas"]["CefrLevel"];
-            /**
-             * Outcome
-             * @enum {string}
-             */
-            outcome: "scored" | "repeat" | "no_speech";
-            /** Title */
-            title: string;
-            /** Words Per Minute */
-            words_per_minute: number | null;
         };
         /**
          * BlockKind
@@ -3370,7 +3371,7 @@ export interface components {
         };
         /** LessonCompletion */
         LessonCompletion: {
-            progress: components["schemas"]["deutschai__modules__learning__schemas__ProgressOut"];
+            progress: components["schemas"]["ProgressOut"];
             /**
              * Review Cards Added
              * @description Words from this lesson added to your reviews
@@ -3873,14 +3874,7 @@ export interface components {
         /** Page[AttemptOut] */
         Page_AttemptOut_: {
             /** Items */
-            items: components["schemas"]["deutschai__modules__learning__schemas__AttemptOut"][];
-            /** Next Cursor */
-            next_cursor: string | null;
-        };
-        /** Page[AttemptSummary] */
-        Page_AttemptSummary_: {
-            /** Items */
-            items: components["schemas"]["AttemptSummary"][];
+            items: components["schemas"]["AttemptOut"][];
             /** Next Cursor */
             next_cursor: string | null;
         };
@@ -3978,7 +3972,7 @@ export interface components {
         /** Page[ProgressOut] */
         Page_ProgressOut_: {
             /** Items */
-            items: components["schemas"]["deutschai__modules__learning__schemas__ProgressOut"][];
+            items: components["schemas"]["ProgressOut"][];
             /** Next Cursor */
             next_cursor: string | null;
         };
@@ -3993,6 +3987,13 @@ export interface components {
         Page_SessionOut_: {
             /** Items */
             items: components["schemas"]["SessionOut"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** Page[SpeechAttemptSummary] */
+        Page_SpeechAttemptSummary_: {
+            /** Items */
+            items: components["schemas"]["SpeechAttemptSummary"][];
             /** Next Cursor */
             next_cursor: string | null;
         };
@@ -4252,6 +4253,29 @@ export interface components {
         ProgressIn: {
             /** Progress Percent */
             progress_percent: number;
+            status: components["schemas"]["ProgressStatus"];
+        };
+        /** ProgressOut */
+        ProgressOut: {
+            /** Completed At */
+            completed_at: string | null;
+            /**
+             * Last Activity At
+             * Format: date-time
+             */
+            last_activity_at: string;
+            /**
+             * Lesson Id
+             * Format: uuid
+             */
+            lesson_id: string;
+            /** Progress Percent */
+            progress_percent: number;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
             status: components["schemas"]["ProgressStatus"];
         };
         /**
@@ -4750,6 +4774,122 @@ export interface components {
             reviewed: boolean;
             /** Title */
             title: string;
+        };
+        /** SpeechAttemptOut */
+        SpeechAttemptOut: {
+            /** Clarity Percent */
+            clarity_percent: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Extra Words */
+            extra_words: string[];
+            feedback: components["schemas"]["SpeakingFeedback"] | null;
+            /** Feedback Model */
+            feedback_model: string | null;
+            /**
+             * Feedback Status
+             * @enum {string}
+             */
+            feedback_status: "ready" | "not_requested" | "unavailable" | "skipped";
+            fluency: components["schemas"]["FluencyOut"];
+            /** Has Recording */
+            has_recording: boolean;
+            /** Hint */
+            hint: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Item Id */
+            item_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "pronunciation" | "repeat" | "task";
+            level: components["schemas"]["CefrLevel"];
+            /** Note */
+            note: string;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "scored" | "repeat" | "no_speech";
+            /** Recording Expires At */
+            recording_expires_at: string | null;
+            /** Stt Model */
+            stt_model: string;
+            /** Target Text */
+            target_text: string | null;
+            /** Title */
+            title: string;
+            /** Transcript */
+            transcript: string;
+            /** Unsure Words */
+            unsure_words: string[];
+            /** Words */
+            words: components["schemas"]["WordResultOut"][] | null;
+        };
+        /** SpeechAttemptSummary */
+        SpeechAttemptSummary: {
+            /** Clarity Percent */
+            clarity_percent: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Has Recording */
+            has_recording: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Item Id */
+            item_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "pronunciation" | "repeat" | "task";
+            level: components["schemas"]["CefrLevel"];
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "scored" | "repeat" | "no_speech";
+            /** Title */
+            title: string;
+            /** Words Per Minute */
+            words_per_minute: number | null;
+        };
+        /** SpeechProgressOut */
+        SpeechProgressOut: {
+            /** Attempts */
+            attempts: number;
+            /** Clarity Avg */
+            clarity_avg: number | null;
+            /** Daily Limit Seconds */
+            daily_limit_seconds: number;
+            /** Hardest Words */
+            hardest_words: components["schemas"]["WordCount"][];
+            /** Note */
+            note: string;
+            /** Scored */
+            scored: number;
+            /** Seconds Today */
+            seconds_today: number;
+            /** Sets */
+            sets: components["schemas"]["SetProgress"][];
+            /** Weeks */
+            weeks: components["schemas"]["WeekOut"][];
+            /** Words Per Minute Avg */
+            words_per_minute_avg: number | null;
         };
         /** StatusChangeIn */
         StatusChangeIn: {
@@ -5345,146 +5485,6 @@ export interface components {
             title: string;
             /** Tone */
             tone: string;
-        };
-        /** AttemptOut */
-        deutschai__modules__learning__schemas__AttemptOut: {
-            /**
-             * Exercise Id
-             * Format: uuid
-             */
-            exercise_id: string;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Max Points */
-            max_points: number | null;
-            /** Passed */
-            passed: boolean | null;
-            /** Pending Review Count */
-            pending_review_count: number;
-            /** Responses */
-            responses: components["schemas"]["ResponseOut"][];
-            /** Score Percent */
-            score_percent: string | null;
-            /** Score Points */
-            score_points: number | null;
-            /** Session Id */
-            session_id: string | null;
-            /**
-             * Started At
-             * Format: date-time
-             */
-            started_at: string;
-            status: components["schemas"]["AttemptStatus"];
-            /** Submitted At */
-            submitted_at: string | null;
-        };
-        /** ProgressOut */
-        deutschai__modules__learning__schemas__ProgressOut: {
-            /** Completed At */
-            completed_at: string | null;
-            /**
-             * Last Activity At
-             * Format: date-time
-             */
-            last_activity_at: string;
-            /**
-             * Lesson Id
-             * Format: uuid
-             */
-            lesson_id: string;
-            /** Progress Percent */
-            progress_percent: number;
-            /**
-             * Started At
-             * Format: date-time
-             */
-            started_at: string;
-            status: components["schemas"]["ProgressStatus"];
-        };
-        /** AttemptOut */
-        deutschai__modules__speech__schemas__AttemptOut: {
-            /** Clarity Percent */
-            clarity_percent: number | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Extra Words */
-            extra_words: string[];
-            feedback: components["schemas"]["SpeakingFeedback"] | null;
-            /** Feedback Model */
-            feedback_model: string | null;
-            /**
-             * Feedback Status
-             * @enum {string}
-             */
-            feedback_status: "ready" | "not_requested" | "unavailable" | "skipped";
-            fluency: components["schemas"]["FluencyOut"];
-            /** Has Recording */
-            has_recording: boolean;
-            /** Hint */
-            hint: string | null;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Item Id */
-            item_id: string;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "pronunciation" | "repeat" | "task";
-            level: components["schemas"]["CefrLevel"];
-            /** Note */
-            note: string;
-            /**
-             * Outcome
-             * @enum {string}
-             */
-            outcome: "scored" | "repeat" | "no_speech";
-            /** Recording Expires At */
-            recording_expires_at: string | null;
-            /** Stt Model */
-            stt_model: string;
-            /** Target Text */
-            target_text: string | null;
-            /** Title */
-            title: string;
-            /** Transcript */
-            transcript: string;
-            /** Unsure Words */
-            unsure_words: string[];
-            /** Words */
-            words: components["schemas"]["WordResultOut"][] | null;
-        };
-        /** ProgressOut */
-        deutschai__modules__speech__schemas__ProgressOut: {
-            /** Attempts */
-            attempts: number;
-            /** Clarity Avg */
-            clarity_avg: number | null;
-            /** Daily Limit Seconds */
-            daily_limit_seconds: number;
-            /** Hardest Words */
-            hardest_words: components["schemas"]["WordCount"][];
-            /** Note */
-            note: string;
-            /** Scored */
-            scored: number;
-            /** Seconds Today */
-            seconds_today: number;
-            /** Sets */
-            sets: components["schemas"]["SetProgress"][];
-            /** Weeks */
-            weeks: components["schemas"]["WeekOut"][];
-            /** Words Per Minute Avg */
-            words_per_minute_avg: number | null;
         };
     };
     responses: never;
@@ -8398,7 +8398,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["deutschai__modules__learning__schemas__AttemptOut"];
+                    "application/json": components["schemas"]["AttemptOut"];
                 };
             };
             /** @description Validation Error */
@@ -8468,7 +8468,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["deutschai__modules__learning__schemas__AttemptOut"];
+                    "application/json": components["schemas"]["AttemptOut"];
                 };
             };
             /** @description Validation Error */
@@ -8909,7 +8909,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["deutschai__modules__learning__schemas__AttemptOut"];
+                    "application/json": components["schemas"]["AttemptOut"];
                 };
             };
             /** @description Validation Error */
@@ -9666,7 +9666,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["deutschai__modules__learning__schemas__ProgressOut"];
+                    "application/json": components["schemas"]["ProgressOut"];
                 };
             };
             /** @description Validation Error */
@@ -9893,7 +9893,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Page_AttemptSummary_"];
+                    "application/json": components["schemas"]["Page_SpeechAttemptSummary_"];
                 };
             };
             /** @description Validation Error */
@@ -9924,7 +9924,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["deutschai__modules__speech__schemas__AttemptOut"];
+                    "application/json": components["schemas"]["SpeechAttemptOut"];
                 };
             };
             /** @description Validation Error */
@@ -10066,7 +10066,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["deutschai__modules__speech__schemas__ProgressOut"];
+                    "application/json": components["schemas"]["SpeechProgressOut"];
                 };
             };
         };
@@ -10155,7 +10155,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["deutschai__modules__speech__schemas__AttemptOut"];
+                    "application/json": components["schemas"]["SpeechAttemptOut"];
                 };
             };
             /** @description Validation Error */
@@ -10274,7 +10274,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["deutschai__modules__speech__schemas__AttemptOut"];
+                    "application/json": components["schemas"]["SpeechAttemptOut"];
                 };
             };
             /** @description Validation Error */

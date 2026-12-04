@@ -375,6 +375,16 @@ Select the speech-to-text vendor **by benchmark** on the consented Stage 0 recor
 1. [ ] Benchmark harness and report by first-language group (OQ-T01).
 2. [ ] Per-group feature flag to suppress scores when the fairness gate fails.
 
+
+### Phase 11 update (4 December 2026)
+For the first build the owner chose option C on a CPU: **faster-whisper `small`, self-hosted**,
+which gives word timestamps and a per-word probability (the documented proxy for confidence).
+It needs no account and keeps recordings on the server. Text-to-speech uses Gemini 3.8 Flash-Lite TTS
+through the AI gateway. The confidence gate is built: words below probability 0.45, or split
+or merged by the recogniser, are never counted as errors, and unclear recordings are not scored.
+On 20 native-speaker clips the word error rate was 2.6%. The benchmark on consented Indian-L1
+learner recordings (action item 1) has not been run, so the vendor choice stays provisional and
+scores are labelled as practice estimates. See [SPEAKING.md](SPEAKING.md).
 ---
 
 ## ADR-012: Prompt registry, evaluation release gate and Langfuse

@@ -28,15 +28,15 @@ from deutschai.modules.speech.schemas import (
     CONSENT_TEXT,
     CONSENT_VERSION,
     PRACTICE_NOTE,
-    AttemptOut,
-    AttemptSummary,
     ConsentOut,
     FeedbackStatus,
     FluencyOut,
-    ProgressOut,
     SentenceSetOut,
     SetProgress,
     SpeakingTaskOut,
+    SpeechAttemptOut,
+    SpeechAttemptSummary,
+    SpeechProgressOut,
     TranscriptionOut,
     WeekOut,
     WordCount,
@@ -302,7 +302,7 @@ class SpeechService:
             raise not_found("Sentence")
         return found, found.sentences[index]
 
-    async def attempt_sentence(self, set_id: str, index: int, upload: Upload) -> AttemptOut:
+    async def attempt_sentence(self, set_id: str, index: int, upload: Upload) -> SpeechAttemptOut:
         sentence_set, sentence = self._sentence(set_id, index)
         consent = await self._require_consent()
         rms = await self._accept(upload, max_seconds=30)
@@ -330,7 +330,7 @@ class SpeechService:
 
     # --- speaking tasks ----------------------------------------------------------------------
 
-    async def attempt_task(self, task_id: str, upload: Upload) -> AttemptOut:
+    async def attempt_task(self, task_id: str, upload: Upload) -> SpeechAttemptOut:
         task = self.catalog.task(task_id)
         if task is None:
             raise not_found("Speaking task")
@@ -434,14 +434,14 @@ class SpeechService:
             and row.recording_expires_at > self.now
         )
 
-    def out(self, row: SpeechAttempt) -> AttemptOut:
+    def out(self, row: SpeechAttempt) -> SpeechAttemptOut:
         r: dict[str, Any] = row.result
         words = r.get("words") if row.kind != "task" else None
         feedback = SpeakingFeedback.model_validate(row.feedback) if row.feedback else None
         status: FeedbackStatus = (
             r.get("feedback_status", "skipped") if row.kind == "task" else "not_requested"
         )
-        return AttemptOut(
+        return SpeechAttemptOut(
             id=row.id,
             created_at=row.created_at or self.now,
             kind=row.kind,  # type: ignore[arg-type]
@@ -476,7 +476,7 @@ class SpeechService:
             raise not_found("Recording")
         return row
 
-    async def get(self, attempt_id: uuid.UUID) -> AttemptOut:
+    async def get(self, attempt_id: uuid.UUID) -> SpeechAttemptOut:
         return self.out(await self._own(attempt_id))
 
     async def recording(self, attempt_id: uuid.UUID) -> tuple[bytes, str]:
@@ -490,7 +490,7 @@ class SpeechService:
 
     async def history(
         self, params: PageParams, kind: str | None = None
-    ) -> tuple[list[AttemptSummary], str | None]:
+    ) -> tuple[list[SpeechAttemptSummary], str | None]:
         stmt = select(SpeechAttempt).where(SpeechAttempt.user_id == self.user_id)
         if kind:
             stmt = stmt.where(SpeechAttempt.kind == kind)
@@ -498,7 +498,7 @@ class SpeechService:
             self.session, stmt, [SpeechAttempt.created_at, SpeechAttempt.id], params
         )
         return [
-            AttemptSummary(
+            SpeechAttemptSummary(
                 id=r.id,
                 created_at=r.created_at,
                 kind=r.kind,  # type: ignore[arg-type]
@@ -520,7 +520,7 @@ class SpeechService:
         await self.session.execute(delete(SpeechAttempt).where(SpeechAttempt.id == row.id))
         await self.session.commit()
 
-    async def progress(self, days: int = 56) -> ProgressOut:
+    async def progress(self, days: int = 56) -> SpeechProgressOut:
         since = self.now - timedelta(days=days)
         rows = (
             await self.session.scalars(
@@ -565,7 +565,7 @@ class SpeechService:
                 )
             )
         hardest = assess.word_difficulties([r.result for r in scored if r.kind != "task"])
-        return ProgressOut(
+        return SpeechProgressOut(
             attempts=len(rows),
             scored=len(scored),
             clarity_avg=round(sum(clarity) / len(clarity)) if clarity else None,
@@ -581,31 +581,40 @@ class SpeechService:
     # --- model audio -------------------------------------------------------------------------
 
     async def speak(self, text: str) -> tuple[bytes, str]:
-        """German text read aloud by the configured voice, generated once and cached. The cache
-        is shared: the same text gives the same audio to everyone."""
-        text = " ".join(text.split())
-        task = self.gateway.catalog.task("speech.synthesize")
-        digest = hashlib.sha256(f"{task.prompt}|{task.voice}|{text}".encode()).hexdigest()
-        key = f"tts/{digest}.mp3"
-        cached = await self.store.get(key)
-        if cached is not None:
-            return cached.data, cached.content_type
+        """German text read aloud by the configured voice, generated once and cached."""
         ctx = CallContext(
             feature="speech.synthesize", user_id=self.user_id, request_id=self.request_id
         )
-        result = await self.gateway.run("speech.synthesize", {"text": text}, ctx)
-        if not result.audio:
-            raise AppError(status=503, code="speech_voice_unavailable", title="No audio")
-        mime = result.audio_mime or "audio/mpeg"
-        try:
-            await self.store.put(key, result.audio, mime)
-        except Exception:
-            log.exception("speech.tts_not_cached")
-        return result.audio, mime
+        return await cached_speech(self.gateway, self.store, text, ctx)
+
+
+async def cached_speech(
+    gateway: AIGateway, store: ObjectStore, text: str, ctx: CallContext
+) -> tuple[bytes, str]:
+    """The cache is shared: the same text, prompt version and voice give the same audio to
+    everyone, so each sentence is generated once."""
+    text = " ".join(text.split())
+    task = gateway.catalog.task("speech.synthesize")
+    digest = hashlib.sha256(f"{task.prompt}|{task.voice}|{text}".encode()).hexdigest()
+    key = f"tts/{digest}.mp3"
+    cached = await store.get(key)
+    if cached is not None:
+        return cached.data, cached.content_type
+    result = await gateway.run("speech.synthesize", {"text": text}, ctx)
+    if not result.audio:
+        raise AppError(status=503, code="speech_voice_unavailable", title="No audio")
+    mime = result.audio_mime or "audio/mpeg"
+    try:
+        await store.put(key, result.audio, mime)
+    except Exception:
+        log.exception("speech.tts_not_cached")
+    return result.audio, mime
 
 
 async def purge_expired_recordings(session: AsyncSession, store: ObjectStore, now: datetime) -> int:
-    """Deletes kept recordings whose retention has ended (run hourly; docs/SPEAKING.md)."""
+    """Deletes kept recordings whose retention has ended, and recording files whose attempt no
+    longer exists (deleted with its learner's account, for example). Run hourly
+    (docs/SPEAKING.md); returns how many files were deleted."""
     rows = (
         await session.execute(
             select(SpeechAttempt.id, SpeechAttempt.recording_key).where(
@@ -624,4 +633,14 @@ async def purge_expired_recordings(session: AsyncSession, store: ObjectStore, no
             .values(recording_key=None, recording_mime=None, recording_expires_at=None)
         )
     await session.commit()
-    return len(rows)
+    known = set(
+        (
+            await session.scalars(
+                select(SpeechAttempt.recording_key).where(SpeechAttempt.recording_key.is_not(None))
+            )
+        ).all()
+    )
+    orphans = [k for k in await store.keys("recordings/") if k not in known]
+    for key in orphans:
+        await store.delete(key)
+    return len(rows) + len(orphans)

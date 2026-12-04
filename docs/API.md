@@ -333,3 +333,13 @@ These endpoints are documented in
 `/v1/writing/tasks`, `/v1/writing/rubrics/{id}/{version}` and `/v1/writing/submissions`
 (create, list, get, delete), with their error codes, are documented in
 [WRITING.md](WRITING.md#api-and-web-app).
+
+## Speaking endpoints
+
+`/v1/speech/...`: consent, sentence sets and speaking tasks, recordings uploaded as multipart
+form data (field `audio`) and scored, role-play voice turns, history, progress, the learner's
+own recordings, and model audio (`POST /v1/speech/speak`, `audio/mpeg`). The endpoints and
+their error codes (`speech_consent_required`, `speech_too_short`, `speech_too_long`,
+`speech_too_large`, `speech_unsupported_format`, `speech_unreadable`, `speech_empty`,
+`speech_daily_limit`, `speech_unavailable`) are documented in
+[SPEAKING.md](SPEAKING.md#api-and-web-app).
