@@ -1831,6 +1831,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/writing/rubrics/{rubric_id}/{version}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Rubric */
+        get: operations["get_rubric_v1_writing_rubrics__rubric_id___version__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/writing/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** History */
+        get: operations["history_v1_writing_submissions_get"];
+        put?: never;
+        /** Submit a text: it is evaluated on the task's rubric (takes some seconds) */
+        post: operations["submit_v1_writing_submissions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/writing/submissions/{submission_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Submission */
+        get: operations["get_submission_v1_writing_submissions__submission_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Submission */
+        delete: operations["delete_submission_v1_writing_submissions__submission_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/writing/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Writing tasks, everyday and exam-style */
+        get: operations["list_tasks_v1_writing_tasks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2200,6 +2270,15 @@ export interface components {
             /** Vocabulary Item Ids */
             vocabulary_item_ids: string[];
         };
+        /** ContentPoint */
+        ContentPoint: {
+            /** Addressed */
+            addressed: boolean;
+            /** Comment */
+            comment: string;
+            /** Point */
+            point: string;
+        };
         /** ConversationCreate */
         ConversationCreate: {
             mode: components["schemas"]["ConversationMode"];
@@ -2358,6 +2437,21 @@ export interface components {
             slug?: string | null;
             /** Title */
             title?: string | null;
+        };
+        /** CriterionOut */
+        CriterionOut: {
+            /** Assesses */
+            assesses: string[];
+            /** Bands */
+            bands: {
+                [key: string]: string;
+            };
+            /** Id */
+            id: string;
+            /** Max */
+            max: number;
+            /** Name */
+            name: string;
         };
         /** EarnedAchievementOut */
         EarnedAchievementOut: {
@@ -2947,6 +3041,17 @@ export interface components {
             };
             words: components["schemas"]["WordSummary"];
         };
+        /** Length */
+        Length: {
+            /** Max Words */
+            max_words: number;
+            /** Min Words */
+            min_words: number;
+            /** Within */
+            within: boolean;
+            /** Words */
+            words: number;
+        };
         /** LessonBlock */
         LessonBlock: {
             /** Body */
@@ -3290,7 +3395,7 @@ export interface components {
             role: components["schemas"]["MessageRole"];
             sentences?: components["schemas"]["SentenceBuilding"] | null;
             translation?: components["schemas"]["Translation"] | null;
-            word?: components["schemas"]["deutschai__modules__tutor__schemas__WordOut"] | null;
+            word?: components["schemas"]["WordOut"] | null;
         };
         /**
          * MessageRole
@@ -3580,6 +3685,13 @@ export interface components {
         Page_SessionOut_: {
             /** Items */
             items: components["schemas"]["SessionOut"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** Page[SubmissionSummary] */
+        Page_SubmissionSummary_: {
+            /** Items */
+            items: components["schemas"]["SubmissionSummary"][];
             /** Next Cursor */
             next_cursor: string | null;
         };
@@ -4126,6 +4238,40 @@ export interface components {
             /** Usable */
             usable: boolean;
         };
+        /** RubricOut */
+        RubricOut: {
+            /** Basis */
+            basis: string;
+            /** Criteria */
+            criteria: components["schemas"]["CriterionOut"][];
+            /** Exam */
+            exam: string | null;
+            /** Id */
+            id: string;
+            /** Max Points */
+            max_points: number;
+            /** Title */
+            title: string;
+            /** Validated */
+            validated: boolean;
+            /** Version */
+            version: number;
+        };
+        /** RubricSummary */
+        RubricSummary: {
+            /** Basis */
+            basis: string;
+            /** Id */
+            id: string;
+            /** Max Points */
+            max_points: number;
+            /** Title */
+            title: string;
+            /** Validated */
+            validated: boolean;
+            /** Version */
+            version: number;
+        };
         /** ScenarioOut */
         ScenarioOut: {
             /** Code */
@@ -4145,6 +4291,32 @@ export interface components {
             title: string;
             /** Tutor Role */
             tutor_role: string;
+        };
+        /** Score */
+        Score: {
+            /** Max Points */
+            max_points: number;
+            /** Note */
+            note: string;
+            /** Percent */
+            percent: number;
+            /** Points */
+            points: number;
+        };
+        /** ScoredCriterionOut */
+        ScoredCriterionOut: {
+            /** Band */
+            band: string;
+            /** Id */
+            id: string;
+            /** Justification */
+            justification: string;
+            /** Max */
+            max: number;
+            /** Name */
+            name: string;
+            /** Score */
+            score: number;
         };
         /** SendMessageIn */
         SendMessageIn: {
@@ -4207,6 +4379,98 @@ export interface components {
         /** StatusChangeIn */
         StatusChangeIn: {
             status: components["schemas"]["UserStatus"];
+        };
+        /** SubmissionCreate */
+        SubmissionCreate: {
+            /** Parent Id */
+            parent_id?: string | null;
+            /** Task Id */
+            task_id: string;
+            /** Text */
+            text: string;
+            /** Text Type */
+            text_type?: ("informal_email" | "formal_email" | "short_text" | "opinion_text") | null;
+        };
+        /** SubmissionOut */
+        SubmissionOut: {
+            /** Ai Generated */
+            ai_generated: boolean;
+            /** Categories */
+            categories: {
+                [key: string]: number;
+            };
+            /** Content Points */
+            content_points: components["schemas"]["ContentPoint"][];
+            /** Corrected Text */
+            corrected_text: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Criteria */
+            criteria: components["schemas"]["ScoredCriterionOut"][];
+            /** Errors */
+            errors: components["schemas"]["WritingError"][];
+            /** Exercises */
+            exercises: components["schemas"]["PracticeItem"][];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Improved Text */
+            improved_text: string;
+            /** Improvements */
+            improvements: string[];
+            length: components["schemas"]["Length"];
+            /** Level Estimate */
+            level_estimate: string;
+            /** Level Estimate Note */
+            level_estimate_note: string;
+            /** Model */
+            model: string;
+            /** Parent Id */
+            parent_id: string | null;
+            /** Previous Points */
+            previous_points: number | null;
+            /** Prompt Version */
+            prompt_version: string;
+            score: components["schemas"]["Score"];
+            /** Strengths */
+            strengths: string[];
+            /** Summary */
+            summary: string;
+            task: components["schemas"]["WritingTaskOut"];
+            /** Text */
+            text: string;
+        };
+        /** SubmissionSummary */
+        SubmissionSummary: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Exam */
+            exam: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Level */
+            level: string;
+            /** Max Points */
+            max_points: number;
+            /** Parent Id */
+            parent_id: string | null;
+            /** Points */
+            points: number;
+            /** Task Id */
+            task_id: string;
+            /** Title */
+            title: string;
         };
         /** SubscriptionOut */
         SubscriptionOut: {
@@ -4511,6 +4775,32 @@ export interface components {
                 [key: string]: string;
             } | null;
         };
+        /** WeakWordOut */
+        WeakWordOut: {
+            /** Article */
+            article: string | null;
+            /**
+             * Due At
+             * Format: date-time
+             */
+            due_at: string;
+            /** Lemma */
+            lemma: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "new" | "weak" | "learning" | "strong";
+            /** Translation */
+            translation: string | null;
+            /**
+             * Vocabulary Item Id
+             * Format: uuid
+             */
+            vocabulary_item_id: string;
+        };
         /** WhoAmIResponse */
         WhoAmIResponse: {
             /** Aal */
@@ -4541,43 +4831,8 @@ export interface components {
              */
             type: "word_order";
         };
-        /** WordSummary */
-        WordSummary: {
-            /** Counts */
-            counts: {
-                [key: string]: number;
-            };
-            /** Weak */
-            weak: components["schemas"]["deutschai__modules__insights__schemas__WordOut"][];
-        };
         /** WordOut */
-        deutschai__modules__insights__schemas__WordOut: {
-            /** Article */
-            article: string | null;
-            /**
-             * Due At
-             * Format: date-time
-             */
-            due_at: string;
-            /** Lemma */
-            lemma: string;
-            /** Reason */
-            reason: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "new" | "weak" | "learning" | "strong";
-            /** Translation */
-            translation: string | null;
-            /**
-             * Vocabulary Item Id
-             * Format: uuid
-             */
-            vocabulary_item_id: string;
-        };
-        /** WordOut */
-        deutschai__modules__tutor__schemas__WordOut: {
+        WordOut: {
             /** Article */
             article: ("der" | "die" | "das") | null;
             /** Examples */
@@ -4597,6 +4852,61 @@ export interface components {
             plural: string | null;
             /** Verified */
             verified: components["schemas"]["VerifiedWord"][];
+        };
+        /** WordSummary */
+        WordSummary: {
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /** Weak */
+            weak: components["schemas"]["WeakWordOut"][];
+        };
+        /** WritingError */
+        WritingError: {
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "gender" | "case" | "adjective_ending" | "verb_position" | "conjugation" | "preposition" | "spelling" | "vocabulary" | "other";
+            /** Explanation */
+            explanation: string;
+            /** Right */
+            right: string;
+            /** Wrong */
+            wrong: string;
+        };
+        /** WritingTaskOut */
+        WritingTaskOut: {
+            /** Content Points */
+            content_points: string[];
+            /**
+             * Exam
+             * @enum {string}
+             */
+            exam: "general" | "goethe" | "telc" | "testdaf" | "osd";
+            /** Id */
+            id: string;
+            /** Instructions */
+            instructions: string;
+            level: components["schemas"]["CefrLevel"];
+            /** Max Words */
+            max_words: number;
+            /** Min Words */
+            min_words: number;
+            /** Minutes */
+            minutes: number;
+            /** Prompt De */
+            prompt_de: string;
+            /** Reviewed */
+            reviewed: boolean;
+            rubric: components["schemas"]["RubricSummary"];
+            /** Text Type */
+            text_type: string;
+            /** Title */
+            title: string;
+            /** Tone */
+            tone: string;
         };
     };
     responses: never;
@@ -9041,6 +9351,197 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VocabularyPublic"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_rubric_v1_writing_rubrics__rubric_id___version__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rubric_id: string;
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RubricOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    history_v1_writing_submissions_get: {
+        parameters: {
+            query?: {
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque cursor from `next_cursor` */
+                cursor?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_SubmissionSummary_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_v1_writing_submissions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmissionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_submission_v1_writing_submissions__submission_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                submission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_submission_v1_writing_submissions__submission_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                submission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_tasks_v1_writing_tasks_get: {
+        parameters: {
+            query?: {
+                exam?: string | null;
+                level?: components["schemas"]["CefrLevel"] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WritingTaskOut"][];
                 };
             };
             /** @description Validation Error */

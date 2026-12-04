@@ -98,3 +98,15 @@ tasks:
     routes:
       - { provider: gemini, model: gemini-3.8-flash, timeout_s: 30, attempts: 1, reasoning: low, approved_by: null }
       - { provider: openai, model: gpt-6.1-terra, timeout_s: 30, attempts: 1, reasoning: minimal, approved_by: null }
+
+  # --- writing evaluation (phase 9, docs/WRITING.md) ---------------------------------------------
+  # Long, rubric-bound judgements: the stronger flash model, with thinking, then OpenAI.
+
+  writing.evaluate:
+    description: Scores a learner's text on the task's rubric, with corrections, an improved version and exercises.
+    prompt: writing/evaluate@1
+    output: WritingEvaluation
+    max_output_tokens: 8000
+    routes:
+      - { provider: gemini, model: gemini-3.8-flash, timeout_s: 90, attempts: 2, reasoning: low, approved_by: null }
+      - { provider: openai, model: gpt-6.1-terra, timeout_s: 90, attempts: 2, reasoning: low, approved_by: null }

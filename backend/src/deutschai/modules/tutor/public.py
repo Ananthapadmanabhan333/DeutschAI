@@ -7,9 +7,10 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from deutschai.modules.tutor.guard import touches_graded_question
 from deutschai.modules.tutor.models import AIMessage, MessageKind, MessageRole
 
-__all__ = ["ai_observed_error_categories"]
+__all__ = ["ai_observed_error_categories", "touches_graded_question"]
 
 
 async def ai_observed_error_categories(

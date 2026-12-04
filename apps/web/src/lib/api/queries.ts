@@ -634,3 +634,77 @@ export function answerPractice(
     }),
   );
 }
+
+// --- writing -----------------------------------------------------------------------------------
+
+export type WritingTask = Schemas["WritingTaskOut"];
+export type Rubric = Schemas["RubricOut"];
+export type WritingSubmission = Schemas["SubmissionOut"];
+export type WritingSummary = Schemas["SubmissionSummary"];
+export type FreeTextType = NonNullable<Schemas["SubmissionCreate"]["text_type"]>;
+
+export const writingKeys = {
+  tasks: ["writing", "tasks"] as const,
+  rubric: (id: string, version: number) => ["writing", "rubric", id, version] as const,
+  history: ["writing", "history"] as const,
+  submission: (id: string) => ["writing", "submission", id] as const,
+};
+
+export function useWritingTasks() {
+  return useQuery({
+    queryKey: writingKeys.tasks,
+    queryFn: () => unwrap(browserApi().GET("/v1/writing/tasks")),
+    staleTime: 10 * 60_000,
+  });
+}
+
+export function useRubric(id: string, version: number, enabled = true) {
+  return useQuery({
+    queryKey: writingKeys.rubric(id, version),
+    queryFn: () =>
+      unwrap(
+        browserApi().GET("/v1/writing/rubrics/{rubric_id}/{version}", {
+          params: { path: { rubric_id: id, version } },
+        }),
+      ),
+    enabled,
+    staleTime: 10 * 60_000,
+  });
+}
+
+export function useWritingHistory() {
+  return useQuery({
+    queryKey: writingKeys.history,
+    queryFn: () =>
+      unwrap(browserApi().GET("/v1/writing/submissions", { params: { query: { limit: 50 } } })),
+  });
+}
+
+export function useWritingSubmission(id: string) {
+  return useQuery({
+    queryKey: writingKeys.submission(id),
+    queryFn: () =>
+      unwrap(
+        browserApi().GET("/v1/writing/submissions/{submission_id}", {
+          params: { path: { submission_id: id } },
+        }),
+      ),
+  });
+}
+
+export function submitWriting(body: Schemas["SubmissionCreate"]) {
+  return unwrap(browserApi().POST("/v1/writing/submissions", { body }));
+}
+
+export function useDeleteSubmission() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      unwrap(
+        browserApi().DELETE("/v1/writing/submissions/{submission_id}", {
+          params: { path: { submission_id: id } },
+        }),
+      ),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: writingKeys.history }),
+  });
+}

@@ -1,0 +1,18 @@
+# Examiner ratings for measuring how well the AI's writing scores agree with people
+# (python -m deutschai.evals.writing agreement).
+#
+# EMPTY ON PURPOSE. Only scores given by certified examiners (or qualified teachers trained
+# on the rubric) belong here, each with the rubric's criterion ids. None have been collected,
+# so DeutschAI makes no claim about how accurately the AI scores writing. Never fill this with
+# AI scores or invented numbers.
+#
+# Format of one rating:
+#   - script_id: s001                # unique per script
+#     task_id: goethe_a2_party       # a task in modules/writing/tasks.yaml
+#     text: "…"                      # the learner's text, with consent to use it
+#     rater: examiner-a              # a pseudonym
+#     scores: {fulfilment: 3, coherence: 3, vocabulary: 2, structures: 2}
+
+version: 1
+note: No examiner ratings collected yet.
+ratings: []

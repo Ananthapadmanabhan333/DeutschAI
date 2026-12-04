@@ -32,7 +32,7 @@ Some things are never used as evidence:
 - unanswered questions;
 - anything an AI model said.
 
-The AI tutor's corrections are AI observations: the model can be wrong and nobody checked
+The AI tutor's corrections and the writing feedback (phase 9) are AI observations: the model can be wrong and nobody checked
 them. They are read separately (`tutor.public.ai_observed_error_categories`) and shown in
 their own box: "Noticed by the AI tutor". They never change an estimate or a score. A
 recommendation based on them says so in its `basis` (`ai_observation`).

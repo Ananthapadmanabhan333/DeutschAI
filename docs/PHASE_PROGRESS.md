@@ -14,11 +14,13 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | 6 | AI service layer | **Done; Gemini verified live, OpenAI not yet** | see below |
 | 7 | AI tutor | **Done; verified live on Gemini; teacher review and OpenAI pending** | see below |
 | 8 | Learner intelligence | **Done; the experiment awaits real learners** | see below |
-| 9–20 | Writing, benchmark, speaking, listening, exams, mobile completion, gamification, admin, monetisation, analytics, audit, launch | Not started | [roadmap](DEVELOPMENT_ROADMAP.md) |
+| 9 | Writing evaluation and exam rubrics | **Done locally; not yet run on a real model; no examiner validation** | see below |
+| 10–20 | Benchmark, speaking, listening, exams, mobile completion, gamification, admin, monetisation, analytics, audit, launch | Not started | [roadmap](DEVELOPMENT_ROADMAP.md) |
 
 Phases 3–5 are committed as `4b7b561` on `feature/core-platform-learning-engine`; phase 6 is on
 `feature/ai-service-layer`, branched from it, phase 7 on `feature/ai-tutor`, branched from
-phase 6, and phase 8 on `feature/learner-intelligence`, branched from phase 7. `main` still holds only the foundation (`78939cd`).
+phase 6, phase 8 on `feature/learner-intelligence`, branched from phase 7, and phase 9 on
+`feature/writing-evaluation`, branched from phase 8. `main` still holds only the foundation (`78939cd`).
 
 ## Phase 5: core learning engine
 
@@ -413,5 +415,85 @@ Migration `0006` adds the `insights` schema (`practice_sessions`, `practice_item
 
 ### Next recommended task
 
-Phase 9, writing evaluation and exam rubrics (see the
-[roadmap](DEVELOPMENT_ROADMAP.md#next-phase-9-writing-evaluation-and-exam-rubrics)).
+Phase 9 (below).
+
+## Phase 9: writing evaluation and exam rubrics
+
+Full description: [WRITING.md](WRITING.md).
+
+### What was built
+
+- **Writing tasks.**
+  - Ten original tasks: four everyday, three Goethe-style, one telc-style, one TestDaF-style
+    and one ÖSD-style.
+  - Free writing in four text types.
+  - Every task has its German text, content points, a word range, register, minutes and a
+    rubric version.
+- **Versioned rubrics.** Five rubrics, one per exam style plus an everyday one.
+  - Each has complete band descriptors.
+  - Each criterion maps to the seven assessment categories.
+  - Each states what it is modelled on and that it is unofficial and unvalidated.
+  - Each submission records the rubric version and file hash it was scored with.
+- **Evaluation.** A versioned prompt with a closed output model gives:
+  - criterion scores with reasons;
+  - content points covered or missing;
+  - up to 20 errors;
+  - the text with only the errors corrected, and a stronger version;
+  - strengths, improvements and a level estimate;
+  - one to three exercises aimed at the learner's open mistakes.
+- **Code, not AI, checks and counts.**
+  - The rubric check (every criterion once and within range, with one retry);
+  - totals, percentages, category percentages and the word count;
+  - the too-short check and the scaffolding rule, both before any AI call.
+- **Honest labels.** Every score carries the practice-score note. The level estimate is
+  labelled as an AI estimate.
+- **Learner model.** Writing errors feed it only as AI observations ("Noticed by AI
+  feedback").
+- **Validation harness.**
+  - Agreement with examiners: exact and adjacent agreement, MAE and quadratic weighted kappa.
+    The ratings file is empty on purpose.
+  - A plausibility-and-stability check on four reference texts.
+- **Web:** `/writing`, the task editor with a live word count that matches the server, the
+  result page with marked corrections and "Rewrite it", and Writing in the navigation.
+
+### Database changes
+
+Migration `0007` adds the `writing` schema with `submissions`, with deny-all RLS. Upgrade,
+downgrade and re-upgrade were run; `alembic check` reports no drift.
+
+### Tests run (4 December 2026)
+
+| Suite | Result |
+| --- | --- |
+| Backend lint and strict mypy (110 files) | clean |
+| Backend unit tests (18 new) | 287 passed |
+| Backend integration tests (6 new, scripted provider) | 94 passed |
+| TypeScript: format, lint, typecheck; tests across all packages (4 new) | 200 passed |
+| Production build, web | succeeded; `/writing`, `/writing/[taskId]`, `/writing/submissions/[id]` built |
+| Browser, local API without a provider key | ten tasks from the API with the practice-score note. The Goethe-style A2 task counted 31 words, like the server. Submitting showed "Writing feedback isn't available right now. Your text is still here", and nothing was stored. |
+| **Live writing test and sanity check** | **not run: they need a provider key** (1 test skipped, not faked) |
+| Agreement with examiners | **not possible: no examiner ratings** |
+
+Found and fixed:
+
+- a heading level jump on the result page, caught by the axe check;
+- two API schema name clashes (`TaskOut` with the AI admin API, and `WordOut` between insights
+  and the tutor), now renamed;
+- a field name that shadowed a Pydantic method;
+- writing errors that said "the tutor isn't available".
+
+### Known issues and limits
+
+- **No real evaluation has run yet.** The prompt, the rubric check and the result page are
+  verified with scripted answers only.
+- **No examiner validation.** The exam-style rubrics are DeutschAI's own and unvalidated, so
+  no accuracy claim can be made.
+- **No teacher review** of the tasks and rubrics.
+- **Not built:** timed mock exams (phase 13) and mobile screens (phase 14).
+
+### Next recommended task
+
+1. Run the live writing test and the sanity check with a provider key.
+2. Then **phase 10, the AI benchmark and evaluation framework** (`AI_BENCHMARK.md`,
+   `AI_EVALUATION_REPORT.md`), which brings the correction benchmark, the writing checks and
+   route approval together.

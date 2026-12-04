@@ -38,7 +38,7 @@ class Accuracy(BaseModel):
     percent: int | None
 
 
-class WordOut(BaseModel):
+class WeakWordOut(BaseModel):
     vocabulary_item_id: uuid.UUID
     lemma: str
     article: str | None
@@ -50,7 +50,7 @@ class WordOut(BaseModel):
 
 class WordSummary(BaseModel):
     counts: dict[str, int]
-    weak: list[WordOut]
+    weak: list[WeakWordOut]
 
 
 class AiObservations(BaseModel):

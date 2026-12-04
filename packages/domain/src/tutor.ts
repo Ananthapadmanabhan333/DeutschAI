@@ -87,3 +87,10 @@ export function checkPracticeAnswer(given: string, expected: string): PracticeCh
   if (a.toLocaleLowerCase("de") === b.toLocaleLowerCase("de")) return "capitalisation";
   return "wrong";
 }
+
+const WORD = /[\p{L}\p{N}]+(?:[-'’][\p{L}\p{N}]+)*/gu;
+
+/** Words as the server counts them for writing tasks: "E-Mail" and "geht's" are one word. */
+export function countWords(text: string): number {
+  return text.match(WORD)?.length ?? 0;
+}

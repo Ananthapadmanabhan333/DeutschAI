@@ -151,6 +151,46 @@ class ExerciseSet(Output):
     items: list[ExerciseItem] = Field(min_length=3, max_length=6)
 
 
+# --- writing evaluation (phase 9) ---------------------------------------------------------------
+# The rubric's criteria are passed in the prompt; the writing module checks that every
+# criterion is scored once and within its range (the schema can't know the rubric).
+
+Long = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=8000)]
+Level = Literal["A1", "A2", "B1", "B2", "C1", "C2"]
+
+
+class CriterionScore(Output):
+    criterion: Annotated[str, StringConstraints(pattern=r"^[a-z_]{2,40}$")]
+    score: int = Field(ge=0, le=10)
+    justification: Paragraph
+
+
+class ContentPoint(Output):
+    point: Short  # the content point as given in the task
+    addressed: bool
+    comment: Short
+
+
+class WritingError(Output):
+    category: ErrorCategory
+    wrong: Short
+    right: Short
+    explanation: Paragraph
+
+
+class WritingEvaluation(Output):
+    criteria: list[CriterionScore] = Field(min_length=1, max_length=10)
+    content_points: list[ContentPoint] = Field(max_length=8)
+    errors: list[WritingError] = Field(max_length=20)
+    corrected_text: Long
+    improved_text: Long
+    strengths: list[Short] = Field(min_length=1, max_length=4)
+    improvements: list[Short] = Field(min_length=1, max_length=4)
+    level_estimate: Level
+    summary: Paragraph
+    exercises: list[PracticeItem] = Field(min_length=1, max_length=3)
+
+
 OUTPUT_MODELS: dict[str, type[Output]] = {
     "ConnectivityCheck": ConnectivityCheck,
     "Correction": Correction,
@@ -159,4 +199,5 @@ OUTPUT_MODELS: dict[str, type[Output]] = {
     "WordExplanation": WordExplanation,
     "SentenceBuilding": SentenceBuilding,
     "ExerciseSet": ExerciseSet,
+    "WritingEvaluation": WritingEvaluation,
 }

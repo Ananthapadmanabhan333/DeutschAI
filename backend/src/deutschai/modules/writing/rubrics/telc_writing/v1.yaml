@@ -1,0 +1,46 @@
+id: telc_writing
+version: 1
+title: telc-style writing rubric (unofficial)
+exam: telc
+basis: >
+  Uses three criteria named like those commonly described for telc Deutsch writing (task
+  completion, communicative design, formal accuracy). The scales and descriptors are
+  DeutschAI's own and have not been compared with the official telc rating scheme. Scores
+  are practice scores, not exam results or predictions of them. Not yet validated by a
+  licensed telc rater.
+validated_by: null
+criteria:
+  - id: task
+    name: Task completion
+    assesses: [task_completion]
+    max: 5
+    bands:
+      5: Every guiding point handled with relevant detail.
+      4: Every guiding point handled; one only briefly.
+      3: One guiding point missing, or several brief.
+      2: Two guiding points missing.
+      1: Only one guiding point handled.
+      0: Task not addressed.
+  - id: communication
+    name: Communicative design
+    assesses: [coherence, cefr_appropriateness]
+    max: 5
+    bands:
+      5: Fits the reader and purpose; salutation, register and closing correct; well linked.
+      4: Mostly fits; one register or linking slip.
+      3: Partly fits; register mixed or links weak.
+      2: Hard to follow in places; register often wrong.
+      1: Largely unsuitable for the reader.
+      0: Not assessable.
+  - id: accuracy
+    name: Formal accuracy
+    assesses: [grammar, sentence_structure, vocabulary, spelling]
+    max: 5
+    bands:
+      5: Very few errors for the level.
+      4: Some errors; none block meaning.
+      3: Regular errors; meaning sometimes unclear.
+      2: Frequent errors; meaning often unclear.
+      1: Errors in almost every sentence.
+      0: Not assessable.
+changelog: First version.

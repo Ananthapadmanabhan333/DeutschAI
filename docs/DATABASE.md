@@ -35,6 +35,7 @@ which keeps referential integrity in one database without sharing code.
 | `engagement` | notifications and achievements | `notifications`, `achievements`, `user_achievements` |
 | `ai` | the AI call ledger (metadata only) | `calls` |
 | `insights` | practice sessions and the practice experiment | `practice_sessions`, `practice_items`, `experiment_assignments` |
+| `writing` | evaluated writing submissions | `submissions` |
 
 ### Overview
 
@@ -521,3 +522,19 @@ Migration `0006_insights` adds the `insights` schema (deny-all RLS on every tabl
 
 The learner model itself is not stored: it is computed from these and the learning tables
 when asked. See [LEARNER_INTELLIGENCE.md](LEARNER_INTELLIGENCE.md).
+
+## Writing
+
+Migration `0007_writing` adds the `writing` schema (deny-all RLS) with `submissions`: one row
+per evaluated text. Each row holds:
+
+- the learner, task, exam and level;
+- the rubric id, version and file hash;
+- the text (at most 6,000 characters) and its word count;
+- the points and maximum;
+- the validated evaluation (`jsonb`);
+- the provider, model and prompt version;
+- an optional `parent_id` for rewrites (set null when the earlier text is deleted).
+
+A row is written only after the evaluation passed the rubric check. See
+[WRITING.md](WRITING.md#privacy-and-storage).

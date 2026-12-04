@@ -327,3 +327,9 @@ These endpoints are documented in
 - `GET /v1/insights/recommendations`;
 - the practice-session endpoints under `/v1/practice-sessions`;
 - `GET /v1/admin/insights/experiments/practice`, which needs `insights:read_experiments`.
+
+## Writing endpoints
+
+`/v1/writing/tasks`, `/v1/writing/rubrics/{id}/{version}` and `/v1/writing/submissions`
+(create, list, get, delete), with their error codes, are documented in
+[WRITING.md](WRITING.md#api-and-web-app).

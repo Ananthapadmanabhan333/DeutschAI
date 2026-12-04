@@ -1,0 +1,37 @@
+# Sanity check for the writing evaluation (python -m deutschai.evals.writing sanity).
+#
+# Four texts written by DeutschAI for one task (goethe_a2_party), at clearly different
+# quality. The AI's totals must follow the expected order, and repeated scoring of one text
+# must stay close. This checks plausibility and stability only, NOT scoring accuracy: that
+# needs examiner ratings (writing_ratings_v1.yaml).
+
+version: 1
+task_id: goethe_a2_party
+note: Written by DeutschAI; not reviewed by a teacher.
+scripts:
+  - id: strong
+    quality: All three points, correct German, about 45 words.
+    text: >-
+      Lieber Jonas, vielen Dank für deine Einladung zur Geburtstagsparty! Leider kann ich am
+      Samstag nicht kommen, weil meine Schwester heiratet. Das tut mir sehr leid. Hast du am
+      Sonntagnachmittag Zeit? Dann können wir zusammen Kaffee trinken, und ich bringe dein
+      Geschenk mit. Viele Grüße, Anna
+  - id: adequate
+    quality: All three points, several word-order and other errors.
+    text: >-
+      Lieber Jonas, danke für die Einladung. Leider ich kann am Samstag nicht kommen, weil ich
+      muss arbeiten. Wir können am Sonntag treffen? Ich habe Zeit um drei Uhr. Bis bald, Anna
+  - id: weak
+    quality: Two points missing, many errors, too short.
+    text: >-
+      Hallo Jonas, ich nicht kommen Samstag. Ich habe viel arbeit und mein auto ist kaputt.
+      Tut mir leid. Tschüss Anna
+  - id: off_task
+    quality: Correct German, but does not answer the invitation at all.
+    text: >-
+      Hallo Jonas, am Samstag war ich im Kino. Der Film war sehr gut und lustig. Danach habe
+      ich mit Freunden Pizza gegessen. Was hast du am Wochenende gemacht? Viele Grüße, Anna
+expected_order:
+  - [strong, adequate]
+  - [adequate, weak]
+  - [strong, off_task]

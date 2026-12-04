@@ -996,6 +996,34 @@
         "title": "CollectionWordsIn",
         "type": "object"
       },
+      "ContentPoint": {
+        "additionalProperties": false,
+        "properties": {
+          "addressed": {
+            "title": "Addressed",
+            "type": "boolean"
+          },
+          "comment": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Comment",
+            "type": "string"
+          },
+          "point": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Point",
+            "type": "string"
+          }
+        },
+        "required": [
+          "point",
+          "addressed",
+          "comment"
+        ],
+        "title": "ContentPoint",
+        "type": "object"
+      },
       "ConversationCreate": {
         "additionalProperties": false,
         "properties": {
@@ -1519,6 +1547,45 @@
           }
         },
         "title": "CourseUpdate",
+        "type": "object"
+      },
+      "CriterionOut": {
+        "properties": {
+          "assesses": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Assesses",
+            "type": "array"
+          },
+          "bands": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Bands",
+            "type": "object"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "max": {
+            "title": "Max",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "max",
+          "bands",
+          "assesses"
+        ],
+        "title": "CriterionOut",
         "type": "object"
       },
       "EarnedAchievementOut": {
@@ -3394,6 +3461,34 @@
         "title": "LearnerInsights",
         "type": "object"
       },
+      "Length": {
+        "properties": {
+          "max_words": {
+            "title": "Max Words",
+            "type": "integer"
+          },
+          "min_words": {
+            "title": "Min Words",
+            "type": "integer"
+          },
+          "within": {
+            "title": "Within",
+            "type": "boolean"
+          },
+          "words": {
+            "title": "Words",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "words",
+          "min_words",
+          "max_words",
+          "within"
+        ],
+        "title": "Length",
+        "type": "object"
+      },
       "LessonBlock": {
         "properties": {
           "body": {
@@ -4368,7 +4463,7 @@
           "word": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/deutschai__modules__tutor__schemas__WordOut"
+                "$ref": "#/components/schemas/WordOut"
               },
               {
                 "type": "null"
@@ -5391,6 +5486,34 @@
           "next_cursor"
         ],
         "title": "Page[SessionOut]",
+        "type": "object"
+      },
+      "Page_SubmissionSummary_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SubmissionSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "Page[SubmissionSummary]",
         "type": "object"
       },
       "Page_SubscriptionOut_": {
@@ -6933,6 +7056,102 @@
         "title": "RouteOut",
         "type": "object"
       },
+      "RubricOut": {
+        "properties": {
+          "basis": {
+            "title": "Basis",
+            "type": "string"
+          },
+          "criteria": {
+            "items": {
+              "$ref": "#/components/schemas/CriterionOut"
+            },
+            "title": "Criteria",
+            "type": "array"
+          },
+          "exam": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exam"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "max_points": {
+            "title": "Max Points",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "validated": {
+            "title": "Validated",
+            "type": "boolean"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "title",
+          "basis",
+          "validated",
+          "max_points",
+          "exam",
+          "criteria"
+        ],
+        "title": "RubricOut",
+        "type": "object"
+      },
+      "RubricSummary": {
+        "properties": {
+          "basis": {
+            "title": "Basis",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "max_points": {
+            "title": "Max Points",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "validated": {
+            "title": "Validated",
+            "type": "boolean"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "title",
+          "basis",
+          "validated",
+          "max_points"
+        ],
+        "title": "RubricSummary",
+        "type": "object"
+      },
       "ScenarioOut": {
         "properties": {
           "code": {
@@ -6989,6 +7208,72 @@
           "reviewed"
         ],
         "title": "ScenarioOut",
+        "type": "object"
+      },
+      "Score": {
+        "properties": {
+          "max_points": {
+            "title": "Max Points",
+            "type": "integer"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "percent": {
+            "title": "Percent",
+            "type": "integer"
+          },
+          "points": {
+            "title": "Points",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "points",
+          "max_points",
+          "percent",
+          "note"
+        ],
+        "title": "Score",
+        "type": "object"
+      },
+      "ScoredCriterionOut": {
+        "properties": {
+          "band": {
+            "title": "Band",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "justification": {
+            "title": "Justification",
+            "type": "string"
+          },
+          "max": {
+            "title": "Max",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "score": {
+            "title": "Score",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "score",
+          "max",
+          "justification",
+          "band"
+        ],
+        "title": "ScoredCriterionOut",
         "type": "object"
       },
       "SendMessageIn": {
@@ -7177,6 +7462,278 @@
           "status"
         ],
         "title": "StatusChangeIn",
+        "type": "object"
+      },
+      "SubmissionCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "parent_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Id"
+          },
+          "task_id": {
+            "pattern": "^[a-z0-9_]{2,80}$",
+            "title": "Task Id",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 6000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          },
+          "text_type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "informal_email",
+                  "formal_email",
+                  "short_text",
+                  "opinion_text"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text Type"
+          }
+        },
+        "required": [
+          "task_id",
+          "text"
+        ],
+        "title": "SubmissionCreate",
+        "type": "object"
+      },
+      "SubmissionOut": {
+        "properties": {
+          "ai_generated": {
+            "title": "Ai Generated",
+            "type": "boolean"
+          },
+          "categories": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Categories",
+            "type": "object"
+          },
+          "content_points": {
+            "items": {
+              "$ref": "#/components/schemas/ContentPoint"
+            },
+            "title": "Content Points",
+            "type": "array"
+          },
+          "corrected_text": {
+            "title": "Corrected Text",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "criteria": {
+            "items": {
+              "$ref": "#/components/schemas/ScoredCriterionOut"
+            },
+            "title": "Criteria",
+            "type": "array"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/WritingError"
+            },
+            "title": "Errors",
+            "type": "array"
+          },
+          "exercises": {
+            "items": {
+              "$ref": "#/components/schemas/PracticeItem"
+            },
+            "title": "Exercises",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "improved_text": {
+            "title": "Improved Text",
+            "type": "string"
+          },
+          "improvements": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Improvements",
+            "type": "array"
+          },
+          "length": {
+            "$ref": "#/components/schemas/Length"
+          },
+          "level_estimate": {
+            "title": "Level Estimate",
+            "type": "string"
+          },
+          "level_estimate_note": {
+            "title": "Level Estimate Note",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Id"
+          },
+          "previous_points": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Points"
+          },
+          "prompt_version": {
+            "title": "Prompt Version",
+            "type": "string"
+          },
+          "score": {
+            "$ref": "#/components/schemas/Score"
+          },
+          "strengths": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Strengths",
+            "type": "array"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "task": {
+            "$ref": "#/components/schemas/WritingTaskOut"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "parent_id",
+          "task",
+          "text",
+          "length",
+          "score",
+          "criteria",
+          "categories",
+          "content_points",
+          "errors",
+          "corrected_text",
+          "improved_text",
+          "strengths",
+          "improvements",
+          "level_estimate",
+          "level_estimate_note",
+          "summary",
+          "exercises",
+          "ai_generated",
+          "model",
+          "prompt_version",
+          "previous_points"
+        ],
+        "title": "SubmissionOut",
+        "type": "object"
+      },
+      "SubmissionSummary": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "exam": {
+            "title": "Exam",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "level": {
+            "title": "Level",
+            "type": "string"
+          },
+          "max_points": {
+            "title": "Max Points",
+            "type": "integer"
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Id"
+          },
+          "points": {
+            "title": "Points",
+            "type": "integer"
+          },
+          "task_id": {
+            "title": "Task Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "task_id",
+          "title",
+          "exam",
+          "level",
+          "created_at",
+          "points",
+          "max_points",
+          "parent_id"
+        ],
+        "title": "SubmissionSummary",
         "type": "object"
       },
       "SubscriptionOut": {
@@ -8100,6 +8657,71 @@
         "title": "VocabularyUpdate",
         "type": "object"
       },
+      "WeakWordOut": {
+        "properties": {
+          "article": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Article"
+          },
+          "due_at": {
+            "format": "date-time",
+            "title": "Due At",
+            "type": "string"
+          },
+          "lemma": {
+            "title": "Lemma",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "new",
+              "weak",
+              "learning",
+              "strong"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "translation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Translation"
+          },
+          "vocabulary_item_id": {
+            "format": "uuid",
+            "title": "Vocabulary Item Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "vocabulary_item_id",
+          "lemma",
+          "article",
+          "translation",
+          "status",
+          "reason",
+          "due_at"
+        ],
+        "title": "WeakWordOut",
+        "type": "object"
+      },
       "WhoAmIResponse": {
         "properties": {
           "aal": {
@@ -8208,96 +8830,7 @@
         "title": "WordOrderSpec",
         "type": "object"
       },
-      "WordSummary": {
-        "properties": {
-          "counts": {
-            "additionalProperties": {
-              "type": "integer"
-            },
-            "title": "Counts",
-            "type": "object"
-          },
-          "weak": {
-            "items": {
-              "$ref": "#/components/schemas/deutschai__modules__insights__schemas__WordOut"
-            },
-            "title": "Weak",
-            "type": "array"
-          }
-        },
-        "required": [
-          "counts",
-          "weak"
-        ],
-        "title": "WordSummary",
-        "type": "object"
-      },
-      "deutschai__modules__insights__schemas__WordOut": {
-        "properties": {
-          "article": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Article"
-          },
-          "due_at": {
-            "format": "date-time",
-            "title": "Due At",
-            "type": "string"
-          },
-          "lemma": {
-            "title": "Lemma",
-            "type": "string"
-          },
-          "reason": {
-            "title": "Reason",
-            "type": "string"
-          },
-          "status": {
-            "enum": [
-              "new",
-              "weak",
-              "learning",
-              "strong"
-            ],
-            "title": "Status",
-            "type": "string"
-          },
-          "translation": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Translation"
-          },
-          "vocabulary_item_id": {
-            "format": "uuid",
-            "title": "Vocabulary Item Id",
-            "type": "string"
-          }
-        },
-        "required": [
-          "vocabulary_item_id",
-          "lemma",
-          "article",
-          "translation",
-          "status",
-          "reason",
-          "due_at"
-        ],
-        "title": "WordOut",
-        "type": "object"
-      },
-      "deutschai__modules__tutor__schemas__WordOut": {
+      "WordOut": {
         "additionalProperties": false,
         "properties": {
           "article": {
@@ -8399,6 +8932,162 @@
           "verified"
         ],
         "title": "WordOut",
+        "type": "object"
+      },
+      "WordSummary": {
+        "properties": {
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Counts",
+            "type": "object"
+          },
+          "weak": {
+            "items": {
+              "$ref": "#/components/schemas/WeakWordOut"
+            },
+            "title": "Weak",
+            "type": "array"
+          }
+        },
+        "required": [
+          "counts",
+          "weak"
+        ],
+        "title": "WordSummary",
+        "type": "object"
+      },
+      "WritingError": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "enum": [
+              "gender",
+              "case",
+              "adjective_ending",
+              "verb_position",
+              "conjugation",
+              "preposition",
+              "spelling",
+              "vocabulary",
+              "other"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "explanation": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Explanation",
+            "type": "string"
+          },
+          "right": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Right",
+            "type": "string"
+          },
+          "wrong": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Wrong",
+            "type": "string"
+          }
+        },
+        "required": [
+          "category",
+          "wrong",
+          "right",
+          "explanation"
+        ],
+        "title": "WritingError",
+        "type": "object"
+      },
+      "WritingTaskOut": {
+        "properties": {
+          "content_points": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Content Points",
+            "type": "array"
+          },
+          "exam": {
+            "enum": [
+              "general",
+              "goethe",
+              "telc",
+              "testdaf",
+              "osd"
+            ],
+            "title": "Exam",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "instructions": {
+            "title": "Instructions",
+            "type": "string"
+          },
+          "level": {
+            "$ref": "#/components/schemas/CefrLevel"
+          },
+          "max_words": {
+            "title": "Max Words",
+            "type": "integer"
+          },
+          "min_words": {
+            "title": "Min Words",
+            "type": "integer"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "prompt_de": {
+            "title": "Prompt De",
+            "type": "string"
+          },
+          "reviewed": {
+            "title": "Reviewed",
+            "type": "boolean"
+          },
+          "rubric": {
+            "$ref": "#/components/schemas/RubricSummary"
+          },
+          "text_type": {
+            "title": "Text Type",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "tone": {
+            "title": "Tone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "exam",
+          "level",
+          "text_type",
+          "tone",
+          "title",
+          "instructions",
+          "prompt_de",
+          "content_points",
+          "min_words",
+          "max_words",
+          "minutes",
+          "rubric",
+          "reviewed"
+        ],
+        "title": "WritingTaskOut",
         "type": "object"
       }
     },
@@ -16309,6 +16998,338 @@
         "summary": "Get Vocabulary Item",
         "tags": [
           "content"
+        ]
+      }
+    },
+    "/v1/writing/rubrics/{rubric_id}/{version}": {
+      "get": {
+        "operationId": "get_rubric_v1_writing_rubrics__rubric_id___version__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rubric_id",
+            "required": true,
+            "schema": {
+              "title": "Rubric Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version",
+            "required": true,
+            "schema": {
+              "title": "Version",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RubricOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Rubric",
+        "tags": [
+          "writing"
+        ]
+      }
+    },
+    "/v1/writing/submissions": {
+      "get": {
+        "operationId": "history_v1_writing_submissions_get",
+        "parameters": [
+          {
+            "description": "Page size",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Page size",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Opaque cursor from `next_cursor`",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Opaque cursor from `next_cursor`",
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_SubmissionSummary_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "History",
+        "tags": [
+          "writing"
+        ]
+      },
+      "post": {
+        "operationId": "submit_v1_writing_submissions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmissionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmissionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Submit a text: it is evaluated on the task's rubric (takes some seconds)",
+        "tags": [
+          "writing"
+        ]
+      }
+    },
+    "/v1/writing/submissions/{submission_id}": {
+      "delete": {
+        "operationId": "delete_submission_v1_writing_submissions__submission_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Submission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Submission",
+        "tags": [
+          "writing"
+        ]
+      },
+      "get": {
+        "operationId": "get_submission_v1_writing_submissions__submission_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Submission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmissionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Submission",
+        "tags": [
+          "writing"
+        ]
+      }
+    },
+    "/v1/writing/tasks": {
+      "get": {
+        "operationId": "list_tasks_v1_writing_tasks_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "exam",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Exam"
+            }
+          },
+          {
+            "in": "query",
+            "name": "level",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/CefrLevel"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Level"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WritingTaskOut"
+                  },
+                  "title": "Response List Tasks V1 Writing Tasks Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Writing tasks, everyday and exam-style",
+        "tags": [
+          "writing"
         ]
       }
     }

@@ -38,11 +38,20 @@ export function ExampleList({
 }
 
 /** Short follow-up exercises with the answer hidden until the learner asks for it. */
-export function PracticeList({ items }: { items: Practice[] }) {
+export function PracticeList({
+  items,
+  heading: Heading = "h4",
+}: {
+  items: Practice[];
+  /** The heading level that fits where the list is shown. */
+  heading?: "h2" | "h3" | "h4";
+}) {
   if (items.length === 0) return null;
   return (
     <section className="space-y-2">
-      <h4 className="text-sm font-semibold">Try it yourself</h4>
+      <Heading className={Heading === "h2" ? "text-xl font-semibold" : "text-sm font-semibold"}>
+        Try it yourself
+      </Heading>
       <ol className="space-y-2">
         {items.map((item, index) => (
           <PracticeRow key={index} item={item} />

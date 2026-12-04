@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { checkPracticeAnswer, wordDiff } from "./tutor.ts";
+import { checkPracticeAnswer, countWords, wordDiff } from "./tutor.ts";
 
 describe("wordDiff", () => {
   it("marks a replaced word as removed then added", () => {
@@ -49,5 +49,14 @@ describe("checkPracticeAnswer", () => {
   it("rejects wrong and empty answers", () => {
     expect(checkPracticeAnswer("dem", "den")).toBe("wrong");
     expect(checkPracticeAnswer("", "den")).toBe("wrong");
+  });
+});
+
+describe("countWords", () => {
+  it("counts like the server", () => {
+    expect(countWords("Hallo Lena, wie geht's?")).toBe(4);
+    expect(countWords("Die E-Mail kam am 3. Mai.")).toBe(6);
+    expect(countWords("Ich gehe – heute.  ")).toBe(3);
+    expect(countWords("")).toBe(0);
   });
 });

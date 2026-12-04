@@ -1,0 +1,201 @@
+# Writing tasks (docs/WRITING.md).
+#
+# Original DeutschAI tasks. The exam tasks follow the publicly known shape of each exam's
+# writing part (text type, length, content points) but are not taken from any exam, and the
+# rubrics they use are DeutschAI's own (rubrics/). `reviewed_by` stays null until a qualified
+# teacher or examiner has reviewed the task.
+#
+# Fields: id, exam (general, goethe, telc, testdaf, osd), level, text_type, register,
+# title, instructions (English, what to do), prompt_de (the task as a learner sees it),
+# content_points, min_words, max_words, minutes (suggested), rubric ("id@version").
+
+tasks:
+  # --- everyday writing --------------------------------------------------------------------------
+  - id: a1_weekend
+    exam: general
+    level: A1
+    text_type: short text
+    register: informal
+    title: My weekend
+    instructions: Write a few sentences about last weekend.
+    prompt_de: "Was haben Sie am Wochenende gemacht? Schreiben Sie einen kurzen Text."
+    content_points:
+      - Was Sie gemacht haben
+      - Mit wem
+      - Wie es war
+    min_words: 30
+    max_words: 50
+    minutes: 15
+    rubric: general@1
+    reviewed_by: null
+
+  - id: a1_language_partner
+    exam: general
+    level: A1
+    text_type: informal email
+    register: informal
+    title: Hello, language partner
+    instructions: Introduce yourself in an email to a new language partner in Germany.
+    prompt_de: "Sie haben eine neue Tandempartnerin, Lena, in Leipzig. Schreiben Sie ihr eine E-Mail und stellen Sie sich vor."
+    content_points:
+      - Name und Herkunft
+      - Beruf oder Studium
+      - Hobbys
+      - Eine Frage an Lena
+    min_words: 30
+    max_words: 60
+    minutes: 15
+    rubric: general@1
+    reviewed_by: null
+
+  - id: a2_my_flat
+    exam: general
+    level: A2
+    text_type: short text
+    register: neutral
+    title: Where I live
+    instructions: Describe your flat or room.
+    prompt_de: "Beschreiben Sie Ihre Wohnung oder Ihr Zimmer."
+    content_points:
+      - Wo die Wohnung liegt
+      - Die Zimmer und Möbel
+      - Was Ihnen gefällt und was nicht
+    min_words: 50
+    max_words: 80
+    minutes: 20
+    rubric: general@1
+    reviewed_by: null
+
+  - id: b1_smartphones_children
+    exam: general
+    level: B1
+    text_type: opinion text
+    register: neutral
+    title: Smartphones for children?
+    instructions: Give and justify your opinion.
+    prompt_de: "Sollten Kinder unter zwölf Jahren ein eigenes Smartphone haben? Schreiben Sie Ihre Meinung."
+    content_points:
+      - Ihre Meinung
+      - Zwei Gründe
+      - Ein Beispiel aus Ihrer Erfahrung
+      - Ein Gegenargument
+    min_words: 100
+    max_words: 150
+    minutes: 30
+    rubric: general@1
+    reviewed_by: null
+
+  # --- Goethe-style -------------------------------------------------------------------------------
+  - id: goethe_a2_party
+    exam: goethe
+    level: A2
+    text_type: informal email
+    register: informal
+    title: "Goethe-style A2: declining an invitation"
+    instructions: Write an informal email that covers all three points.
+    prompt_de: "Ihr Freund Jonas hat Sie zu seiner Geburtstagsparty am Samstag eingeladen. Sie können nicht kommen. Schreiben Sie Jonas eine E-Mail."
+    content_points:
+      - Bedanken Sie sich für die Einladung.
+      - Sagen Sie ab und nennen Sie einen Grund.
+      - Schlagen Sie ein Treffen an einem anderen Tag vor.
+    min_words: 30
+    max_words: 50
+    minutes: 15
+    rubric: goethe_writing@1
+    reviewed_by: null
+
+  - id: goethe_b1_forum
+    exam: goethe
+    level: B1
+    text_type: forum post
+    register: neutral
+    title: "Goethe-style B1: forum opinion"
+    instructions: Write a forum post giving your opinion.
+    prompt_de: "In einem Online-Forum wird diskutiert: Sollte man im Urlaub das Handy ganz ausschalten? Schreiben Sie Ihre Meinung."
+    content_points:
+      - Ihre Meinung zum Thema
+      - Begründung
+      - Ein Beispiel
+    min_words: 70
+    max_words: 100
+    minutes: 25
+    rubric: goethe_writing@1
+    reviewed_by: null
+
+  - id: goethe_b1_appointment
+    exam: goethe
+    level: B1
+    text_type: formal email
+    register: formal
+    title: "Goethe-style B1: cancelling an appointment"
+    instructions: Write a short formal email to your course leader.
+    prompt_de: "Sie haben morgen einen Termin bei Ihrer Kursleiterin, Frau Becker, können aber nicht kommen. Schreiben Sie ihr eine E-Mail."
+    content_points:
+      - Entschuldigen Sie sich höflich.
+      - Nennen Sie den Grund.
+      - Bitten Sie um einen neuen Termin.
+    min_words: 30
+    max_words: 50
+    minutes: 15
+    rubric: goethe_writing@1
+    reviewed_by: null
+
+  # --- telc-style ---------------------------------------------------------------------------------
+  - id: telc_b1_evening_course
+    exam: telc
+    level: B1
+    text_type: semi-formal letter
+    register: formal
+    title: "telc-style B1: asking about a course"
+    instructions: Write a letter that covers all four guiding points.
+    prompt_de: "Sie haben die Anzeige einer Sprachschule für einen Abendkurs Englisch gelesen. Schreiben Sie an die Sprachschule."
+    content_points:
+      - Kurszeiten
+      - Preis und Bezahlung
+      - Einstufungstest
+      - Ermäßigung für Studierende
+    min_words: 90
+    max_words: 150
+    minutes: 30
+    rubric: telc_writing@1
+    reviewed_by: null
+
+  # --- TestDaF-style ------------------------------------------------------------------------------
+  - id: testdaf_online_lectures
+    exam: testdaf
+    level: B2
+    text_type: argumentative essay
+    register: formal
+    title: "TestDaF-style: online lectures"
+    instructions: Write an argumentative text that handles all four parts.
+    prompt_de: "Immer mehr Hochschulen bieten Vorlesungen online an. Die einen sagen: „Online lernt man flexibler und spart Zeit.“ Die anderen sagen: „Ohne Präsenz fehlt der Austausch mit anderen.“ Sollten Hochschulen Vorlesungen nur noch online anbieten?"
+    content_points:
+      - Die Ausgangslage kurz beschreiben
+      - Argumente beider Seiten abwägen
+      - Eine begründete eigene Meinung
+      - Die Situation in Ihrem Heimatland
+    min_words: 200
+    max_words: 300
+    minutes: 60
+    rubric: testdaf_writing@1
+    reviewed_by: null
+
+  # --- ÖSD-style ----------------------------------------------------------------------------------
+  - id: osd_b1_heating
+    exam: osd
+    level: B1
+    text_type: formal email
+    register: formal
+    title: "ÖSD-style B1: reporting a repair"
+    instructions: Write a formal email to the property management.
+    prompt_de: "In Ihrer Wohnung funktioniert die Heizung nicht. Schreiben Sie eine E-Mail an die Hausverwaltung."
+    content_points:
+      - Das Problem beschreiben
+      - Seit wann es besteht
+      - Um eine schnelle Reparatur bitten
+      - Einen Termin vorschlagen
+    min_words: 80
+    max_words: 120
+    minutes: 25
+    rubric: osd_writing@1
+    reviewed_by: null

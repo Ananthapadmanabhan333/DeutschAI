@@ -51,23 +51,32 @@ Phases 16 and 17 overlap: the admin dashboard's billing and AI-usage screens nee
 monetisation and AI phases first, so its user, role, content and audit parts can come
 earlier.
 
-## Next phase: 9, writing evaluation and exam rubrics
+## Next phase: 10, AI benchmark and evaluation framework
 
-Phase 8 (learner intelligence, [LEARNER_INTELLIGENCE.md](LEARNER_INTELLIGENCE.md)) is built.
-Its experiment waits for real learners.
+Phase 9 (writing, [WRITING.md](WRITING.md)) is built.
 
-Phase 9 builds writing evaluation on the AI gateway and the tutor's correction format:
+- **Its scoring is unvalidated:** it needs examiner ratings before any accuracy claim.
+- **It hasn't run yet:** its live checks need a provider key.
 
-- **Writing types:** sentence, paragraph and essay correction; emails; formal and informal
-  writing.
-- **Feedback** on grammar, vocabulary, spelling, sentence structure, task completion,
-  coherence and CEFR appropriateness, as structured scores with:
-  - corrected and improved versions;
-  - explanations;
-  - follow-up exercises.
-- **Rubrics:** separate, versioned rubrics per exam (Goethe, telc, TestDaF, ÖSD) and task
-  type.
-- **No score claims:** no claim of official exam scoring accuracy without validation by
-  examiners or teachers.
-- **Feeding the learner model:** writing results feed it only as checked evidence, or as
-  labelled AI observations, following the rule from phase 8.
+Phase 10 brings the AI checks together and decides which model may serve which task:
+
+- **Benchmark sets:**
+  - grammar examples A1–C1;
+  - learner errors (extending the tutor's correction set);
+  - translations;
+  - vocabulary;
+  - writing submissions;
+  - conversation scenarios;
+  - hard edge cases.
+- **Measures:**
+  - grammar correctness and translation accuracy;
+  - explanation quality and CEFR appropriateness;
+  - hallucination rate;
+  - structured-output validity;
+  - latency and cost per interaction.
+- **Automated runs:** regression tests and model comparison reports, and route approval
+  (`approved_by` in `tasks.yaml`) from evaluation runs.
+- **Deliverables:** `AI_BENCHMARK.md` and `AI_EVALUATION_REPORT.md`.
+
+It depends on a usable learner-error dataset and on teacher or examiner judgements for the
+measures that need people: explanation quality, and writing scores against examiners.

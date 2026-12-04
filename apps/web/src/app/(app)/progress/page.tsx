@@ -188,7 +188,7 @@ function Model({ data }: { data: LearnerInsights }) {
       >
         <h2 id="ai-heading" className="flex items-center gap-2 text-base font-semibold">
           <SparklesIcon className="size-4" aria-hidden />
-          Noticed by the AI tutor
+          Noticed by AI feedback
         </h2>
         <p className="text-sm text-muted-foreground">{data.ai_observations.note}</p>
         {Object.keys(data.ai_observations.categories).length === 0 ? (

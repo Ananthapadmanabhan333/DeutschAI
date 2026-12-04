@@ -34,11 +34,12 @@ from deutschai.modules.insights.schemas import (
     PracticeItemOut,
     PracticeSessionOut,
     RecommendationOut,
-    WordOut,
+    WeakWordOut,
     WordSummary,
 )
 from deutschai.modules.learning import public as learning
-from deutschai.modules.tutor.public import ai_observed_error_categories
+from deutschai.modules.tutor.public import ai_observed_error_categories as tutor_observations
+from deutschai.modules.writing.public import ai_observed_error_categories as writing_observations
 from deutschai.platform.config import Settings
 from deutschai.platform.errors import AppError, conflict, not_found
 from deutschai.platform.ids import uuid7
@@ -75,6 +76,17 @@ def _tz(name: str) -> ZoneInfo:
 
 
 class InsightsService:
+    async def ai_observations(self) -> dict[str, int]:
+        """Error categories the AI tutor and the writing feedback reported in the last 30
+        days. AI observations, never evidence."""
+        since = self.now - AI_WINDOW
+        counts = dict(await tutor_observations(self.session, self.user_id, since=since))
+        for category, count in (
+            await writing_observations(self.session, self.user_id, since=since)
+        ).items():
+            counts[category] = counts.get(category, 0) + count
+        return counts
+
     def __init__(
         self,
         session: AsyncSession,
@@ -189,7 +201,7 @@ class InsightsService:
         return WordSummary(
             counts=counts,
             weak=[
-                WordOut(
+                WeakWordOut(
                     vocabulary_item_id=s.vocabulary_item_id,
                     lemma=words[s.vocabulary_item_id].lemma,
                     article=(
@@ -285,12 +297,10 @@ class InsightsService:
             forecast=ForecastOut(**forecast.__dict__),
             ai_observations=AiObservations(
                 since=self.now - AI_WINDOW,
-                categories=await ai_observed_error_categories(
-                    self.session, self.user_id, since=self.now - AI_WINDOW
-                ),
+                categories=await self.ai_observations(),
                 note=(
-                    "Noticed by the AI tutor in your conversations and corrections. Nobody "
-                    "checked these, so they don't change your scores."
+                    "Noticed by AI in your tutor conversations, corrections and writing "
+                    "feedback. Nobody checked these, so they don't change your scores."
                 ),
             ),
             practice_personalised=await self.arm() is Arm.PERSONALISED,
@@ -440,9 +450,7 @@ class InsightsService:
                     "your_goals",
                 )
             )
-        observed = await ai_observed_error_categories(
-            self.session, self.user_id, since=self.now - AI_WINDOW
-        )
+        observed = await self.ai_observations()
         for category, count in sorted(observed.items(), key=lambda kv: -kv[1])[:1]:
             if count >= 3:
                 name = CATEGORY_TITLES.get(category, category).lower()
@@ -450,7 +458,7 @@ class InsightsService:
                     model.Recommendation(
                         "tutor_observation",
                         f"Ask the tutor for {name} exercises",
-                        f"The AI tutor noticed {count} {name} errors in your German this month. "
+                        f"AI feedback noticed {count} {name} errors in your German this month. "
                         "This is an AI observation that nobody checked.",
                         (f"{count} AI-reported {name} errors in the last 30 days.",),
                         "/tutor/ask?tool=exercises",
