@@ -4,8 +4,9 @@ import random
 import uuid
 from typing import Annotated, Any, Protocol
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Request
 
+from deutschai.modules.content.audio import audio_public, published_assets
 from deutschai.modules.content.models import BlockKind, PartOfSpeech, Question, QuestionType
 from deutschai.modules.content.repository import ContentRepository
 from deutschai.modules.content.schemas import (
@@ -24,6 +25,7 @@ from deutschai.modules.content.schemas import (
     VocabularyPublic,
 )
 from deutschai.modules.identity import CurrentUser
+from deutschai.platform import media
 from deutschai.platform.db import DbSession
 from deutschai.platform.errors import not_found
 from deutschai.platform.pagination import Page, Pagination
@@ -68,7 +70,9 @@ async def get_course(course_id: uuid.UUID, _: CurrentUser, session: DbSession) -
 
 
 @router.get("/lessons/{lesson_id}", response_model=LessonDetail)
-async def get_lesson(lesson_id: uuid.UUID, _: CurrentUser, session: DbSession) -> LessonDetail:
+async def get_lesson(
+    lesson_id: uuid.UUID, _: CurrentUser, session: DbSession, request: Request
+) -> LessonDetail:
     repo = ContentRepository(session)
     found = await repo.lesson_context(lesson_id)
     if found is None:
@@ -86,6 +90,9 @@ async def get_lesson(lesson_id: uuid.UUID, _: CurrentUser, session: DbSession) -
         uuid.UUID(str(b.body["grammar_topic_id"]))
         for b in blocks
         if b.kind is BlockKind.GRAMMAR_NOTE and b.body.get("grammar_topic_id")
+    ]
+    audio_ids = [
+        uuid.UUID(str(b.body["audio_asset_id"])) for b in blocks if b.kind is BlockKind.AUDIO
     ]
     order = await repo.course_lesson_order(course.id)
     index = order.index(lesson.id)
@@ -114,6 +121,9 @@ async def get_lesson(lesson_id: uuid.UUID, _: CurrentUser, session: DbSession) -
             GrammarTopicPublic.model_validate(t)
             for t in await repo.published_topics_by_ids(topic_ids)
         ],
+        audio=await audio_public(
+            session, request.app.state.settings, await published_assets(session, audio_ids)
+        ),
         previous_lesson_id=order[index - 1] if index > 0 else None,
         next_lesson_id=order[index + 1] if index + 1 < len(order) else None,
     )
@@ -206,7 +216,7 @@ def public_question(question: Question) -> QuestionPublic:
         type=question.type,
         prompt=question.prompt,
         points=question.points,
-        payload=payload,
+        payload=media.sign_clip(payload),
     )
 
 

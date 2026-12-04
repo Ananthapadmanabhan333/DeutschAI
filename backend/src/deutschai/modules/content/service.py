@@ -16,7 +16,10 @@ from typing import Any
 
 from pydantic import BaseModel
 
+from deutschai.modules.content.audio import asset_out, publish_blockers
 from deutschai.modules.content.models import (
+    AudioAsset,
+    BlockKind,
     Course,
     CourseModule,
     Exercise,
@@ -25,10 +28,12 @@ from deutschai.modules.content.models import (
     LessonContent,
     PartOfSpeech,
     Question,
+    QuestionType,
     VocabularyItem,
 )
 from deutschai.modules.content.repository import ContentRepository
 from deutschai.modules.content.schemas import (
+    AudioBlock,
     ExerciseBlock,
     GrammarNoteBlock,
     LessonOut,
@@ -68,6 +73,19 @@ class ContentAdminService:
             VocabularyItem, block.vocabulary_item_ids
         ):
             raise invalid_reference("One or more vocabulary items")
+        elif isinstance(block, AudioBlock):
+            await self._require(AudioAsset, block.audio_asset_id, "Recording")
+
+    async def _question_audio(self, data: dict[str, Any], keep: dict[str, Any] | None) -> None:
+        """Moves the question's audio clip into its payload and reference column. ``keep`` is
+        the clip already stored, kept when an update changes the spec but not the audio."""
+        clip = data.pop("audio", None) if "audio" in data else keep
+        if clip is not None:
+            await self._require(AudioAsset, uuid.UUID(str(clip["asset_id"])), "Recording")
+            clip = {k: (str(v) if k == "asset_id" else v) for k, v in clip.items()}
+        if "payload" in data:
+            data["payload"] = {**data["payload"], **({"audio": clip} if clip else {})}
+        data["audio_asset_id"] = uuid.UUID(str(clip["asset_id"])) if clip else None
 
     async def _require_draft_exercise(self, exercise_id: uuid.UUID) -> None:
         exercise = await self.repo.get(Exercise, exercise_id)
@@ -124,6 +142,7 @@ class ContentAdminService:
             data.pop("spec")
             data.update(spec_to_columns(payload.spec))  # type: ignore[attr-defined]
             data["explanation"] = data.get("explanation") or {}
+            await self._question_audio(data, None)
         if hasattr(model, "created_by"):
             data["created_by"] = self.actor_id
         instance = await self.repo.add(model(**data))
@@ -140,11 +159,24 @@ class ContentAdminService:
             await self._require_draft_exercise(instance.exercise_id)
             await self._require(GrammarTopic, data.get("grammar_topic_id"), "Grammar topic")
             await self._require(VocabularyItem, data.get("vocabulary_item_id"), "Vocabulary item")
+            stored = instance.payload.get("audio")
             if "spec" in data:
                 data.pop("spec")
                 data.update(spec_to_columns(payload.spec))  # type: ignore[attr-defined]
             if "explanation" in data:
                 data["explanation"] = data["explanation"] or {}
+            if "audio" in data or "payload" in data:
+                if "audio" in data and "payload" not in data:
+                    data["payload"] = {k: v for k, v in instance.payload.items() if k != "audio"}
+                await self._question_audio(data, stored)
+            qtype = data.get("type", instance.type)
+            if (
+                qtype is QuestionType.DICTATION
+                and data.get("audio_asset_id", instance.audio_asset_id) is None
+            ):
+                raise AppError(
+                    status=400, code="validation_failed", title="A dictation question needs audio"
+                )
         elif isinstance(instance, LessonContent) and "block" in data:
             block = payload.block  # type: ignore[attr-defined]
             await self._check_block(block)
@@ -184,6 +216,36 @@ class ContentAdminService:
             Question, "exercise_id", item_id
         ):
             raise conflict("exercise_empty", f"Add at least one question before {action}")
+        if isinstance(instance, AudioAsset) and (blockers := publish_blockers(instance)):
+            raise conflict("audio_not_ready", f"This recording isn't ready for {action}",
+                           " ".join(blockers))  # fmt: skip
+        if action == "publishing":
+            await self._require_published_audio(instance)
+
+    async def _require_published_audio(self, instance: Base) -> None:
+        """A lesson or exercise can only be published once the recordings it plays are."""
+        ids: list[uuid.UUID] = []
+        if isinstance(instance, Lesson):
+            ids = [
+                uuid.UUID(str(b.body["audio_asset_id"]))
+                for b in await self.repo.lesson_contents(instance.id)
+                if b.kind is BlockKind.AUDIO
+            ]
+        elif isinstance(instance, Exercise):
+            ids = [
+                q.audio_asset_id
+                for q in await self.repo.questions(instance.id)
+                if q.audio_asset_id is not None
+            ]
+        for asset_id in ids:
+            asset = await self.repo.get(AudioAsset, asset_id)
+            if asset is None or asset.status is not PublicationStatus.PUBLISHED:
+                raise conflict(
+                    "audio_not_published",
+                    "Publish its recordings first",
+                    f"The recording \u201c{asset.title if asset else asset_id}\u201d is not "
+                    "published. A script waits for its recording.",
+                )
 
     async def submit_for_review(self, instance: Base) -> Base:
         """An editor marks a draft as ready for a reviewer."""
@@ -241,7 +303,11 @@ class ContentAdminService:
             return LessonOut.model_validate({**_columns(instance), "grammar_topic_ids": topic_ids})
         if isinstance(instance, Question):
             spec = columns_to_spec(instance.type, instance.payload, instance.answer)
-            return QuestionOut.model_validate({**_columns(instance), "spec": spec})
+            return QuestionOut.model_validate(
+                {**_columns(instance), "spec": spec, "audio": instance.payload.get("audio")}
+            )
+        if isinstance(instance, AudioAsset):
+            return asset_out(instance)
         return out_schema.model_validate(instance)
 
 

@@ -14,6 +14,7 @@ from pydantic import BaseModel
 
 from deutschai.modules.content import schemas as s
 from deutschai.modules.content.models import (
+    AudioAsset,
     Course,
     CourseModule,
     Exercise,
@@ -101,6 +102,14 @@ SPECS = (
         s.QuestionOut,
         "exercise_id",
         publishable=False,
+    ),
+    EntitySpec(
+        "audio",
+        "Recording",
+        AudioAsset,
+        s.AudioAssetCreate,
+        s.AudioAssetUpdate,
+        s.AudioAssetOut,
     ),
 )
 

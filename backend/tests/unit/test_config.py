@@ -27,10 +27,24 @@ def test_production_requires_object_storage_for_recordings() -> None:
         "environment": Environment.PRODUCTION,
         "supabase_jwt_secret": None,
         "ai_pseudonym_key": "k" * 32,
+        "media_signing_key": "m" * 32,
     }
     with pytest.raises(ValidationError, match="S3_ACCESS_KEY_ID is required in production"):
         make_settings(**prod)
     assert make_settings(**prod, s3_access_key_id="key").s3_access_key_id == "key"
+
+
+@pytest.mark.parametrize("environment", [Environment.STAGING, Environment.PRODUCTION])
+def test_shared_environments_require_a_media_signing_key(environment: Environment) -> None:
+    shared = {
+        "environment": environment,
+        "supabase_jwt_secret": None,
+        "ai_pseudonym_key": "k" * 32,
+        "s3_access_key_id": "key",
+    }
+    with pytest.raises(ValidationError, match="MEDIA_SIGNING_KEY is required"):
+        make_settings(**shared)
+    assert make_settings(**shared, media_signing_key="m" * 32).media_signing_key
 
 
 def test_derives_supabase_issuer_and_jwks_url() -> None:

@@ -92,6 +92,11 @@ class Settings(BaseSettings):
     # Server-side encryption header for AWS, for example "AES256" or "aws:kms".
     s3_server_side_encryption: str | None = None
     speech_bucket: str = "speech-audio"
+    # Listening lesson recordings (published content, not personal data).
+    content_audio_bucket: str = "content-audio"
+    # HMAC key for the time-limited audio links (an <audio> element can't send a token).
+    # Required in staging and production; local runs fall back to a fixed development key.
+    media_signing_key: SecretStr | None = None
 
     # --- Speaking (modules/speech, docs/SPEAKING.md). Speech recognition runs on this server.
     speech_whisper_model: str = "small"
@@ -137,6 +142,10 @@ class Settings(BaseSettings):
                 )
             if self.ai_pseudonym_key is None:
                 raise ValueError("DEUTSCHAI_AI_PSEUDONYM_KEY is required in staging and production")
+            if self.media_signing_key is None:
+                raise ValueError(
+                    "DEUTSCHAI_MEDIA_SIGNING_KEY is required in staging and production"
+                )
         if self.environment is Environment.PRODUCTION and not self.s3_access_key_id:
             raise ValueError(
                 "DEUTSCHAI_S3_ACCESS_KEY_ID is required in production: recordings must be kept "

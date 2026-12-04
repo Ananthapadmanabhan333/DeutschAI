@@ -40,6 +40,7 @@ def test_shared_environments_are_refused(environment: Environment) -> None:
                 supabase_jwt_secret=None,
                 ai_pseudonym_key="k" * 32,
                 s3_access_key_id="key",
+                media_signing_key="m" * 32,
             )
         )
 

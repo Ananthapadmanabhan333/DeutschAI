@@ -1,0 +1,234 @@
+# Listening lessons (phase 12, docs/LISTENING.md). Loaded by content_import after the level's
+# vocabulary, grammar and course files.
+#
+# recordings: native-speaker sentence recordings from Tatoeba (CC BY 4.0, credited on each
+#   recording), downloaded into backend/.cache/speech/ from their source on first import.
+# scripts: original dialogues written for DeutschAI, waiting for a human recording. They
+#   stay unpublished, with their lessons, until a recording is uploaded in the admin app
+#   (lesson audio is recorded by people, not generated: PRD CRS-NFR-02).
+# Questions: "dictation" (type what you hear) and "choice" or "gap" with "audio" (listen,
+#   then answer) play a recording by its key.
+
+level: A2
+
+recordings:
+  - key: tatoeba-745438
+    title: "Es freut mich, zu sehen, dass es Ihnen gut geht."
+    file: tatoeba/745438.mp3
+    source: https://tatoeba.org/audio/download/745438
+    licence: cc_by_4
+    licence_url: https://creativecommons.org/licenses/by/4.0/
+    attribution: "Recording by MisterTrouser on Tatoeba (tatoeba.org), CC BY 4.0. Sentence text: Tatoeba, CC BY 2.0 FR."
+    speakers: ["MisterTrouser, Tatoeba contributor (German 5 of 5, self-reported native speaker)"]
+    transcript: "Es freut mich, zu sehen, dass es Ihnen gut geht."
+  - key: tatoeba-745242
+    title: "Ich fürchte, dass das keine gute Idee ist."
+    file: tatoeba/745242.mp3
+    source: https://tatoeba.org/audio/download/745242
+    licence: cc_by_4
+    licence_url: https://creativecommons.org/licenses/by/4.0/
+    attribution: "Recording by MisterTrouser on Tatoeba (tatoeba.org), CC BY 4.0. Sentence text: Tatoeba, CC BY 2.0 FR."
+    speakers: ["MisterTrouser, Tatoeba contributor (German 5 of 5, self-reported native speaker)"]
+    transcript: "Ich fürchte, dass das keine gute Idee ist."
+  - key: tatoeba-745627
+    title: "Ich fürchte, das wird nicht ausreichen."
+    file: tatoeba/745627.mp3
+    source: https://tatoeba.org/audio/download/745627
+    licence: cc_by_4
+    licence_url: https://creativecommons.org/licenses/by/4.0/
+    attribution: "Recording by MisterTrouser on Tatoeba (tatoeba.org), CC BY 4.0. Sentence text: Tatoeba, CC BY 2.0 FR."
+    speakers: ["MisterTrouser, Tatoeba contributor (German 5 of 5, self-reported native speaker)"]
+    transcript: "Ich fürchte, das wird nicht ausreichen."
+  - key: tatoeba-698700
+    title: "Das ist zu kalt für mich."
+    file: tatoeba/698700.mp3
+    source: https://tatoeba.org/audio/download/698700
+    licence: cc_by_4
+    licence_url: https://creativecommons.org/licenses/by/4.0/
+    attribution: "Recording by MisterTrouser on Tatoeba (tatoeba.org), CC BY 4.0. Sentence text: Tatoeba, CC BY 2.0 FR."
+    speakers: ["MisterTrouser, Tatoeba contributor (German 5 of 5, self-reported native speaker)"]
+    transcript: "Das ist zu kalt für mich."
+  - key: tatoeba-745338
+    title: "Essen Sie nicht so viel. Sie werden sonst dick."
+    file: tatoeba/745338.mp3
+    source: https://tatoeba.org/audio/download/745338
+    licence: cc_by_4
+    licence_url: https://creativecommons.org/licenses/by/4.0/
+    attribution: "Recording by MisterTrouser on Tatoeba (tatoeba.org), CC BY 4.0. Sentence text: Tatoeba, CC BY 2.0 FR."
+    speakers: ["MisterTrouser, Tatoeba contributor (German 5 of 5, self-reported native speaker)"]
+    transcript: "Essen Sie nicht so viel. Sie werden sonst dick."
+  - key: tatoeba-746156
+    title: "Ich wasche mir fast täglich die Haare."
+    file: tatoeba/746156.mp3
+    source: https://tatoeba.org/audio/download/746156
+    licence: cc_by_4
+    licence_url: https://creativecommons.org/licenses/by/4.0/
+    attribution: "Recording by MisterTrouser on Tatoeba (tatoeba.org), CC BY 4.0. Sentence text: Tatoeba, CC BY 2.0 FR."
+    speakers: ["MisterTrouser, Tatoeba contributor (German 5 of 5, self-reported native speaker)"]
+    transcript: "Ich wasche mir fast täglich die Haare."
+  - key: tatoeba-694942
+    title: "Am Heiligen Abend sitzen wir alle zusammen."
+    file: tatoeba/694942.mp3
+    source: https://tatoeba.org/audio/download/694942
+    licence: cc_by_4
+    licence_url: https://creativecommons.org/licenses/by/4.0/
+    attribution: "Recording by MisterTrouser on Tatoeba (tatoeba.org), CC BY 4.0. Sentence text: Tatoeba, CC BY 2.0 FR."
+    speakers: ["MisterTrouser, Tatoeba contributor (German 5 of 5, self-reported native speaker)"]
+    transcript: "Am Heiligen Abend sitzen wir alle zusammen."
+  - key: tatoeba-694697
+    title: "Ich ging von meiner Kabine an Deck."
+    file: tatoeba/694697.mp3
+    source: https://tatoeba.org/audio/download/694697
+    licence: cc_by_4
+    licence_url: https://creativecommons.org/licenses/by/4.0/
+    attribution: "Recording by MisterTrouser on Tatoeba (tatoeba.org), CC BY 4.0. Sentence text: Tatoeba, CC BY 2.0 FR."
+    speakers: ["MisterTrouser, Tatoeba contributor (German 5 of 5, self-reported native speaker)"]
+    transcript: "Ich ging von meiner Kabine an Deck."
+  - key: tatoeba-746633
+    title: "Ich lasse Tom mal einen Blick darauf werfen."
+    file: tatoeba/746633.mp3
+    source: https://tatoeba.org/audio/download/746633
+    licence: cc_by_4
+    licence_url: https://creativecommons.org/licenses/by/4.0/
+    attribution: "Recording by MisterTrouser on Tatoeba (tatoeba.org), CC BY 4.0. Sentence text: Tatoeba, CC BY 2.0 FR."
+    speakers: ["MisterTrouser, Tatoeba contributor (German 5 of 5, self-reported native speaker)"]
+    transcript: "Ich lasse Tom mal einen Blick darauf werfen."
+  - key: tatoeba-746486
+    title: "Ich habe es Tom gerade gesagt."
+    file: tatoeba/746486.mp3
+    source: https://tatoeba.org/audio/download/746486
+    licence: cc_by_4
+    licence_url: https://creativecommons.org/licenses/by/4.0/
+    attribution: "Recording by MisterTrouser on Tatoeba (tatoeba.org), CC BY 4.0. Sentence text: Tatoeba, CC BY 2.0 FR."
+    speakers: ["MisterTrouser, Tatoeba contributor (German 5 of 5, self-reported native speaker)"]
+    transcript: "Ich habe es Tom gerade gesagt."
+
+scripts:
+  - key: script-a2-arzt
+    title: "Beim Arzt anrufen: einen Termin machen"
+    speakers: ["Praxis (receptionist)", "Patientin (patient)"]
+    transcript: |
+      Praxis: Praxis Dr. Weber, guten Morgen.
+      Patientin: Guten Morgen, hier ist Priya Nair. Ich hätte gern einen Termin. Ich habe seit drei Tagen Halsschmerzen.
+      Praxis: Haben Sie auch Fieber?
+      Patientin: Ja, ein bisschen, achtunddreißig Grad.
+      Praxis: Können Sie heute um elf Uhr kommen?
+      Patientin: Um elf kann ich leider nicht, ich muss arbeiten. Geht es auch am Nachmittag?
+      Praxis: Ja, um halb vier. Bringen Sie bitte Ihre Versichertenkarte mit.
+      Patientin: Gut, dann um halb vier. Vielen Dank, auf Wiederhören.
+    notes: "Script for a recording: two speakers on the phone, natural pace for A2, about 45 seconds."
+
+course:
+  slug: hoeren-a2
+  title: "Hören A2: Listening"
+  description: "Native speakers at natural speed: opinions, everyday life and phone calls."
+  chapters:
+    - title: "Sentences at natural speed"
+      lessons:
+        - title: "Feelings and opinions"
+          objective: "I can understand short statements about feelings and opinions."
+          minutes: 12
+          blocks:
+            - text: "These sentences are at natural speed. Use 0.75× first, then listen again at normal speed."
+            - audio: tatoeba-745438
+            - audio: tatoeba-745242
+            - audio: tatoeba-745627
+            - audio: tatoeba-698700
+            - audio: tatoeba-745338
+          exercise:
+            title: "Check: feelings and opinions"
+            skill: listening
+            instructions: "Listen and answer, or write what you hear."
+            pass_mark: 60
+            questions:
+              - choice: "How does the speaker feel?"
+                audio: tatoeba-745438
+                options: ["Pleased that the other person is well", "Worried about the other person", "Surprised to see the other person"]
+                answer: "Pleased that the other person is well"
+                category: vocabulary
+                explain: "Es freut mich, zu sehen, dass es Ihnen gut geht. – I'm glad to see that you are well."
+              - choice: "What does the speaker think of the idea?"
+                audio: tatoeba-745242
+                options: ["It is not a good idea.", "It is a good idea.", "It is a new idea."]
+                answer: "It is not a good idea."
+                category: vocabulary
+                explain: "Ich fürchte, dass das keine gute Idee ist. – I'm afraid that's not a good idea. After dass the verb goes to the end."
+              - dictation: "Write what you hear."
+                audio: tatoeba-745627
+                answers: ["Ich fürchte, das wird nicht ausreichen."]
+                category: spelling
+                explain: "Ich fürchte, das wird nicht ausreichen. – I'm afraid that won't be enough."
+              - dictation: "Write what you hear."
+                audio: tatoeba-698700
+                answers: ["Das ist zu kalt für mich."]
+                category: spelling
+                explain: "Das ist zu kalt für mich. – That is too cold for me."
+              - gap: "Listen and complete."
+                audio: tatoeba-745338
+                text: "Essen Sie nicht so ___. Sie werden sonst ___."
+                answers: [["viel"], ["dick"]]
+                category: vocabulary
+                explain: "Essen Sie nicht so viel. Sie werden sonst dick. – Don't eat so much, or you'll get fat."
+        - title: "Everyday life"
+          objective: "I can understand short statements about routines and events."
+          minutes: 12
+          blocks:
+            - text: "Listen to each sentence, then shadow it: repeat it at the same speed."
+            - audio: tatoeba-746156
+            - audio: tatoeba-694942
+            - audio: tatoeba-694697
+            - audio: tatoeba-746633
+            - audio: tatoeba-746486
+          exercise:
+            title: "Check: everyday life"
+            skill: listening
+            instructions: "Listen and answer, or write what you hear."
+            pass_mark: 60
+            questions:
+              - choice: "How often does the speaker wash their hair?"
+                audio: tatoeba-746156
+                options: ["Almost every day", "Once a week", "Every morning and evening"]
+                answer: "Almost every day"
+                category: vocabulary
+                explain: "Ich wasche mir fast täglich die Haare. – I wash my hair almost every day."
+              - choice: "When does everyone sit together?"
+                audio: tatoeba-694942
+                options: ["On Christmas Eve", "On New Year's Eve", "On Sunday evening"]
+                answer: "On Christmas Eve"
+                category: vocabulary
+                explain: "Am Heiligen Abend sitzen wir alle zusammen. – On Christmas Eve we all sit together."
+              - dictation: "Write what you hear."
+                audio: tatoeba-746486
+                answers: ["Ich habe es Tom gerade gesagt."]
+                category: spelling
+                explain: "Ich habe es Tom gerade gesagt. – I have just told Tom."
+              - gap: "Listen and complete."
+                audio: tatoeba-746633
+                text: "Ich lasse Tom mal einen ___ darauf ___."
+                answers: [["Blick"], ["werfen"]]
+                category: vocabulary
+                explain: "einen Blick darauf werfen – to have a look at it."
+    - title: "Phone calls"
+      lessons:
+        - title: "Calling the doctor's practice"
+          objective: "I can follow a phone call to make an appointment."
+          minutes: 12
+          blocks:
+            - text: "Listen to a patient calling a doctor's practice."
+            - audio: script-a2-arzt
+          exercise:
+            title: "Check: the appointment"
+            skill: listening
+            instructions: "Listen and answer."
+            pass_mark: 60
+            questions:
+              - choice: "Why does the patient call?"
+                audio: script-a2-arzt
+                options: ["She has a sore throat.", "She needs a sick note.", "She wants to change an appointment."]
+                answer: "She has a sore throat."
+                category: vocabulary
+              - choice: "When is the appointment?"
+                audio: script-a2-arzt
+                options: ["At 3:30 p.m.", "At 11 a.m.", "At 3 p.m."]
+                answer: "At 3:30 p.m."
+                category: vocabulary

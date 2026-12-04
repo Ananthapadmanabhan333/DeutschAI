@@ -43,6 +43,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.ai = build_gateway(settings, app.state.database.sessionmaker, app.state.redis)
         app.state.speech_recognizer = build_speech_recognizer(settings)
         app.state.speech_store = build_object_store(settings, settings.speech_bucket)
+        app.state.content_store = build_object_store(settings, settings.content_audio_bucket)
         log.info("app.started", version=__version__)
         try:
             yield

@@ -1,5 +1,6 @@
 """Request and response models for the content catalogue."""
 
+import itertools
 import uuid
 from datetime import datetime
 from typing import Annotated, Any, Literal
@@ -15,6 +16,7 @@ from pydantic import (
 
 from deutschai.modules.content.models import (
     Article,
+    AudioLicence,
     BlockKind,
     ErrorCategory,
     ExerciseKind,
@@ -170,8 +172,19 @@ class ExerciseBlock(Strict):
     exercise_id: uuid.UUID
 
 
+class AudioBlock(Strict):
+    """A recording to listen to, with speeds, its transcript and shadowing."""
+
+    kind: Literal[BlockKind.AUDIO] = BlockKind.AUDIO
+    audio_asset_id: uuid.UUID
+    # "after_listening": the transcript opens once the learner has heard the recording to the
+    # end (or asks for it); "always": shown from the start.
+    transcript: Literal["after_listening", "always"] = "after_listening"
+    instructions: Translations | None = None
+
+
 ContentBlock = Annotated[
-    TextBlock | ExampleBlock | GrammarNoteBlock | VocabularyListBlock | ExerciseBlock,
+    TextBlock | ExampleBlock | GrammarNoteBlock | VocabularyListBlock | ExerciseBlock | AudioBlock,
     Field(discriminator="kind"),
 ]
 
@@ -415,8 +428,22 @@ class FreeTextSpec(Strict):
         return self
 
 
+class DictationSpec(Strict):
+    """Type what you hear. The question's audio clip is required."""
+
+    type: Literal[QuestionType.DICTATION]
+    accepted: list[
+        Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+    ] = Field(min_length=1, max_length=5)
+
+
 QuestionSpec = Annotated[
-    SingleChoiceSpec | MultipleChoiceSpec | GapFillSpec | WordOrderSpec | FreeTextSpec,
+    SingleChoiceSpec
+    | MultipleChoiceSpec
+    | GapFillSpec
+    | WordOrderSpec
+    | FreeTextSpec
+    | DictationSpec,
     Field(discriminator="type"),
 ]
 
@@ -437,14 +464,30 @@ def spec_to_columns(spec: BaseModel) -> dict[str, Any]:
             answer = {"accepted_orders": data.pop("accepted_orders")}
         case QuestionType.FREE_TEXT:
             return {"type": qtype, "payload": data, "answer": None}
+        case QuestionType.DICTATION:
+            answer = {"accepted": data.pop("accepted")}
     return {"type": qtype, "payload": data, "answer": answer}
 
 
 def columns_to_spec(
     qtype: QuestionType, payload: dict[str, Any], answer: dict[str, Any] | None
 ) -> dict[str, Any]:
-    data = {k: v for k, v in payload.items() if k != "gap_count"}
+    data = {k: v for k, v in payload.items() if k not in ("gap_count", "audio")}
     return {"type": qtype.value, **data, **(answer or {})}
+
+
+class AudioClip(Strict):
+    """The recording a question plays, optionally only part of it."""
+
+    asset_id: uuid.UUID
+    start_ms: int | None = Field(default=None, ge=0)
+    end_ms: int | None = Field(default=None, gt=0)
+
+    @model_validator(mode="after")
+    def _order(self) -> "AudioClip":
+        if self.start_ms is not None and self.end_ms is not None and self.end_ms <= self.start_ms:
+            raise ValueError("end_ms must be after start_ms")
+        return self
 
 
 class QuestionCreate(Strict):
@@ -456,7 +499,14 @@ class QuestionCreate(Strict):
     error_category: ErrorCategory | None = None
     grammar_topic_id: uuid.UUID | None = None
     vocabulary_item_id: uuid.UUID | None = None
+    audio: AudioClip | None = None
     spec: QuestionSpec
+
+    @model_validator(mode="after")
+    def _dictation_has_audio(self) -> "QuestionCreate":
+        if self.spec.type is QuestionType.DICTATION and self.audio is None:
+            raise ValueError("a dictation question needs audio")
+        return self
 
 
 class QuestionUpdate(Strict):
@@ -470,6 +520,7 @@ class QuestionUpdate(Strict):
     error_category: ErrorCategory | None = None
     grammar_topic_id: uuid.UUID | None = None
     vocabulary_item_id: uuid.UUID | None = None
+    audio: AudioClip | None = None
     spec: QuestionSpec | None = None
 
 
@@ -486,9 +537,91 @@ class QuestionOut(Read):
     error_category: ErrorCategory | None
     grammar_topic_id: uuid.UUID | None
     vocabulary_item_id: uuid.UUID | None
+    audio: AudioClip | None
     spec: dict[str, Any]
     created_at: datetime
     updated_at: datetime
+
+
+# --- Audio recordings (phase 12) -------------------------------------------------------------
+
+
+class Segment(Strict):
+    start_ms: int = Field(ge=0)
+    end_ms: int = Field(gt=0)
+    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
+
+    @model_validator(mode="after")
+    def _order(self) -> "Segment":
+        if self.end_ms <= self.start_ms:
+            raise ValueError("a segment must end after it starts")
+        return self
+
+
+def _ordered(segments: list[Segment]) -> list[Segment]:
+    for a, b in itertools.pairwise(segments):
+        if b.start_ms < a.end_ms:
+            raise ValueError("segments must be in order and must not overlap")
+    return segments
+
+
+Segments = Annotated[list[Segment], Field(max_length=500), AfterValidator(_ordered)]
+Url = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^https://", max_length=500)]
+Line = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+
+
+class AudioAssetCreate(Strict):
+    """A recording's details. The file itself is uploaded separately; until then the asset
+    is a script awaiting its recording."""
+
+    title: Title
+    cefr_level: CefrLevel
+    transcript: Annotated[str, StringConstraints(strip_whitespace=True, max_length=20000)] = ""
+    segments: Segments = Field(default_factory=list)
+    speakers: list[Line] = Field(default_factory=list, max_length=10)
+    is_synthetic: bool = False
+    licence: AudioLicence | None = None
+    licence_url: Url | None = None
+    attribution: Line | None = None
+    source_url: Url | None = None
+    notes: LongText | None = None
+
+
+class AudioAssetUpdate(Strict):
+    title: Title | None = None
+    cefr_level: CefrLevel | None = None
+    transcript: (
+        Annotated[str, StringConstraints(strip_whitespace=True, max_length=20000)] | None
+    ) = None
+    segments: Segments | None = None
+    speakers: list[Line] | None = Field(default=None, max_length=10)
+    is_synthetic: bool | None = None
+    licence: AudioLicence | None = None
+    licence_url: Url | None = None
+    attribution: Line | None = None
+    source_url: Url | None = None
+    notes: LongText | None = None
+
+
+class AudioAssetOut(PublishableOut):
+    title: str
+    cefr_level: CefrLevel
+    has_file: bool
+    mime: str | None
+    size_bytes: int | None
+    duration_ms: int | None
+    sha256: str | None
+    transcript: str
+    segments: list[dict[str, Any]]
+    speakers: list[str]
+    is_synthetic: bool
+    licence: AudioLicence | None
+    licence_url: str | None
+    attribution: str | None
+    source_url: str | None
+    notes: str | None
+    # What still stops publishing, in words (empty when it can be published).
+    publish_blockers: list[str]
 
 
 # --- Learner (published) views ---------------------------------------------------------------
@@ -594,6 +727,8 @@ class LessonDetail(Read):
     # Words and grammar referenced by the blocks, resolved so the player needs no extra calls.
     vocabulary: list[VocabularyPublic]
     grammar_topics: list[GrammarTopicPublic]
+    # Recordings of the audio blocks, with playback URLs, transcripts and their words.
+    audio: list["AudioPublic"] = Field(default_factory=list)
     previous_lesson_id: uuid.UUID | None
     next_lesson_id: uuid.UUID | None
 
@@ -620,3 +755,36 @@ class ExercisePublic(Read):
     instructions: dict[str, str]
     pass_mark_percent: int
     questions: list[QuestionPublic]
+
+
+LICENCE_NAMES = {
+    AudioLicence.CC0: "CC0 1.0",
+    AudioLicence.PUBLIC_DOMAIN: "Public domain",
+    AudioLicence.CC_BY_4: "CC BY 4.0",
+    AudioLicence.CC_BY_SA_4: "CC BY-SA 4.0",
+    AudioLicence.OWNED: "Recorded for DeutschAI",
+}
+
+
+class AudioPublic(Read):
+    """A published recording as the player needs it."""
+
+    id: uuid.UUID
+    title: str
+    cefr_level: CefrLevel
+    url: str  # signed and time-limited; supports range requests and caching
+    url_expires_at: datetime
+    mime: str
+    duration_ms: int
+    transcript: str
+    segments: list[Segment]
+    speakers: list[str]
+    licence: str  # for example "CC BY 4.0"
+    licence_url: str | None
+    attribution: str | None
+    source_url: str | None
+    # Published words that occur in the transcript, for review and collections.
+    vocabulary: list[VocabularyPublic]
+
+
+LessonDetail.model_rebuild()

@@ -609,13 +609,818 @@
         "title": "AttemptSubmit",
         "type": "object"
       },
+      "AudioAssetCreate": {
+        "additionalProperties": false,
+        "description": "A recording's details. The file itself is uploaded separately; until then the asset\nis a script awaiting its recording.",
+        "properties": {
+          "attribution": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution"
+          },
+          "cefr_level": {
+            "$ref": "#/components/schemas/CefrLevel"
+          },
+          "is_synthetic": {
+            "default": false,
+            "title": "Is Synthetic",
+            "type": "boolean"
+          },
+          "licence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AudioLicence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "licence_url": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "pattern": "^https://",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Licence Url"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 10000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "segments": {
+            "items": {
+              "$ref": "#/components/schemas/Segment"
+            },
+            "maxItems": 500,
+            "title": "Segments",
+            "type": "array"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "pattern": "^https://",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "speakers": {
+            "items": {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Speakers",
+            "type": "array"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "transcript": {
+            "default": "",
+            "maxLength": 20000,
+            "title": "Transcript",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "cefr_level"
+        ],
+        "title": "AudioAssetCreate",
+        "type": "object"
+      },
+      "AudioAssetOut": {
+        "properties": {
+          "attribution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution"
+          },
+          "cefr_level": {
+            "$ref": "#/components/schemas/CefrLevel"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "duration_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Ms"
+          },
+          "has_file": {
+            "title": "Has File",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_synthetic": {
+            "title": "Is Synthetic",
+            "type": "boolean"
+          },
+          "licence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AudioLicence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "licence_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Licence Url"
+          },
+          "mime": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mime"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "publish_blockers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Publish Blockers",
+            "type": "array"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          },
+          "review_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Note"
+          },
+          "reviewed_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed By"
+          },
+          "segments": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Segments",
+            "type": "array"
+          },
+          "sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sha256"
+          },
+          "size_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size Bytes"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "speakers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Speakers",
+            "type": "array"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PublicationStatus"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted At"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "transcript": {
+            "title": "Transcript",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "published_at",
+          "submitted_at",
+          "reviewed_by",
+          "review_note",
+          "created_at",
+          "updated_at",
+          "title",
+          "cefr_level",
+          "has_file",
+          "mime",
+          "size_bytes",
+          "duration_ms",
+          "sha256",
+          "transcript",
+          "segments",
+          "speakers",
+          "is_synthetic",
+          "licence",
+          "licence_url",
+          "attribution",
+          "source_url",
+          "notes",
+          "publish_blockers"
+        ],
+        "title": "AudioAssetOut",
+        "type": "object"
+      },
+      "AudioAssetUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "attribution": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution"
+          },
+          "cefr_level": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CefrLevel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "is_synthetic": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Synthetic"
+          },
+          "licence": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AudioLicence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "licence_url": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "pattern": "^https://",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Licence Url"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 10000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "segments": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Segment"
+                },
+                "maxItems": 500,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Segments"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "pattern": "^https://",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "speakers": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 500,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 10,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speakers"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "transcript": {
+            "anyOf": [
+              {
+                "maxLength": 20000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transcript"
+          }
+        },
+        "title": "AudioAssetUpdate",
+        "type": "object"
+      },
+      "AudioBlock": {
+        "additionalProperties": false,
+        "description": "A recording to listen to, with speeds, its transcript and shadowing.",
+        "properties": {
+          "audio_asset_id": {
+            "format": "uuid",
+            "title": "Audio Asset Id",
+            "type": "string"
+          },
+          "instructions": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "maxLength": 10000,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "propertyNames": {
+                  "$ref": "#/components/schemas/ExplanationLanguage"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instructions"
+          },
+          "kind": {
+            "const": "audio",
+            "default": "audio",
+            "title": "Kind",
+            "type": "string"
+          },
+          "transcript": {
+            "default": "after_listening",
+            "enum": [
+              "after_listening",
+              "always"
+            ],
+            "title": "Transcript",
+            "type": "string"
+          }
+        },
+        "required": [
+          "audio_asset_id"
+        ],
+        "title": "AudioBlock",
+        "type": "object"
+      },
+      "AudioClip": {
+        "additionalProperties": false,
+        "description": "The recording a question plays, optionally only part of it.",
+        "properties": {
+          "asset_id": {
+            "format": "uuid",
+            "title": "Asset Id",
+            "type": "string"
+          },
+          "end_ms": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Ms"
+          },
+          "start_ms": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Ms"
+          }
+        },
+        "required": [
+          "asset_id"
+        ],
+        "title": "AudioClip",
+        "type": "object"
+      },
+      "AudioLicence": {
+        "description": "Licences an audio recording may be published under (phase 12, docs/LISTENING.md).",
+        "enum": [
+          "cc0",
+          "public_domain",
+          "cc_by_4",
+          "cc_by_sa_4",
+          "owned"
+        ],
+        "title": "AudioLicence",
+        "type": "string"
+      },
+      "AudioProgressIn": {
+        "properties": {
+          "duration_ms": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 86400000.0,
+            "title": "Duration Ms",
+            "type": "integer"
+          },
+          "ended": {
+            "default": false,
+            "title": "Ended",
+            "type": "boolean"
+          },
+          "position_ms": {
+            "maximum": 86400000.0,
+            "minimum": 0.0,
+            "title": "Position Ms",
+            "type": "integer"
+          },
+          "rate": {
+            "default": 1.0,
+            "maximum": 2.0,
+            "minimum": 0.5,
+            "title": "Rate",
+            "type": "number"
+          },
+          "started": {
+            "default": false,
+            "title": "Started",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "position_ms",
+          "duration_ms"
+        ],
+        "title": "AudioProgressIn",
+        "type": "object"
+      },
+      "AudioProgressOut": {
+        "properties": {
+          "audio_asset_id": {
+            "format": "uuid",
+            "title": "Audio Asset Id",
+            "type": "string"
+          },
+          "completed": {
+            "title": "Completed",
+            "type": "boolean"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "last_rate": {
+            "title": "Last Rate",
+            "type": "number"
+          },
+          "max_position_ms": {
+            "title": "Max Position Ms",
+            "type": "integer"
+          },
+          "plays": {
+            "title": "Plays",
+            "type": "integer"
+          },
+          "position_ms": {
+            "title": "Position Ms",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "audio_asset_id",
+          "plays",
+          "position_ms",
+          "max_position_ms",
+          "last_rate",
+          "completed",
+          "completed_at"
+        ],
+        "title": "AudioProgressOut",
+        "type": "object"
+      },
+      "AudioPublic": {
+        "description": "A published recording as the player needs it.",
+        "properties": {
+          "attribution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution"
+          },
+          "cefr_level": {
+            "$ref": "#/components/schemas/CefrLevel"
+          },
+          "duration_ms": {
+            "title": "Duration Ms",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "licence": {
+            "title": "Licence",
+            "type": "string"
+          },
+          "licence_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Licence Url"
+          },
+          "mime": {
+            "title": "Mime",
+            "type": "string"
+          },
+          "segments": {
+            "items": {
+              "$ref": "#/components/schemas/Segment"
+            },
+            "title": "Segments",
+            "type": "array"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "speakers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Speakers",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "transcript": {
+            "title": "Transcript",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          },
+          "url_expires_at": {
+            "format": "date-time",
+            "title": "Url Expires At",
+            "type": "string"
+          },
+          "vocabulary": {
+            "items": {
+              "$ref": "#/components/schemas/VocabularyPublic"
+            },
+            "title": "Vocabulary",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "cefr_level",
+          "url",
+          "url_expires_at",
+          "mime",
+          "duration_ms",
+          "transcript",
+          "segments",
+          "speakers",
+          "licence",
+          "licence_url",
+          "attribution",
+          "source_url",
+          "vocabulary"
+        ],
+        "title": "AudioPublic",
+        "type": "object"
+      },
       "BlockKind": {
         "enum": [
           "text",
           "example",
           "grammar_note",
           "vocabulary_list",
-          "exercise"
+          "exercise",
+          "audio"
         ],
         "title": "BlockKind",
         "type": "string"
@@ -636,6 +1441,22 @@
         "title": "Body_attempt_sentence_v1_speech_sets__set_id__sentences__index__attempts_post",
         "type": "object"
       },
+      "Body_attempt_shadowing_v1_speech_audio__asset_id__segments__index__attempts_post": {
+        "properties": {
+          "audio": {
+            "contentMediaType": "application/octet-stream",
+            "description": "The recording (WebM, Ogg, MP4, MP3 or WAV)",
+            "format": "binary",
+            "title": "Audio",
+            "type": "string"
+          }
+        },
+        "required": [
+          "audio"
+        ],
+        "title": "Body_attempt_shadowing_v1_speech_audio__asset_id__segments__index__attempts_post",
+        "type": "object"
+      },
       "Body_attempt_task_v1_speech_tasks__task_id__attempts_post": {
         "properties": {
           "audio": {
@@ -652,6 +1473,21 @@
         "title": "Body_attempt_task_v1_speech_tasks__task_id__attempts_post",
         "type": "object"
       },
+      "Body_replace_file_v1_admin_content_audio__asset_id__file_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_replace_file_v1_admin_content_audio__asset_id__file_post",
+        "type": "object"
+      },
       "Body_transcribe_v1_speech_transcriptions_post": {
         "properties": {
           "audio": {
@@ -666,6 +1502,32 @@
           "audio"
         ],
         "title": "Body_transcribe_v1_speech_transcriptions_post",
+        "type": "object"
+      },
+      "Body_upload_v1_admin_content_audio_upload_post": {
+        "properties": {
+          "cefr_level": {
+            "$ref": "#/components/schemas/CefrLevel"
+          },
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file",
+          "title",
+          "cefr_level"
+        ],
+        "title": "Body_upload_v1_admin_content_audio_upload_post",
         "type": "object"
       },
       "BuiltSentence": {
@@ -1746,6 +2608,34 @@
           "assesses"
         ],
         "title": "CriterionOut",
+        "type": "object"
+      },
+      "DictationSpec": {
+        "additionalProperties": false,
+        "description": "Type what you hear. The question's audio clip is required.",
+        "properties": {
+          "accepted": {
+            "items": {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "title": "Accepted",
+            "type": "array"
+          },
+          "type": {
+            "const": "dictation",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "accepted"
+        ],
+        "title": "DictationSpec",
         "type": "object"
       },
       "EarnedAchievementOut": {
@@ -3625,6 +4515,13 @@
             "title": "Practice Personalised",
             "type": "boolean"
           },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/MasteryOut"
+            },
+            "title": "Skills",
+            "type": "array"
+          },
           "topics": {
             "items": {
               "$ref": "#/components/schemas/MasteryOut"
@@ -3742,6 +4639,7 @@
           "block": {
             "discriminator": {
               "mapping": {
+                "audio": "#/components/schemas/AudioBlock",
                 "example": "#/components/schemas/ExampleBlock",
                 "exercise": "#/components/schemas/ExerciseBlock",
                 "grammar_note": "#/components/schemas/GrammarNoteBlock",
@@ -3765,6 +4663,9 @@
               },
               {
                 "$ref": "#/components/schemas/ExerciseBlock"
+              },
+              {
+                "$ref": "#/components/schemas/AudioBlock"
               }
             ],
             "title": "Block"
@@ -3844,6 +4745,7 @@
               {
                 "discriminator": {
                   "mapping": {
+                    "audio": "#/components/schemas/AudioBlock",
                     "example": "#/components/schemas/ExampleBlock",
                     "exercise": "#/components/schemas/ExerciseBlock",
                     "grammar_note": "#/components/schemas/GrammarNoteBlock",
@@ -3867,6 +4769,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/ExerciseBlock"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AudioBlock"
                   }
                 ]
               },
@@ -3954,6 +4859,13 @@
       "LessonDetail": {
         "description": "Everything the lesson player needs in one response.",
         "properties": {
+          "audio": {
+            "items": {
+              "$ref": "#/components/schemas/AudioPublic"
+            },
+            "title": "Audio",
+            "type": "array"
+          },
           "cefr_level": {
             "$ref": "#/components/schemas/CefrLevel"
           },
@@ -4342,6 +5254,76 @@
           }
         },
         "title": "LessonUpdate",
+        "type": "object"
+      },
+      "ListeningLessonOut": {
+        "properties": {
+          "cefr_level": {
+            "$ref": "#/components/schemas/CefrLevel"
+          },
+          "course_title": {
+            "title": "Course Title",
+            "type": "string"
+          },
+          "duration_ms": {
+            "title": "Duration Ms",
+            "type": "integer"
+          },
+          "estimated_minutes": {
+            "title": "Estimated Minutes",
+            "type": "integer"
+          },
+          "lesson_id": {
+            "format": "uuid",
+            "title": "Lesson Id",
+            "type": "string"
+          },
+          "lesson_status": {
+            "title": "Lesson Status",
+            "type": "string"
+          },
+          "listened": {
+            "title": "Listened",
+            "type": "integer"
+          },
+          "objective": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Objective"
+          },
+          "progress_percent": {
+            "title": "Progress Percent",
+            "type": "integer"
+          },
+          "recordings": {
+            "title": "Recordings",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lesson_id",
+          "title",
+          "objective",
+          "course_title",
+          "cefr_level",
+          "estimated_minutes",
+          "recordings",
+          "duration_ms",
+          "listened",
+          "lesson_status",
+          "progress_percent"
+        ],
+        "title": "ListeningLessonOut",
         "type": "object"
       },
       "LiveResponse": {
@@ -5238,6 +6220,34 @@
           "next_cursor"
         ],
         "title": "Page[AttemptOut]",
+        "type": "object"
+      },
+      "Page_AudioAssetOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AudioAssetOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "Page[AudioAssetOut]",
         "type": "object"
       },
       "Page_ConversationOut_": {
@@ -6576,6 +7586,16 @@
       "QuestionCreate": {
         "additionalProperties": false,
         "properties": {
+          "audio": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AudioClip"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "error_category": {
             "anyOf": [
               {
@@ -6644,6 +7664,7 @@
           "spec": {
             "discriminator": {
               "mapping": {
+                "dictation": "#/components/schemas/DictationSpec",
                 "free_text": "#/components/schemas/FreeTextSpec",
                 "gap_fill": "#/components/schemas/GapFillSpec",
                 "multiple_choice": "#/components/schemas/MultipleChoiceSpec",
@@ -6667,6 +7688,9 @@
               },
               {
                 "$ref": "#/components/schemas/FreeTextSpec"
+              },
+              {
+                "$ref": "#/components/schemas/DictationSpec"
               }
             ],
             "title": "Spec"
@@ -6696,6 +7720,16 @@
       "QuestionOut": {
         "description": "Staff view, including the correct answer.",
         "properties": {
+          "audio": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AudioClip"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -6789,6 +7823,7 @@
           "error_category",
           "grammar_topic_id",
           "vocabulary_item_id",
+          "audio",
           "spec",
           "created_at",
           "updated_at"
@@ -6842,7 +7877,8 @@
           "multiple_choice",
           "gap_fill",
           "word_order",
-          "free_text"
+          "free_text",
+          "dictation"
         ],
         "title": "QuestionType",
         "type": "string"
@@ -6850,6 +7886,16 @@
       "QuestionUpdate": {
         "additionalProperties": false,
         "properties": {
+          "audio": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AudioClip"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "error_category": {
             "anyOf": [
               {
@@ -6935,6 +7981,7 @@
               {
                 "discriminator": {
                   "mapping": {
+                    "dictation": "#/components/schemas/DictationSpec",
                     "free_text": "#/components/schemas/FreeTextSpec",
                     "gap_fill": "#/components/schemas/GapFillSpec",
                     "multiple_choice": "#/components/schemas/MultipleChoiceSpec",
@@ -6958,6 +8005,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/FreeTextSpec"
+                  },
+                  {
+                    "$ref": "#/components/schemas/DictationSpec"
                   }
                 ]
               },
@@ -7509,6 +8559,34 @@
         "title": "ScoredCriterionOut",
         "type": "object"
       },
+      "Segment": {
+        "additionalProperties": false,
+        "properties": {
+          "end_ms": {
+            "exclusiveMinimum": 0.0,
+            "title": "End Ms",
+            "type": "integer"
+          },
+          "start_ms": {
+            "minimum": 0.0,
+            "title": "Start Ms",
+            "type": "integer"
+          },
+          "text": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start_ms",
+          "end_ms",
+          "text"
+        ],
+        "title": "Segment",
+        "type": "object"
+      },
       "SendMessageIn": {
         "additionalProperties": false,
         "properties": {
@@ -8050,7 +9128,8 @@
             "enum": [
               "pronunciation",
               "repeat",
-              "task"
+              "task",
+              "shadowing"
             ],
             "title": "Kind",
             "type": "string"
@@ -8190,7 +9269,8 @@
             "enum": [
               "pronunciation",
               "repeat",
-              "task"
+              "task",
+              "shadowing"
             ],
             "title": "Kind",
             "type": "string"
@@ -10571,6 +11651,702 @@
         "summary": "AI calls, tokens and estimated cost",
         "tags": [
           "admin: ai"
+        ]
+      }
+    },
+    "/v1/admin/content/audio": {
+      "get": {
+        "operationId": "list_items_v1_admin_content_audio_get",
+        "parameters": [
+          {
+            "description": "Unused",
+            "in": "query",
+            "name": "parent_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Unused",
+              "title": "Parent Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/PublicationStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "description": "Only drafts submitted for review",
+            "in": "query",
+            "name": "awaiting_review",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only drafts submitted for review",
+              "title": "Awaiting Review"
+            }
+          },
+          {
+            "description": "Search titles (or words and meanings)",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 60,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Search titles (or words and meanings)",
+              "title": "Q"
+            }
+          },
+          {
+            "description": "Page size",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Page size",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Opaque cursor from `next_cursor`",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Opaque cursor from `next_cursor`",
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_AudioAssetOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List audio (all statuses)",
+        "tags": [
+          "admin: content \u00b7 audio"
+        ]
+      },
+      "post": {
+        "operationId": "create_item_v1_admin_content_audio_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AudioAssetCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AudioAssetOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Item",
+        "tags": [
+          "admin: content \u00b7 audio"
+        ]
+      }
+    },
+    "/v1/admin/content/audio/upload": {
+      "post": {
+        "operationId": "upload_v1_admin_content_audio_upload_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_v1_admin_content_audio_upload_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AudioAssetOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Upload a recording as a new draft (multipart: file, title, cefr_level)",
+        "tags": [
+          "admin: content \u00b7 audio"
+        ]
+      }
+    },
+    "/v1/admin/content/audio/{asset_id}/draft-transcript": {
+      "post": {
+        "operationId": "draft_transcript_v1_admin_content_audio__asset_id__draft_transcript_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Asset Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AudioAssetOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Fill the transcript and timed segments from speech recognition, for checking",
+        "tags": [
+          "admin: content \u00b7 audio"
+        ]
+      }
+    },
+    "/v1/admin/content/audio/{asset_id}/file": {
+      "post": {
+        "operationId": "replace_file_v1_admin_content_audio__asset_id__file_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Asset Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_replace_file_v1_admin_content_audio__asset_id__file_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AudioAssetOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add or replace the recording of a draft (a script gets its recording)",
+        "tags": [
+          "admin: content \u00b7 audio"
+        ]
+      }
+    },
+    "/v1/admin/content/audio/{asset_id}/link": {
+      "get": {
+        "operationId": "link_v1_admin_content_audio__asset_id__link_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Asset Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Link V1 Admin Content Audio  Asset Id  Link Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "A signed link to listen to any recording, drafts included",
+        "tags": [
+          "admin: content \u00b7 audio"
+        ]
+      }
+    },
+    "/v1/admin/content/audio/{item_id}": {
+      "delete": {
+        "operationId": "delete_item_v1_admin_content_audio__item_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Item",
+        "tags": [
+          "admin: content \u00b7 audio"
+        ]
+      },
+      "get": {
+        "operationId": "get_item_v1_admin_content_audio__item_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AudioAssetOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Item",
+        "tags": [
+          "admin: content \u00b7 audio"
+        ]
+      },
+      "patch": {
+        "operationId": "update_item_v1_admin_content_audio__item_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AudioAssetUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AudioAssetOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Item",
+        "tags": [
+          "admin: content \u00b7 audio"
+        ]
+      }
+    },
+    "/v1/admin/content/audio/{item_id}/archive": {
+      "post": {
+        "operationId": "archive_item_v1_admin_content_audio__item_id__archive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AudioAssetOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Archive Item",
+        "tags": [
+          "admin: content \u00b7 audio"
+        ]
+      }
+    },
+    "/v1/admin/content/audio/{item_id}/publish": {
+      "post": {
+        "operationId": "publish_item_v1_admin_content_audio__item_id__publish_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PublishIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AudioAssetOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Review and publish",
+        "tags": [
+          "admin: content \u00b7 audio"
+        ]
+      }
+    },
+    "/v1/admin/content/audio/{item_id}/submit": {
+      "post": {
+        "operationId": "submit_item_v1_admin_content_audio__item_id__submit_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AudioAssetOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Submit for review",
+        "tags": [
+          "admin: content \u00b7 audio"
         ]
       }
     },
@@ -15517,6 +17293,115 @@
         ]
       }
     },
+    "/v1/audio-progress": {
+      "get": {
+        "operationId": "get_progress_v1_audio_progress_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "asset_ids",
+            "required": true,
+            "schema": {
+              "title": "Asset Ids",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AudioProgressOut"
+                  },
+                  "title": "Response Get Progress V1 Audio Progress Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "How far you have listened to these recordings",
+        "tags": [
+          "listening"
+        ]
+      }
+    },
+    "/v1/audio-progress/{asset_id}": {
+      "put": {
+        "operationId": "put_progress_v1_audio_progress__asset_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Asset Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AudioProgressIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AudioProgressOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Record listening progress (sent while playing and when a play ends)",
+        "tags": [
+          "listening"
+        ]
+      }
+    },
     "/v1/auth/whoami": {
       "get": {
         "description": "Return the identity in a verified Supabase access token (end-to-end sign-in check).",
@@ -16773,6 +18658,36 @@
         ]
       }
     },
+    "/v1/listening": {
+      "get": {
+        "operationId": "listening_v1_listening_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ListeningLessonOut"
+                  },
+                  "title": "Response Listening V1 Listening Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Listening lessons and progress",
+        "tags": [
+          "listening"
+        ]
+      }
+    },
     "/v1/me": {
       "get": {
         "operationId": "get_me_v1_me_get",
@@ -16896,6 +18811,66 @@
         "summary": "Create or replace your profile",
         "tags": [
           "identity"
+        ]
+      }
+    },
+    "/v1/media/audio/{asset_id}": {
+      "get": {
+        "operationId": "stream_v1_media_audio__asset_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Asset Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "exp",
+            "required": true,
+            "schema": {
+              "title": "Exp",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sig",
+            "required": true,
+            "schema": {
+              "title": "Sig",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "audio/*": {}
+            },
+            "description": "Successful Response"
+          },
+          "206": {
+            "description": "Partial content"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stream a recording through a signed link (no sign-in header needed)",
+        "tags": [
+          "media"
         ]
       }
     },
@@ -17887,7 +19862,8 @@
                   "enum": [
                     "pronunciation",
                     "repeat",
-                    "task"
+                    "task",
+                    "shadowing"
                   ],
                   "type": "string"
                 },
@@ -18091,6 +20067,73 @@
           }
         ],
         "summary": "The learner's own kept recording",
+        "tags": [
+          "speech"
+        ]
+      }
+    },
+    "/v1/speech/audio/{asset_id}/segments/{index}/attempts": {
+      "post": {
+        "operationId": "attempt_shadowing_v1_speech_audio__asset_id__segments__index__attempts_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Asset Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "index",
+            "required": true,
+            "schema": {
+              "title": "Index",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_attempt_shadowing_v1_speech_audio__asset_id__segments__index__attempts_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpeechAttemptOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Shadow a sentence of a listening recording: recognised and scored for clarity",
         "tags": [
           "speech"
         ]

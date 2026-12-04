@@ -331,6 +331,7 @@ def test_production_never_allows_unapproved_routes() -> None:
         "supabase_jwt_secret": None,
         "ai_pseudonym_key": "k" * 32,
         "s3_access_key_id": "key",
+        "media_signing_key": "m" * 32,
     }
     assert not make_settings(**prod).ai_unapproved_routes_allowed
     with pytest.raises(ValueError, match="UNAPPROVED"):

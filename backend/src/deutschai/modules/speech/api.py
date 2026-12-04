@@ -124,6 +124,18 @@ async def attempt_sentence(
 
 
 @router.post(
+    "/audio/{asset_id}/segments/{index}/attempts",
+    response_model=SpeechAttemptOut,
+    status_code=status.HTTP_201_CREATED,
+    summary="Shadow a sentence of a listening recording: recognised and scored for clarity",
+)
+async def attempt_shadowing(
+    asset_id: uuid.UUID, index: int, audio: Audio, request: Request, service: Service
+) -> SpeechAttemptOut:
+    return await service.attempt_shadowing(asset_id, index, await _read(audio, request))
+
+
+@router.post(
     "/tasks/{task_id}/attempts",
     response_model=SpeechAttemptOut,
     status_code=status.HTTP_201_CREATED,
@@ -148,7 +160,7 @@ async def transcribe(audio: Audio, request: Request, service: Service) -> Transc
 async def history(
     service: Service,
     page: Pagination,
-    kind: Literal["pronunciation", "repeat", "task"] | None = None,
+    kind: Literal["pronunciation", "repeat", "task", "shadowing"] | None = None,
 ) -> Page[SpeechAttemptSummary]:
     items, cursor = await service.history(page, kind)
     return Page(items=items, next_cursor=cursor)

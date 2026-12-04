@@ -82,7 +82,7 @@ class FluencyOut(BaseModel):
 class SpeechAttemptOut(BaseModel):
     id: uuid.UUID
     created_at: datetime
-    kind: Literal["pronunciation", "repeat", "task"]
+    kind: Literal["pronunciation", "repeat", "task", "shadowing"]
     item_id: str
     title: str
     level: CefrLevel
@@ -107,7 +107,7 @@ class SpeechAttemptOut(BaseModel):
 class SpeechAttemptSummary(BaseModel):
     id: uuid.UUID
     created_at: datetime
-    kind: Literal["pronunciation", "repeat", "task"]
+    kind: Literal["pronunciation", "repeat", "task", "shadowing"]
     item_id: str
     title: str
     level: CefrLevel

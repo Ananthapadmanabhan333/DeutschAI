@@ -147,6 +147,162 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/content/audio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List audio (all statuses) */
+        get: operations["list_items_v1_admin_content_audio_get"];
+        put?: never;
+        /** Create Item */
+        post: operations["create_item_v1_admin_content_audio_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/content/audio/upload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload a recording as a new draft (multipart: file, title, cefr_level) */
+        post: operations["upload_v1_admin_content_audio_upload_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/content/audio/{asset_id}/draft-transcript": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Fill the transcript and timed segments from speech recognition, for checking */
+        post: operations["draft_transcript_v1_admin_content_audio__asset_id__draft_transcript_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/content/audio/{asset_id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add or replace the recording of a draft (a script gets its recording) */
+        post: operations["replace_file_v1_admin_content_audio__asset_id__file_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/content/audio/{asset_id}/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A signed link to listen to any recording, drafts included */
+        get: operations["link_v1_admin_content_audio__asset_id__link_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/content/audio/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Item */
+        get: operations["get_item_v1_admin_content_audio__item_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Item */
+        delete: operations["delete_item_v1_admin_content_audio__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Item */
+        patch: operations["update_item_v1_admin_content_audio__item_id__patch"];
+        trace?: never;
+    };
+    "/v1/admin/content/audio/{item_id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archive Item */
+        post: operations["archive_item_v1_admin_content_audio__item_id__archive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/content/audio/{item_id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Review and publish */
+        post: operations["publish_item_v1_admin_content_audio__item_id__publish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/content/audio/{item_id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit for review */
+        post: operations["submit_item_v1_admin_content_audio__item_id__submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/content/courses": {
         parameters: {
             query?: never;
@@ -1124,6 +1280,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/audio-progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How far you have listened to these recordings */
+        get: operations["get_progress_v1_audio_progress_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/audio-progress/{asset_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Record listening progress (sent while playing and when a play ends) */
+        put: operations["put_progress_v1_audio_progress__asset_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/auth/whoami": {
         parameters: {
             query?: never;
@@ -1471,6 +1661,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/listening": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Listening lessons and progress */
+        get: operations["listening_v1_listening_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me": {
         parameters: {
             query?: never;
@@ -1516,6 +1723,23 @@ export interface paths {
         get: operations["get_profile_v1_me_profile_get"];
         /** Create or replace your profile */
         put: operations["put_profile_v1_me_profile_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/media/audio/{asset_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stream a recording through a signed link (no sign-in header needed) */
+        get: operations["stream_v1_media_audio__asset_id__get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -1843,6 +2067,23 @@ export interface paths {
         get: operations["get_recording_v1_speech_attempts__attempt_id__recording_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/speech/audio/{asset_id}/segments/{index}/attempts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Shadow a sentence of a listening recording: recognised and scored for clarity */
+        post: operations["attempt_shadowing_v1_speech_audio__asset_id__segments__index__attempts_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2349,12 +2590,268 @@ export interface components {
             responses: components["schemas"]["ResponseIn"][];
         };
         /**
+         * AudioAssetCreate
+         * @description A recording's details. The file itself is uploaded separately; until then the asset
+         *     is a script awaiting its recording.
+         */
+        AudioAssetCreate: {
+            /** Attribution */
+            attribution?: string | null;
+            cefr_level: components["schemas"]["CefrLevel"];
+            /**
+             * Is Synthetic
+             * @default false
+             */
+            is_synthetic: boolean;
+            licence?: components["schemas"]["AudioLicence"] | null;
+            /** Licence Url */
+            licence_url?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /** Segments */
+            segments?: components["schemas"]["Segment"][];
+            /** Source Url */
+            source_url?: string | null;
+            /** Speakers */
+            speakers?: string[];
+            /** Title */
+            title: string;
+            /**
+             * Transcript
+             * @default
+             */
+            transcript: string;
+        };
+        /** AudioAssetOut */
+        AudioAssetOut: {
+            /** Attribution */
+            attribution: string | null;
+            cefr_level: components["schemas"]["CefrLevel"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Duration Ms */
+            duration_ms: number | null;
+            /** Has File */
+            has_file: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Synthetic */
+            is_synthetic: boolean;
+            licence: components["schemas"]["AudioLicence"] | null;
+            /** Licence Url */
+            licence_url: string | null;
+            /** Mime */
+            mime: string | null;
+            /** Notes */
+            notes: string | null;
+            /** Publish Blockers */
+            publish_blockers: string[];
+            /** Published At */
+            published_at: string | null;
+            /** Review Note */
+            review_note: string | null;
+            /** Reviewed By */
+            reviewed_by: string | null;
+            /** Segments */
+            segments: {
+                [key: string]: unknown;
+            }[];
+            /** Sha256 */
+            sha256: string | null;
+            /** Size Bytes */
+            size_bytes: number | null;
+            /** Source Url */
+            source_url: string | null;
+            /** Speakers */
+            speakers: string[];
+            status: components["schemas"]["PublicationStatus"];
+            /** Submitted At */
+            submitted_at: string | null;
+            /** Title */
+            title: string;
+            /** Transcript */
+            transcript: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** AudioAssetUpdate */
+        AudioAssetUpdate: {
+            /** Attribution */
+            attribution?: string | null;
+            cefr_level?: components["schemas"]["CefrLevel"] | null;
+            /** Is Synthetic */
+            is_synthetic?: boolean | null;
+            licence?: components["schemas"]["AudioLicence"] | null;
+            /** Licence Url */
+            licence_url?: string | null;
+            /** Notes */
+            notes?: string | null;
+            /** Segments */
+            segments?: components["schemas"]["Segment"][] | null;
+            /** Source Url */
+            source_url?: string | null;
+            /** Speakers */
+            speakers?: string[] | null;
+            /** Title */
+            title?: string | null;
+            /** Transcript */
+            transcript?: string | null;
+        };
+        /**
+         * AudioBlock
+         * @description A recording to listen to, with speeds, its transcript and shadowing.
+         */
+        AudioBlock: {
+            /**
+             * Audio Asset Id
+             * Format: uuid
+             */
+            audio_asset_id: string;
+            /** Instructions */
+            instructions?: {
+                [key: string]: string;
+            } | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "audio";
+            /**
+             * Transcript
+             * @default after_listening
+             * @enum {string}
+             */
+            transcript: "after_listening" | "always";
+        };
+        /**
+         * AudioClip
+         * @description The recording a question plays, optionally only part of it.
+         */
+        AudioClip: {
+            /**
+             * Asset Id
+             * Format: uuid
+             */
+            asset_id: string;
+            /** End Ms */
+            end_ms?: number | null;
+            /** Start Ms */
+            start_ms?: number | null;
+        };
+        /**
+         * AudioLicence
+         * @description Licences an audio recording may be published under (phase 12, docs/LISTENING.md).
+         * @enum {string}
+         */
+        AudioLicence: "cc0" | "public_domain" | "cc_by_4" | "cc_by_sa_4" | "owned";
+        /** AudioProgressIn */
+        AudioProgressIn: {
+            /** Duration Ms */
+            duration_ms: number;
+            /**
+             * Ended
+             * @default false
+             */
+            ended: boolean;
+            /** Position Ms */
+            position_ms: number;
+            /**
+             * Rate
+             * @default 1
+             */
+            rate: number;
+            /**
+             * Started
+             * @default false
+             */
+            started: boolean;
+        };
+        /** AudioProgressOut */
+        AudioProgressOut: {
+            /**
+             * Audio Asset Id
+             * Format: uuid
+             */
+            audio_asset_id: string;
+            /** Completed */
+            completed: boolean;
+            /** Completed At */
+            completed_at: string | null;
+            /** Last Rate */
+            last_rate: number;
+            /** Max Position Ms */
+            max_position_ms: number;
+            /** Plays */
+            plays: number;
+            /** Position Ms */
+            position_ms: number;
+        };
+        /**
+         * AudioPublic
+         * @description A published recording as the player needs it.
+         */
+        AudioPublic: {
+            /** Attribution */
+            attribution: string | null;
+            cefr_level: components["schemas"]["CefrLevel"];
+            /** Duration Ms */
+            duration_ms: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Licence */
+            licence: string;
+            /** Licence Url */
+            licence_url: string | null;
+            /** Mime */
+            mime: string;
+            /** Segments */
+            segments: components["schemas"]["Segment"][];
+            /** Source Url */
+            source_url: string | null;
+            /** Speakers */
+            speakers: string[];
+            /** Title */
+            title: string;
+            /** Transcript */
+            transcript: string;
+            /** Url */
+            url: string;
+            /**
+             * Url Expires At
+             * Format: date-time
+             */
+            url_expires_at: string;
+            /** Vocabulary */
+            vocabulary: components["schemas"]["VocabularyPublic"][];
+        };
+        /**
          * BlockKind
          * @enum {string}
          */
-        BlockKind: "text" | "example" | "grammar_note" | "vocabulary_list" | "exercise";
+        BlockKind: "text" | "example" | "grammar_note" | "vocabulary_list" | "exercise" | "audio";
         /** Body_attempt_sentence_v1_speech_sets__set_id__sentences__index__attempts_post */
         Body_attempt_sentence_v1_speech_sets__set_id__sentences__index__attempts_post: {
+            /**
+             * Audio
+             * Format: binary
+             * @description The recording (WebM, Ogg, MP4, MP3 or WAV)
+             */
+            audio: string;
+        };
+        /** Body_attempt_shadowing_v1_speech_audio__asset_id__segments__index__attempts_post */
+        Body_attempt_shadowing_v1_speech_audio__asset_id__segments__index__attempts_post: {
             /**
              * Audio
              * Format: binary
@@ -2371,6 +2868,14 @@ export interface components {
              */
             audio: string;
         };
+        /** Body_replace_file_v1_admin_content_audio__asset_id__file_post */
+        Body_replace_file_v1_admin_content_audio__asset_id__file_post: {
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+        };
         /** Body_transcribe_v1_speech_transcriptions_post */
         Body_transcribe_v1_speech_transcriptions_post: {
             /**
@@ -2379,6 +2884,17 @@ export interface components {
              * @description The recording (WebM, Ogg, MP4, MP3 or WAV)
              */
             audio: string;
+        };
+        /** Body_upload_v1_admin_content_audio_upload_post */
+        Body_upload_v1_admin_content_audio_upload_post: {
+            cefr_level: components["schemas"]["CefrLevel"];
+            /**
+             * File
+             * Format: binary
+             */
+            file: string;
+            /** Title */
+            title: string;
         };
         /** BuiltSentence */
         BuiltSentence: {
@@ -2741,6 +3257,19 @@ export interface components {
             max: number;
             /** Name */
             name: string;
+        };
+        /**
+         * DictationSpec
+         * @description Type what you hear. The question's audio clip is required.
+         */
+        DictationSpec: {
+            /** Accepted */
+            accepted: string[];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "dictation";
         };
         /** EarnedAchievementOut */
         EarnedAchievementOut: {
@@ -3335,6 +3864,8 @@ export interface components {
              * @description False for learners in the general arm of the practice experiment
              */
             practice_personalised: boolean;
+            /** Skills */
+            skills?: components["schemas"]["MasteryOut"][];
             /** Topics */
             topics: components["schemas"]["MasteryOut"][];
             /** Unresolved Mistakes */
@@ -3381,7 +3912,7 @@ export interface components {
         /** LessonContentCreate */
         LessonContentCreate: {
             /** Block */
-            block: components["schemas"]["TextBlock"] | components["schemas"]["ExampleBlock"] | components["schemas"]["GrammarNoteBlock"] | components["schemas"]["VocabularyListBlock"] | components["schemas"]["ExerciseBlock"];
+            block: components["schemas"]["TextBlock"] | components["schemas"]["ExampleBlock"] | components["schemas"]["GrammarNoteBlock"] | components["schemas"]["VocabularyListBlock"] | components["schemas"]["ExerciseBlock"] | components["schemas"]["AudioBlock"];
             /**
              * Lesson Id
              * Format: uuid
@@ -3423,7 +3954,7 @@ export interface components {
         /** LessonContentUpdate */
         LessonContentUpdate: {
             /** Block */
-            block?: (components["schemas"]["TextBlock"] | components["schemas"]["ExampleBlock"] | components["schemas"]["GrammarNoteBlock"] | components["schemas"]["VocabularyListBlock"] | components["schemas"]["ExerciseBlock"]) | null;
+            block?: (components["schemas"]["TextBlock"] | components["schemas"]["ExampleBlock"] | components["schemas"]["GrammarNoteBlock"] | components["schemas"]["VocabularyListBlock"] | components["schemas"]["ExerciseBlock"] | components["schemas"]["AudioBlock"]) | null;
             /** Position */
             position?: number | null;
         };
@@ -3453,6 +3984,8 @@ export interface components {
          * @description Everything the lesson player needs in one response.
          */
         LessonDetail: {
+            /** Audio */
+            audio?: components["schemas"]["AudioPublic"][];
             cefr_level: components["schemas"]["CefrLevel"];
             /** Contents */
             contents: components["schemas"]["LessonBlock"][];
@@ -3576,6 +4109,33 @@ export interface components {
             position?: number | null;
             /** Title */
             title?: string | null;
+        };
+        /** ListeningLessonOut */
+        ListeningLessonOut: {
+            cefr_level: components["schemas"]["CefrLevel"];
+            /** Course Title */
+            course_title: string;
+            /** Duration Ms */
+            duration_ms: number;
+            /** Estimated Minutes */
+            estimated_minutes: number;
+            /**
+             * Lesson Id
+             * Format: uuid
+             */
+            lesson_id: string;
+            /** Lesson Status */
+            lesson_status: string;
+            /** Listened */
+            listened: number;
+            /** Objective */
+            objective: string | null;
+            /** Progress Percent */
+            progress_percent: number;
+            /** Recordings */
+            recordings: number;
+            /** Title */
+            title: string;
         };
         /** LiveResponse */
         LiveResponse: {
@@ -3875,6 +4435,13 @@ export interface components {
         Page_AttemptOut_: {
             /** Items */
             items: components["schemas"]["AttemptOut"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** Page[AudioAssetOut] */
+        Page_AudioAssetOut_: {
+            /** Items */
+            items: components["schemas"]["AudioAssetOut"][];
             /** Next Cursor */
             next_cursor: string | null;
         };
@@ -4303,6 +4870,7 @@ export interface components {
         };
         /** QuestionCreate */
         QuestionCreate: {
+            audio?: components["schemas"]["AudioClip"] | null;
             error_category?: components["schemas"]["ErrorCategory"] | null;
             /**
              * Exercise Id
@@ -4325,7 +4893,7 @@ export interface components {
             /** Prompt */
             prompt: string;
             /** Spec */
-            spec: components["schemas"]["SingleChoiceSpec"] | components["schemas"]["MultipleChoiceSpec"] | components["schemas"]["GapFillSpec"] | components["schemas"]["WordOrderSpec"] | components["schemas"]["FreeTextSpec"];
+            spec: components["schemas"]["SingleChoiceSpec"] | components["schemas"]["MultipleChoiceSpec"] | components["schemas"]["GapFillSpec"] | components["schemas"]["WordOrderSpec"] | components["schemas"]["FreeTextSpec"] | components["schemas"]["DictationSpec"];
             /** Vocabulary Item Id */
             vocabulary_item_id?: string | null;
         };
@@ -4334,6 +4902,7 @@ export interface components {
          * @description Staff view, including the correct answer.
          */
         QuestionOut: {
+            audio: components["schemas"]["AudioClip"] | null;
             /**
              * Created At
              * Format: date-time
@@ -4401,9 +4970,10 @@ export interface components {
          * QuestionType
          * @enum {string}
          */
-        QuestionType: "single_choice" | "multiple_choice" | "gap_fill" | "word_order" | "free_text";
+        QuestionType: "single_choice" | "multiple_choice" | "gap_fill" | "word_order" | "free_text" | "dictation";
         /** QuestionUpdate */
         QuestionUpdate: {
+            audio?: components["schemas"]["AudioClip"] | null;
             error_category?: components["schemas"]["ErrorCategory"] | null;
             /** Explanation */
             explanation?: {
@@ -4418,7 +4988,7 @@ export interface components {
             /** Prompt */
             prompt?: string | null;
             /** Spec */
-            spec?: (components["schemas"]["SingleChoiceSpec"] | components["schemas"]["MultipleChoiceSpec"] | components["schemas"]["GapFillSpec"] | components["schemas"]["WordOrderSpec"] | components["schemas"]["FreeTextSpec"]) | null;
+            spec?: (components["schemas"]["SingleChoiceSpec"] | components["schemas"]["MultipleChoiceSpec"] | components["schemas"]["GapFillSpec"] | components["schemas"]["WordOrderSpec"] | components["schemas"]["FreeTextSpec"] | components["schemas"]["DictationSpec"]) | null;
             /** Vocabulary Item Id */
             vocabulary_item_id?: string | null;
         };
@@ -4629,6 +5199,15 @@ export interface components {
             /** Score */
             score: number;
         };
+        /** Segment */
+        Segment: {
+            /** End Ms */
+            end_ms: number;
+            /** Start Ms */
+            start_ms: number;
+            /** Text */
+            text: string;
+        };
         /** SendMessageIn */
         SendMessageIn: {
             /** Text */
@@ -4810,7 +5389,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "pronunciation" | "repeat" | "task";
+            kind: "pronunciation" | "repeat" | "task" | "shadowing";
             level: components["schemas"]["CefrLevel"];
             /** Note */
             note: string;
@@ -4856,7 +5435,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "pronunciation" | "repeat" | "task";
+            kind: "pronunciation" | "repeat" | "task" | "shadowing";
             level: components["schemas"]["CefrLevel"];
             /**
              * Outcome
@@ -5739,6 +6318,404 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UsageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_items_v1_admin_content_audio_get: {
+        parameters: {
+            query?: {
+                /** @description Unused */
+                parent_id?: string | null;
+                status?: components["schemas"]["PublicationStatus"] | null;
+                /** @description Only drafts submitted for review */
+                awaiting_review?: boolean | null;
+                /** @description Search titles (or words and meanings) */
+                q?: string | null;
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque cursor from `next_cursor` */
+                cursor?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_AudioAssetOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_item_v1_admin_content_audio_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AudioAssetCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AudioAssetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_v1_admin_content_audio_upload_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_v1_admin_content_audio_upload_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AudioAssetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    draft_transcript_v1_admin_content_audio__asset_id__draft_transcript_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AudioAssetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    replace_file_v1_admin_content_audio__asset_id__file_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_replace_file_v1_admin_content_audio__asset_id__file_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AudioAssetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    link_v1_admin_content_audio__asset_id__link_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_item_v1_admin_content_audio__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AudioAssetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_item_v1_admin_content_audio__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_item_v1_admin_content_audio__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AudioAssetUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AudioAssetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    archive_item_v1_admin_content_audio__item_id__archive_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AudioAssetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    publish_item_v1_admin_content_audio__item_id__publish_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PublishIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AudioAssetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_item_v1_admin_content_audio__item_id__submit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AudioAssetOut"];
                 };
             };
             /** @description Validation Error */
@@ -8482,6 +9459,72 @@ export interface operations {
             };
         };
     };
+    get_progress_v1_audio_progress_get: {
+        parameters: {
+            query: {
+                asset_ids: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AudioProgressOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_progress_v1_audio_progress__asset_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AudioProgressIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AudioProgressOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     whoami_v1_auth_whoami_get: {
         parameters: {
             query?: never;
@@ -9223,6 +10266,26 @@ export interface operations {
             };
         };
     };
+    listening_v1_listening_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListeningLessonOut"][];
+                };
+            };
+        };
+    };
     get_me_v1_me_get: {
         parameters: {
             query?: never;
@@ -9304,6 +10367,47 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ProfileOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stream_v1_media_audio__asset_id__get: {
+        parameters: {
+            query: {
+                exp: number;
+                sig: string;
+            };
+            header?: never;
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "audio/*": unknown;
+                };
+            };
+            /** @description Partial content */
+            206: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -9875,7 +10979,7 @@ export interface operations {
     history_v1_speech_attempts_get: {
         parameters: {
             query?: {
-                kind?: ("pronunciation" | "repeat" | "task") | null;
+                kind?: ("pronunciation" | "repeat" | "task" | "shadowing") | null;
                 /** @description Page size */
                 limit?: number;
                 /** @description Opaque cursor from `next_cursor` */
@@ -9985,6 +11089,42 @@ export interface operations {
                 };
                 content: {
                     "audio/*": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    attempt_shadowing_v1_speech_audio__asset_id__segments__index__attempts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                asset_id: string;
+                index: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_attempt_shadowing_v1_speech_audio__asset_id__segments__index__attempts_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SpeechAttemptOut"];
                 };
             };
             /** @description Validation Error */

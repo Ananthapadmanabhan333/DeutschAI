@@ -8,6 +8,7 @@ from sqlalchemy import Select, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from deutschai.modules.content.models import (
+    AudioAsset,
     BlockKind,
     Course,
     CourseModule,
@@ -15,6 +16,7 @@ from deutschai.modules.content.models import (
     Exercise,
     GrammarTopic,
     Lesson,
+    LessonContent,
     PartOfSpeech,
     Question,
     QuestionType,
@@ -22,11 +24,13 @@ from deutschai.modules.content.models import (
 )
 from deutschai.modules.content.repository import ContentRepository
 from deutschai.modules.content.schemas import QuestionPublic, VocabularyPublic
+from deutschai.platform import media
 from deutschai.platform.types import CefrLevel, PublicationStatus
 
 __all__ = [
     "LessonRef",
     "LessonRequirements",
+    "ListeningLesson",
     "PracticeQuestion",
     "QuestionPublic",
     "QuestionTags",
@@ -41,7 +45,9 @@ __all__ = [
     "learner_view",
     "lesson_is_visible",
     "lesson_requirements",
+    "listening_lessons",
     "practice_pool",
+    "published_audio_segment",
     "published_word_ids",
     "question_tags",
     "titles",
@@ -191,6 +197,7 @@ class QuestionTags:
     error_category: ErrorCategory | None
     cefr_level: CefrLevel
     type: QuestionType
+    skill: str  # the exercise's skill: listening, reading, grammar, ...
 
 
 async def question_tags(
@@ -200,7 +207,7 @@ async def question_tags(
     if not question_ids:
         return {}
     rows = await session.execute(
-        select(Question, Exercise.grammar_topic_id, Exercise.cefr_level)
+        select(Question, Exercise.grammar_topic_id, Exercise.cefr_level, Exercise.skill)
         .join(Exercise, Exercise.id == Question.exercise_id)
         .where(Question.id.in_(set(question_ids)))
     )
@@ -213,8 +220,9 @@ async def question_tags(
             error_category=q.error_category,
             cefr_level=level,
             type=q.type,
+            skill=skill.value,
         )
-        for q, exercise_topic, level in rows.all()
+        for q, exercise_topic, level, skill in rows.all()
     }
 
 
@@ -308,5 +316,81 @@ def learner_view(question: ScoringQuestion, position: int) -> QuestionPublic:
         type=question.type,
         prompt=question.prompt,
         points=question.points,
-        payload=payload,
+        payload=media.sign_clip(payload),
     )
+
+
+@dataclass(frozen=True)
+class ListeningLesson:
+    id: uuid.UUID
+    title: str
+    objective: str | None
+    course_title: str
+    cefr_level: CefrLevel
+    estimated_minutes: int
+    audio_ids: tuple[uuid.UUID, ...]
+    duration_ms: int
+
+
+async def listening_lessons(session: AsyncSession) -> list[ListeningLesson]:
+    """Lessons learners can see that play at least one published recording, in course order
+    (docs/LISTENING.md)."""
+    published = PublicationStatus.PUBLISHED
+    rows = await session.execute(
+        select(Lesson, Course.title, Course.cefr_level, LessonContent.body)
+        .join(CourseModule, CourseModule.id == Lesson.module_id)
+        .join(Course, Course.id == CourseModule.course_id)
+        .join(LessonContent, LessonContent.lesson_id == Lesson.id)
+        .where(
+            Lesson.status == published,
+            CourseModule.status == published,
+            Course.status == published,
+            LessonContent.kind == BlockKind.AUDIO,
+        )
+        .order_by(
+            Course.cefr_level,
+            Course.title,
+            CourseModule.position,
+            Lesson.position,
+            LessonContent.position,
+        )
+    )
+    by_lesson: dict[uuid.UUID, tuple[Lesson, str, CefrLevel, list[uuid.UUID]]] = {}
+    for lesson, course_title, level, body in rows.all():
+        entry = by_lesson.setdefault(lesson.id, (lesson, course_title, level, []))
+        entry[3].append(uuid.UUID(str(body["audio_asset_id"])))
+    ids = [i for entry in by_lesson.values() for i in entry[3]]
+    durations = dict(
+        (
+            await session.execute(
+                select(AudioAsset.id, AudioAsset.duration_ms).where(
+                    AudioAsset.id.in_(ids), AudioAsset.status == published
+                )
+            )
+        ).all()
+    )
+    return [
+        ListeningLesson(
+            id=lesson.id,
+            title=lesson.title,
+            objective=lesson.objective,
+            course_title=course_title,
+            cefr_level=level,
+            estimated_minutes=lesson.estimated_minutes,
+            audio_ids=tuple(a for a in audio if a in durations),
+            duration_ms=sum(durations[a] or 0 for a in audio if a in durations),
+        )
+        for lesson, course_title, level, audio in by_lesson.values()
+    ]
+
+
+async def published_audio_segment(
+    session: AsyncSession, asset_id: uuid.UUID, index: int
+) -> tuple[AudioAsset, str] | None:
+    """A sentence of a published recording, for shadowing it."""
+    asset = await session.get(AudioAsset, asset_id)
+    if asset is None or asset.status is not PublicationStatus.PUBLISHED:
+        return None
+    if not 0 <= index < len(asset.segments):
+        return None
+    return asset, str(asset.segments[index]["text"])

@@ -44,7 +44,9 @@ class SpeechAttempt(UUIDPrimaryKey, CreatedAt, Base):
 
     __tablename__ = "attempts"
     __table_args__ = (
-        CheckConstraint("kind IN ('pronunciation', 'repeat', 'task')", name="kind_known"),
+        CheckConstraint(
+            "kind IN ('pronunciation', 'repeat', 'task', 'shadowing')", name="kind_known"
+        ),
         CheckConstraint("outcome IN ('scored', 'repeat', 'no_speech')", name="outcome_known"),
         CheckConstraint("audio_ms > 0", name="audio_positive"),
         CheckConstraint(
@@ -67,7 +69,8 @@ class SpeechAttempt(UUIDPrimaryKey, CreatedAt, Base):
         ForeignKey(USERS, ondelete="CASCADE"), nullable=False
     )
     kind: Mapped[str] = mapped_column(String(16), nullable=False)
-    # The set id and sentence index ("sound_ue#2"), or the task id.
+    # The set id and sentence index ("sound_ue#2"), the task id, or for shadowing a lesson
+    # recording, the audio asset id and segment index ("<uuid>#3").
     item_id: Mapped[str] = mapped_column(String(80), nullable=False)
     level: Mapped[str] = mapped_column(String(2), nullable=False)
     target_text: Mapped[str | None] = mapped_column(Text)

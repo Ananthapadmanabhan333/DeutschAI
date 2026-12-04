@@ -8,6 +8,7 @@ from deutschai.modules.billing import api as billing_api
 from deutschai.modules.billing import models as billing_models
 from deutschai.modules.content import admin_api as content_admin_api
 from deutschai.modules.content import api as content_api
+from deutschai.modules.content import audio_api as content_audio_api
 from deutschai.modules.content import models as content_models
 from deutschai.modules.engagement import api as engagement_api
 from deutschai.modules.engagement import models as engagement_models
@@ -17,6 +18,7 @@ from deutschai.modules.insights import api as insights_api
 from deutschai.modules.insights import models as insights_models
 from deutschai.modules.learning import api as learning_api
 from deutschai.modules.learning import engine_api as learning_engine_api
+from deutschai.modules.learning import listening_api as learning_listening_api
 from deutschai.modules.learning import models as learning_models
 from deutschai.modules.speech import api as speech_api
 from deutschai.modules.speech import models as speech_models
@@ -44,6 +46,8 @@ ROUTERS: tuple[APIRouter, ...] = (
     content_api.router,
     learning_api.router,
     learning_engine_api.router,
+    learning_listening_api.router,
+    content_audio_api.media_router,
     tutor_api.router,
     insights_api.router,
     writing_api.router,
@@ -53,6 +57,7 @@ ROUTERS: tuple[APIRouter, ...] = (
     identity_api.admin_router,
     billing_api.admin_router,
     content_admin_api.admin_router,
+    content_audio_api.admin_router,
     engagement_api.admin_router,
     ai_api.admin_router,
     insights_api.admin_router,

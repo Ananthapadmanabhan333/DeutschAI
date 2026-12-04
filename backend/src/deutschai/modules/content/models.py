@@ -4,10 +4,13 @@ from enum import StrEnum
 from typing import Any
 
 from sqlalchemy import (
+    BigInteger,
+    Boolean,
     CheckConstraint,
     DateTime,
     ForeignKey,
     Index,
+    Integer,
     SmallInteger,
     String,
     Text,
@@ -30,6 +33,7 @@ class BlockKind(StrEnum):
     GRAMMAR_NOTE = "grammar_note"
     VOCABULARY_LIST = "vocabulary_list"
     EXERCISE = "exercise"
+    AUDIO = "audio"
 
 
 class PartOfSpeech(StrEnum):
@@ -73,6 +77,18 @@ class QuestionType(StrEnum):
     GAP_FILL = "gap_fill"
     WORD_ORDER = "word_order"
     FREE_TEXT = "free_text"  # stored and shown back; scoring arrives with the AI pipeline
+    DICTATION = "dictation"  # type what you hear
+
+
+class AudioLicence(StrEnum):
+    """Licences an audio recording may be published under (phase 12, docs/LISTENING.md)."""
+
+    CC0 = "cc0"
+    PUBLIC_DOMAIN = "public_domain"
+    CC_BY_4 = "cc_by_4"
+    CC_BY_SA_4 = "cc_by_sa_4"
+    # Recorded or commissioned for DeutschAI, with a signed release from the speaker.
+    OWNED = "owned"
 
 
 class ErrorCategory(StrEnum):
@@ -298,6 +314,7 @@ class Question(UUIDPrimaryKey, Timestamps, Base):
         ),
         Index("ix_questions_grammar_topic", "grammar_topic_id"),
         Index("ix_questions_vocabulary_item", "vocabulary_item_id"),
+        Index("ix_questions_audio_asset", "audio_asset_id"),
         CheckConstraint("jsonb_typeof(explanation) = 'object'", name="explanation_is_object"),
         {"schema": SCHEMA},
     )
@@ -324,3 +341,54 @@ class Question(UUIDPrimaryKey, Timestamps, Base):
     vocabulary_item_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey(f"{SCHEMA}.vocabulary_items.id", ondelete="RESTRICT")
     )
+    # The recording the question plays (its clip is in payload["audio"]).
+    audio_asset_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey(f"{SCHEMA}.audio_assets.id", ondelete="RESTRICT")
+    )
+
+
+class AudioAsset(UUIDPrimaryKey, Publishable, Base):
+    """A recording for listening lessons, with its transcript and licence.
+
+    A draft may be a script awaiting its recording (no file yet). Publishing needs a file, a
+    transcript in timed segments, complete licence metadata and a human speaker: lesson audio
+    is recorded by people, not generated (PRD CRS-NFR-02).
+    """
+
+    __tablename__ = "audio_assets"
+    __table_args__ = (
+        CheckConstraint("(storage_key IS NULL) = (sha256 IS NULL)", name="file_fields_together"),
+        CheckConstraint("duration_ms IS NULL OR duration_ms > 0", name="duration_positive"),
+        CheckConstraint("jsonb_typeof(segments) = 'array'", name="segments_is_array"),
+        CheckConstraint("jsonb_typeof(speakers) = 'array'", name="speakers_is_array"),
+        UniqueConstraint("sha256"),
+        Index("ix_audio_assets_status_level", "status", "cefr_level"),
+        {"schema": SCHEMA},
+    )
+
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    cefr_level: Mapped[CefrLevel] = mapped_column(
+        str_enum(CefrLevel, "cefr_level", 2), nullable=False
+    )
+    # The file in private object storage, named by its SHA-256 (published files never change).
+    storage_key: Mapped[str | None] = mapped_column(String(200))
+    mime: Mapped[str | None] = mapped_column(String(60))
+    sha256: Mapped[str | None] = mapped_column(String(64))
+    size_bytes: Mapped[int | None] = mapped_column(BigInteger)
+    duration_ms: Mapped[int | None] = mapped_column(Integer)
+    transcript: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    # [{"start_ms": 0, "end_ms": 1800, "text": "..."}], sentence by sentence.
+    segments: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSONB, nullable=False, default=list, server_default=text("'[]'::jsonb")
+    )
+    # Who speaks, for example ["Anna (native speaker, Berlin)"].
+    speakers: Mapped[list[str]] = mapped_column(
+        JSONB, nullable=False, default=list, server_default=text("'[]'::jsonb")
+    )
+    is_synthetic: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    licence: Mapped[AudioLicence | None] = mapped_column(str_enum(AudioLicence, "licence", 16))
+    licence_url: Mapped[str | None] = mapped_column(String(500))
+    attribution: Mapped[str | None] = mapped_column(String(500))
+    source_url: Mapped[str | None] = mapped_column(String(500))
+    notes: Mapped[str | None] = mapped_column(Text)
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey(USERS, ondelete="SET NULL"))

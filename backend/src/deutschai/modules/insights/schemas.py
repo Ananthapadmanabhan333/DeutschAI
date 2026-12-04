@@ -102,6 +102,8 @@ class LearnerInsights(BaseModel):
     accuracy_previous_30_days: Accuracy
     topics: list[MasteryOut]
     categories: list[MasteryOut]
+    # By skill (listening, reading, grammar, ...), from the exercises' skill (phase 12).
+    skills: list[MasteryOut] = Field(default_factory=list)
     unresolved_mistakes: dict[str, int]
     words: WordSummary
     forecast: ForecastOut

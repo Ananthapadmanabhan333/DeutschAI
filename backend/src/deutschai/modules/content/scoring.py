@@ -41,12 +41,17 @@ class FreeTextResponse(_Response):
     text: str = Field(min_length=1, max_length=5000)
 
 
+class DictationResponse(_Response):
+    text: str = Field(max_length=1000)
+
+
 RESPONSE_MODELS: dict[QuestionType, type[_Response]] = {
     QuestionType.SINGLE_CHOICE: SingleChoiceResponse,
     QuestionType.MULTIPLE_CHOICE: MultipleChoiceResponse,
     QuestionType.GAP_FILL: GapFillResponse,
     QuestionType.WORD_ORDER: WordOrderResponse,
     QuestionType.FREE_TEXT: FreeTextResponse,
+    QuestionType.DICTATION: DictationResponse,
 }
 
 
@@ -66,6 +71,15 @@ _WHITESPACE = re.compile(r"\s+")
 def normalise(text: str) -> str:
     """Trim and collapse whitespace. Case is kept: German capitalises nouns."""
     return _WHITESPACE.sub(" ", text).strip()
+
+
+_PUNCTUATION = re.compile('[][.,!?;:"\u201e\u201c\u201d\u00ab\u00bb()\u2013\u2014\u2026]')
+
+
+def dictation_text(text: str) -> str:
+    """What counts in a dictation: the words, their spelling and capitals. Punctuation and
+    spacing don't, and typographic apostrophes equal plain ones."""
+    return normalise(_PUNCTUATION.sub(" ", text.replace("\u2019", "'")))
 
 
 def validate_response(question_type: QuestionType, response: dict[str, Any]) -> dict[str, Any]:
@@ -105,6 +119,9 @@ def score(
                 given_order == [normalise(t).casefold() for t in order]
                 for order in answer["accepted_orders"]
             )
+        case QuestionType.DICTATION:
+            given_text = dictation_text(response["text"])
+            correct = any(given_text == dictation_text(a) for a in answer["accepted"])
         case _:
             return Score(is_correct=None, points=0)
     return Score(is_correct=correct, points=points if correct else 0)

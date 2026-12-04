@@ -45,6 +45,15 @@ from deutschai.platform.config import Settings
 from deutschai.platform.errors import AppError, conflict, not_found
 from deutschai.platform.ids import uuid7
 
+SKILL_TITLES = {
+    "listening": "Listening",
+    "reading": "Reading",
+    "writing": "Writing",
+    "speaking": "Speaking",
+    "grammar": "Grammar",
+    "vocabulary": "Vocabulary",
+}
+SKILL_LINKS = {"listening": "/listening", "speaking": "/speaking", "writing": "/writing"}
 CATEGORY_TITLES = {
     "gender": "Noun gender",
     "case": "Case",
@@ -131,6 +140,7 @@ class InsightsService:
         ]
         by_topic: list[model.Observation] = []
         by_category: list[model.Observation] = []
+        self.by_skill: list[model.Observation] = []
         self.all_answers = [
             model.Observation(question_id, correct, at, source)  # type: ignore[arg-type]
             for question_id, correct, at, source in answers
@@ -141,6 +151,7 @@ class InsightsService:
                 continue
             if tag.grammar_topic_id is not None:
                 by_topic.append(model.Observation(tag.grammar_topic_id, correct, at, source))  # type: ignore[arg-type]
+            self.by_skill.append(model.Observation(tag.skill, correct, at, source))  # type: ignore[arg-type]
             if tag.error_category is not None:
                 by_category.append(
                     model.Observation(tag.error_category.value, correct, at, source)  # type: ignore[arg-type]
@@ -290,6 +301,12 @@ class InsightsService:
                 self._mastery_out(m, CATEGORY_TITLES.get(str(m.key), str(m.key)), None)
                 for m in model.mastery(by_category, self.now)
             ],
+            skills=[
+                self._mastery_out(
+                    m, SKILL_TITLES.get(str(m.key), str(m.key)), SKILL_LINKS.get(str(m.key))
+                )
+                for m in model.mastery(self.by_skill, self.now)
+            ],
             unresolved_mistakes=await learning.unresolved_mistake_categories(
                 self.session, self.user_id
             ),
@@ -341,6 +358,52 @@ class InsightsService:
         return stored.arm if stored else arm
 
     # --- recommendations ---------------------------------------------------------------------
+
+    async def _listening_recommendation(
+        self, goals: Any, done: dict[uuid.UUID, Any]
+    ) -> list[model.Recommendation]:
+        """The next listening lesson at the learner's level: urgent when checked answers show
+        listening needs work, gentle when there is no listening evidence yet."""
+        lessons = [
+            lesson
+            for lesson in await content.listening_lessons(self.session)
+            if lesson.id not in done
+            and lesson.cefr_level in model.levels_between(goals.current_level, goals.target_level)
+        ]
+        if not lessons:
+            return []
+        lesson = lessons[0]
+        listening = next(
+            (m for m in model.mastery(self.by_skill, self.now) if m.key == "listening"), None
+        )
+        if listening is not None and listening.status == "needs_work":
+            return [
+                model.Recommendation(
+                    "listening",
+                    f"Practise listening: {lesson.title}",
+                    f"{listening.answers - listening.correct} of your {listening.answers} "
+                    f"listening answers were wrong, so your estimated listening mastery is "
+                    f"{_pct(listening.estimate)}%.",
+                    (listening.explanation,),
+                    f"/lessons/{lesson.id}",
+                    78,
+                    "checked_results",
+                )
+            ]
+        if listening is None:
+            return [
+                model.Recommendation(
+                    "listening",
+                    f"Try a listening lesson: {lesson.title}",
+                    "You haven't practised listening yet. Exam and everyday German need it as "
+                    "much as reading.",
+                    (f"{lesson.course_title} ({lesson.cefr_level.value}).",),
+                    f"/lessons/{lesson.id}",
+                    50,
+                    "your_goals",
+                )
+            ]
+        return []
 
     async def recommendations(self) -> list[RecommendationOut]:
         arm = await self.arm()
@@ -450,6 +513,7 @@ class InsightsService:
                     "your_goals",
                 )
             )
+        candidates += await self._listening_recommendation(goals, done)
         observed = await self.ai_observations()
         for category, count in sorted(observed.items(), key=lambda kv: -kv[1])[:1]:
             if count >= 3:

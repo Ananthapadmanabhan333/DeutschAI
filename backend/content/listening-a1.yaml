@@ -1,0 +1,237 @@
+# Listening lessons (phase 12, docs/LISTENING.md). Loaded by content_import after the level's
+# vocabulary, grammar and course files.
+#
+# recordings: native-speaker sentence recordings from Tatoeba (CC BY 4.0, credited on each
+#   recording), downloaded into backend/.cache/speech/ from their source on first import.
+# scripts: original dialogues written for DeutschAI, waiting for a human recording. They
+#   stay unpublished, with their lessons, until a recording is uploaded in the admin app
+#   (lesson audio is recorded by people, not generated: PRD CRS-NFR-02).
+# Questions: "dictation" (type what you hear) and "choice" or "gap" with "audio" (listen,
+#   then answer) play a recording by its key.
+
+level: A1
+
+recordings:
+  - key: tatoeba-41533
+    title: "Wo kann ich parken?"
+    file: tatoeba/41533.mp3
+    source: https://tatoeba.org/audio/download/41533
+    licence: cc_by_4
+    licence_url: https://creativecommons.org/licenses/by/4.0/
+    attribution: "Recording by Yeti on Tatoeba (tatoeba.org), CC BY 4.0. Sentence text: Tatoeba, CC BY 2.0 FR."
+    speakers: ["Yeti, Tatoeba contributor (German 5 of 5, self-reported native speaker; North Germany)"]
+    transcript: "Wo kann ich parken?"
+  - key: tatoeba-39653
+    title: "Wo ist es versteckt?"
+    file: tatoeba/39653.mp3
+    source: https://tatoeba.org/audio/download/39653
+    licence: cc_by_4
+    licence_url: https://creativecommons.org/licenses/by/4.0/
+    attribution: "Recording by Yeti on Tatoeba (tatoeba.org), CC BY 4.0. Sentence text: Tatoeba, CC BY 2.0 FR."
+    speakers: ["Yeti, Tatoeba contributor (German 5 of 5, self-reported native speaker; North Germany)"]
+    transcript: "Wo ist es versteckt?"
+  - key: tatoeba-106358
+    title: "Wer ist auf Diät?"
+    file: tatoeba/106358.mp3
+    source: https://tatoeba.org/audio/download/106358
+    licence: cc_by_4
+    licence_url: https://creativecommons.org/licenses/by/4.0/
+    attribution: "Recording by Yeti on Tatoeba (tatoeba.org), CC BY 4.0. Sentence text: Tatoeba, CC BY 2.0 FR."
+    speakers: ["Yeti, Tatoeba contributor (German 5 of 5, self-reported native speaker; North Germany)"]
+    transcript: "Wer ist auf Diät?"
+  - key: tatoeba-181898
+    title: "Wie war Tom so?"
+    file: tatoeba/181898.mp3
+    source: https://tatoeba.org/audio/download/181898
+    licence: cc_by_4
+    licence_url: https://creativecommons.org/licenses/by/4.0/
+    attribution: "Recording by Yeti on Tatoeba (tatoeba.org), CC BY 4.0. Sentence text: Tatoeba, CC BY 2.0 FR."
+    speakers: ["Yeti, Tatoeba contributor (German 5 of 5, self-reported native speaker; North Germany)"]
+    transcript: "Wie war Tom so?"
+  - key: tatoeba-206787
+    title: "Tue ich dir weh?"
+    file: tatoeba/206787.mp3
+    source: https://tatoeba.org/audio/download/206787
+    licence: cc_by_4
+    licence_url: https://creativecommons.org/licenses/by/4.0/
+    attribution: "Recording by Yeti on Tatoeba (tatoeba.org), CC BY 4.0. Sentence text: Tatoeba, CC BY 2.0 FR."
+    speakers: ["Yeti, Tatoeba contributor (German 5 of 5, self-reported native speaker; North Germany)"]
+    transcript: "Tue ich dir weh?"
+  - key: tatoeba-74706
+    title: "Tom ist nicht hier."
+    file: tatoeba/74706.mp3
+    source: https://tatoeba.org/audio/download/74706
+    licence: cc_by_4
+    licence_url: https://creativecommons.org/licenses/by/4.0/
+    attribution: "Recording by Yeti on Tatoeba (tatoeba.org), CC BY 4.0. Sentence text: Tatoeba, CC BY 2.0 FR."
+    speakers: ["Yeti, Tatoeba contributor (German 5 of 5, self-reported native speaker; North Germany)"]
+    transcript: "Tom ist nicht hier."
+  - key: tatoeba-88381
+    title: "Tom ist gern allein."
+    file: tatoeba/88381.mp3
+    source: https://tatoeba.org/audio/download/88381
+    licence: cc_by_4
+    licence_url: https://creativecommons.org/licenses/by/4.0/
+    attribution: "Recording by Yeti on Tatoeba (tatoeba.org), CC BY 4.0. Sentence text: Tatoeba, CC BY 2.0 FR."
+    speakers: ["Yeti, Tatoeba contributor (German 5 of 5, self-reported native speaker; North Germany)"]
+    transcript: "Tom ist gern allein."
+  - key: tatoeba-177262
+    title: "Tom mag Maria nicht."
+    file: tatoeba/177262.mp3
+    source: https://tatoeba.org/audio/download/177262
+    licence: cc_by_4
+    licence_url: https://creativecommons.org/licenses/by/4.0/
+    attribution: "Recording by Yeti on Tatoeba (tatoeba.org), CC BY 4.0. Sentence text: Tatoeba, CC BY 2.0 FR."
+    speakers: ["Yeti, Tatoeba contributor (German 5 of 5, self-reported native speaker; North Germany)"]
+    transcript: "Tom mag Maria nicht."
+  - key: tatoeba-165990
+    title: "Ich rief ihn an."
+    file: tatoeba/165990.mp3
+    source: https://tatoeba.org/audio/download/165990
+    licence: cc_by_4
+    licence_url: https://creativecommons.org/licenses/by/4.0/
+    attribution: "Recording by Yeti on Tatoeba (tatoeba.org), CC BY 4.0. Sentence text: Tatoeba, CC BY 2.0 FR."
+    speakers: ["Yeti, Tatoeba contributor (German 5 of 5, self-reported native speaker; North Germany)"]
+    transcript: "Ich rief ihn an."
+  - key: tatoeba-238899
+    title: "Ich esse kein Brot."
+    file: tatoeba/238899.mp3
+    source: https://tatoeba.org/audio/download/238899
+    licence: cc_by_4
+    licence_url: https://creativecommons.org/licenses/by/4.0/
+    attribution: "Recording by Yeti on Tatoeba (tatoeba.org), CC BY 4.0. Sentence text: Tatoeba, CC BY 2.0 FR."
+    speakers: ["Yeti, Tatoeba contributor (German 5 of 5, self-reported native speaker; North Germany)"]
+    transcript: "Ich esse kein Brot."
+
+scripts:
+  - key: script-a1-cafe
+    title: "Im Café: bestellen und bezahlen"
+    speakers: ["Kellnerin (waitress)", "Gast (guest)"]
+    transcript: |
+      Kellnerin: Guten Tag! Was möchten Sie trinken?
+      Gast: Einen Kaffee mit Milch, bitte.
+      Kellnerin: Gern. Möchten Sie auch etwas essen?
+      Gast: Ja, ein Stück Apfelkuchen, bitte.
+      Kellnerin: Ein Kaffee und ein Apfelkuchen. Das macht sieben Euro achtzig.
+      Gast: Hier sind zehn Euro. Stimmt so.
+      Kellnerin: Vielen Dank! Einen schönen Tag noch.
+    notes: "Script for a recording: two speakers, natural pace for A1, about 30 seconds."
+
+course:
+  slug: hoeren-a1
+  title: "Hören A1: Listening"
+  description: "Short sentences by native speakers: listen, write what you hear and answer questions."
+  chapters:
+    - title: "Short sentences"
+      lessons:
+        - title: "Questions you hear every day"
+          objective: "I can understand short everyday questions and write them down."
+          minutes: 10
+          blocks:
+            - text: "Listen to each sentence. Slow it down if you need to, and open the transcript only after listening."
+            - audio: tatoeba-41533
+            - audio: tatoeba-39653
+            - audio: tatoeba-106358
+            - audio: tatoeba-181898
+            - audio: tatoeba-206787
+          exercise:
+            title: "Check: what did you hear?"
+            skill: listening
+            instructions: "Listen and write what you hear, or choose the sentence you heard."
+            pass_mark: 60
+            questions:
+              - dictation: "Write what you hear."
+                audio: tatoeba-41533
+                answers: ["Wo kann ich parken?"]
+                category: spelling
+                explain: "Wo kann ich parken? – Where can I park? Questions with wo put the verb second."
+              - choice: "Which sentence did you hear?"
+                audio: tatoeba-39653
+                options: ["Wo ist es versteckt?", "Wo ist er versteckt?", "Wie ist es versteckt?"]
+                answer: "Wo ist es versteckt?"
+                category: vocabulary
+                explain: "Wo ist es versteckt? – Where is it hidden?"
+              - dictation: "Write what you hear."
+                audio: tatoeba-106358
+                answers: ["Wer ist auf Diät?"]
+                category: spelling
+                explain: "Wer ist auf Diät? – Who is on a diet? Diät is a noun, so it starts with a capital letter."
+              - choice: "Which sentence did you hear?"
+                audio: tatoeba-181898
+                options: ["Wie war Tom so?", "Wo war Tom so?", "Wie war Tom da?"]
+                answer: "Wie war Tom so?"
+                category: vocabulary
+                explain: "Wie war Tom so? – What was Tom like?"
+              - dictation: "Write what you hear."
+                audio: tatoeba-206787
+                answers: ["Tue ich dir weh?", "Tu ich dir weh?"]
+                category: spelling
+                explain: "Tue ich dir weh? – Am I hurting you? Questions without a question word start with the verb."
+        - title: "Tom and Maria"
+          objective: "I can understand short statements about people."
+          minutes: 10
+          blocks:
+            - text: "Listen to each sentence twice: once at normal speed, once slower."
+            - audio: tatoeba-74706
+            - audio: tatoeba-88381
+            - audio: tatoeba-177262
+            - audio: tatoeba-165990
+            - audio: tatoeba-238899
+          exercise:
+            title: "Check: Tom and Maria"
+            skill: listening
+            instructions: "Listen and write what you hear, or choose the right answer."
+            pass_mark: 60
+            questions:
+              - choice: "Where is Tom?"
+                audio: tatoeba-74706
+                options: ["He is not here.", "He is at home.", "He is here."]
+                answer: "He is not here."
+                category: vocabulary
+                explain: "Tom ist nicht hier. – Tom is not here."
+              - choice: "What does Tom like?"
+                audio: tatoeba-88381
+                options: ["Being alone", "Being with Maria", "Going out"]
+                answer: "Being alone"
+                category: vocabulary
+                explain: "Tom ist gern allein. – Tom likes being alone. Gern after a verb means someone likes doing it."
+              - dictation: "Write what you hear."
+                audio: tatoeba-177262
+                answers: ["Tom mag Maria nicht."]
+                category: spelling
+                explain: "Tom mag Maria nicht. – Tom doesn't like Maria. Nicht comes at the end here."
+              - gap: "Listen and complete the sentence."
+                audio: tatoeba-165990
+                text: "Ich ___ ihn ___."
+                answers: [["rief"], ["an"]]
+                category: verb_position
+                explain: "Ich rief ihn an. – I called him. Anrufen is separable: an goes to the end."
+              - dictation: "Write what you hear."
+                audio: tatoeba-238899
+                answers: ["Ich esse kein Brot."]
+                category: spelling
+                explain: "Ich esse kein Brot. – I don't eat bread. Kein says no or none before a noun."
+    - title: "Dialogues"
+      lessons:
+        - title: "In the café"
+          objective: "I can follow a short conversation when ordering in a café."
+          minutes: 10
+          blocks:
+            - text: "Listen to the conversation between a waitress and a guest."
+            - audio: script-a1-cafe
+          exercise:
+            title: "Check: in the café"
+            skill: listening
+            instructions: "Listen and answer."
+            pass_mark: 60
+            questions:
+              - choice: "What does the guest drink?"
+                audio: script-a1-cafe
+                options: ["Coffee with milk", "Tea", "Water"]
+                answer: "Coffee with milk"
+                category: vocabulary
+              - choice: "How much does it cost?"
+                audio: script-a1-cafe
+                options: ["7.80 euros", "10 euros", "8.70 euros"]
+                answer: "7.80 euros"
+                category: vocabulary

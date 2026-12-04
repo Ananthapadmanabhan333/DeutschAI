@@ -20,6 +20,7 @@ from deutschai.modules.ai import (
     probe_audio,
 )
 from deutschai.modules.ai.outputs import SpeakingFeedback
+from deutschai.modules.content.public import published_audio_segment
 from deutschai.modules.identity.public import teaching_preferences
 from deutschai.modules.speech import assess
 from deutschai.modules.speech.catalog import Catalog, SentenceSet, SpeakingTask, catalog
@@ -328,6 +329,38 @@ class SpeechService:
         await self.session.commit()
         return self.out(row)
 
+    async def attempt_shadowing(
+        self, asset_id: uuid.UUID, index: int, upload: Upload
+    ) -> SpeechAttemptOut:
+        """Repeating a sentence of a published listening recording (docs/LISTENING.md)."""
+        found = await published_audio_segment(self.session, asset_id, index)
+        if found is None:
+            raise not_found("Sentence")
+        asset, sentence = found
+        consent = await self._require_consent()
+        rms = await self._accept(upload, max_seconds=30)
+        transcript = await self._recognise(upload, "shadowing")
+        result = assess.score_sentence(sentence, transcript, rms)
+        row = SpeechAttempt(
+            id=uuid7(),
+            user_id=self.user_id,
+            kind="shadowing",
+            item_id=f"{asset_id}#{index}",
+            level=asset.cefr_level.value,
+            target_text=sentence,
+            transcript=transcript.text,
+            outcome=result.outcome,
+            clarity_percent=result.clarity_percent,
+            words_per_minute=result.fluency.words_per_minute,
+            result=result.to_json(),
+            stt_model=transcript.model,
+            audio_ms=max(1, round(self._duration * 1000)),
+        )
+        await self._keep(consent, row, upload)
+        self.session.add(row)
+        await self.session.commit()
+        return self.out(row)
+
     # --- speaking tasks ----------------------------------------------------------------------
 
     async def attempt_task(self, task_id: str, upload: Upload) -> SpeechAttemptOut:
@@ -421,6 +454,9 @@ class SpeechService:
     # --- reading -----------------------------------------------------------------------------
 
     def _title(self, row: SpeechAttempt) -> str:
+        if row.kind == "shadowing":
+            text = row.target_text or ""
+            return "Shadowing: " + (text if len(text) <= 40 else text[:39].rstrip() + "…")
         if row.kind == "task":
             task = self.catalog.task(row.item_id)
             return task.title if task else "A retired task"

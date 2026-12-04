@@ -8,6 +8,7 @@ from sqlalchemy import (
     Boolean,
     CheckConstraint,
     DateTime,
+    Float,
     ForeignKey,
     ForeignKeyConstraint,
     Index,
@@ -369,3 +370,29 @@ class CollectionItem(Base):
     added_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
+
+
+class AudioProgress(Timestamps, Base):
+    """How far a learner has listened to a recording (phase 12): plays, furthest position,
+    when they first heard it to the end, and the speed they last used."""
+
+    __tablename__ = "audio_progress"
+    __table_args__ = (
+        CheckConstraint("plays >= 0", name="plays_non_negative"),
+        CheckConstraint("position_ms >= 0 AND max_position_ms >= 0", name="positions_non_negative"),
+        CheckConstraint("last_rate BETWEEN 0.5 AND 2.0", name="rate_range"),
+        Index("ix_audio_progress_user_updated", "user_id", text("updated_at DESC")),
+        {"schema": SCHEMA},
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey(USERS, ondelete="CASCADE"), primary_key=True
+    )
+    audio_asset_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("content.audio_assets.id", ondelete="CASCADE"), primary_key=True
+    )
+    plays: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    position_ms: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    max_position_ms: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    last_rate: Mapped[float] = mapped_column(Float, nullable=False, default=1.0)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

@@ -27,7 +27,9 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 
 import deutschai.modules.registry  # noqa: F401  (loads every model, for cross-schema keys)
 from deutschai.modules.content import schemas as s
+from deutschai.modules.content.audio import store_audio
 from deutschai.modules.content.models import (
+    AudioAsset,
     Course,
     CourseModule,
     Exercise,
@@ -42,9 +44,19 @@ from deutschai.modules.content.repository import ContentRepository
 from deutschai.modules.content.service import ContentAdminService
 from deutschai.platform.config import Environment, Settings, get_settings
 from deutschai.platform.db import engine_options
+from deutschai.platform.errors import AppError
 from deutschai.platform.models import Base
+from deutschai.platform.storage import MemoryObjectStore, ObjectStore, build_object_store
 
 CONTENT_DIR = Path(__file__).resolve().parents[2] / "content"
+# Downloaded recordings (gitignored); see listening-*.yaml.
+AUDIO_CACHE = Path(__file__).resolve().parents[2] / ".cache" / "speech"
+WAITING_NOTE = (
+    "Waiting for its recording: lesson audio is recorded by people (PRD CRS-NFR-02). Upload "
+    "it in the admin app, then submit for review."
+)
+# Publishing these waits until a script gets its recording.
+WAITING_CODES = {"audio_not_ready", "audio_not_published"}
 REVIEW_NOTE = "Imported from backend/content. Awaiting review by a qualified German teacher."
 UNREVIEWED_NOTE = (
     "Published for local development without review by a qualified German teacher "
@@ -62,6 +74,7 @@ class Report:
     created: Counter[str] = field(default_factory=Counter)
     skipped: Counter[str] = field(default_factory=Counter)
     published: Counter[str] = field(default_factory=Counter)
+    waiting: Counter[str] = field(default_factory=Counter)
 
     def lines(self) -> Iterable[str]:
         for kind in sorted(set(self.created) | set(self.skipped)):
@@ -69,6 +82,11 @@ class Report:
                 f"{kind:<16} created {self.created[kind]:>4}"
                 f"   already there {self.skipped[kind]:>4}"
                 f"   published {self.published[kind]:>4}"
+                + (
+                    f"   waiting for a recording {self.waiting[kind]:>3}"
+                    if self.waiting[kind]
+                    else ""
+                )
             )
 
 
@@ -181,6 +199,9 @@ def parse_question(raw: dict[str, Any], words: Words, where: str) -> dict[str, A
             "accepted": [[str(v) for v in a] for a in accepted],
         }
         prompt = raw["gap"]
+    elif "dictation" in raw:
+        spec = {"type": "dictation", "accepted": [str(a) for a in raw["answers"]]}
+        prompt = raw["dictation"]
     elif "order" in raw:
         correct = raw["words"].split()
         orders = [correct, *[o.split() for o in raw.get("also", [])]]
@@ -205,7 +226,7 @@ def parse_question(raw: dict[str, Any], words: Words, where: str) -> dict[str, A
         )
     else:
         raise ContentError(
-            f"{where}: unknown question type; use choice, multi, gap, order or article"
+            f"{where}: unknown question type; use choice, multi, gap, order, article or dictation"
         )
     return {"prompt": prompt, "spec": spec, **common}
 
@@ -214,8 +235,16 @@ def parse_question(raw: dict[str, Any], words: Words, where: str) -> dict[str, A
 
 
 class Importer:
-    def __init__(self, session: AsyncSession) -> None:
+    def __init__(
+        self,
+        session: AsyncSession,
+        store: ObjectStore | None = None,
+        audio_cache: Path = AUDIO_CACHE,
+    ) -> None:
         self.session = session
+        self.store = store or MemoryObjectStore()
+        self.audio_cache = audio_cache
+        self.audio: dict[str, uuid.UUID] = {}
         self.repo = ContentRepository(session)
         self.service = ContentAdminService(self.repo, None)
         self.report = Report()
@@ -261,6 +290,10 @@ class Importer:
     ) -> None:
         for position, raw in enumerate(questions, 1):
             fields = parse_question(raw, self.words, f"{where} question {position}")
+            if "audio" in raw:
+                fields["audio"] = s.AudioClip(
+                    asset_id=self._audio(raw["audio"], f"{where} question {position}")
+                )
             try:
                 payload = s.QuestionCreate(exercise_id=exercise_id, position=position, **fields)
             except ValidationError as exc:
@@ -331,11 +364,89 @@ class Importer:
             return s.VocabularyListBlock(vocabulary_item_ids=list(dict.fromkeys(ids)))
         if "grammar" in raw:
             return s.GrammarNoteBlock(grammar_topic_id=self._topic(raw["grammar"], where))
-        raise ContentError(f"{where}: unknown block; use text, example, words or grammar")
+        if "audio" in raw:
+            return s.AudioBlock(audio_asset_id=self._audio(raw["audio"], where))
+        raise ContentError(f"{where}: unknown block; use text, example, words, grammar or audio")
+
+    def _audio(self, key: str, where: str) -> uuid.UUID:
+        if key not in self.audio:
+            raise ContentError(f"{where}: recording {key!r} is not defined in a listening file")
+        return self.audio[key]
+
+    def _audio_file(self, raw: dict[str, Any], where: str) -> bytes:
+        """The recording from the local cache, downloaded from its source the first time."""
+        path: Path = self.audio_cache / str(raw["file"])
+        if not path.exists():
+            import urllib.request
+
+            source = str(raw["source"])
+            if not source.startswith("https://tatoeba.org/audio/download/"):
+                raise ContentError(f"{where}: {path} is missing; put the file there")
+            path.parent.mkdir(parents=True, exist_ok=True)
+            request = urllib.request.Request(  # noqa: S310 (a fixed https host, checked above)
+                source, headers={"User-Agent": "content-import/1.0"}
+            )
+            with urllib.request.urlopen(request, timeout=30) as response:  # noqa: S310
+                path.write_bytes(bytes(response.read()))
+        return path.read_bytes()
+
+    async def listening(self, path: Path) -> None:
+        """Recordings, scripts waiting for a recording, and the listening course."""
+        data = read_yaml(path)
+        level = data["level"]
+        for raw in data.get("recordings", []):
+            where = f"{path.name} recording {raw.get('key')}"
+            existing = await self._find(AudioAsset, source_url=raw["source"])
+            if existing:
+                self.report.skipped["recording"] += 1
+                self.audio[raw["key"]] = existing.id
+                continue
+            fields = await store_audio(self.store, self._audio_file(raw, where), "audio/mpeg")
+            transcript = raw["transcript"].strip()
+            try:
+                payload = s.AudioAssetCreate(
+                    title=raw["title"],
+                    cefr_level=level,
+                    transcript=transcript,
+                    segments=[s.Segment(start_ms=0, end_ms=fields["duration_ms"], text=transcript)],
+                    speakers=raw["speakers"],
+                    licence=raw["licence"],
+                    licence_url=raw.get("licence_url"),
+                    attribution=raw.get("attribution"),
+                    source_url=raw["source"],
+                )
+            except ValidationError as exc:
+                raise ContentError(f"{where}: {exc}") from exc
+            asset = await self._create("recording", AudioAsset, payload)
+            for name, value in fields.items():
+                setattr(asset, name, value)
+            self.audio[raw["key"]] = asset.id  # type: ignore[attr-defined]
+        for raw in data.get("scripts", []):
+            where = f"{path.name} script {raw.get('key')}"
+            existing = await self._find(AudioAsset, title=raw["title"], storage_key=None)
+            if existing:
+                self.report.skipped["script"] += 1
+                self.audio[raw["key"]] = existing.id
+                continue
+            try:
+                payload = s.AudioAssetCreate(
+                    title=raw["title"],
+                    cefr_level=level,
+                    transcript=raw["transcript"].strip(),
+                    speakers=raw["speakers"],
+                    notes=raw.get("notes"),
+                )
+            except ValidationError as exc:
+                raise ContentError(f"{where}: {exc}") from exc
+            asset = await self._create("script", AudioAsset, payload)
+            self.audio[raw["key"]] = asset.id  # type: ignore[attr-defined]
+        await self.course_data(data["course"], level, path.name)
 
     async def course(self, path: Path) -> None:
         data = read_yaml(path)
-        level = data["level"]
+        await self.course_data(data, data["level"], path.name)
+
+    async def course_data(self, data: dict[str, Any], level: str, name: str) -> None:
         course = await self._find(Course, slug=data["slug"])
         if course:
             self.report.skipped["course"] += 1
@@ -346,7 +457,7 @@ class Importer:
                 s.CourseCreate(
                     slug=data["slug"],
                     title=data["title"],
-                    cefr_level=level,
+                    cefr_level=level,  # type: ignore[arg-type]
                     description=data.get("description"),
                 ),
             )
@@ -369,7 +480,7 @@ class Importer:
             assert module is not None  # noqa: S101
             for l_pos, raw in enumerate(chapter["lessons"], 1):
                 await self._lesson(
-                    module.id, l_pos, raw, level, f"{path.name} chapter {c_pos} lesson {l_pos}"
+                    module.id, l_pos, raw, level, f"{name} chapter {c_pos} lesson {l_pos}"
                 )
 
     async def _lesson(
@@ -427,12 +538,19 @@ class Importer:
     async def finish(self, publish_unreviewed: bool) -> None:
         """Submits every new item for review, and optionally publishes it unreviewed."""
         for kind, item in self.new_items:
-            if publish_unreviewed:
-                await self.service.publish(item, UNREVIEWED_NOTE, reviewed=False)
-                self.report.published[kind] += 1
-            else:
-                await self.service.submit_for_review(item)
-                item.review_note = REVIEW_NOTE  # type: ignore[attr-defined]
+            try:
+                if publish_unreviewed:
+                    await self.service.publish(item, UNREVIEWED_NOTE, reviewed=False)
+                    self.report.published[kind] += 1
+                else:
+                    await self.service.submit_for_review(item)
+                    item.review_note = REVIEW_NOTE  # type: ignore[attr-defined]
+            except AppError as exc:
+                if exc.code not in WAITING_CODES:
+                    raise
+                # A script, or a lesson or exercise that plays one: it stays a draft.
+                item.review_note = WAITING_NOTE  # type: ignore[attr-defined]
+                self.report.waiting[kind] += 1
         await self.session.flush()
 
 
@@ -475,7 +593,12 @@ async def run(
     engine = create_async_engine(url, **options)
     try:
         async with async_sessionmaker(engine, expire_on_commit=False)() as session:
-            importer = Importer(session)
+            store = (
+                MemoryObjectStore()
+                if check
+                else build_object_store(settings, settings.content_audio_bucket)
+            )
+            importer = Importer(session, store)
             chosen = levels or ["a1", "a2"]
             # Vocabulary first: grammar drills and lessons refer to words.
             for path in level_files(content_dir, "vocabulary", chosen):
@@ -484,6 +607,8 @@ async def run(
                 await importer.grammar(path)
             for path in level_files(content_dir, "course", chosen):
                 await importer.course(path)
+            for path in level_files(content_dir, "listening", chosen):
+                await importer.listening(path)
             await importer.finish(publish_unreviewed)
             if check:
                 await session.rollback()
