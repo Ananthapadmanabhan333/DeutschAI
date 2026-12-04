@@ -12,7 +12,7 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | 4 | Design systems, auth, onboarding, dashboards | Done (commit `4b7b561`) | web and mobile apps on real Supabase auth |
 | 5 | Core learning engine, A1–A2 curriculum | **Done (commit `4b7b561`); curriculum awaits teacher review** | see below |
 | 6 | AI service layer | **Done; Gemini verified live, OpenAI not yet** | see below |
-| 7 | AI tutor | **Done locally; not yet run against a real provider** | see below |
+| 7 | AI tutor | **Done; verified live on Gemini; teacher review and OpenAI pending** | see below |
 | 8–20 | Intelligence, writing, benchmark, speaking, listening, exams, mobile completion, gamification, admin, monetisation, analytics, audit, launch | Not started | [roadmap](DEVELOPMENT_ROADMAP.md) |
 
 Phases 3–5 are committed as `4b7b561` on `feature/core-platform-learning-engine`; phase 6 is on
@@ -278,15 +278,26 @@ constraints were confirmed in Postgres.
 | Suite | Result |
 | --- | --- |
 | Backend lint and strict mypy (85 files) | clean |
-| Backend unit tests (27 new) | 244 passed |
+| Backend unit tests (28 new, including the thinking-level check) | 245 passed |
 | Backend integration tests (7 new, real Postgres and Redis, scripted providers) | 84 passed |
 | TypeScript: format, lint, typecheck; tests across all packages (17 new: web 6, api-client 5, domain 6) | 194 passed |
 | Production builds, web and admin | succeeded; `/tutor`, `/tutor/ask`, `/tutor/[id]` built |
 | Browser, web app against the local API | tutor page on real data (level A2, Malayalam); a Restaurant role play started with its opening line; a message sent without a provider key showed "The tutor isn't available right now", kept the draft and stored nothing |
-| **Live tutor tests** (`tests/providers/test_live_tutor.py`) | **not run: they need a provider key. 8 tests skipped, not faked.** |
-| **Correction benchmark** | **not run: it needs a provider key.** |
+| Live provider tests, Gemini (the owner's key, for this run only, not saved) | **10 passed**: 6 gateway tests and 4 tutor tests. The first run failed 2 tutor tests (below), which were fixed. OpenAI: 9 skipped, no key. |
+| Correction benchmark, 41 items | `gemini-3.8-flash` and `gemini-3.5-flash-lite`: 100% valid output, detection and exact corrections, 0% false alarms, 96.7–100% category matches. Median latency 5.0 s against 1.6 s; about $0.0017 against $0.0008 per item. Details in [TUTOR.md](TUTOR.md#the-correction-benchmark). |
+| Browser, live | a Restaurant role play streamed a reply and corrected `ein` → `einen` with a Malayalam explanation; the word tool showed the reviewed entry; a practice set was answered and checked |
 
-The tests found and fixed:
+The live run found and fixed:
+
+- `gemini-3.8-flash` rejects the thinking level `minimal` with a 400 error. Three tutor
+  routes used it, so translation, word explanations and the role play failed every call.
+  They now use `low`. `models.yaml` records the levels each model accepts, and the catalogue
+  refuses a route with a level its model doesn't accept, so this fails at startup now
+  (unit-tested).
+- After the first answer in a new "Ask the tutor" conversation, the tool tabs went back to
+  "Correct my German". The tool now stays selected.
+
+The scripted tests found and fixed:
 
 - a `<form>` with a tab-panel role;
 - a button whose spoken name did not include its visible text (WCAG 2.5.3);
@@ -294,9 +305,15 @@ The tests found and fixed:
 
 ### Known issues and limits
 
-- **No tutor answer has come from a real model yet.** The prompts, the streamed role play and
-  the corrections are verified with scripted providers only. Correction quality is unknown
-  until the benchmark runs.
+- **The benchmark is saturated.** Both Gemini models score 100% on detection and exact
+  corrections, so it proves the pipeline works but can't separate models. Harder items, real
+  learner texts and teacher review are phase 10 work.
+- **Correction speed.** Corrections take about 5 s on `gemini-3.8-flash`; `flash-lite`
+  matched it on the benchmark at about 1.6 s, for half the cost. Switching is a decision
+  still to make.
+- One practice instruction referred to "underlined" text. The next exercises prompt version
+  should forbid references to formatting.
+- OpenAI fallback is untested live.
 - The scenario briefs, the prompts' teaching approach and the benchmark items have not been
   reviewed by a qualified teacher. Explanations in Hindi, Malayalam, Tamil and Telugu are
   unchecked.
@@ -311,7 +328,7 @@ The tests found and fixed:
 
 ### Next recommended task
 
-1. Run the live tutor tests and the correction benchmark with a provider key, and record the
-   numbers in [TUTOR.md](TUTOR.md#the-correction-benchmark).
+1. Decide whether corrections move to `gemini-3.5-flash-lite` (faster and cheaper, equal on
+   the current benchmark).
 2. Then start **phase 8, learner intelligence** (see the
    [roadmap](DEVELOPMENT_ROADMAP.md#next-phase-8-learner-intelligence)).

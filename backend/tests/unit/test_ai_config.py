@@ -83,6 +83,30 @@ def test_a_route_to_an_unpriced_model_is_refused() -> None:
         Catalog([model], [task])
 
 
+def test_a_route_may_only_use_thinking_levels_its_model_accepts() -> None:
+    # Found live: gemini-3.8-flash rejects "minimal" with a 400, which would fail every call.
+    model = ModelInfo.model_validate(
+        {
+            "provider": "gemini",
+            "model": "m",
+            "source": "x",
+            "checked_on": "2026-12-04",
+            "prices": [{"from": "2026-12-04", "input": 1, "output": 1, "cached_input": 0}],
+            "reasoning_levels": ["low", "high"],
+        }
+    )
+
+    def task(reasoning: str) -> Task:
+        route = {"provider": "gemini", "model": "m", "timeout_s": 5, "reasoning": reasoning}
+        return Task.model_validate(
+            {"name": "t", "description": "d", "prompt": "p@1", "routes": [route]}
+        )
+
+    Catalog([model], [task("low")])
+    with pytest.raises(ValueError, match="does not accept reasoning 'minimal'"):
+        Catalog([model], [task("minimal")])
+
+
 # --- prompts --------------------------------------------------------------------------------
 
 

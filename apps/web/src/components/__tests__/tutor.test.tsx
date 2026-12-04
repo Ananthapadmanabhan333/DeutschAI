@@ -259,7 +259,7 @@ describe("AskTutor", () => {
     expect(screen.getByRole("button", { name: /German → English/ })).toBeInTheDocument();
     await user.type(screen.getByLabelText("Text to translate"), "Wo ist das?");
     await user.click(screen.getByRole("button", { name: "Translate" }));
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/tutor/q1"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/tutor/q1?tool=translate"));
     expect(runTool).toHaveBeenCalledWith(
       { tool: "translate", text: "Wo ist das?", direction: "from_german" },
       null,

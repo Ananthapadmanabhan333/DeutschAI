@@ -25,12 +25,18 @@ class Price(_Strict):
     cached_input: Decimal = Field(ge=0)
 
 
+Reasoning = Literal["minimal", "low", "medium", "high"]
+
+
 class ModelInfo(_Strict):
     provider: Provider
     model: str
     source: str
     checked_on: date
     prices: tuple[Price, ...] = Field(min_length=1)
+    # Thinking levels the model accepts, where known; routes may only use these. None means
+    # not yet checked (any level is allowed, and a wrong one fails as a bad request).
+    reasoning_levels: tuple[Reasoning, ...] | None = None
 
     @model_validator(mode="after")
     def _ordered(self) -> "ModelInfo":
@@ -61,7 +67,7 @@ class Route(_Strict):
     timeout_s: float = Field(gt=0, le=120)
     attempts: int = Field(default=2, ge=1, le=5)
     temperature: float | None = Field(default=None, ge=0, le=2)
-    reasoning: Literal["minimal", "low", "medium", "high"] | None = None
+    reasoning: Reasoning | None = None
     approved_by: str | None = None
 
     @property
@@ -105,6 +111,12 @@ class Catalog:
                     raise ValueError(
                         f"{task.name}: {route.key} has no price in models.yaml; "
                         "every routed model needs one so its cost can be tracked"
+                    )
+                levels = self.models[(route.provider, route.model)].reasoning_levels
+                if route.reasoning and levels is not None and route.reasoning not in levels:
+                    raise ValueError(
+                        f"{task.name}: {route.key} does not accept reasoning "
+                        f"{route.reasoning!r} (it accepts {', '.join(levels)})"
                     )
 
     def model(self, provider: Provider, model: str) -> ModelInfo:

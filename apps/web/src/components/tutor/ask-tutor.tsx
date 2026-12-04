@@ -171,7 +171,7 @@ export function AskTutor({
       void queryClient.invalidateQueries({ queryKey: tutorKeys.conversations });
       setText("");
       if (!conversationId) {
-        router.replace(`/tutor/${id}`);
+        router.replace(`/tutor/${id}?tool=${tool}`);
       } else {
         results.current?.scrollIntoView({ behavior: "smooth", block: "start" });
       }

@@ -6,12 +6,17 @@
 # Output prices include thinking tokens (both providers bill them as output).
 #
 # Costs computed from this table are ESTIMATES until reconciled with provider invoices.
+#
+# `reasoning_levels` lists the thinking levels a model accepts, as found by live calls; routes
+# may only use these. Leave it out until it has been checked.
 
 models:
   - provider: gemini
     model: gemini-3.5-flash-lite
     source: https://ai.google.dev/gemini-api/docs/pricing
     checked_on: 2026-12-04
+    # "minimal" verified by live calls on 2026-12-04.
+    reasoning_levels: [minimal, low, medium, high]
     prices:
       - { from: 2026-12-04, input: 0.30, output: 2.50, cached_input: 0.03 }
 
@@ -19,6 +24,8 @@ models:
     model: gemini-3.8-flash
     source: https://ai.google.dev/gemini-api/docs/pricing
     checked_on: 2026-12-04
+    # The API rejects "minimal" for this model (live call, 2026-12-04); "low" works.
+    reasoning_levels: [low, medium, high]
     prices:
       # The pricing page announces the price doubling on 1 January 2027.
       - { from: 2026-12-04, input: 0.75, output: 3.75, cached_input: 0.075 }

@@ -1,11 +1,11 @@
 "use client";
 
 import { ErrorState } from "@deutschai/ui/error-state";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 
 import { PageSkeleton } from "@/components/app-shell/app-shell";
 import { PageHeader } from "@/components/app-shell/page-header";
-import { AskTutor } from "@/components/tutor/ask-tutor";
+import { AskTutor, TOOLS } from "@/components/tutor/ask-tutor";
 import { BackToTutor } from "@/components/tutor/back-link";
 import { RolePlay } from "@/components/tutor/role-play";
 import { useConversation, useConversationMessages, useScenarios } from "@/lib/api/queries";
@@ -15,6 +15,9 @@ export default function ConversationPage() {
   const conversation = useConversation(id);
   const messages = useConversationMessages(id);
   const scenarios = useScenarios();
+  // The tool the learner used last, kept when a new conversation opens.
+  const requested = useSearchParams().get("tool");
+  const tool = TOOLS.find((t) => t.name === requested)?.name;
 
   if (conversation.isPending || messages.isPending) return <PageSkeleton />;
   if (conversation.isError || messages.isError)
@@ -35,7 +38,7 @@ export default function ConversationPage() {
       <>
         <BackToTutor />
         <PageHeader title="Ask the tutor" description={data.title ?? undefined} />
-        <AskTutor conversationId={data.id} messages={messages.data} />
+        <AskTutor conversationId={data.id} messages={messages.data} initialTool={tool} />
       </>
     );
   }

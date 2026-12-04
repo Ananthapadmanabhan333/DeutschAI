@@ -57,7 +57,7 @@ tasks:
     output: Translation
     max_output_tokens: 1500
     routes:
-      - { provider: gemini, model: gemini-3.8-flash, timeout_s: 30, attempts: 2, reasoning: minimal, approved_by: null }
+      - { provider: gemini, model: gemini-3.8-flash, timeout_s: 30, attempts: 2, reasoning: low, approved_by: null }
       - { provider: openai, model: gpt-6.1-terra, timeout_s: 30, attempts: 2, reasoning: minimal, approved_by: null }
 
   tutor.explain_word:
@@ -66,7 +66,7 @@ tasks:
     output: WordExplanation
     max_output_tokens: 1200
     routes:
-      - { provider: gemini, model: gemini-3.8-flash, timeout_s: 30, attempts: 2, reasoning: minimal, approved_by: null }
+      - { provider: gemini, model: gemini-3.8-flash, timeout_s: 30, attempts: 2, reasoning: low, approved_by: null }
       - { provider: openai, model: gpt-6.1-terra, timeout_s: 30, attempts: 2, reasoning: minimal, approved_by: null }
 
   tutor.build_sentence:
@@ -95,5 +95,5 @@ tasks:
     history: 20
     max_history_chars: 8000
     routes:
-      - { provider: gemini, model: gemini-3.8-flash, timeout_s: 30, attempts: 1, reasoning: minimal, approved_by: null }
+      - { provider: gemini, model: gemini-3.8-flash, timeout_s: 30, attempts: 1, reasoning: low, approved_by: null }
       - { provider: openai, model: gpt-6.1-terra, timeout_s: 30, attempts: 1, reasoning: minimal, approved_by: null }

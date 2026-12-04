@@ -53,10 +53,8 @@ earlier.
 
 ## Next phase: 8, learner intelligence
 
-Phase 7 (the AI tutor, [TUTOR.md](TUTOR.md)) is built and tested locally. It still needs:
-
-- a live run of its tests and of the correction benchmark;
-- teacher review of the scenario briefs and the benchmark.
+Phase 7 (the AI tutor, [TUTOR.md](TUTOR.md)) is built and verified live on Gemini. It still
+needs teacher review of the scenario briefs and the benchmark, and a live OpenAI check.
 
 Phase 8 builds the learner model on the learning engine's records:
 

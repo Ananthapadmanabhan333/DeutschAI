@@ -1,10 +1,11 @@
 """Runs the tutor's correction task against the learner-error benchmark and scores it.
 
-    uv run --env-file .env python -m deutschai.evals.corrections [--route N] [--json FILE]
+    uv run --env-file .env python -m deutschai.evals.corrections [--route N|--model P:M] [--json F]
 
 Each item is sent through the AI gateway exactly as the tutor sends it (task tutor.correct,
 the item's CEFR level, English explanations). It costs a few cents per run. Without --route,
-the task's first usable route answers; with --route N, only route N (to compare models).
+the task's first usable route answers; with --route N, only route N; with --model
+provider:model, a priced model that is not routed yet (to compare candidates).
 
 What is measured, per docs/TUTOR.md:
 
@@ -14,6 +15,7 @@ What is measured, per docs/TUTOR.md:
 - exact corrections: for wrong sentences, the corrected text equals an accepted version
   (ignoring spacing only, so capitalisation and punctuation count);
 - error category: at least one reported error has one of the item's categories;
+- answers that needed a retry or a repair attempt;
 - latency and estimated cost per item.
 
 The items are not yet reviewed by a qualified teacher, so results describe these items only.
@@ -94,6 +96,7 @@ class Outcome:
     cost_usd: Decimal = Decimal(0)
     model: str | None = None
     error: str | None = None
+    attempts: int = 1  # provider calls, including retries and repairs
 
 
 @dataclass
@@ -120,6 +123,7 @@ class Report:
     false_alarm_rate: float  # correct items reported as wrong
     exact_correction_rate: float  # wrong items corrected exactly as accepted
     category_hit_rate: float  # flagged wrong items with a matching category
+    extra_attempts: int  # answers that needed more than one provider call
     latency_p50_ms: int
     latency_p95_ms: int
     total_cost_usd: str
@@ -173,6 +177,7 @@ def score(benchmark: Benchmark, outcomes: list[Outcome]) -> Report:
         category_hit_rate=_rate(
             sum(bool(s.category_hit) for s in flagged_wrong), len(flagged_wrong)
         ),
+        extra_attempts=sum(o.attempts > 1 for o in outcomes if o.output is not None),
         latency_p50_ms=int(statistics.median(latencies)),
         latency_p95_ms=latencies[min(len(latencies) - 1, int(0.95 * len(latencies)))],
         total_cost_usd=f"{total_cost:.6f}",
@@ -194,6 +199,7 @@ def render(report: Report) -> str:
         f"False alarms              {report.false_alarm_rate:.1%}",
         f"Exact corrections         {report.exact_correction_rate:.1%}",
         f"Matching error category   {report.category_hit_rate:.1%}",
+        f"Needed a retry or repair  {report.extra_attempts} of {report.items}",
         f"Latency p50 / p95         {report.latency_p50_ms} / {report.latency_p95_ms} ms",
         f"Estimated cost            ${report.total_cost_usd} (${report.mean_cost_usd} per item)",
         "",
@@ -213,7 +219,9 @@ def render(report: Report) -> str:
     return "\n".join(lines)
 
 
-async def run(route: int | None, concurrency: int = 4) -> tuple[Benchmark, list[Outcome]]:
+async def run(
+    route: int | None, model: str | None = None, concurrency: int = 4
+) -> tuple[Benchmark, list[Outcome]]:
     # Imported here so scoring and its tests need no settings or provider SDKs.
     from deutschai.modules.ai import build_providers
     from deutschai.modules.ai.catalog import Catalog
@@ -221,14 +229,34 @@ async def run(route: int | None, concurrency: int = 4) -> tuple[Benchmark, list[
     from deutschai.modules.ai.ledger import MemoryLedger
     from deutschai.modules.ai.limits import MemoryLimits
     from deutschai.modules.ai.prompts import PromptRegistry
+    from deutschai.modules.ai.types import Provider
     from deutschai.platform.config import get_settings
     from deutschai.platform.errors import AppError
 
     benchmark = load()
     settings = get_settings()
+    catalog = Catalog.load()
+    if model:
+        # One route to a priced candidate, with the task's thinking level if it accepts it.
+        provider, name = model.split(":", 1)
+        info = catalog.model(Provider(provider), name)
+        task = catalog.task("tutor.correct")
+        first = task.routes[0]
+        reasoning = first.reasoning
+        if info.reasoning_levels is not None and reasoning not in info.reasoning_levels:
+            reasoning = None
+        candidate = first.model_copy(
+            update={"provider": info.provider, "model": name, "reasoning": reasoning}
+        )
+        tasks = [
+            t.model_copy(update={"routes": (candidate,)}) if t.name == task.name else t
+            for t in catalog.tasks.values()
+        ]
+        catalog = Catalog(list(catalog.models.values()), tasks)
+        route = 0
     gateway = AIGateway(
         settings=settings,
-        catalog=Catalog.load(),
+        catalog=catalog,
         prompts=PromptRegistry.load(),
         providers=build_providers(settings),
         limits=MemoryLimits(),
@@ -249,7 +277,12 @@ async def run(route: int | None, concurrency: int = 4) -> tuple[Benchmark, list[
                 return Outcome(item.id, None, error=exc.code)
             output = result.output if isinstance(result.output, Correction) else None
             return Outcome(
-                item.id, output, result.latency_ms, result.estimated_cost_usd, result.model
+                item.id,
+                output,
+                result.latency_ms,
+                result.estimated_cost_usd,
+                result.model,
+                attempts=result.attempts,
             )
 
     try:
@@ -261,10 +294,12 @@ async def run(route: int | None, concurrency: int = 4) -> tuple[Benchmark, list[
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--route", type=int, help="use only this route of tutor.correct")
+    choice = parser.add_mutually_exclusive_group()
+    choice.add_argument("--route", type=int, help="use only this route of tutor.correct")
+    choice.add_argument("--model", help="measure a priced model, as provider:model")
     parser.add_argument("--json", type=Path, help="also write the full report as JSON")
     args = parser.parse_args()
-    benchmark, outcomes = asyncio.run(run(args.route))
+    benchmark, outcomes = asyncio.run(run(args.route, args.model))
     report = score(benchmark, outcomes)
     print(render(report))
     if args.json:

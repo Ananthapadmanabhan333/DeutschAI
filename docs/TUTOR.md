@@ -18,11 +18,17 @@ call models. The `tutor` module decides what to ask and what to keep:
 - reviewed vocabulary shown beside AI answers;
 - which messages are stored.
 
-Status: built and tested locally against scripted providers (phase 7). Not yet done:
+Status: built, tested with scripted providers, and verified live against Gemini on
+4 December 2026 (phase 7):
 
-- No live run against a real provider. The live tests and the correction benchmark exist but
-  need a provider key.
-- No teacher review of the scenarios or the benchmark.
+- the live tests pass;
+- the correction benchmark has run;
+- a role play and two tools were used in the browser.
+
+Not yet done:
+
+- OpenAI has not been tried as a fallback.
+- No teacher has reviewed the scenarios or the benchmark.
 - No route has been approved by an evaluation, so production refuses tutor calls until
   phase 10.
 
@@ -57,9 +63,10 @@ Each capability is one gateway task with a versioned prompt in
 | Conversation | `POST /v1/ai/conversations/{id}/messages` (streamed) | `tutor.converse` | text |
 | Feedback on each conversation message | (part of the stream) | `tutor.correct` | `Correction` |
 
-The teaching tasks start on `gemini-3.8-flash` and fall back to OpenAI `gpt-6.1-terra`. The
-cheaper `gemini-3.5-flash-lite` is not used for teaching until the benchmark shows it corrects
-well enough.
+The teaching tasks start on `gemini-3.8-flash` (thinking level `low`; the API rejects
+`minimal` for this model) and fall back to OpenAI `gpt-6.1-terra`. On the benchmark below,
+the cheaper `gemini-3.5-flash-lite` did as well and was about three times faster. Whether to
+switch is open: the benchmark is too easy to separate the two models.
 
 All answers are validated against their models. An answer that doesn't match gets one repair
 attempt, then the next route is tried. The models also check meaning, not only shape:
@@ -241,8 +248,56 @@ It reports:
 
 `--route N` measures one model, so models can be compared before a route is approved.
 
-**Results: not run yet.** No provider key is configured for this project, so there are no
-numbers. Phase 10 turns this into the full benchmark and approves routes.
+`--model provider:model` measures a priced model that no route uses yet. The answers that
+needed a retry or repair are counted too.
+
+### Results, 4 December 2026 (Gemini, English explanations)
+
+| Model | Valid output | Errors detected | False alarms | Exact corrections | Category matches | Retries or repairs | Latency p50 / p95 | Estimated cost per item |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `gemini-3.8-flash`, first run | 100% | 100% | 0% | 100% | 100% | not counted yet | 5.3 / 9.0 s | $0.0016 |
+| `gemini-3.8-flash`, second run | 100% | 100% | 0% | 100% | 96.7% | 0 of 41 | 5.0 / 9.8 s | $0.0017 |
+| `gemini-3.5-flash-lite` | 100% | 100% | 0% | 100% | 96.7% | 0 of 41 | 1.6 / 2.0 s | $0.0008 |
+
+Costs are estimates at the prices valid on the run date. `gemini-3.8-flash` doubles in price
+on 1 January 2027.
+
+What this shows, and what it doesn't:
+
+- Both models fix every item and leave every correct sentence alone, so **this set is too easy
+  to tell them apart**. It shows that the prompt, the output model and the scoring work end to
+  end, not that corrections are good in general. Phase 10 needs harder and longer items, real
+  learner texts (with a usable licence), and teacher review.
+- The two category mismatches are the same kind of error: case after a preposition
+  (`auf deinem Besuch`, `zu der Arzt`). The models called it `preposition`, the items say
+  `case`. Both readings are defensible. A teacher should settle how the categories apply
+  before the answer key is changed; it was not adjusted after seeing the results.
+- Speed matters for the role play, where the correction arrives after the reply. With
+  `gemini-3.8-flash` it took 5.6 s in the browser check.
+
+### Live checks in the app (4 December 2026)
+
+With the API running on `gemini-3.8-flash`, signed in as a test learner (A2, Malayalam):
+
+- **Role play.** In the Restaurant role play, "Ich möchte ein Kaffee mit Milch, bitte." got a
+  streamed reply in role at A2. The correction appeared under the message: `ein` → `einen`,
+  category case. The explanation, examples and practice were in Malayalam.
+- **Word.** The word tool showed the reviewed entry for *Anmeldung* (die, A2) above the AI's
+  explanation.
+- **Practice.** A practice set on "Dativ nach mit" had five sound exercises, and an answer was
+  checked in place.
+
+Cost per action from the ledger:
+
+| Action | Estimated cost |
+| --- | --- |
+| Conversation reply | $0.0004 |
+| Its correction | $0.0020 |
+| Word explanation | $0.0008 |
+| Practice set | $0.0030 |
+
+Flaw found: one exercise instruction referred to "underlined" text, which plain text can't
+show. The next version of the exercises prompt should forbid references to formatting.
 
 ## Web app
 
@@ -281,14 +336,14 @@ same shared helpers.
 | `tests/unit/test_tutor.py` (25) | <ul><li>conversation history in the gateway: order, merging, trimming, redaction</li><li>refusing history for tasks that don't take it</li><li>output model rules, and strict-mode schemas for every output model</li><li>every tool's task and prompt, and the ten scenario briefs rendering into the prompt</li><li>graded-question matching, summaries, the event format</li></ul> |
 | `tests/unit/test_evals.py` (2) | benchmark data completeness; scoring of detection, false alarms, exact fixes, categories, latency and cost |
 | `tests/integration/test_tutor_api.py` (7) | <ul><li>with Postgres and Redis: a streamed role play stores the reply and the feedback, and the prompts carry the role, level and language</li><li>an interrupted reply stores nothing</li><li>no provider means nothing stored</li><li>tools store request and answer, with reviewed vocabulary beside the word answer</li><li>conversation kind and ownership</li><li>the scaffolding rule during and after an attempt</li></ul> |
-| `tests/providers/test_live_tutor.py` (4 per provider) | <ul><li>real APIs: a clear error is corrected and categorised, and a correct sentence is left alone</li><li>every tool answers in its format</li><li>the role play streams a short reply with history</li></ul>Skipped without keys. |
+| `tests/providers/test_live_tutor.py` (4 per provider; all pass on Gemini) | <ul><li>real APIs: a clear error is corrected and categorised, and a correct sentence is left alone</li><li>every tool answers in its format</li><li>the role play streams a short reply with history</li></ul>Skipped without keys. |
 | `apps/web/.../tutor.test.tsx` (6) | the marked sentence, exercises, a streamed role play with inline feedback, error wording, the tools and translation direction, and axe accessibility checks |
 | `packages/api-client/src/sse.test.ts` (5), `packages/domain/src/tutor.test.ts` (6) | event-stream parsing and errors; the word diff; practice-answer checking |
 
 ## Not built yet
 
-- **Live verification.** The live tests and the benchmark need a provider key. Until they
-  have run, nothing shows that real models give good corrections through these prompts.
+- **OpenAI as a fallback** has not been tested live (no OpenAI key).
+- **A harder benchmark.** The current set is saturated (see the results above).
 - **Teacher review** of the scenario briefs, the prompts' teaching approach and the benchmark
   items.
 - **Evaluation-approved routes** (phase 10). Without them, production refuses tutor calls.

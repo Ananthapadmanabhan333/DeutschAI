@@ -126,6 +126,9 @@ system.connectivity_check:
 - `attempts` is the number of tries on a route for transient errors. `temperature` is sent only
   if a route sets it (some reasoning models accept only their default). `reasoning` sets the
   thinking effort (`minimal` to `high`).
+- A model may list `reasoning_levels` in `models.yaml`: the thinking levels it accepts,
+  found by live calls. The catalogue refuses a route whose `reasoning` isn't among them, so a
+  mismatch fails at startup instead of on every call. `gemini-3.8-flash` rejects `minimal`.
 - `history` (default 0) is the number of earlier conversation turns a task accepts, and
   `max_history_chars` caps their length.
 - Tasks: `system.connectivity_check` (structured) and `system.stream_check` (streamed) are
