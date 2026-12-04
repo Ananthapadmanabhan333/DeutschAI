@@ -102,6 +102,9 @@ class VerifiedWord(Read):
 
 
 class WordOut(WordExplanation):
+    # Answers stored before explain_word@2 have no recognised or suggestion field.
+    recognised: bool = True
+    suggestion: str | None = None
     verified: list[VerifiedWord]
 
 

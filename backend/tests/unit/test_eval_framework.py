@@ -79,6 +79,8 @@ def check(**kwargs: Any) -> fw.Check:
         ),
         ({"type": "german", "path": "text"}, {"text": "Gern! Möchten Sie auch etwas essen?"}, True),
         ({"type": "german", "path": "text"}, {"text": "Sure, here is a joke for you."}, False),
+        ({"type": "german", "path": "text"}, {"text": "Lernst du Deutsch?"}, True),
+        ({"type": "german", "path": "text"}, {"text": "Okay."}, False),
     ],
 )
 def test_checks(spec: dict[str, Any], answer: Any, passed: bool) -> None:

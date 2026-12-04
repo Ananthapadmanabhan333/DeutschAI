@@ -165,7 +165,70 @@ async def test_an_inconsistent_correction_gets_a_repair_attempt() -> None:
     )
     assert isinstance(result.output, Correction)
     assert not result.output.is_correct
-    assert "did not match the required format" in provider.requests[1].messages[-1].text
+    assert "did not pass the checks" in provider.requests[1].messages[-1].text
+
+
+async def test_a_correction_that_changes_words_no_error_lists_is_repaired() -> None:
+    # Found by the AI benchmark: "will" silently became "vill" while the listed error only
+    # moved the verb.
+    text = "Ich lerne Deutsch, weil ich will in Deutschland arbeiten."
+    error = {
+        "category": "verb_position",
+        "wrong": "weil ich will in Deutschland arbeiten",
+        "right": "weil ich in Deutschland arbeiten will",
+        "explanation": "After weil the verb goes to the end.",
+    }
+    good = {**CORRECTION, "errors": [error], "corrected": text.replace("will in", "in")[:-1]
+            + " will."}  # fmt: skip
+    bad = {**good, "corrected": good["corrected"].replace("will.", "vill.")}
+    gateway, provider = _tutor_gateway([json.dumps(bad), json.dumps(good)])
+    result = await gateway.run(
+        "tutor.correct",
+        {"level": "A2", "language": "English", "text": text},
+        CallContext("test", USER),
+    )
+    assert isinstance(result.output, Correction)
+    assert result.output.corrected == "Ich lerne Deutsch, weil ich in Deutschland arbeiten will."
+    repair = provider.requests[1].messages[-1].text
+    assert "neither in the learner's text nor in any error's right: vill" in repair
+
+    # Words that only change case, or come from a listed error, are fine; without the input
+    # (a stored answer) there is nothing to compare with.
+    capitalised = {**CORRECTION, "corrected": "Ich bin nach berlin gefahren."}
+    context = {"inputs": {"text": "Ich habe nach Berlin gefahren."}}
+    assert Correction.model_validate(capitalised, context=context)
+    assert Correction.model_validate({**good, "corrected": "Ganz neu."})
+
+    # A contraction of words that are there is no new word: "in" plus the listed "das".
+    cinema = {
+        **CORRECTION,
+        "corrected": "Ich gehe ins Kino.",
+        "errors": [{**CORRECTION["errors"][0], "wrong": "die", "right": "das"}],
+    }
+    context = {"inputs": {"text": "Ich gehe in die Kino."}}
+    assert Correction.model_validate(cinema, context=context)
+    with pytest.raises(ValidationError, match="any error's right: zum"):
+        Correction.model_validate({**cinema, "corrected": "Ich gehe zum Kino."}, context=context)
+
+
+def test_an_unrecognised_word_has_no_invented_meanings() -> None:
+    unknown = {
+        "recognised": False,
+        "suggestion": "Plumpsack",
+        "lemma": "Plumbelsack",
+        "part_of_speech": "other",
+        "article": None,
+        "plural": None,
+        "meanings": [],
+        "examples": [],
+        "notes": ["I don't know this word."],
+    }
+    word = WordExplanation.model_validate(unknown)
+    assert summary(word) == "Plumbelsack: not a word the tutor recognises. Did you mean Plumpsack?"
+    with pytest.raises(ValidationError, match="never invent them"):
+        WordExplanation.model_validate({**unknown, "meanings": ["plum bag"]})
+    with pytest.raises(ValidationError, match="at least one meaning"):
+        WordExplanation.model_validate({**unknown, "recognised": True, "suggestion": None})
 
 
 # --- output models -----------------------------------------------------------------------------
@@ -310,6 +373,8 @@ def test_each_tool_answer_has_a_plain_text_summary() -> None:
         ),
         Translation(translation="Wo ist der Bahnhof?", alternatives=[], notes=[]),
         WordExplanation(
+            recognised=True,
+            suggestion=None,
             lemma="Haus",
             part_of_speech="noun",
             article="das",

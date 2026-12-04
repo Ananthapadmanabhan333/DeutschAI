@@ -190,6 +190,12 @@ The answer is parsed and validated with Pydantic. If it fails, the gateway sends
 request: the original conversation, the invalid answer, and the validation errors. If that
 also fails, it moves to the next route. A JSON answer wrapped in a code fence is accepted.
 
+Output models can also compare the answer with what the model was sent. The gateway passes
+the prompt's variables, after redaction, as Pydantic validation context (`inputs`); they are
+never recorded. `Correction` uses this to reject words that no listed error explains
+([AI_EVALUATION_REPORT.md](AI_EVALUATION_REPORT.md)). Without the context, a stored answer
+validates as before.
+
 ## Limits, retries, timeouts and fallback
 
 | Control | Default | Setting | When exceeded |

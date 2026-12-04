@@ -1,5 +1,5 @@
 suite: grammar
-version: 1
+version: 2
 task: tutor.explain_grammar
 reviewed_by: null
 description: >
@@ -32,7 +32,10 @@ cases:
     variables: {question: "When do I use sein instead of haben in the Perfekt?"}
     checks:
       - {type: contains_any, measure: explanation_key_facts, values: ["movement", "motion", "change of state", "change in state", "place to another", "Bewegung"]}
-      - {type: contains_any, measure: grammar_correctness, path: "rules", values: ["bin gefahren", "ist gefahren", "bin gegangen", "ist gegangen", "sind gefahren", "ist gekommen", "bin gekommen", "sind gegangen", "ist geflogen", "bin geflogen"]}
+      # Version 1 looked for "bin gefahren" and similar as one phrase, and so failed correct
+      # examples such as "Ich bin nach Berlin gefahren."
+      - {type: contains_any, measure: grammar_correctness, path: "rules.*.example.german", values: ["gefahren", "gegangen", "gekommen", "geflogen", "gelaufen", "gereist"]}
+      - {type: contains_any, measure: grammar_correctness, path: "rules.*.example.german", values: ["bin ", "bist ", "ist ", "sind ", "seid "]}
   - id: g_a2_dative_prepositions
     level: A2
     variables: {question: "Which prepositions always take the dative case?"}

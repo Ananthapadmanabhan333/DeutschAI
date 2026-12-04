@@ -4852,6 +4852,13 @@ export interface components {
             part_of_speech: "noun" | "verb" | "adjective" | "adverb" | "preposition" | "conjunction" | "pronoun" | "phrase" | "other";
             /** Plural */
             plural: string | null;
+            /**
+             * Recognised
+             * @default true
+             */
+            recognised: boolean;
+            /** Suggestion */
+            suggestion?: string | null;
             /** Verified */
             verified: components["schemas"]["VerifiedWord"][];
         };

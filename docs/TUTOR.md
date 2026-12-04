@@ -63,18 +63,21 @@ Each capability is one gateway task with a versioned prompt in
 | Conversation | `POST /v1/ai/conversations/{id}/messages` (streamed) | `tutor.converse` | text |
 | Feedback on each conversation message | (part of the stream) | `tutor.correct` | `Correction` |
 
-Sentence corrections, including the feedback on role-play messages, run on
-`gemini-3.5-flash-lite`. On the benchmark below it matched `gemini-3.8-flash` on every
-measure, at about a third of the latency (1.6 s against 5 s) and half the cost. The other
-teaching tasks and the role-play replies run on `gemini-3.8-flash`, with thinking level
-`low` (the API rejects `minimal` for that model). Every task falls back to OpenAI
-`gpt-6.1-terra`. The benchmark is too easy to separate the two Gemini models, so this choice
-should be checked again on the harder phase 10 set.
+Every teaching task, including corrections and the role-play replies, runs on
+`gemini-3.8-flash` with thinking level `low` (the API rejects `minimal` for that model), and
+falls back to OpenAI `gpt-6.1-terra`. Corrections ran on `gemini-3.5-flash-lite` from phase 7
+until the phase 10 benchmark showed it makes more correction mistakes
+([AI_EVALUATION_REPORT.md](AI_EVALUATION_REPORT.md)). Prompt versions in use:
+`tutor/correct@2` and `tutor/explain_word@2` (phase 10), the others `@1`.
 
 All answers are validated against their models. An answer that doesn't match gets one repair
 attempt, then the next route is tried. The models also check meaning, not only shape:
 
 - a correction marked correct cannot list errors, and one marked wrong must list at least one;
+- every word a correction adds must come from the learner's text or a listed error, or be a
+  contraction of words that do (*ins* for *in das*), so no change goes unexplained (phase 10);
+- a word explanation says whether the word is recognised; an unrecognised word has no
+  meanings, examples, article or plural, only notes and perhaps a suggestion (phase 10);
 - the answer of a choice exercise must be one of its options;
 - error categories are the learner error profile's nine categories.
 
@@ -279,6 +282,13 @@ What this shows, and what it doesn't:
   on `gemini-3.8-flash` in the browser check. Corrections were therefore moved to
   `gemini-3.5-flash-lite` the same day. The benchmark measured that model with the same
   prompt and thinking level, but the browser check above was done before the switch.
+- **Phase 10 update.** The harder phase 10 benchmark separated the two models: over four runs
+  `gemini-3.5-flash-lite` made a wrong correction and dropped a needed fix, and
+  `gemini-3.8-flash` made no mistakes. Corrections moved back to `gemini-3.8-flash`. In role
+  play the correction again arrives a few seconds after the reply (reply p50 1.9 s,
+  correction p50 5.1 s in the benchmark). `tutor/correct@2` defines the categories; with it,
+  both models' categories for the two errors above match the answer key
+  ([AI_EVALUATION_REPORT.md](AI_EVALUATION_REPORT.md)).
 
 ### Live checks in the app (4 December 2026)
 

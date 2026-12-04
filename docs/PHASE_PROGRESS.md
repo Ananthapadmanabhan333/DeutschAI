@@ -15,12 +15,14 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | 7 | AI tutor | **Done; verified live on Gemini; teacher review and OpenAI pending** | see below |
 | 8 | Learner intelligence | **Done; the experiment awaits real learners** | see below |
 | 9 | Writing evaluation and exam rubrics | **Done; verified live on Gemini; no examiner validation** | see below |
-| 10–20 | Benchmark, speaking, listening, exams, mobile completion, gamification, admin, monetisation, analytics, audit, launch | Not started | [roadmap](DEVELOPMENT_ROADMAP.md) |
+| 10 | AI benchmark and evaluation framework | **Done; run live on Gemini; suites await teacher review, no route approved** | see below |
+| 11–20 | Speaking, listening, exams, mobile completion, gamification, admin, monetisation, analytics, audit, launch | Not started | [roadmap](DEVELOPMENT_ROADMAP.md) |
 
 Phases 3–5 are committed as `4b7b561` on `feature/core-platform-learning-engine`; phase 6 is on
 `feature/ai-service-layer`, branched from it, phase 7 on `feature/ai-tutor`, branched from
-phase 6, phase 8 on `feature/learner-intelligence`, branched from phase 7, and phase 9 on
-`feature/writing-evaluation`, branched from phase 8. `main` still holds only the foundation (`78939cd`).
+phase 6, phase 8 on `feature/learner-intelligence`, branched from phase 7, phase 9 on
+`feature/writing-evaluation`, branched from phase 8, and phase 10 on `feature/ai-benchmark`,
+branched from phase 9. `main` still holds only the foundation (`78939cd`).
 
 ## Phase 5: core learning engine
 
@@ -502,3 +504,85 @@ Found and fixed:
 **Phase 10, the AI benchmark and evaluation framework** (`AI_BENCHMARK.md`,
 `AI_EVALUATION_REPORT.md`), which brings the correction benchmark, the writing checks and
 route approval together.
+
+## Phase 10: AI benchmark and evaluation framework
+
+Full description: [AI_BENCHMARK.md](AI_BENCHMARK.md). Results:
+[AI_EVALUATION_REPORT.md](AI_EVALUATION_REPORT.md).
+
+### What was built
+
+- **Framework** (`evals/framework.py`, `evals/run.py`).
+  - Benchmark cases with deterministic checks. Each check names its measure, and no AI judges
+    an AI.
+  - Metrics for eight quality measures, structured-output validity, first-try validity,
+    latency and cost.
+  - Model comparison tables.
+  - Review sheets for teachers.
+  - A regression gate against a saved baseline.
+- **Suites.** Six versioned suites with 110 cases: learner errors, grammar A1–C1, translation,
+  vocabulary, conversation and edge cases. They are self-written and not reviewed by a
+  teacher.
+- **Regression baseline.** `evals/baselines/configured-routes.json`, from the final run.
+- **CI.** A manual `AI benchmark` workflow that runs the gate.
+- **Fixes the benchmark led to:**
+  - `tutor/explain_word@2` with a `recognised` field: no invented meanings for unknown words;
+    the web tutor shows a "doesn't recognise this word" view.
+  - `tutor/correct@2`: category definitions, and every change listed as an error.
+  - A check in code: no unexplained words in a correction, except contractions. The gateway
+    now passes prompt inputs to output checks for this.
+  - Corrections moved back to `gemini-3.8-flash`.
+
+### Database changes
+
+None. Word answers stored before this phase have no `recognised` field, and the API treats
+them as recognised.
+
+### Tests run (4 December 2026)
+
+| Suite | Result |
+| --- | --- |
+| Backend lint and strict mypy (114 files) | clean |
+| Backend unit tests (4 new) | 307 passed |
+| Backend integration tests (scripted provider) | 95 passed |
+| Web tests (1 new, with the axe check) | 47 passed; typecheck clean in all 8 packages |
+| Live benchmark, run 1, both Gemini models, 110 cases each | `gemini-3.5-flash-lite` 94% of cases, `gemini-3.8-flash` 96%; 11 failed checks, analysed in the report |
+| Live runs 2–5 after the fixes | `gemini-3.8-flash` passed every case; `gemini-3.5-flash-lite` made one wrong correction and dropped one fix |
+| Final run, configured routes, 110 cases | 110 passed; saved as the baseline |
+| Run 7 through the regression gate (corrections and edge cases) | no regressions, no repairs |
+| Total estimated cost of all live runs | about $1.15 (owner's key, not saved) |
+
+### Found and fixed during the phase
+
+1. Invented meanings for made-up words, on both models.
+2. A correction that slipped in a wrong word (*vill*).
+3. Changes that no listed error explained.
+4. Error categories applied inconsistently.
+5. Weaker corrections on `gemini-3.5-flash-lite` (owner moved corrections back to flash).
+6. The new correction check rejecting correct contractions (*ins*).
+
+Four checks were wrong and were corrected in new suite versions. The report lists them; no
+answer key was changed.
+
+### Known issues and limits
+
+- **No teacher review.** The suites and the correction answer key are self-written and
+  unreviewed.
+- **No ratings.** Explanation quality has no ratings yet.
+- **The suites are saturated.** The configured routes pass every case, so they can't show
+  the next difference between models.
+- **The CEFR check is a length proxy.**
+- **OpenAI never tested.** No key exists, so the OpenAI fallback has never been measured.
+- **No route approved.** Production refuses unapproved routes until a person approves them.
+- **CI workflow untested.** The `AI benchmark` workflow has not run, because there is no
+  remote and no secret.
+- **Writing not validated.** Writing scores still lack examiner validation (phase 9).
+- **Slower role-play corrections.** They now arrive a few seconds after the reply.
+- **Not checked in a browser.** The new "word not recognised" view is covered by a component
+  test with the axe check, but has not been checked in a browser: the local API has no
+  provider key.
+
+### Next recommended task
+
+**Phase 11, speaking and pronunciation.** Before production, a teacher should review the
+benchmark suites so that routes can be approved.

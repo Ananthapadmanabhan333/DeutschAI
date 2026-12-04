@@ -51,32 +51,21 @@ Phases 16 and 17 overlap: the admin dashboard's billing and AI-usage screens nee
 monetisation and AI phases first, so its user, role, content and audit parts can come
 earlier.
 
-## Next phase: 10, AI benchmark and evaluation framework
+## Next phase: 11, speaking and pronunciation
 
-Phase 9 (writing, [WRITING.md](WRITING.md)) is built.
+Phase 10 (the AI benchmark, [AI_BENCHMARK.md](AI_BENCHMARK.md) and
+[AI_EVALUATION_REPORT.md](AI_EVALUATION_REPORT.md)) is built and has run live on Gemini.
 
-- **Its scoring is unvalidated:** it needs examiner ratings before any accuracy claim.
-- **It hasn't run yet:** its live checks need a provider key.
+- **Six problems found and fixed.**
+- **Every teaching task runs on `gemini-3.8-flash`.**
+- **No route is approved yet.** That needs a teacher's review of the suites first.
 
-Phase 10 brings the AI checks together and decides which model may serve which task:
+Phase 11 adds speaking practice:
 
-- **Benchmark sets:**
-  - grammar examples A1–C1;
-  - learner errors (extending the tutor's correction set);
-  - translations;
-  - vocabulary;
-  - writing submissions;
-  - conversation scenarios;
-  - hard edge cases.
-- **Measures:**
-  - grammar correctness and translation accuracy;
-  - explanation quality and CEFR appropriateness;
-  - hallucination rate;
-  - structured-output validity;
-  - latency and cost per interaction.
-- **Automated runs:** regression tests and model comparison reports, and route approval
-  (`approved_by` in `tasks.yaml`) from evaluation runs.
-- **Deliverables:** `AI_BENCHMARK.md` and `AI_EVALUATION_REPORT.md`.
+- recording and speech-to-text for spoken answers and role plays;
+- text-to-speech for model answers;
+- pronunciation feedback.
 
-It depends on a usable learner-error dataset and on teacher or examiner judgements for the
-measures that need people: explanation quality, and writing scores against examiners.
+It needs speech providers chosen and added to the AI gateway, and consented German audio
+samples to test against. Like the text tasks, the speech tasks should get benchmark suites
+before any route is approved.

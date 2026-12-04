@@ -1,5 +1,5 @@
 suite: translation
-version: 1
+version: 2
 task: tutor.translate
 reviewed_by: null
 description: >
@@ -24,7 +24,9 @@ cases:
       - {type: contains_any, measure: grammar_correctness, path: translation, values: ["wohnt", "lebt"]}
   - id: t_en_formal_request
     level: B1
-    variables: {direction: from English into German, text: "Could you please send me the documents?"}
+    # Version 1 sent "Could you please send me the documents?" and required Sie, but English
+    # "you" does not say which form is meant, so "Könntest du ...?" was a correct answer too.
+    variables: {direction: from English into German, text: "Mr Weber, could you please send me the documents?"}
     checks:
       - {type: contains_any, measure: translation_accuracy, path: translation, values: ["Unterlagen", "Dokumente"]}
       - {type: contains_any, measure: translation_accuracy, path: translation, values: ["Sie"]}

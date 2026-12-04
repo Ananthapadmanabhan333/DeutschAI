@@ -299,8 +299,10 @@ def apply(check: Check, answer: Any) -> CheckResult:
                 mean <= (check.n or 0), f"{mean:.1f} words per sentence, at most {check.n}"
             )
         case "german":
+            # At least one German marker word and three times as many as English ones. (Run 1
+            # asked for two, which failed the short German sentence "Lernst du Deutsch?".)
             german, english = german_share(text)
-            ok = german >= 2 and german >= 3 * english
+            ok = german >= 1 and german >= 3 * english
             return result(ok, f"{german} German and {english} English marker words")
     raise ValueError(check.type)  # pragma: no cover
 

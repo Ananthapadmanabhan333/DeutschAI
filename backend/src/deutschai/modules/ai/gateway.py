@@ -285,6 +285,9 @@ class AIGateway:
             "redactions": redactions + history_redactions,
             "injection": injection,
             "history": turns,
+            # What the model was sent, for output checks that compare the answer with its
+            # input (models.Correction); never recorded.
+            "inputs": cleaned,
         }
 
     async def _check_limits(self, ctx: CallContext) -> None:
@@ -405,7 +408,9 @@ class AIGateway:
                     await self.limits.breaker_success(route.key)
                     return self._result(task, prompt, route, index, result, None, attempts)
                 try:
-                    parsed = output_model.model_validate_json(_unfence(result.text))
+                    parsed = output_model.model_validate_json(
+                        _unfence(result.text), context={"inputs": attempts.meta["inputs"]}
+                    )
                 except ValidationError as exc:
                     attempts.add(
                         index,
@@ -674,8 +679,8 @@ def _repair(request: GenerateRequest, bad: str, exc: ValidationError) -> Generat
             Message("assistant", bad[:4000]),
             Message(
                 "user",
-                f"That answer did not match the required format ({_summary(exc)}). "
-                "Reply again with only a JSON object that matches the schema.",
+                f"That answer did not pass the checks ({_summary(exc)}). "
+                "Reply again with only a JSON object that matches the schema and fixes this.",
             ),
         ),
     )

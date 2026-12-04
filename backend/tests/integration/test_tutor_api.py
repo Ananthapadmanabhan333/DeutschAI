@@ -39,6 +39,8 @@ TRANSLATION = {
     "notes": ["The verb comes second in W-questions."],
 }
 WORD = {
+    "recognised": True,
+    "suggestion": None,
     "lemma": "Stadt",
     "part_of_speech": "noun",
     "article": "die",
@@ -139,8 +141,7 @@ def test_a_role_play_streams_the_reply_then_feedback_and_stores_both(
         "tutor/converse@1",
     )
     assert feedback["kind"] == "correction"
-    # Corrections run on the faster model; the reply itself on gemini-3.8-flash.
-    assert feedback["model"] == "gemini-3.5-flash-lite"
+    assert feedback["model"] == "gemini-3.8-flash"
     assert feedback["reply_to_id"] == sent["id"]
     assert feedback["correction"]["corrected"] == "Ich bin nach Berlin gefahren."
 
@@ -207,7 +208,7 @@ def test_without_a_provider_nothing_is_stored(world: World, gemini: Scripted) ->
         f"{AI}/conversations/{conversation_id}/messages", json={"text": "Einen Tee, bitte."}
     )
     assert (response.status_code, response.json()["code"]) == (503, "ai_not_configured")
-    response = learner.post(f"{AI}/tutor/correct", json={"text": "Ich habe gefahren."})
+    response = learner.post(f"{AI}/tutor/correct", json={"text": "Ich habe nach Berlin gefahren."})
     assert response.status_code == 503
     assert len(messages(learner, conversation_id)) == 1  # only the opening
     assert [c["mode"] for c in ok(learner.get(f"{AI}/conversations"))["items"]] == ["role_play"]
@@ -273,12 +274,13 @@ def test_tools_and_turns_respect_the_conversation_kind_and_owner(
     learner, other = world.user(), world.user()
     play = role_play(learner, "shopping")
     gemini.script.append(json.dumps(CORRECTION))
-    qa = ok(learner.post(f"{AI}/tutor/correct", json={"text": "Ich habe gefahren."}))[
+    qa = ok(learner.post(f"{AI}/tutor/correct", json={"text": "Ich habe nach Berlin gefahren."}))[
         "conversation"
     ]["id"]
 
     response = learner.post(
-        f"{AI}/tutor/correct", json={"text": "Ich habe gefahren.", "conversation_id": play}
+        f"{AI}/tutor/correct",
+        json={"text": "Ich habe nach Berlin gefahren.", "conversation_id": play},
     )
     assert (response.status_code, response.json()["code"]) == (409, "tutor_wrong_mode")
     response = learner.post(f"{AI}/conversations/{qa}/messages", json={"text": "Hallo du"})
@@ -286,7 +288,7 @@ def test_tools_and_turns_respect_the_conversation_kind_and_owner(
 
     for path, body in [
         (f"{AI}/conversations/{play}/messages", {"text": "Hallo du"}),
-        (f"{AI}/tutor/correct", {"text": "Ich habe gefahren.", "conversation_id": qa}),
+        (f"{AI}/tutor/correct", {"text": "Ich habe nach Berlin gefahren.", "conversation_id": qa}),
     ]:
         assert other.post(path, json=body).status_code == 404
     assert other.get(f"{AI}/conversations/{play}/messages").status_code == 404

@@ -125,6 +125,9 @@ def summary(output: BaseModel) -> str:
             return f"{output.topic}: {output.summary}"
         case Translation():
             return output.translation
+        case WordExplanation() if not output.recognised:
+            maybe = f" Did you mean {output.suggestion}?" if output.suggestion else ""
+            return f"{output.lemma}: not a word the tutor recognises.{maybe}"
         case WordExplanation():
             return f"{output.lemma}: {'; '.join(output.meanings)}"
         case SentenceBuilding():
@@ -286,7 +289,9 @@ class TutorService:
         return conversation, request, answer
 
     async def _verified_words(self, text: str, output: BaseModel) -> list[dict[str, Any]]:
-        lemma = output.lemma if isinstance(output, WordExplanation) else text
+        lemma = text
+        if isinstance(output, WordExplanation):
+            lemma = output.lemma if output.recognised else (output.suggestion or text)
         found = await find_words(self.session, lemma) or await find_words(self.session, text)
         return [VerifiedWord.model_validate(w).model_dump(mode="json") for w in found]
 

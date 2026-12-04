@@ -5,13 +5,51 @@ JSON schema works for OpenAI's strict mode and for Gemini. Answers are validated
 models; an invalid answer gets one repair attempt, then the next route.
 """
 
+import re
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    ValidationInfo,
+    model_validator,
+)
 
 
 class Output(BaseModel):
     model_config = ConfigDict(extra="forbid")
+
+
+def _input(info: ValidationInfo, name: str) -> str | None:
+    """A prompt variable as the model was sent it (the gateway passes them as validation
+    context), or None when validating without one, for example a stored answer."""
+    inputs = (info.context or {}).get("inputs") or {}
+    value = inputs.get(name)
+    return value if isinstance(value, str) else None
+
+
+_WORD = re.compile(r"[^\W\d_]+")
+
+
+def _words(text: str) -> set[str]:
+    return {w.casefold() for w in _WORD.findall(text)}
+
+
+# Preposition and article contractions: "ins" is fine when "in" and "das" are both there.
+_CONTRACTIONS = {
+    "am": ("an", "dem"),
+    "ans": ("an", "das"),
+    "aufs": ("auf", "das"),
+    "beim": ("bei", "dem"),
+    "im": ("in", "dem"),
+    "ins": ("in", "das"),
+    "ums": ("um", "das"),
+    "vom": ("von", "dem"),
+    "zum": ("zu", "dem"),
+    "zur": ("zu", "der"),
+}
 
 
 class ConnectivityCheck(Output):
@@ -68,11 +106,29 @@ class Correction(Output):
     exercises: list[PracticeItem] = Field(max_length=3)
 
     @model_validator(mode="after")
-    def _consistent(self) -> "Correction":
+    def _consistent(self, info: ValidationInfo) -> "Correction":
         if self.is_correct and self.errors:
             raise ValueError("a correct sentence has no errors")
         if not self.is_correct and not self.errors:
             raise ValueError("an incorrect sentence needs at least one error")
+        # Every word the correction adds must come from a listed error (or contract words that
+        # do: "ins" for "in" and "das"), so the learner sees each change and no unexplained (or
+        # wrong) word slips in. The AI benchmark found a correction that silently turned
+        # "will" into "vill".
+        text = _input(info, "text")
+        if text is not None:
+            known = _words(text).union(*(_words(e.right) for e in self.errors))
+            unlisted = {
+                w
+                for w in _words(self.corrected) - known
+                if not set(_CONTRACTIONS.get(w, ("",))) <= known
+            }
+            if unlisted:
+                raise ValueError(
+                    "corrected contains words that are neither in the learner's text nor in "
+                    f"any error's right: {', '.join(sorted(unlisted))}. List every change as "
+                    "an error, or leave the words as they were"
+                )
         return self
 
 
@@ -96,6 +152,11 @@ class Translation(Output):
 
 
 class WordExplanation(Output):
+    # False when the asked word is not German (nor a recognisable form or misspelling of a
+    # German word): then there are no meanings or examples, only notes and perhaps a
+    # suggestion. The AI benchmark found invented meanings for made-up words.
+    recognised: bool
+    suggestion: Short | None  # a real word the learner may have meant
     lemma: Short
     part_of_speech: Literal[
         "noun",
@@ -110,9 +171,20 @@ class WordExplanation(Output):
     ]
     article: Literal["der", "die", "das"] | None
     plural: Short | None
-    meanings: list[Short] = Field(min_length=1, max_length=4)
-    examples: list[Example] = Field(min_length=1, max_length=3)
+    meanings: list[Short] = Field(max_length=4)
+    examples: list[Example] = Field(max_length=3)
     notes: list[Short] = Field(max_length=3)
+
+    @model_validator(mode="after")
+    def _consistent(self) -> "WordExplanation":
+        if self.recognised and not (self.meanings and self.examples):
+            raise ValueError("a recognised word needs at least one meaning and one example")
+        if not self.recognised and (self.meanings or self.examples or self.article or self.plural):
+            raise ValueError(
+                "an unrecognised word has no meanings, examples, article or plural; never "
+                "invent them"
+            )
+        return self
 
 
 class BuiltSentence(Output):

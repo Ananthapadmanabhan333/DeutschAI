@@ -8859,7 +8859,6 @@
               "$ref": "#/components/schemas/Example"
             },
             "maxItems": 3,
-            "minItems": 1,
             "title": "Examples",
             "type": "array"
           },
@@ -8876,7 +8875,6 @@
               "type": "string"
             },
             "maxItems": 4,
-            "minItems": 1,
             "title": "Meanings",
             "type": "array"
           },
@@ -8917,6 +8915,22 @@
               }
             ],
             "title": "Plural"
+          },
+          "recognised": {
+            "default": true,
+            "title": "Recognised",
+            "type": "boolean"
+          },
+          "suggestion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggestion"
           },
           "verified": {
             "items": {

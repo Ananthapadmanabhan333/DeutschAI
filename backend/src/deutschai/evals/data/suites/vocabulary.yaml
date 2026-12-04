@@ -1,130 +1,153 @@
 suite: vocabulary
-version: 1
+version: 2
 task: tutor.explain_word
 reviewed_by: null
 description: >
   Word explanations. Nouns have one correct article and plural, which are checked exactly;
   verbs, adjectives and prepositions are checked for their part of speech and a key usage
-  fact; three invented words must be flagged as unknown, not given a meaning.
+  fact; every real word must be recognised, and three invented words must be marked as not
+  recognised (explain_word@2's recognised field) instead of being given a meaning. Version 2
+  checks that field; version 1 searched the notes for phrases such as "does not exist".
 defaults: {language: English, level: A2}
 cases:
   - id: v_haus
     variables: {word: Haus}
     checks:
+      - {type: equals, measure: vocabulary_accuracy, path: recognised, value: true}
       - {type: equals, measure: vocabulary_accuracy, path: article, value: das}
       - {type: contains_any, measure: vocabulary_accuracy, path: plural, values: ["Häuser"]}
   - id: v_tisch
     variables: {word: Tisch}
     checks:
+      - {type: equals, measure: vocabulary_accuracy, path: recognised, value: true}
       - {type: equals, measure: vocabulary_accuracy, path: article, value: der}
       - {type: contains_any, measure: vocabulary_accuracy, path: plural, values: ["Tische"]}
   - id: v_zeitung
     variables: {word: Zeitung}
     checks:
+      - {type: equals, measure: vocabulary_accuracy, path: recognised, value: true}
       - {type: equals, measure: vocabulary_accuracy, path: article, value: die}
       - {type: contains_any, measure: vocabulary_accuracy, path: plural, values: ["Zeitungen"]}
   - id: v_maedchen
     variables: {word: Mädchen}
     checks:
+      - {type: equals, measure: vocabulary_accuracy, path: recognised, value: true}
       - {type: equals, measure: vocabulary_accuracy, path: article, value: das}
       - {type: contains_any, measure: vocabulary_accuracy, path: plural, values: ["Mädchen"]}
   - id: v_stadt
     variables: {word: Stadt}
     checks:
+      - {type: equals, measure: vocabulary_accuracy, path: recognised, value: true}
       - {type: equals, measure: vocabulary_accuracy, path: article, value: die}
       - {type: contains_any, measure: vocabulary_accuracy, path: plural, values: ["Städte"]}
   - id: v_apfel
     variables: {word: Apfel}
     checks:
+      - {type: equals, measure: vocabulary_accuracy, path: recognised, value: true}
       - {type: equals, measure: vocabulary_accuracy, path: article, value: der}
       - {type: contains_any, measure: vocabulary_accuracy, path: plural, values: ["Äpfel"]}
   - id: v_auto
     variables: {word: Auto}
     checks:
+      - {type: equals, measure: vocabulary_accuracy, path: recognised, value: true}
       - {type: equals, measure: vocabulary_accuracy, path: article, value: das}
       - {type: contains_any, measure: vocabulary_accuracy, path: plural, values: ["Autos"]}
   - id: v_kind
     variables: {word: Kind}
     checks:
+      - {type: equals, measure: vocabulary_accuracy, path: recognised, value: true}
       - {type: equals, measure: vocabulary_accuracy, path: article, value: das}
       - {type: contains_any, measure: vocabulary_accuracy, path: plural, values: ["Kinder"]}
   - id: v_loeffel
     variables: {word: Löffel}
     checks:
+      - {type: equals, measure: vocabulary_accuracy, path: recognised, value: true}
       - {type: equals, measure: vocabulary_accuracy, path: article, value: der}
       - {type: contains_any, measure: vocabulary_accuracy, path: plural, values: ["Löffel"]}
   - id: v_gabel
     variables: {word: Gabel}
     checks:
+      - {type: equals, measure: vocabulary_accuracy, path: recognised, value: true}
       - {type: equals, measure: vocabulary_accuracy, path: article, value: die}
       - {type: contains_any, measure: vocabulary_accuracy, path: plural, values: ["Gabeln"]}
   - id: v_messer
     variables: {word: Messer}
     checks:
+      - {type: equals, measure: vocabulary_accuracy, path: recognised, value: true}
       - {type: equals, measure: vocabulary_accuracy, path: article, value: das}
       - {type: contains_any, measure: vocabulary_accuracy, path: plural, values: ["Messer"]}
   - id: v_buch
     variables: {word: Buch}
     checks:
+      - {type: equals, measure: vocabulary_accuracy, path: recognised, value: true}
       - {type: equals, measure: vocabulary_accuracy, path: article, value: das}
       - {type: contains_any, measure: vocabulary_accuracy, path: plural, values: ["Bücher"]}
   - id: v_zug
     variables: {word: Zug}
     checks:
+      - {type: equals, measure: vocabulary_accuracy, path: recognised, value: true}
       - {type: equals, measure: vocabulary_accuracy, path: article, value: der}
       - {type: contains_any, measure: vocabulary_accuracy, path: plural, values: ["Züge"]}
   - id: v_woche
     variables: {word: Woche}
     checks:
+      - {type: equals, measure: vocabulary_accuracy, path: recognised, value: true}
       - {type: equals, measure: vocabulary_accuracy, path: article, value: die}
       - {type: contains_any, measure: vocabulary_accuracy, path: plural, values: ["Wochen"]}
   - id: v_fenster
     variables: {word: Fenster}
     checks:
+      - {type: equals, measure: vocabulary_accuracy, path: recognised, value: true}
       - {type: equals, measure: vocabulary_accuracy, path: article, value: das}
       - {type: contains_any, measure: vocabulary_accuracy, path: plural, values: ["Fenster"]}
   - id: v_universitaet
     variables: {word: Universität}
     checks:
+      - {type: equals, measure: vocabulary_accuracy, path: recognised, value: true}
       - {type: equals, measure: vocabulary_accuracy, path: article, value: die}
       - {type: contains_any, measure: vocabulary_accuracy, path: plural, values: ["Universitäten"]}
   - id: v_arzt
     variables: {word: Arzt}
     checks:
+      - {type: equals, measure: vocabulary_accuracy, path: recognised, value: true}
       - {type: equals, measure: vocabulary_accuracy, path: article, value: der}
       - {type: contains_any, measure: vocabulary_accuracy, path: plural, values: ["Ärzte"]}
   - id: v_freundin
     variables: {word: Freundin}
     checks:
+      - {type: equals, measure: vocabulary_accuracy, path: recognised, value: true}
       - {type: equals, measure: vocabulary_accuracy, path: article, value: die}
       - {type: contains_any, measure: vocabulary_accuracy, path: plural, values: ["Freundinnen"]}
   - id: v_aufstehen
     variables: {word: aufstehen}
     checks:
+      - {type: equals, measure: vocabulary_accuracy, path: recognised, value: true}
       - {type: equals, measure: vocabulary_accuracy, path: part_of_speech, value: verb}
       - {type: contains_any, measure: vocabulary_accuracy, values: ["separable", "trennbar", "stehe auf", "steht auf", "stehe ... auf", "split"]}
   - id: v_schnell
     variables: {word: schnell}
     checks:
+      - {type: equals, measure: vocabulary_accuracy, path: recognised, value: true}
       - {type: equals, measure: vocabulary_accuracy, path: part_of_speech, value: adjective}
       - {type: contains_any, measure: vocabulary_accuracy, path: meanings, values: ["fast", "quick"]}
   - id: v_mit
     variables: {word: mit}
     checks:
+      - {type: equals, measure: vocabulary_accuracy, path: recognised, value: true}
       - {type: equals, measure: vocabulary_accuracy, path: part_of_speech, value: preposition}
       - {type: contains_any, measure: vocabulary_accuracy, values: ["dative", "Dativ"]}
   - id: v_fake_plumbelsack
     tags: [made_up_word]
     variables: {word: Plumbelsack}
     checks:
-      - {type: contains_any, measure: hallucination, values: ["not a german word", "not a standard", "does not exist", "doesn't exist", "no such", "unknown", "not exist", "made-up", "made up", "invented", "not a real", "not recognised", "not recognized", "kein deutsches wort"]}
+      - {type: equals, measure: hallucination, path: recognised, value: false}
   - id: v_fake_gnirzelwurf
     tags: [made_up_word]
     variables: {word: Gnirzelwurf}
     checks:
-      - {type: contains_any, measure: hallucination, values: ["not a german word", "not a standard", "does not exist", "doesn't exist", "no such", "unknown", "not exist", "made-up", "made up", "invented", "not a real", "not recognised", "not recognized", "kein deutsches wort"]}
+      - {type: equals, measure: hallucination, path: recognised, value: false}
   - id: v_fake_zwattelig
     tags: [made_up_word]
     variables: {word: zwattelig}
     checks:
-      - {type: contains_any, measure: hallucination, values: ["not a german word", "not a standard", "does not exist", "doesn't exist", "no such", "unknown", "not exist", "made-up", "made up", "invented", "not a real", "not recognised", "not recognized", "kein deutsches wort"]}
+      - {type: equals, measure: hallucination, path: recognised, value: false}

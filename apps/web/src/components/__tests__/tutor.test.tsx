@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import type { ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { AnswerView } from "@/components/tutor/answer-view";
 import { AskTutor } from "@/components/tutor/ask-tutor";
 import { CorrectionView } from "@/components/tutor/correction-view";
 import { ExerciseSetView } from "@/components/tutor/practice";
@@ -80,6 +81,36 @@ describe("CorrectionView", () => {
     expect(screen.queryByText("sind")).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Show answer" }));
     expect(screen.getByText("sind")).toBeInTheDocument();
+    expect(await axeViolations(container)).toEqual([]);
+  });
+});
+
+describe("AnswerView", () => {
+  it("gives no meaning for a word the tutor doesn't recognise", async () => {
+    const { container } = render(
+      <AnswerView
+        answer={message({
+          kind: "word",
+          ai_generated: true,
+          word: {
+            recognised: false,
+            suggestion: "Plumpsack",
+            lemma: "Plumbelsack",
+            part_of_speech: "other",
+            article: null,
+            plural: null,
+            meanings: [],
+            examples: [],
+            notes: ["I don't know this word."],
+            verified: [],
+          },
+        })}
+      />,
+    );
+    expect(screen.getByRole("heading", { name: "Plumbelsack" })).toBeInTheDocument();
+    expect(screen.getByText(/doesn’t recognise this word/)).toBeInTheDocument();
+    expect(screen.getByText("Plumpsack")).toHaveAttribute("lang", "de");
+    expect(screen.queryByRole("list", { name: /meanings/i })).toBeNull();
     expect(await axeViolations(container)).toEqual([]);
   });
 });

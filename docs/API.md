@@ -202,7 +202,7 @@ See [TUTOR.md](TUTOR.md) for what each endpoint does and what is stored.
 | POST | `/v1/ai/tutor/correct` | `{"text"}` |
 | POST | `/v1/ai/tutor/explain-grammar` | `{"question"}` |
 | POST | `/v1/ai/tutor/translate` | `{"text", "direction": "to_german" \| "from_german"}` |
-| POST | `/v1/ai/tutor/explain-word` | `{"word"}`; the answer includes reviewed DeutschAI entries (`verified`) |
+| POST | `/v1/ai/tutor/explain-word` | `{"word"}`; the answer includes reviewed DeutschAI entries (`verified`). `recognised: false` means the tutor doesn't know the word: no meanings or examples, perhaps a `suggestion` (phase 10) |
 | POST | `/v1/ai/tutor/build-sentence` | `{"idea"}` |
 | POST | `/v1/ai/tutor/exercises` | `{"topic"}`; ungraded practice |
 

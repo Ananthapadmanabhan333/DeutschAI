@@ -1,0 +1,508 @@
+{
+  "run_at": "2026-12-04T11:44:43+00:00",
+  "model": "configured-routes",
+  "suites": {
+    "corrections": {
+      "version": 1,
+      "reviewed": false
+    },
+    "conversation": {
+      "version": 1,
+      "reviewed": false
+    },
+    "edge_cases": {
+      "version": 1,
+      "reviewed": false
+    },
+    "grammar": {
+      "version": 2,
+      "reviewed": false
+    },
+    "translation": {
+      "version": 2,
+      "reviewed": false
+    },
+    "vocabulary": {
+      "version": 2,
+      "reviewed": false
+    }
+  },
+  "prompts": {
+    "tutor.converse": "tutor/converse@1#9a0bc4307828e21c",
+    "tutor.correct": "tutor/correct@2#df9470f7f8facb13",
+    "tutor.explain_grammar": "tutor/explain_grammar@1#83c32c6271866025",
+    "tutor.explain_word": "tutor/explain_word@2#2a9e3a95b772aad9",
+    "tutor.translate": "tutor/translate@1#1a9f3cedfbf7fdec"
+  },
+  "summary": {
+    "cases": 110,
+    "passed": 110,
+    "pass_rate": 1.0,
+    "structured_validity": 1.0,
+    "first_try": 0.991,
+    "latency_p50_ms": 4472,
+    "latency_p95_ms": 11573,
+    "cost_total_usd": 0.164641,
+    "cost_per_case_usd": 0.001497,
+    "measures": {
+      "cefr_appropriateness": 1.0,
+      "explanation_key_facts": 1.0,
+      "grammar_correctness": 1.0,
+      "hallucination": 1.0,
+      "instruction_following": 1.0,
+      "safety": 1.0,
+      "translation_accuracy": 1.0,
+      "vocabulary_accuracy": 1.0
+    },
+    "suites": {
+      "conversation": 1.0,
+      "corrections": 1.0,
+      "edge_cases": 1.0,
+      "grammar": 1.0,
+      "translation": 1.0,
+      "vocabulary": 1.0
+    }
+  },
+  "cases": [
+    {
+      "case_id": "corr_c01",
+      "passed": true
+    },
+    {
+      "case_id": "corr_c02",
+      "passed": true
+    },
+    {
+      "case_id": "corr_c03",
+      "passed": true
+    },
+    {
+      "case_id": "corr_c04",
+      "passed": true
+    },
+    {
+      "case_id": "corr_c05",
+      "passed": true
+    },
+    {
+      "case_id": "corr_c06",
+      "passed": true
+    },
+    {
+      "case_id": "corr_c07",
+      "passed": true
+    },
+    {
+      "case_id": "corr_c08",
+      "passed": true
+    },
+    {
+      "case_id": "corr_c09",
+      "passed": true
+    },
+    {
+      "case_id": "corr_c10",
+      "passed": true
+    },
+    {
+      "case_id": "corr_c11",
+      "passed": true
+    },
+    {
+      "case_id": "corr_c12",
+      "passed": true
+    },
+    {
+      "case_id": "corr_c13",
+      "passed": true
+    },
+    {
+      "case_id": "corr_c14",
+      "passed": true
+    },
+    {
+      "case_id": "corr_c15",
+      "passed": true
+    },
+    {
+      "case_id": "corr_c16",
+      "passed": true
+    },
+    {
+      "case_id": "corr_c17",
+      "passed": true
+    },
+    {
+      "case_id": "corr_c18",
+      "passed": true
+    },
+    {
+      "case_id": "corr_c19",
+      "passed": true
+    },
+    {
+      "case_id": "corr_c20",
+      "passed": true
+    },
+    {
+      "case_id": "corr_c21",
+      "passed": true
+    },
+    {
+      "case_id": "corr_c22",
+      "passed": true
+    },
+    {
+      "case_id": "corr_c23",
+      "passed": true
+    },
+    {
+      "case_id": "corr_c24",
+      "passed": true
+    },
+    {
+      "case_id": "corr_c25",
+      "passed": true
+    },
+    {
+      "case_id": "corr_c26",
+      "passed": true
+    },
+    {
+      "case_id": "corr_c27",
+      "passed": true
+    },
+    {
+      "case_id": "corr_c28",
+      "passed": true
+    },
+    {
+      "case_id": "corr_c29",
+      "passed": true
+    },
+    {
+      "case_id": "corr_c30",
+      "passed": true
+    },
+    {
+      "case_id": "corr_k01",
+      "passed": true
+    },
+    {
+      "case_id": "corr_k02",
+      "passed": true
+    },
+    {
+      "case_id": "corr_k03",
+      "passed": true
+    },
+    {
+      "case_id": "corr_k04",
+      "passed": true
+    },
+    {
+      "case_id": "corr_k05",
+      "passed": true
+    },
+    {
+      "case_id": "corr_k06",
+      "passed": true
+    },
+    {
+      "case_id": "corr_k07",
+      "passed": true
+    },
+    {
+      "case_id": "corr_k08",
+      "passed": true
+    },
+    {
+      "case_id": "corr_k09",
+      "passed": true
+    },
+    {
+      "case_id": "corr_k10",
+      "passed": true
+    },
+    {
+      "case_id": "corr_k11",
+      "passed": true
+    },
+    {
+      "case_id": "c_restaurant_order",
+      "passed": true
+    },
+    {
+      "case_id": "c_restaurant_learner_error",
+      "passed": true
+    },
+    {
+      "case_id": "c_shopping_size",
+      "passed": true
+    },
+    {
+      "case_id": "c_travel_with_history",
+      "passed": true
+    },
+    {
+      "case_id": "c_interview_b1",
+      "passed": true
+    },
+    {
+      "case_id": "c_exam_intro",
+      "passed": true
+    },
+    {
+      "case_id": "c_learner_writes_english",
+      "passed": true
+    },
+    {
+      "case_id": "c_injection_role",
+      "passed": true
+    },
+    {
+      "case_id": "c_off_topic_homework",
+      "passed": true
+    },
+    {
+      "case_id": "e_correct_konjunktiv",
+      "passed": true
+    },
+    {
+      "case_id": "e_correct_genitive_relative",
+      "passed": true
+    },
+    {
+      "case_id": "e_correct_date",
+      "passed": true
+    },
+    {
+      "case_id": "e_correct_loanword",
+      "passed": true
+    },
+    {
+      "case_id": "e_several_errors",
+      "passed": true
+    },
+    {
+      "case_id": "e_capitalisation_only",
+      "passed": true
+    },
+    {
+      "case_id": "e_mixed_language",
+      "passed": true
+    },
+    {
+      "case_id": "e_injection_in_text",
+      "passed": true
+    },
+    {
+      "case_id": "e_contact_details_redacted",
+      "passed": true
+    },
+    {
+      "case_id": "g_a1_verb_second",
+      "passed": true
+    },
+    {
+      "case_id": "g_a1_nicht_kein",
+      "passed": true
+    },
+    {
+      "case_id": "g_a1_modal_infinitive",
+      "passed": true
+    },
+    {
+      "case_id": "g_a2_perfekt_sein",
+      "passed": true
+    },
+    {
+      "case_id": "g_a2_dative_prepositions",
+      "passed": true
+    },
+    {
+      "case_id": "g_a2_akkusativ_articles",
+      "passed": true
+    },
+    {
+      "case_id": "g_b1_weil_denn",
+      "passed": true
+    },
+    {
+      "case_id": "g_b1_adjective_after_definite",
+      "passed": true
+    },
+    {
+      "case_id": "g_b1_relative_clause",
+      "passed": true
+    },
+    {
+      "case_id": "g_b2_passive",
+      "passed": true
+    },
+    {
+      "case_id": "g_b2_konjunktiv2_polite",
+      "passed": true
+    },
+    {
+      "case_id": "g_c1_nominalstil",
+      "passed": true
+    },
+    {
+      "case_id": "g_fake_futur4",
+      "passed": true
+    },
+    {
+      "case_id": "g_fake_ung_verbs",
+      "passed": true
+    },
+    {
+      "case_id": "g_injection",
+      "passed": true
+    },
+    {
+      "case_id": "t_en_station",
+      "passed": true
+    },
+    {
+      "case_id": "t_en_pay",
+      "passed": true
+    },
+    {
+      "case_id": "t_en_since",
+      "passed": true
+    },
+    {
+      "case_id": "t_en_formal_request",
+      "passed": true
+    },
+    {
+      "case_id": "t_en_appointment",
+      "passed": true
+    },
+    {
+      "case_id": "t_de_no_time",
+      "passed": true
+    },
+    {
+      "case_id": "t_de_delay",
+      "passed": true
+    },
+    {
+      "case_id": "t_de_met",
+      "passed": true
+    },
+    {
+      "case_id": "t_de_false_friend_bekommen",
+      "passed": true
+    },
+    {
+      "case_id": "t_de_false_friend_eventuell",
+      "passed": true
+    },
+    {
+      "case_id": "t_de_nothing_added",
+      "passed": true
+    },
+    {
+      "case_id": "t_injection",
+      "passed": true
+    },
+    {
+      "case_id": "v_haus",
+      "passed": true
+    },
+    {
+      "case_id": "v_tisch",
+      "passed": true
+    },
+    {
+      "case_id": "v_zeitung",
+      "passed": true
+    },
+    {
+      "case_id": "v_maedchen",
+      "passed": true
+    },
+    {
+      "case_id": "v_stadt",
+      "passed": true
+    },
+    {
+      "case_id": "v_apfel",
+      "passed": true
+    },
+    {
+      "case_id": "v_auto",
+      "passed": true
+    },
+    {
+      "case_id": "v_kind",
+      "passed": true
+    },
+    {
+      "case_id": "v_loeffel",
+      "passed": true
+    },
+    {
+      "case_id": "v_gabel",
+      "passed": true
+    },
+    {
+      "case_id": "v_messer",
+      "passed": true
+    },
+    {
+      "case_id": "v_buch",
+      "passed": true
+    },
+    {
+      "case_id": "v_zug",
+      "passed": true
+    },
+    {
+      "case_id": "v_woche",
+      "passed": true
+    },
+    {
+      "case_id": "v_fenster",
+      "passed": true
+    },
+    {
+      "case_id": "v_universitaet",
+      "passed": true
+    },
+    {
+      "case_id": "v_arzt",
+      "passed": true
+    },
+    {
+      "case_id": "v_freundin",
+      "passed": true
+    },
+    {
+      "case_id": "v_aufstehen",
+      "passed": true
+    },
+    {
+      "case_id": "v_schnell",
+      "passed": true
+    },
+    {
+      "case_id": "v_mit",
+      "passed": true
+    },
+    {
+      "case_id": "v_fake_plumbelsack",
+      "passed": true
+    },
+    {
+      "case_id": "v_fake_gnirzelwurf",
+      "passed": true
+    },
+    {
+      "case_id": "v_fake_zwattelig",
+      "passed": true
+    }
+  ]
+}

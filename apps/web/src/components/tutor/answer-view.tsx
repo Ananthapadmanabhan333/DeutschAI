@@ -115,6 +115,48 @@ export function AnswerView({ answer, request }: { answer: TutorMessage; request?
       </div>
     );
   }
+  if (answer.word && !answer.word.recognised) {
+    // The tutor gives no meaning for a word it doesn't know rather than invent one.
+    const w = answer.word;
+    const verified = w.verified[0];
+    return (
+      <div className="space-y-3">
+        <h3 className="text-xl font-semibold" lang="de">
+          {w.lemma}
+        </h3>
+        <p>The tutor doesn’t recognise this word, so it gives no meaning for it.</p>
+        {w.suggestion ? (
+          <p>
+            Did you mean{" "}
+            <span lang="de" className="font-medium">
+              {w.suggestion}
+            </span>
+            ?
+          </p>
+        ) : null}
+        {verified ? (
+          <p className="flex items-center gap-1.5 text-sm text-primary">
+            <BadgeCheckIcon className="size-4" aria-hidden />
+            <span>
+              <span lang="de">
+                {verified.article ? `${verified.article} ` : ""}
+                {verified.lemma}
+              </span>{" "}
+              is in the reviewed DeutschAI word list ({verified.cefr_level})
+              {verified.translations.en ? `: ${verified.translations.en}` : ""}
+            </span>
+          </p>
+        ) : null}
+        {w.notes.length > 0 && (
+          <ul className="space-y-1 text-sm text-muted-foreground">
+            {w.notes.map((note, index) => (
+              <li key={index}>{note}</li>
+            ))}
+          </ul>
+        )}
+      </div>
+    );
+  }
   if (answer.word) {
     const w = answer.word;
     const verified = w.verified[0];
