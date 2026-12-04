@@ -98,10 +98,22 @@ describe("Recorder", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Stop" }));
     expect(track.stop).toHaveBeenCalled(); // the microphone is released
     expect(screen.getByLabelText("Your recording")).toHaveAttribute("src", "blob:take");
+    expect(screen.getByText(/Not sent yet/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Check my recording" }));
     const [blob] = onSubmit.mock.calls[0] as [Blob];
     expect(blob.type).toBe("audio/webm;codecs=opus");
     expect(screen.getByRole("button", { name: "Record again" })).toBeInTheDocument();
+  });
+
+  it("can send the take as soon as recording stops", async () => {
+    microphone("ok");
+    const onSubmit = vi.fn();
+    render(<Recorder maxSeconds={20} onSubmit={onSubmit} autoSubmit />);
+    await userEvent.click(screen.getByRole("button", { name: "Record" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Stop" }));
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("button", { name: "Check my recording" })).toBeNull();
+    expect(screen.queryByText(/Not sent yet/)).toBeNull();
   });
 
   it("maps browser errors to what the learner can do", () => {

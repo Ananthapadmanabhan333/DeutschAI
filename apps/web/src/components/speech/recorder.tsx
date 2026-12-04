@@ -15,6 +15,8 @@ function clock(seconds: number) {
 /**
  * Press to record, press again to stop; then listen to the take and send it, or record again.
  * ``onSubmit`` receives the recording; ``busy`` disables the controls while it is checked.
+ * With ``autoSubmit`` the take is sent as soon as recording stops (short sentences: a learner
+ * in the phase 11 check recorded but never pressed the separate send button).
  */
 export function Recorder({
   maxSeconds,
@@ -22,14 +24,16 @@ export function Recorder({
   busy = false,
   submitLabel = "Check my recording",
   label = "Record",
+  autoSubmit = false,
 }: {
   maxSeconds: number;
   onSubmit: (recording: Blob) => void;
   busy?: boolean;
   submitLabel?: string;
   label?: string;
+  autoSubmit?: boolean;
 }) {
-  const r = useRecorder({ maxSeconds });
+  const r = useRecorder({ maxSeconds, onTake: autoSubmit ? onSubmit : undefined });
   const recording = r.state === "recording";
   return (
     <div className="space-y-3">
@@ -92,10 +96,17 @@ export function Recorder({
       {r.take && !recording && (
         <div className="flex flex-wrap items-center gap-3">
           <audio controls src={r.take.url} className="h-9 max-w-full" aria-label="Your recording" />
-          <Button type="button" disabled={busy} onClick={() => onSubmit(r.take!.blob)}>
-            {submitLabel}
-          </Button>
+          {!autoSubmit && (
+            <Button type="button" disabled={busy} onClick={() => onSubmit(r.take!.blob)}>
+              {submitLabel}
+            </Button>
+          )}
         </div>
+      )}
+      {r.take && !recording && !autoSubmit && !busy && (
+        <p className="text-sm text-muted-foreground">
+          Not sent yet. Listen back if you like, then press “{submitLabel}”.
+        </p>
       )}
       {r.take?.quiet && !recording && (
         <p className="text-sm text-warning">

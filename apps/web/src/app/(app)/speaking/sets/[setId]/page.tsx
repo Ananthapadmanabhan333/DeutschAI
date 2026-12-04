@@ -147,6 +147,7 @@ function SentenceCard({
       </div>
       <Recorder
         maxSeconds={20}
+        autoSubmit
         busy={check.isPending}
         onSubmit={(recording) => check.mutate(recording)}
       />
