@@ -108,10 +108,15 @@ app, requesting mock orals and reporting exam results (web only for now).
 ## Building and testing
 
 - Android: `pnpm --filter @deutschai/mobile android` (a development build, `expo run:android`).
-  On the first Windows machine tried, the native build of `react-native-screens` and
-  `react-native-worklets` failed with ninja's "build.ninja still dirty"; building from a short
-  path without spaces or with EAS Build is the next thing to try. The app has not yet run on a
-  device or emulator.
+  **Windows:** native builds can exceed the 260-character path limit (ninja errors such as
+  `mkdir(...): No such file or directory` or "build.ninja still dirty"). The Android SDK's
+  CMake 3.22.1 bundles ninja 1.10.2, which ignores Windows long paths. What worked: replace
+  `<sdk>\cmake.22.1in
+inja.exe` with ninja 1.12.1 from the official ninja-build release,
+  and build from a short path with `nodeLinker: hoisted` in `pnpm-workspace.yaml`. macOS, Linux
+  and EAS Build are not affected.
+- The app runs Hermes, which has no `Intl.RelativeTimeFormat`; shared code must not create
+  `Intl` formatters when a module is imported (see `packages/domain/src/format.ts`).
   On an emulator, `adb reverse tcp:8000 tcp:8000` and `adb reverse tcp:58321 tcp:58321` let the
   app reach the local API and Supabase as `localhost`.
 - iOS: the code and permissions are in place (microphone text in `Info.plist`); building needs a

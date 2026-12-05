@@ -53,8 +53,8 @@ earlier.
 
 ## Next phase: 15, gamification and full UX audit
 
-Phase 14 (mobile completion, [OFFLINE.md](OFFLINE.md)) is built and tested in code, but the
-Android build failed on Windows, so the app has not run on a device yet. The Android app covers the
+Phase 14 (mobile completion, [OFFLINE.md](OFFLINE.md)) is built; the Android development build
+runs on the emulator, though the features have not yet been checked by hand there. The Android app covers the
 web app's learner features, with offline chapter downloads, an event outbox that syncs learning
 done offline (scored again by the server), an online/offline bar, data saver, opt-in reminders
 with deep links (review due, exam countdown), the microphone permission flow and an update

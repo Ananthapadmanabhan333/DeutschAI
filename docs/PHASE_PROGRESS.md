@@ -19,7 +19,7 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | 11 | Speaking and pronunciation | **Done; verified with native and generated German audio; no learner voices or fairness check yet** | see below |
 | 12 | Listening and immersion, audio content workflow | **Done; A1–A2 with native recordings; two dialogues await a human recording; no teacher review** | see below |
 | 13 | Exam preparation environment | **Done; four formats, two A1 papers; formats not signed off, papers not reviewed, no calibration data** | see below |
-| 14 | Android and iOS completion, offline lessons | **Built and tested in code; the Android build failed on Windows and the app has not run on a device; iOS not built; push delivery off** | see below |
+| 14 | Android and iOS completion, offline lessons | **Built; Android dev build runs on the emulator (startup only, feature checks on the device not done); iOS not built; push delivery off** | see below |
 | 15–20 | Gamification, admin, monetisation, analytics, audit, launch | Not started | [roadmap](DEVELOPMENT_ROADMAP.md) |
 
 Phases 3–5 are committed as `4b7b561` on `feature/core-platform-learning-engine`; phase 6 is on
@@ -819,18 +819,33 @@ Upgrade, downgrade and re-upgrade were run; `alembic check` reports no drift.
 | Migration `0011` up, down, up; `alembic check` | clean |
 | Mobile typecheck, ESLint, Prettier | clean |
 | Mobile Jest (8 new): outbox and downloads against real SQLite (Node's), offline review answers queued | 35 passed |
-| Domain (offline scoring preview, UUIDv7, back-off), web, API client, design tokens, logger; web and admin typecheck | 62, 74, 14, 43 and 6 passed; clean |
-| Android development build (`expo run:android`, emulator API 36) | **failed** after 55 minutes: `react-native-screens` and `react-native-worklets` native (CMake) builds stopped with ninja's "build.ninja still dirty after 100 tries" |
-| On the emulator: downloads, airplane mode, sync, audio, recorder, notification deep link, update prompt | **not run** (the build did not finish; the owner asked to skip this part) |
+| Domain (offline scoring preview, UUIDv7, back-off, Hermes date fallback), web, API client, design tokens, logger; web and admin typecheck | 72, 74, 14, 43 and 6 passed; clean |
+| Android development build (`expo run:android`, emulator API 36) | **passes** after a fix: the first attempts failed on Windows' 260-character path limit (see known issues) |
+| App start on the emulator | the app opened, then crashed at start: Hermes has no `Intl.RelativeTimeFormat` (see found and fixed); after the fix it opens to the welcome screen |
+| On the emulator: sign-in, downloads, airplane mode, sync, audio, recorder, notification deep link, update prompt | **not run** (the owner asked to stop the emulator checks) |
+
+Found and fixed:
+
+1. **Crash at start on Android.** `packages/domain/src/format.ts` created an
+   `Intl.RelativeTimeFormat` when imported; Hermes doesn't have it, so every screen importing the
+   domain package failed. Formatters are now created on first use, with an English fallback
+   that matches `Intl`'s output (10 cases tested). Jest missed it because Node has full `Intl`.
+2. A shared phone kept the previous learner's push token after sign-out; signing out now
+   removes it.
 
 ### Known issues and limits
 
-- **The app has not run on Android yet.** The native build failed on this Windows machine with
-  a ninja error that usually comes from file timestamps or a long or spaced path
-  (`D:\German AI\...`). Likely fixes, untried: build from a short path without spaces, clear
-  the libraries' `.cxx` folders, or build with EAS Build. Everything on the device (downloads,
-  offline mode, sync on reconnect, audio, recording, notification taps, the update prompt) is
-  tested only in unit and integration tests, not by hand.
+- **Windows Android builds hit the 260-character path limit.** CMake names object files after
+  the full source path, and pnpm's `node_modules\.pnpm\<package>@<version>_<hash>\...` folders
+  push them past 260 characters. The Android SDK's CMake 3.22.1 ships ninja 1.10.2, which ignores
+  Windows long-path support (already on here). What made the build pass: a clone at a short
+  path (`D:\dai`) with pnpm's flat layout (`nodeLinker: hoisted`), and ninja 1.12.1 (official
+  release) copied into the SDK's `cmake.22.1in` (1.10.2 kept as `ninja-1.10.2.exe`).
+  Whether ninja 1.12.1 alone is enough in this repo's folder is untested. macOS, Linux and EAS
+  Build don't have this limit.
+- **Checked on the emulator only up to the welcome screen.** Sign-in, downloads, offline mode,
+  sync on reconnect, audio, recording, notification taps and the update prompt are tested in
+  unit and integration tests, not by hand on a device.
 - **iOS not built** (needs a Mac or EAS Build).
 - **Push delivery off** until Firebase Cloud Messaging and APNs credentials exist; reminders
   have no scheduler yet (`python -m deutschai.reminders` must be run).
@@ -843,8 +858,7 @@ Upgrade, downgrade and re-upgrade were run; `alembic check` reports no drift.
 
 ### Next recommended task
 
-**First, get the Android build through** (short path or EAS Build) and run the device checks
-listed above. Then **phase 15, gamification and full UX audit.** Before a store release: add Firebase and APNs
+**First, run the device checks listed above** on the emulator or a phone. Then **phase 15, gamification and full UX audit.** Before a store release: add Firebase and APNs
 credentials and test delivery on real phones, build and test iOS with EAS Build or a Mac, and
 try the app on a low-end Android phone on a poor network.
 

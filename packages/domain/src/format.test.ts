@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { daysUntil, formatRelative } from "./format.ts";
+import { daysUntil, formatRelative, relativeEnglish } from "./format.ts";
 
 describe("daysUntil", () => {
   const today = new Date(2026, 11, 4); // 4 December 2026, local time
@@ -23,5 +23,23 @@ describe("formatRelative", () => {
     ["2026-12-09T12:00:00Z", "in 5 days"],
   ])("%s → %s", (iso, text) => {
     expect(formatRelative(iso, now)).toBe(text);
+  });
+});
+
+describe("relativeEnglish (engines without Intl.RelativeTimeFormat, like Hermes)", () => {
+  const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+  it.each([
+    [-3, "hour"],
+    [-1, "hour"],
+    [-1, "minute"],
+    [-1, "day"],
+    [1, "day"],
+    [0, "day"],
+    [5, "day"],
+    [-1, "week"],
+    [1, "month"],
+    [-2, "year"],
+  ] as const)("%i %s matches Intl", (value, unit) => {
+    expect(relativeEnglish(value, unit)).toBe(rtf.format(value, unit));
   });
 });
