@@ -5,11 +5,12 @@ import { List, ListRow } from "@/components/ui/list";
 import { Screen } from "@/components/ui/screen";
 import { ErrorView, Skeleton } from "@/components/ui/states";
 import { Text } from "@/components/ui/text";
-import { useHistory } from "@/lib/queries";
+import { useHistory, useMotivation } from "@/lib/queries";
 
 /** What the learner did, day by day, over the last 30 days. */
 export default function HistoryScreen() {
   const history = useHistory(30);
+  const motivation = useMotivation();
   if (history.isPending)
     return (
       <Screen>
@@ -30,7 +31,7 @@ export default function HistoryScreen() {
     <Screen refreshing={history.isRefetching} onRefresh={() => void history.refetch()}>
       <Card className="flex-row justify-between">
         <View>
-          <Text variant="display">{h.streak_days}</Text>
+          <Text variant="display">{motivation.data?.streak.current ?? "–"}</Text>
           <Text variant="muted">day streak</Text>
         </View>
         <View>

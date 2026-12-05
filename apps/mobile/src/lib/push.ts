@@ -8,6 +8,7 @@ import { useEffect } from "react";
 import { Platform } from "react-native";
 
 import { api } from "./api";
+import { appRoute } from "./app-route";
 import { updateSettings } from "./app-settings";
 
 /**
@@ -32,8 +33,9 @@ export type PushResult =
   | { status: "unavailable"; detail: string };
 
 /** Only app paths are followed from a notification ("/review", "/exams"). */
+/** A notification's link as a screen of this app (or null). */
 export function safePath(url: unknown): string | null {
-  return typeof url === "string" && /^\/[a-z0-9/_-]*$/i.test(url) ? url : null;
+  return appRoute(url);
 }
 
 export async function enablePush(): Promise<PushResult> {

@@ -5,3 +5,4 @@ export * from "./routes.ts";
 export * from "./quiz.ts";
 export * from "./tutor.ts";
 export * from "./offline.ts";
+export * from "./motivation.ts";

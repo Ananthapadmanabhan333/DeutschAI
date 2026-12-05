@@ -8,10 +8,11 @@ import Link from "next/link";
 
 import { PageHeader } from "@/components/app-shell/page-header";
 import { ListSkeleton } from "@/components/learner/list-skeleton";
-import { useHistory } from "@/lib/api/queries";
+import { useHistory, useMotivation } from "@/lib/api/queries";
 
 export default function HistoryPage() {
   const history = useHistory(30);
+  const motivation = useMotivation();
   return (
     <>
       <PageHeader
@@ -30,7 +31,7 @@ export default function HistoryPage() {
         <>
           <dl className="mb-10 grid max-w-xl grid-cols-3 gap-3">
             {[
-              ["Day streak", history.data.streak_days],
+              ["Day streak", motivation.data?.streak.current ?? "–"],
               ["Lessons completed", history.data.lessons_completed_total],
               ["Cards reviewed", history.data.cards_reviewed_total],
             ].map(([label, value]) => (

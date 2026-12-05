@@ -355,6 +355,15 @@ calibration (`/v1/admin/exams/results`, `/calibration`, permission `exams:result
 under `/v1/admin/content/exam-papers` with `publish_blockers`. The full list and the error codes
 are in [EXAMS.md](EXAMS.md#api).
 
+## Motivation endpoints
+
+Learners: `GET /v1/me/motivation` (today's minutes and goal, the streak with freezes, the last
+seven days, XP, and milestones newly awarded by this call), `GET` and
+`PUT /v1/me/reminder-settings` (frequency `daily`, `fewer` or `off`; `remind_at`, `quiet_from`,
+`quiet_until` as `HH:MM`), and `POST /v1/me/reminder-settings/fewer` (one tap: daily to fewer,
+fewer to off). Milestones use the existing `GET /v1/achievements` and `GET /v1/me/achievements`.
+See [MOTIVATION.md](MOTIVATION.md).
+
 ## Offline, sync and push endpoints
 
 Learners: `GET /v1/offline/chapters/{module_id}` (a chapter pack: lessons, exercises, answer

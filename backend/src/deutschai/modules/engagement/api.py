@@ -1,12 +1,15 @@
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, time
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query, Request, status
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import delete, select
+from sqlalchemy.dialects.postgresql import insert
 
-from deutschai.modules.engagement.models import PushDevice
+from deutschai.modules.engagement.models import PushDevice, ReminderFrequency, ReminderSettings
+from deutschai.modules.engagement.motivation import MotivationOut, MotivationService
+from deutschai.modules.engagement.push import reminder_settings
 from deutschai.modules.engagement.repository import AchievementCatalog, EngagementRepository
 from deutschai.modules.engagement.schemas import (
     AchievementCreate,
@@ -175,4 +178,100 @@ async def app_config(request: Request) -> AppConfigOut:
     settings = request.app.state.settings
     return AppConfigOut(
         min_supported_version=settings.mobile_min_version, push_delivery=settings.push_provider
+    )
+
+
+# --- daily goal, streak, XP and milestones (PRD M12, docs/MOTIVATION.md) ----------------------
+
+
+@router.get(
+    "/me/motivation",
+    response_model=MotivationOut,
+    summary="Today's practice minutes and goal, the streak, the week, XP and new milestones",
+)
+async def my_motivation(request: Request, user: CurrentUser, session: DbSession) -> MotivationOut:
+    return await MotivationService(session, request.app.state.settings, user.user_id).summary()
+
+
+HHMM = r"^([01]\d|2[0-3]):[0-5]\d$"
+
+
+class ReminderSettingsIO(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    frequency: ReminderFrequency
+    remind_at: str = Field(pattern=HHMM, description="Local time, 24-hour HH:MM")
+    quiet_from: str = Field(pattern=HHMM)
+    quiet_until: str = Field(pattern=HHMM)
+
+
+def _settings_out(row: ReminderSettings) -> ReminderSettingsIO:
+    return ReminderSettingsIO(
+        frequency=row.frequency,
+        remind_at=row.remind_at.strftime("%H:%M"),
+        quiet_from=row.quiet_from.strftime("%H:%M"),
+        quiet_until=row.quiet_until.strftime("%H:%M"),
+    )
+
+
+async def _save_settings(
+    session: DbSession, user_id: uuid.UUID, values: dict[str, object]
+) -> ReminderSettingsIO:
+    stmt = insert(ReminderSettings).values(user_id=user_id, **values)
+    await session.execute(
+        stmt.on_conflict_do_update(
+            index_elements=[ReminderSettings.user_id],
+            set_={**values, "updated_at": datetime.now(UTC)},
+        )
+    )
+    await session.commit()
+    row = await session.get(ReminderSettings, user_id, populate_existing=True)
+    assert row is not None  # noqa: S101 (just written)
+    return _settings_out(row)
+
+
+@router.get("/me/reminder-settings", response_model=ReminderSettingsIO)
+async def get_reminder_settings(user: CurrentUser, session: DbSession) -> ReminderSettingsIO:
+    return _settings_out(await reminder_settings(session, user.user_id))
+
+
+@router.put("/me/reminder-settings", response_model=ReminderSettingsIO)
+async def put_reminder_settings(
+    body: ReminderSettingsIO, user: CurrentUser, session: DbSession
+) -> ReminderSettingsIO:
+    def hhmm(value: str) -> time:
+        return time.fromisoformat(value)
+
+    return await _save_settings(
+        session,
+        user.user_id,
+        {
+            "frequency": body.frequency,
+            "remind_at": hhmm(body.remind_at),
+            "quiet_from": hhmm(body.quiet_from),
+            "quiet_until": hhmm(body.quiet_until),
+        },
+    )
+
+
+@router.post(
+    "/me/reminder-settings/fewer",
+    response_model=ReminderSettingsIO,
+    summary="One tap: fewer learning reminders (every third day at most; off if already fewer)",
+)
+async def fewer_reminders(user: CurrentUser, session: DbSession) -> ReminderSettingsIO:
+    current = await reminder_settings(session, user.user_id)
+    frequency = (
+        ReminderFrequency.FEWER
+        if current.frequency is ReminderFrequency.DAILY
+        else ReminderFrequency.OFF
+    )
+    return await _save_settings(
+        session,
+        user.user_id,
+        {
+            "frequency": frequency,
+            "remind_at": current.remind_at,
+            "quiet_from": current.quiet_from,
+            "quiet_until": current.quiet_until,
+        },
     )

@@ -5,7 +5,7 @@ Checked here: a chapter download with lessons, exercises and answer keys and a v
 changes only when the content does; offline answers scored again by the server once, however
 often they are uploaded, in the order they happened; an attempt started online finished
 offline; invalid and overtaken events; push devices and the app's minimum version; reminders
-created once a day with deep links.
+one learning reminder a day with a deep link.
 """
 
 import uuid
@@ -193,11 +193,10 @@ def test_push_devices_and_the_minimum_app_version(world: World) -> None:
     )
 
 
-def test_reminders_are_created_once_a_day_with_deep_links(world: World) -> None:
-    course = published(world)
+def test_a_reminder_is_pushed_once_a_day_with_a_deep_link(world: World) -> None:
     learner = world.user()
-    ok(learner.post("/v1/review/cards", json={"vocabulary_item_ids": [course.vocab_id]}))
-    exam_day = (datetime.now(UTC) + timedelta(days=7)).date().isoformat()
+    ok(learner.put("/v1/me/profile", json={"timezone": "UTC"}))
+    exam_day = (datetime.now(UTC) + timedelta(days=8)).date().isoformat()
     ok(learner.put("/v1/exams/plan", json={"blueprint_id": "goethe_a1", "exam_date": exam_day}))
     ok(
         learner.put(
@@ -205,15 +204,21 @@ def test_reminders_are_created_once_a_day_with_deep_links(world: World) -> None:
         )
     )
     settings = world.client.app.state.settings
+    evening = datetime.combine(
+        datetime.now(UTC).date() + timedelta(days=1), datetime.min.time(), UTC
+    ) + timedelta(hours=19, minutes=5)
 
     async def remind(session):  # type: ignore[no-untyped-def]
-        return await send_reminders(session, settings, LogPush(), datetime.now(UTC))
+        return await send_reminders(session, settings, LogPush(), evening)
 
     # The exam has no published paper here, but the countdown still applies.
-    assert world.run(remind) == 2
+    assert world.run(remind) == 1
     assert world.run(remind) == 0  # once a day
-    notes = {n["data"]["kind"]: n for n in ok(learner.get("/v1/notifications"))["items"]}
-    assert notes["review_due"]["data"]["url"] == "/review"
-    assert notes["review_due"]["title"].endswith("to review")
-    assert notes["exam_7"]["data"]["url"] == "/exams"
-    assert "Goethe A1 exam is in 7 days" in notes["exam_7"]["title"]
+    (note,) = ok(learner.get("/v1/notifications"))["items"]
+    assert note["data"] == {
+        "kind": "daily_reminder",
+        "url": "/exams",
+        "reason": "exam_7",
+        "day": evening.date().isoformat(),
+    }
+    assert note["title"] == "Your Goethe A1 exam is in 7 days"

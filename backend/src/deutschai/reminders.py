@@ -1,9 +1,9 @@
-"""Creates today's reminders and pushes them (docs/OFFLINE.md).
+"""Sends the learning reminders due now and pushes them (docs/MOTIVATION.md).
 
     uv run --env-file .env python -m deutschai.reminders
 
-Run once a day until the scheduler exists. Each reminder is created at most once per learner
-per day, so running it again does nothing new.
+Run every hour until a scheduler exists: each learner's reminder goes out at the first run after
+their chosen time, outside quiet hours, at most once a day (every third day with "fewer").
 """
 
 import asyncio

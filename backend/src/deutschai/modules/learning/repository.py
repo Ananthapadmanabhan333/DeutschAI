@@ -115,10 +115,15 @@ class LearningRepository:
     # --- progress ---------------------------------------------------------------------------
 
     async def record_progress(
-        self, lesson_id: uuid.UUID, status: ProgressStatus, percent: int
+        self,
+        lesson_id: uuid.UUID,
+        status: ProgressStatus,
+        percent: int,
+        at: datetime | None = None,
     ) -> LessonProgress:
-        """Upsert that never moves backwards: completion and percentage only increase."""
-        now = datetime.now(UTC)
+        """Upsert that never moves backwards: completion and percentage only increase.
+        ``at`` is when it happened, if not now (a completion made offline and synced later)."""
+        now = at or datetime.now(UTC)
         completed = status is ProgressStatus.COMPLETED
         stmt = insert(LessonProgress).values(
             user_id=self.user_id,

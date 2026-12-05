@@ -176,8 +176,11 @@ class LearningService:
             explanation=question.explanation,
         )
 
-    async def submit(self, attempt_id: uuid.UUID, responses: list[ResponseIn]) -> AttemptOut:
-        """Scores any remaining answers and finalises the attempt."""
+    async def submit(
+        self, attempt_id: uuid.UUID, responses: list[ResponseIn], at: datetime | None = None
+    ) -> AttemptOut:
+        """Scores any remaining answers and finalises the attempt. ``at`` is when the learner
+        handed it in, if not now (an exercise done offline and synced later)."""
         attempt, exercise = await self._open_attempt(attempt_id)
         questions = {q.id: q for q in exercise.questions}
         given = {r.question_id: r.response for r in responses}
@@ -225,7 +228,7 @@ class LearningService:
         pending_rows = [r for r in rows if r.is_correct is None]
         pending = len(pending_rows)
         attempt.status = AttemptStatus.SUBMITTED
-        attempt.submitted_at = datetime.now(UTC)
+        attempt.submitted_at = at or datetime.now(UTC)
         attempt.score_points = earned
         attempt.max_points = maximum
         attempt.score_percent = percent(earned, maximum)
@@ -276,9 +279,12 @@ class LearningService:
 
     # --- lessons ----------------------------------------------------------------------------
 
-    async def complete_lesson(self, lesson_id: uuid.UUID) -> LessonCompletion:
+    async def complete_lesson(
+        self, lesson_id: uuid.UUID, at: datetime | None = None
+    ) -> LessonCompletion:
         """Marks a lesson complete once each of its exercises has a passing attempt, and adds
-        its words to the learner's reviews. Completing again changes nothing."""
+        its words to the learner's reviews. Completing again changes nothing. ``at`` is when
+        it happened, if not now (offline)."""
         requirements = await content.lesson_requirements(self.repo.session, lesson_id)
         if requirements is None:
             raise not_found("Lesson")
@@ -294,7 +300,7 @@ class LearningService:
                 ),
                 extra={"remaining_exercise_ids": [str(e) for e in remaining]},
             )
-        progress = await self.repo.record_progress(lesson_id, ProgressStatus.COMPLETED, 100)
+        progress = await self.repo.record_progress(lesson_id, ProgressStatus.COMPLETED, 100, at)
         added = await ReviewRepository(self.repo.session, self.repo.user_id).add_cards(
             list(requirements.vocabulary_item_ids)
         )

@@ -16,7 +16,12 @@ import Link from "next/link";
 
 import { PageHeader } from "@/components/app-shell/page-header";
 import { Recommendations } from "@/components/insights/recommendations";
-import { useInsights, type LearnerInsights, type MasteryOut } from "@/lib/api/queries";
+import {
+  useInsights,
+  useMotivation,
+  type LearnerInsights,
+  type MasteryOut,
+} from "@/lib/api/queries";
 import { cn } from "@/lib/utils";
 
 const STATUS: Record<MasteryOut["status"], { label: string; bar: string; text: string }> = {
@@ -62,6 +67,7 @@ export default function ProgressPage() {
 }
 
 function Model({ data }: { data: LearnerInsights }) {
+  const streak = useMotivation().data?.streak.current;
   const recent = data.accuracy_last_30_days;
   const before = data.accuracy_previous_30_days;
   return (
@@ -75,7 +81,8 @@ function Model({ data }: { data: LearnerInsights }) {
           {[
             [
               "Streak",
-              `${data.activity.streak_days} ${data.activity.streak_days === 1 ? "day" : "days"}`,
+              streak === undefined ? "–" : `${streak} ${streak === 1 ? "day" : "days"}`,
+              "Days in a row with your goal met",
             ],
             ["Lessons done", data.activity.lessons_completed],
             [
@@ -161,7 +168,7 @@ function Model({ data }: { data: LearnerInsights }) {
           </ul>
           <Link
             href="/mistakes"
-            className="text-sm text-primary underline-offset-4 hover:underline"
+            className="inline-flex min-h-6 items-center text-sm text-primary underline-offset-4 hover:underline"
           >
             Go through your mistakes
           </Link>

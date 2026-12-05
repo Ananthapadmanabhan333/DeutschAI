@@ -18,6 +18,7 @@ from deutschai.modules.content.models import (
     ErrorCategory,
     ExamPaper,
     Exercise,
+    ExerciseKind,
     GrammarTopic,
     Lesson,
     LessonContent,
@@ -484,3 +485,9 @@ async def exam_audio(session: AsyncSession, ids: list[uuid.UUID]) -> dict[uuid.U
 
 def exam_audio_link(settings: Settings, asset_id: uuid.UUID) -> tuple[str, datetime]:
     return media.audio_link(settings, asset_id)
+
+
+async def unit_test_exercise_ids(session: AsyncSession) -> set[uuid.UUID]:
+    """Every chapter's unit test, for the "unit test passed" milestone."""
+    rows = await session.scalars(select(Exercise.id).where(Exercise.kind == ExerciseKind.UNIT_TEST))
+    return set(rows.all())

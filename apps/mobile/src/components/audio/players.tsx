@@ -124,6 +124,7 @@ export function RecordingPlayer({
         </Pressable>
         <View className="flex-1 gap-1">
           <View
+            accessible
             accessibilityRole="progressbar"
             accessibilityValue={{ min: 0, max: 100, now: Math.round(progress * 100) }}
             className="h-1.5 overflow-hidden rounded-full bg-muted"

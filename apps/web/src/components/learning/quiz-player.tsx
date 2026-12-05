@@ -82,6 +82,7 @@ export function QuizPlayer({
         onResult?.(done);
         void queryClient.invalidateQueries({ queryKey: ["mistakes"] });
         void queryClient.invalidateQueries({ queryKey: ["history"] });
+        void queryClient.invalidateQueries({ queryKey: ["motivation"] });
       })
       .catch((e: unknown) => {
         setError(e);

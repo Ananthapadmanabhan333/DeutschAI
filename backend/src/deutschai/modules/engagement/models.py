@@ -1,9 +1,20 @@
 import uuid
-from datetime import datetime
+from datetime import date, datetime, time
 from enum import StrEnum
 from typing import Any
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, String, func, text
+from sqlalchemy import (
+    CheckConstraint,
+    Date,
+    DateTime,
+    ForeignKey,
+    Index,
+    SmallInteger,
+    String,
+    Time,
+    func,
+    text,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -114,3 +125,46 @@ class PushDevice(UUIDPrimaryKey, Timestamps, Base):
     last_seen_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
+
+
+class GoalHistory(Base):
+    """The learner's daily goal from a date on, so changing the goal never rewrites past days
+    (docs/MOTIVATION.md). Recorded by the motivation service when it sees a new goal."""
+
+    __tablename__ = "goal_history"
+    __table_args__ = (
+        CheckConstraint("goal_minutes BETWEEN 5 AND 240", name="goal_minutes_range"),
+        {"schema": SCHEMA},
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey(USERS, ondelete="CASCADE"), primary_key=True
+    )
+    effective_from: Mapped[date] = mapped_column(Date, primary_key=True)
+    goal_minutes: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+
+
+class ReminderFrequency(StrEnum):
+    DAILY = "daily"  # at most one learning reminder a day
+    FEWER = "fewer"  # at most one every three days
+    OFF = "off"
+
+
+class ReminderSettings(Timestamps, Base):
+    """When learning reminders may come (PRD GAM-FR-06). No row means the defaults: daily at
+    19:00, quiet from 22:00 to 07:00 in the learner's time zone."""
+
+    __tablename__ = "reminder_settings"
+    __table_args__ = ({"schema": SCHEMA},)
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey(USERS, ondelete="CASCADE"), primary_key=True
+    )
+    frequency: Mapped[ReminderFrequency] = mapped_column(
+        str_enum(ReminderFrequency, "frequency", 8),
+        default=ReminderFrequency.DAILY,
+        nullable=False,
+    )
+    remind_at: Mapped[time] = mapped_column(Time, default=time(19, 0), nullable=False)
+    quiet_from: Mapped[time] = mapped_column(Time, default=time(22, 0), nullable=False)
+    quiet_until: Mapped[time] = mapped_column(Time, default=time(7, 0), nullable=False)

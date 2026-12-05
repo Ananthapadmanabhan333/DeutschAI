@@ -12,6 +12,7 @@ import { PageHeader } from "@/components/app-shell/page-header";
 import { SignOutButton, useSignOut } from "@/components/app-shell/sign-out-button";
 import { useAuthUser } from "@/components/app-shell/use-auth-user";
 import { NewPasswordForm } from "@/components/auth/new-password-form";
+import { ReminderSettingsForm } from "@/components/motivation/reminder-settings";
 import { ChoiceCard } from "@/components/profile/choice-card";
 import {
   ExamFields,
@@ -77,6 +78,13 @@ export default function SettingsPage() {
         description="Changing your route doesn't delete any progress."
       >
         <ProfileForm profile={me.profile} />
+      </SettingsSection>
+      <SettingsSection
+        id="reminders"
+        title="Reminders"
+        description="When DeutschAI may remind you to practise. Exam countdowns come within the same limit."
+      >
+        <ReminderSettingsForm />
       </SettingsSection>
       <SettingsSection
         id="appearance"

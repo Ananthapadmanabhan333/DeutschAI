@@ -89,3 +89,13 @@ export function toProfileInput(values: ProfileValues, previous?: Profile | null)
 export function suggestedTarget(routeId: string): ProfileValues["target_level"] {
   return findRoute(routeId)?.level ?? "";
 }
+
+/** Daily goal choices in minutes (PRD GAM-FR-01). A goal set earlier to another value stays
+ * selectable, so saving the form never changes it unasked. */
+export const GOAL_CHOICES = [5, 15, 30, 45, 60] as const;
+
+export function goalChoices(current?: number): number[] {
+  const choices: number[] = [...GOAL_CHOICES];
+  if (current && !choices.includes(current)) choices.push(current);
+  return choices.sort((a, b) => a - b);
+}

@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Literal
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from deutschai.modules.speech.api import Service as SpeechServiceDep
@@ -14,6 +14,7 @@ from deutschai.modules.speech.api import read_upload
 from deutschai.modules.speech.catalog import catalog
 from deutschai.modules.speech.models import SpeechAttempt
 from deutschai.modules.speech.service import SpeechService, Upload
+from deutschai.platform.activity import DayCounts, add, local_day, since_clause
 
 __all__ = [
     "ExamSpeakingScore",
@@ -22,6 +23,7 @@ __all__ = [
     "SpeechServiceDep",
     "Upload",
     "ai_observed_error_categories",
+    "daily_activity",
     "exam_speaking_task",
     "read_upload",
     "score_exam_speaking",
@@ -102,3 +104,32 @@ async def ai_observed_error_categories(
             if isinstance(category, str):
                 counts[category] += 1
     return dict(counts)
+
+
+async def daily_activity(
+    session: AsyncSession, user_id: uuid.UUID, tz: str, since: datetime | None = None
+) -> DayCounts:
+    """Speaking per local day: sentences read or repeated, and spoken answers to tasks. Only
+    attempts where speech was heard count."""
+    out: DayCounts = {}
+    day = local_day(SpeechAttempt.created_at, tz)
+    mine = (
+        SpeechAttempt.user_id == user_id,
+        SpeechAttempt.outcome != "no_speech",
+        since_clause(SpeechAttempt.created_at, since),
+    )
+    add(
+        out,
+        await session.execute(
+            select(day, func.count()).where(*mine, SpeechAttempt.kind != "task").group_by(day)
+        ),
+        "sentences_spoken",
+    )
+    add(
+        out,
+        await session.execute(
+            select(day, func.count()).where(*mine, SpeechAttempt.kind == "task").group_by(day)
+        ),
+        "speaking_tasks",
+    )
+    return out

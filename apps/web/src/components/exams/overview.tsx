@@ -76,7 +76,7 @@ export function PlanCard({ plan, blueprints }: { plan: ExamPlan; blueprints: Exa
         )}
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2">
+        <div className="min-w-0 space-y-2">
           <Label htmlFor="exam-format">Exam format</Label>
           <Select
             value={format}
@@ -85,7 +85,7 @@ export function PlanCard({ plan, blueprints }: { plan: ExamPlan; blueprints: Exa
               setFocus([]);
             }}
           >
-            <SelectTrigger id="exam-format" className="w-full">
+            <SelectTrigger id="exam-format" className="w-full min-w-0 [&>span]:truncate">
               <SelectValue placeholder="Choose an exam" />
             </SelectTrigger>
             <SelectContent>
@@ -97,7 +97,7 @@ export function PlanCard({ plan, blueprints }: { plan: ExamPlan; blueprints: Exa
             </SelectContent>
           </Select>
         </div>
-        <div className="space-y-2">
+        <div className="min-w-0 space-y-2">
           <Label htmlFor="exam-date">Exam date (optional)</Label>
           <Input
             id="exam-date"

@@ -101,6 +101,7 @@ export default function OnboardingScreen() {
         <Button label="Sign out" variant="ghost" size="sm" onPress={() => void signOut()} />
       </View>
       <View
+        accessible
         accessibilityRole="progressbar"
         accessibilityLabel="Setup progress"
         accessibilityValue={{ min: 0, max: STEPS.length, now: step + 1 }}

@@ -6,12 +6,18 @@ from dataclasses import dataclass
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from deutschai.modules.content.public import exercise_for_attempt, published_word_ids
+from deutschai.modules.content.public import (
+    exercise_for_attempt,
+    published_word_ids,
+    unit_test_exercise_ids,
+)
 from deutschai.modules.learning.models import (
     AttemptStatus,
+    AudioProgress,
+    CardKind,
     ExerciseAttempt,
     LearnerMistake,
     LessonProgress,
@@ -23,6 +29,7 @@ from deutschai.modules.learning.models import (
 )
 from deutschai.modules.learning.review import HistoryRepository, ReviewRepository
 from deutschai.modules.learning.schemas import ReviewStats
+from deutschai.platform.activity import DayCounts, add, local_day, since_clause
 
 __all__ = [
     "AnswerEvidence",
@@ -31,8 +38,11 @@ __all__ = [
     "answer_evidence",
     "card_evidence",
     "completed_lessons",
+    "daily_activity",
     "due_card_counts",
     "graded_question_texts",
+    "mastered_nouns",
+    "recently_active",
     "review_stats",
     "streak_days",
     "submitted_exercise_ids",
@@ -226,3 +236,133 @@ async def due_card_counts(session: AsyncSession, now: datetime) -> dict[uuid.UUI
         .group_by(ReviewCard.user_id)
     )
     return {user_id: int(count) for user_id, count in rows.all()}
+
+
+async def daily_activity(
+    session: AsyncSession, user_id: uuid.UUID, tz: str, since: datetime | None = None
+) -> DayCounts:
+    """What the learner did per local day: lessons, answered questions, passed exercises and
+    unit tests, reviews, resolved mistakes and finished recordings (docs/MOTIVATION.md)."""
+    out: DayCounts = {}
+    done = local_day(LessonProgress.completed_at, tz)
+    add(
+        out,
+        await session.execute(
+            select(done, func.count())
+            .where(
+                LessonProgress.user_id == user_id,
+                since_clause(LessonProgress.completed_at, since),
+            )
+            .group_by(done)
+        ),
+        "lessons_completed",
+    )
+    submitted = local_day(ExerciseAttempt.submitted_at, tz)
+    in_window = (
+        ExerciseAttempt.user_id == user_id,
+        ExerciseAttempt.status == AttemptStatus.SUBMITTED,
+        since_clause(ExerciseAttempt.submitted_at, since),
+    )
+    add(
+        out,
+        await session.execute(
+            select(submitted, func.count(QuestionResponse.id))
+            .join(QuestionResponse, QuestionResponse.attempt_id == ExerciseAttempt.id)
+            .where(*in_window, QuestionResponse.response.is_not(None))
+            .group_by(submitted)
+        ),
+        "questions_answered",
+    )
+    add(
+        out,
+        await session.execute(
+            select(submitted, func.count())
+            .where(*in_window, ExerciseAttempt.passed.is_(True))
+            .group_by(submitted)
+        ),
+        "exercises_passed",
+    )
+    tests = await unit_test_exercise_ids(session)
+    if tests:
+        add(
+            out,
+            await session.execute(
+                select(submitted, func.count())
+                .where(
+                    *in_window,
+                    ExerciseAttempt.passed.is_(True),
+                    ExerciseAttempt.exercise_id.in_(tests),
+                )
+                .group_by(submitted)
+            ),
+            "unit_tests_passed",
+        )
+    reviewed = local_day(ReviewLog.reviewed_at, tz)
+    add(
+        out,
+        await session.execute(
+            select(reviewed, func.count())
+            .where(ReviewLog.user_id == user_id, since_clause(ReviewLog.reviewed_at, since))
+            .group_by(reviewed)
+        ),
+        "cards_reviewed",
+    )
+    resolved = local_day(LearnerMistake.resolved_at, tz)
+    add(
+        out,
+        await session.execute(
+            select(resolved, func.count())
+            .where(
+                LearnerMistake.user_id == user_id,
+                since_clause(LearnerMistake.resolved_at, since),
+            )
+            .group_by(resolved)
+        ),
+        "mistakes_resolved",
+    )
+    listened = local_day(AudioProgress.completed_at, tz)
+    add(
+        out,
+        await session.execute(
+            select(listened, func.sum(AudioProgress.max_position_ms) / 1000)
+            .where(
+                AudioProgress.user_id == user_id,
+                since_clause(AudioProgress.completed_at, since),
+            )
+            .group_by(listened)
+        ),
+        "listening_seconds",
+    )
+    return out
+
+
+MASTERED_INTERVAL_MINUTES = 21 * 24 * 60
+
+
+async def mastered_nouns(session: AsyncSession, user_id: uuid.UUID) -> int:
+    """Nouns whose article the learner recalls reliably: article cards reviewed at least three
+    times in a row and now scheduled three weeks or more ahead."""
+    count = await session.scalar(
+        select(func.count())
+        .select_from(ReviewCard)
+        .where(
+            ReviewCard.user_id == user_id,
+            ReviewCard.kind == CardKind.ARTICLE,
+            ReviewCard.repetitions >= 3,
+            ReviewCard.interval_minutes >= MASTERED_INTERVAL_MINUTES,
+        )
+    )
+    return int(count or 0)
+
+
+async def recently_active(session: AsyncSession, since: datetime) -> set[uuid.UUID]:
+    """Learners who reviewed, submitted an exercise or worked on a lesson since a time."""
+    rows = await session.execute(
+        select(ReviewLog.user_id)
+        .where(ReviewLog.reviewed_at >= since)
+        .union(
+            select(ExerciseAttempt.user_id).where(ExerciseAttempt.submitted_at >= since),
+            select(LessonProgress.user_id).where(LessonProgress.last_activity_at >= since),
+        )
+    )
+    return {r[0] for r in rows.all()}

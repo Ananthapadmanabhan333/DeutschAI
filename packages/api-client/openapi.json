@@ -3578,6 +3578,40 @@
         "title": "CriterionOut",
         "type": "object"
       },
+      "DayOut": {
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "frozen": {
+            "title": "Frozen",
+            "type": "boolean"
+          },
+          "goal_met": {
+            "title": "Goal Met",
+            "type": "boolean"
+          },
+          "goal_minutes": {
+            "title": "Goal Minutes",
+            "type": "integer"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "date",
+          "minutes",
+          "goal_minutes",
+          "goal_met",
+          "frozen"
+        ],
+        "title": "DayOut",
+        "type": "object"
+      },
       "DictationSpec": {
         "additionalProperties": false,
         "description": "Type what you hear. The question's audio clip is required.",
@@ -8249,6 +8283,29 @@
         "title": "MessageRole",
         "type": "string"
       },
+      "MilestoneOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "title",
+          "description"
+        ],
+        "title": "MilestoneOut",
+        "type": "object"
+      },
       "MistakeOut": {
         "properties": {
           "attempt_id": {
@@ -8637,6 +8694,51 @@
           "lessons"
         ],
         "title": "ModuleWithLessons",
+        "type": "object"
+      },
+      "MotivationOut": {
+        "properties": {
+          "goal_choices": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Goal Choices",
+            "type": "array"
+          },
+          "new_milestones": {
+            "items": {
+              "$ref": "#/components/schemas/MilestoneOut"
+            },
+            "title": "New Milestones",
+            "type": "array"
+          },
+          "streak": {
+            "$ref": "#/components/schemas/StreakOut"
+          },
+          "today": {
+            "$ref": "#/components/schemas/TodayOut"
+          },
+          "week": {
+            "items": {
+              "$ref": "#/components/schemas/DayOut"
+            },
+            "title": "Week",
+            "type": "array"
+          },
+          "xp_total": {
+            "title": "Xp Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "today",
+          "streak",
+          "week",
+          "xp_total",
+          "goal_choices",
+          "new_milestones"
+        ],
+        "title": "MotivationOut",
         "type": "object"
       },
       "MultipleChoiceSpec": {
@@ -11579,6 +11681,47 @@
         "title": "RecommendationOut",
         "type": "object"
       },
+      "ReminderFrequency": {
+        "enum": [
+          "daily",
+          "fewer",
+          "off"
+        ],
+        "title": "ReminderFrequency",
+        "type": "string"
+      },
+      "ReminderSettingsIO": {
+        "additionalProperties": false,
+        "properties": {
+          "frequency": {
+            "$ref": "#/components/schemas/ReminderFrequency"
+          },
+          "quiet_from": {
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "title": "Quiet From",
+            "type": "string"
+          },
+          "quiet_until": {
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "title": "Quiet Until",
+            "type": "string"
+          },
+          "remind_at": {
+            "description": "Local time, 24-hour HH:MM",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "title": "Remind At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "frequency",
+          "remind_at",
+          "quiet_from",
+          "quiet_until"
+        ],
+        "title": "ReminderSettingsIO",
+        "type": "object"
+      },
       "ReportedModuleIn": {
         "additionalProperties": false,
         "properties": {
@@ -13085,6 +13228,54 @@
         "title": "StatusChangeIn",
         "type": "object"
       },
+      "StreakOut": {
+        "properties": {
+          "current": {
+            "title": "Current",
+            "type": "integer"
+          },
+          "freezes_left": {
+            "title": "Freezes Left",
+            "type": "integer"
+          },
+          "freezes_per_month": {
+            "title": "Freezes Per Month",
+            "type": "integer"
+          },
+          "frozen_days": {
+            "items": {
+              "format": "date",
+              "type": "string"
+            },
+            "title": "Frozen Days",
+            "type": "array"
+          },
+          "longest": {
+            "title": "Longest",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "done_today",
+              "keep_going",
+              "restart",
+              "new"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "current",
+          "longest",
+          "status",
+          "freezes_left",
+          "freezes_per_month",
+          "frozen_days"
+        ],
+        "title": "StreakOut",
+        "type": "object"
+      },
       "SubmissionCreate": {
         "additionalProperties": false,
         "properties": {
@@ -13531,6 +13722,45 @@
           "text"
         ],
         "title": "TextBlock",
+        "type": "object"
+      },
+      "TodayOut": {
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "goal_met": {
+            "title": "Goal Met",
+            "type": "boolean"
+          },
+          "goal_minutes": {
+            "title": "Goal Minutes",
+            "type": "integer"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "minutes_left": {
+            "title": "Minutes Left",
+            "type": "integer"
+          },
+          "xp": {
+            "title": "Xp",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "date",
+          "minutes",
+          "goal_minutes",
+          "goal_met",
+          "minutes_left",
+          "xp"
+        ],
+        "title": "TodayOut",
         "type": "object"
       },
       "TokenIn": {
@@ -24374,6 +24604,32 @@
         ]
       }
     },
+    "/v1/me/motivation": {
+      "get": {
+        "operationId": "my_motivation_v1_me_motivation_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MotivationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Today's practice minutes and goal, the streak, the week, XP and new milestones",
+        "tags": [
+          "engagement"
+        ]
+      }
+    },
     "/v1/me/profile": {
       "get": {
         "operationId": "get_profile_v1_me_profile_get",
@@ -24524,6 +24780,102 @@
           }
         ],
         "summary": "Stop push notifications on this device",
+        "tags": [
+          "engagement"
+        ]
+      }
+    },
+    "/v1/me/reminder-settings": {
+      "get": {
+        "operationId": "get_reminder_settings_v1_me_reminder_settings_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReminderSettingsIO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Reminder Settings",
+        "tags": [
+          "engagement"
+        ]
+      },
+      "put": {
+        "operationId": "put_reminder_settings_v1_me_reminder_settings_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReminderSettingsIO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReminderSettingsIO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Reminder Settings",
+        "tags": [
+          "engagement"
+        ]
+      }
+    },
+    "/v1/me/reminder-settings/fewer": {
+      "post": {
+        "operationId": "fewer_reminders_v1_me_reminder_settings_fewer_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReminderSettingsIO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "One tap: fewer learning reminders (every third day at most; off if already fewer)",
         "tags": [
           "engagement"
         ]

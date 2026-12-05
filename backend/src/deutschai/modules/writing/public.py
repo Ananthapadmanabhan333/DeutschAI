@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Literal
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from deutschai.modules.ai import AIGateway
@@ -14,12 +14,15 @@ from deutschai.modules.writing.assess import word_count
 from deutschai.modules.writing.catalog import catalog
 from deutschai.modules.writing.models import WritingSubmission
 from deutschai.modules.writing.service import WritingService
+from deutschai.platform.activity import DayCounts, add, local_day, since_clause
 from deutschai.platform.errors import AppError
 
 __all__ = [
     "ExamWritingScore",
     "ExamWritingTask",
     "ai_observed_error_categories",
+    "best_percent_by_level",
+    "daily_activity",
     "exam_writing_task",
     "score_exam_text",
     "word_count",
@@ -105,3 +108,45 @@ async def ai_observed_error_categories(
             if isinstance(category, str):
                 counts[category] += 1
     return dict(counts)
+
+
+async def daily_activity(
+    session: AsyncSession, user_id: uuid.UUID, tz: str, since: datetime | None = None
+) -> DayCounts:
+    """Texts written per local day, and how many were rewrites of an earlier text."""
+    out: DayCounts = {}
+    day = local_day(WritingSubmission.created_at, tz)
+    mine = (
+        WritingSubmission.user_id == user_id,
+        since_clause(WritingSubmission.created_at, since),
+    )
+    add(
+        out,
+        await session.execute(select(day, func.count()).where(*mine).group_by(day)),
+        "texts_written",
+    )
+    add(
+        out,
+        await session.execute(
+            select(day, func.count())
+            .where(*mine, WritingSubmission.parent_id.is_not(None))
+            .group_by(day)
+        ),
+        "texts_rewritten",
+    )
+    return out
+
+
+async def best_percent_by_level(session: AsyncSession, user_id: uuid.UUID) -> dict[str, float]:
+    """The learner's best practice score per level, as a percentage of the rubric's points."""
+    rows = await session.execute(
+        select(
+            WritingSubmission.level,
+            func.max(
+                100.0 * WritingSubmission.points / func.nullif(WritingSubmission.max_points, 0)
+            ),
+        )
+        .where(WritingSubmission.user_id == user_id)
+        .group_by(WritingSubmission.level)
+    )
+    return {level: float(best) for level, best in rows.all() if best is not None}

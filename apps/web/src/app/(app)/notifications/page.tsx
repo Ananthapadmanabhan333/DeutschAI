@@ -1,6 +1,7 @@
 "use client";
 
 import { BellIcon, CheckCheckIcon } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -11,6 +12,7 @@ import { ErrorState, errorMessage } from "@deutschai/ui/error-state";
 import { Spinner } from "@deutschai/ui/spinner";
 import { Button } from "@deutschai/ui/button";
 import {
+  useFewerReminders,
   useMarkAllNotificationsRead,
   useMarkNotificationRead,
   useNotifications,
@@ -117,9 +119,42 @@ export default function NotificationsPage() {
   );
 }
 
+/** A notification's link inside the app, if it has one (never another site). */
+function appPath(data: Notification["data"]): string | null {
+  const url = typeof data.url === "string" ? data.url : null;
+  return url && url.startsWith("/") && !url.startsWith("//") ? url : null;
+}
+
+function FewerReminders() {
+  const fewer = useFewerReminders();
+  return (
+    <Button
+      variant="link"
+      size="sm"
+      className="mt-1 h-auto px-0"
+      disabled={fewer.isPending}
+      onClick={() =>
+        fewer.mutate(undefined, {
+          onSuccess: (s) =>
+            toast.success(
+              s.frequency === "off"
+                ? "Learning reminders are off"
+                : "Fewer reminders: at most one every three days",
+              { description: "Change this any time in Settings." },
+            ),
+          onError: (e) => toast.error(errorMessage(e)),
+        })
+      }
+    >
+      Fewer reminders
+    </Button>
+  );
+}
+
 function NotificationRow({ notification: n }: { notification: Notification }) {
   const markRead = useMarkNotificationRead();
   const unread = !n.read_at;
+  const url = appPath(n.data);
   return (
     <li className="flex items-start gap-3 px-4 py-4 sm:px-5">
       <span
@@ -132,10 +167,21 @@ function NotificationRow({ notification: n }: { notification: Notification }) {
       <div className="min-w-0 flex-1">
         <p className={cn("font-medium", !unread && "text-muted-foreground")}>
           {unread && <span className="sr-only">Unread: </span>}
-          {n.title}
+          {url ? (
+            <Link
+              href={url}
+              onClick={() => unread && markRead.mutate(n.id)}
+              className="underline-offset-4 hover:underline"
+            >
+              {n.title}
+            </Link>
+          ) : (
+            n.title
+          )}
         </p>
         <p className="text-sm text-muted-foreground">{n.body}</p>
         <p className="mt-1 text-xs text-muted-foreground">{formatRelative(n.created_at)}</p>
+        {n.data.kind === "daily_reminder" && <FewerReminders />}
       </div>
       {unread && (
         <Button

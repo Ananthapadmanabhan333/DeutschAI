@@ -64,7 +64,15 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       setLastError(null);
       setLastSyncedAt(new Date());
       if (result.sent > 0) {
-        for (const key of ["progress", "review", "attempts", "mistakes", "insights", "history"]) {
+        for (const key of [
+          "progress",
+          "review",
+          "attempts",
+          "mistakes",
+          "insights",
+          "history",
+          "motivation",
+        ]) {
           void queryClient.invalidateQueries({ queryKey: [key] });
         }
       }

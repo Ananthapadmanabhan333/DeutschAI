@@ -20,7 +20,8 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | 12 | Listening and immersion, audio content workflow | **Done; A1–A2 with native recordings; two dialogues await a human recording; no teacher review** | see below |
 | 13 | Exam preparation environment | **Done; four formats, two A1 papers; formats not signed off, papers not reviewed, no calibration data** | see below |
 | 14 | Android and iOS completion, offline lessons | **Built; Android dev build runs on the emulator (startup only, feature checks on the device not done); iOS not built; push delivery off** | see below |
-| 15–20 | Gamification, admin, monetisation, analytics, audit, launch | Not started | [roadmap](DEVELOPMENT_ROADMAP.md) |
+| 15 | Gamification and full UX audit | **Done (P0 features) on web and Android; ethical-design checklist awaits product and design sign-off; English copy only** | see below |
+| 16–20 | Admin, monetisation, analytics, audit, launch | Not started | [roadmap](DEVELOPMENT_ROADMAP.md) |
 
 Phases 3–5 are committed as `4b7b561` on `feature/core-platform-learning-engine`; phase 6 is on
 `feature/ai-service-layer`, branched from it, phase 7 on `feature/ai-tutor`, branched from
@@ -28,7 +29,8 @@ phase 6, phase 8 on `feature/learner-intelligence`, branched from phase 7, phase
 `feature/writing-evaluation`, branched from phase 8, phase 10 on `feature/ai-benchmark`,
 branched from phase 9, phase 11 on `feature/speaking`, branched from phase 10, phase 12 on
 `feature/listening`, branched from phase 11, phase 13 on `feature/exams`, branched from
-phase 12, and phase 14 on `feature/mobile`, branched from phase 13. `main` still holds only the foundation
+phase 12, phase 14 on `feature/mobile`, branched from phase 13, and phase 15 on
+`feature/gamification`, branched from phase 14. `main` still holds only the foundation
 (`78939cd`).
 
 ## Phase 5: core learning engine
@@ -774,6 +776,89 @@ test; `alembic check` reports no drift.
 **Phase 13, exam preparation environment.** To finish phase 12's content: record the two
 dialogue scripts (two voices each, about 30 seconds), upload them at `/audio` in the admin
 app, check the drafted transcripts and submit them for review.
+
+## Phase 15: gamification and full UX audit
+
+Full description: [MOTIVATION.md](MOTIVATION.md). Decisions by the owner: minutes counted from
+completed work, P0 features only, the UX audit on web in the browser and mobile in code.
+
+### What was built
+
+- **Daily goal** (5 to 60 minutes) counted from completed work: lessons, answers, reviews,
+  writing, speaking, tutor messages, mock time and listening. Every module reports daily counts
+  through its public interface; the engagement module applies the rules.
+- **Streak** of days with the goal met, with 2 free freezes a month used automatically, a
+  neutral restart message, and a goal history so a new goal never rewrites past days.
+- **XP** weighted towards writing, speaking, rewrites and mocks, with daily caps on easy work.
+- **Exam countdown** with the phase, readiness per module and today's three tasks.
+- **12 milestones**, awarded once with a notification and a toast; a milestones page.
+- **Reminders**: chosen time, quiet hours, at most one a day (or every third day), "fewer
+  reminders" in one tap, and one message per day by priority (exam countdown, streak, reviews,
+  goal). Runs hourly from `python -m deutschai.reminders`.
+- **Offline work credited on its day**: exercises and lesson completions synced from a phone now
+  keep the time they happened.
+- **Web**: Today panel and countdown on the dashboard, `/achievements`, a Reminders settings
+  section, links and "Fewer reminders" on notifications, one streak everywhere.
+- **Android**: the same on the home tab, a Milestones screen, reminder settings, notification
+  links, and the goal streak in History.
+
+### UX audit (web in the browser at desktop and phone width; mobile in code)
+
+| # | Finding | Fix |
+| --- | --- | --- |
+| 1 | Web notifications ignored their link, so a reminder couldn't open reviews or exams | titles link to the page |
+| 2 | Mobile opened server links as web paths (`/lessons/…`, `/exams/papers/…`, `/tutor/ask`, `/settings`): "not found" screens | one mapping to mobile routes, used for recommendations and notifications |
+| 3 | Mobile progress bars weren't exposed to screen readers (5 places) | marked accessible |
+| 4 | The exam timer on mobile scrolled out of view during a mock | also shown in the header |
+| 5 | `/exams` scrolled sideways on phones (long exam name in the format picker) | columns may shrink; the name truncates |
+| 6 | Standalone links on the dashboard and progress page were 21 px tall (WCAG 2.2 asks 24) | 24 px targets |
+| 7 | Exams and Milestones had no page title | titles added |
+| 8 | Web goal choices (10, 20 …) differed from the PRD and the API | 5, 15, 30, 45, 60 on web and mobile, earlier values kept |
+| 9 | Three screens showed an "any activity" streak that could disagree with the goal streak | the goal streak everywhere |
+| 10 | The mobile dialog backdrop was announced without a role; the minutes figure as a heading | fixed |
+
+Checked and fine: no other page scrolls sideways at 375 px; one `h1` per page; every control
+has a name; radio and checkbox dots are small but their labels are the targets. Automated axe
+checks run on the new components in the test suite; loading axe into the live pages from a
+CDN was not permitted, so the live pages were checked by hand.
+
+### Database changes
+
+Migration `0012` adds `engagement.goal_history` and `engagement.reminder_settings` (deny-all
+RLS) and seeds the 12 milestones. Upgrade, downgrade and re-upgrade were run; `alembic check`
+reports no drift. (During the work a failed command chain downgraded the local database to
+`0010`, emptying the local `push_devices` and `sync_events` tables; it was brought back to head.
+Only local test data was affected.)
+
+### Tests run (5 December 2026)
+
+| Suite | Result |
+| --- | --- |
+| Backend lint, format and strict mypy (142 files) | clean |
+| Backend tests (23 new unit including the 60-day simulation in four time zones; 6 new integration) | 523 passed, 21 skipped (live AI tests without keys) |
+| Motivation integration tests run 5 times in a row (an ordering flake in the tests was found and fixed) | stable |
+| Web typecheck, lint, tests (axe on the new components) | clean; 77 passed |
+| Mobile typecheck, lint, Prettier, Jest | clean; 46 passed |
+| Domain tests (streak and phase wording, goal choices) | 78 passed |
+| Browser (web, local API, test learner) | dashboard Today panel and countdown with real data, milestones page, reminder settings saved and reloaded, notification link to milestones, phone width on every learner page |
+| Android device | not run (emulator checks set aside by the owner) |
+
+### Known issues and limits
+
+- **Ethical-design checklist** (in MOTIVATION.md) checked by engineering only; product and
+  design leads must sign it off.
+- **English only** for reminder and milestone copy (GAM-NFR-03 asks for every MVP language).
+- **Weights untuned**: minutes and XP per activity are first values.
+- **No scheduler** for the hourly reminder run; push delivery still off.
+- **Computed on each request**; may need caching for long histories. On this machine every API
+  call was slow (1 to 4 seconds) because of low free memory, so no timing conclusions were drawn.
+- Not built: quests and leagues (P1), cohort challenges and share cards (P2), a plan-derived
+  goal.
+
+### Next recommended task
+
+**Phase 16, administration and operations dashboard.** Before launch: sign off the ethical-design
+checklist, translate the reminder copy, and run the Android device checks from phase 14.
 
 ## Phase 14: Android and iOS completion, offline lessons
 

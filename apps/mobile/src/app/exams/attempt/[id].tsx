@@ -293,6 +293,22 @@ function BlockRunner({
   const warn = left !== null && left <= 300;
   return (
     <View className="gap-6">
+      {left !== null && (
+        // Also in the header, so the time stays visible while scrolling through the parts.
+        <Stack.Screen
+          options={{
+            headerRight: () => (
+              <Text
+                variant="subheading"
+                accessibilityLabel={`Time left: ${countdown(left)}`}
+                className={warn ? "text-destructive" : undefined}
+              >
+                {countdown(left)}
+              </Text>
+            ),
+          }}
+        />
+      )}
       <View className="flex-row flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
         <Text variant="subheading">{block.title}</Text>
         <View className="flex-row items-center gap-4">

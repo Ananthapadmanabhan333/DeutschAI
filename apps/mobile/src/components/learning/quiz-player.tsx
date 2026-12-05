@@ -76,6 +76,7 @@ export function QuizPlayer({
         setPhase("done");
         onResult?.(done);
         void queryClient.invalidateQueries({ queryKey: ["mistakes"] });
+        void queryClient.invalidateQueries({ queryKey: ["motivation"] });
       })
       .catch((e: unknown) => {
         setError(e);
@@ -164,6 +165,7 @@ export function QuizPlayer({
           </Text>
         </View>
         <View
+          accessible
           accessibilityRole="progressbar"
           accessibilityValue={{ min: 0, max: questions.length, now: index }}
           className="h-1.5 overflow-hidden rounded-full bg-muted"

@@ -2280,6 +2280,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/motivation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Today's practice minutes and goal, the streak, the week, XP and new milestones */
+        get: operations["my_motivation_v1_me_motivation_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me/profile": {
         parameters: {
             query?: never;
@@ -2326,6 +2343,41 @@ export interface paths {
         put?: never;
         /** Stop push notifications on this device */
         post: operations["remove_push_device_v1_me_push_devices_remove_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/reminder-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Reminder Settings */
+        get: operations["get_reminder_settings_v1_me_reminder_settings_get"];
+        /** Put Reminder Settings */
+        put: operations["put_reminder_settings_v1_me_reminder_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/reminder-settings/fewer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** One tap: fewer learning reminders (every third day at most; off if already fewer) */
+        post: operations["fewer_reminders_v1_me_reminder_settings_fewer_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4261,6 +4313,22 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** DayOut */
+        DayOut: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Frozen */
+            frozen: boolean;
+            /** Goal Met */
+            goal_met: boolean;
+            /** Goal Minutes */
+            goal_minutes: number;
+            /** Minutes */
+            minutes: number;
+        };
         /**
          * DictationSpec
          * @description Type what you hear. The question's audio clip is required.
@@ -5795,6 +5863,15 @@ export interface components {
          * @enum {string}
          */
         MessageRole: "user" | "assistant" | "system";
+        /** MilestoneOut */
+        MilestoneOut: {
+            /** Code */
+            code: string;
+            /** Description */
+            description: string;
+            /** Title */
+            title: string;
+        };
         /** MistakeOut */
         MistakeOut: {
             /** Attempt Id */
@@ -5913,6 +5990,19 @@ export interface components {
             position: number;
             /** Title */
             title: string;
+        };
+        /** MotivationOut */
+        MotivationOut: {
+            /** Goal Choices */
+            goal_choices: number[];
+            /** New Milestones */
+            new_milestones: components["schemas"]["MilestoneOut"][];
+            streak: components["schemas"]["StreakOut"];
+            today: components["schemas"]["TodayOut"];
+            /** Week */
+            week: components["schemas"]["DayOut"][];
+            /** Xp Total */
+            xp_total: number;
         };
         /** MultipleChoiceSpec */
         MultipleChoiceSpec: {
@@ -6822,6 +6912,24 @@ export interface components {
             /** Title */
             title: string;
         };
+        /**
+         * ReminderFrequency
+         * @enum {string}
+         */
+        ReminderFrequency: "daily" | "fewer" | "off";
+        /** ReminderSettingsIO */
+        ReminderSettingsIO: {
+            frequency: components["schemas"]["ReminderFrequency"];
+            /** Quiet From */
+            quiet_from: string;
+            /** Quiet Until */
+            quiet_until: string;
+            /**
+             * Remind At
+             * @description Local time, 24-hour HH:MM
+             */
+            remind_at: string;
+        };
         /** ReportedModuleIn */
         ReportedModuleIn: {
             /** Max */
@@ -7362,6 +7470,24 @@ export interface components {
         StatusChangeIn: {
             status: components["schemas"]["UserStatus"];
         };
+        /** StreakOut */
+        StreakOut: {
+            /** Current */
+            current: number;
+            /** Freezes Left */
+            freezes_left: number;
+            /** Freezes Per Month */
+            freezes_per_month: number;
+            /** Frozen Days */
+            frozen_days: string[];
+            /** Longest */
+            longest: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "done_today" | "keep_going" | "restart" | "new";
+        };
         /** SubmissionCreate */
         SubmissionCreate: {
             /** Parent Id */
@@ -7528,6 +7654,24 @@ export interface components {
             text: {
                 [key: string]: string;
             };
+        };
+        /** TodayOut */
+        TodayOut: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Goal Met */
+            goal_met: boolean;
+            /** Goal Minutes */
+            goal_minutes: number;
+            /** Minutes */
+            minutes: number;
+            /** Minutes Left */
+            minutes_left: number;
+            /** Xp */
+            xp: number;
         };
         /** TokenIn */
         TokenIn: {
@@ -13401,6 +13545,26 @@ export interface operations {
             };
         };
     };
+    my_motivation_v1_me_motivation_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MotivationOut"];
+                };
+            };
+        };
+    };
     get_profile_v1_me_profile_get: {
         parameters: {
             query?: never;
@@ -13514,6 +13678,79 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_reminder_settings_v1_me_reminder_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReminderSettingsIO"];
+                };
+            };
+        };
+    };
+    put_reminder_settings_v1_me_reminder_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReminderSettingsIO"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReminderSettingsIO"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    fewer_reminders_v1_me_reminder_settings_fewer_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReminderSettingsIO"];
                 };
             };
         };

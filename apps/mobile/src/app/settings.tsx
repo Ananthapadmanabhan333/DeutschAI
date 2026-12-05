@@ -2,6 +2,7 @@ import * as Notifications from "expo-notifications";
 import { useState } from "react";
 import { Platform, Switch, View } from "react-native";
 
+import { ReminderSettingsCard } from "@/components/motivation/reminder-settings";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Screen } from "@/components/ui/screen";
@@ -50,8 +51,8 @@ export default function SettingsScreen() {
     <Screen>
       <Card className="gap-4">
         <Toggle
-          label="Reminders"
-          description="Reviews that are due, and your exam countdown. Tapping one opens the right page."
+          label="Notifications on this phone"
+          description="Your learning reminders and exam countdown as notifications. Tapping one opens the right page."
           value={settings.pushOptIn}
           onChange={async (on) => {
             setBusy(true);
@@ -101,6 +102,10 @@ export default function SettingsScreen() {
             }
           />
         )}
+      </Card>
+      <Card className="gap-4">
+        <Text variant="subheading">When to remind me</Text>
+        <ReminderSettingsCard />
       </Card>
       <Card className="gap-4">
         <Toggle

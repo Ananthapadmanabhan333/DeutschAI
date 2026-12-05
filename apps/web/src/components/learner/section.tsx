@@ -27,7 +27,7 @@ export function Section({
         {href && linkLabel && (
           <Link
             href={href}
-            className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+            className="inline-flex min-h-6 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
           >
             {linkLabel}
           </Link>

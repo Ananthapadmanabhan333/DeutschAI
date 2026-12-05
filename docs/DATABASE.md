@@ -613,3 +613,17 @@ Migration `0011_offline_sync_and_push` (deny-all RLS on both tables):
   (`android`, `ios`, `web`), app version and last seen.
 
 See [OFFLINE.md](OFFLINE.md).
+
+## Motivation
+
+Migration `0012_motivation` (deny-all RLS on both tables):
+
+- `engagement.goal_history`: the learner's daily goal from a date on (primary key: user and
+  date), so a changed goal leaves past days as they were.
+- `engagement.reminder_settings`: one row per learner who changed the defaults: frequency
+  (`daily`, `fewer`, `off`), the time reminders may start, and quiet hours.
+- The 12 milestones are seeded into `engagement.achievements`. Reminder notifications carry
+  `data.kind = "daily_reminder"`, the reason and the learner's local day.
+
+Minutes, XP and streaks are not stored: they are worked out from the learning tables. See
+[MOTIVATION.md](MOTIVATION.md).

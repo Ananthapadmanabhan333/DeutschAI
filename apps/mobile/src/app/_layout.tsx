@@ -50,7 +50,16 @@ if (Platform.OS !== "web") {
 }
 
 /** What is kept on the device so the app opens and reviews work offline (docs/OFFLINE.md). */
-const PERSISTED = new Set(["me", "courses", "course", "progress", "review", "lesson", "exercise"]);
+const PERSISTED = new Set([
+  "me",
+  "courses",
+  "course",
+  "progress",
+  "review",
+  "lesson",
+  "exercise",
+  "motivation",
+]);
 const DAY = 24 * 60 * 60_000;
 
 function persister() {
@@ -234,6 +243,7 @@ function RootNavigator() {
           <Stack.Screen name="progress" options={{ ...header, title: "Progress" }} />
           <Stack.Screen name="practice-session" options={{ ...header, title: "Practice" }} />
           <Stack.Screen name="settings" options={{ ...header, title: "Settings" }} />
+          <Stack.Screen name="achievements" options={{ ...header, title: "Milestones" }} />
           <Stack.Screen name="tutor/index" options={{ ...header, title: "AI tutor" }} />
           <Stack.Screen name="tutor/[id]" options={{ ...header, title: "Role play" }} />
           <Stack.Screen name="writing/index" options={{ ...header, title: "Writing" }} />

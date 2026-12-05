@@ -35,6 +35,7 @@ export function ConfirmDialog({
     >
       <View className="flex-1 justify-center px-6">
         <Pressable
+          accessibilityRole="button"
           accessibilityLabel="Cancel"
           onPress={onCancel}
           className="absolute inset-0 bg-black/55"

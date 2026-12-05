@@ -51,18 +51,17 @@ Phases 16 and 17 overlap: the admin dashboard's billing and AI-usage screens nee
 monetisation and AI phases first, so its user, role, content and audit parts can come
 earlier.
 
-## Next phase: 15, gamification and full UX audit
+## Next phase: 16, administration and operations dashboard
 
-Phase 14 (mobile completion, [OFFLINE.md](OFFLINE.md)) is built; the Android development build
-runs on the emulator, though the features have not yet been checked by hand there. The Android app covers the
-web app's learner features, with offline chapter downloads, an event outbox that syncs learning
-done offline (scored again by the server), an online/offline bar, data saver, opt-in reminders
-with deep links (review due, exam countdown), the microphone permission flow and an update
-prompt. Still needed from outside the codebase: Firebase Cloud Messaging and APNs credentials
-to deliver push, a Mac or EAS Build to build and test iOS, Play Console and App Store accounts,
-and real Android phones (low-end devices, flaky networks) beyond the emulator.
+Phase 15 (motivation and UX audit, [MOTIVATION.md](MOTIVATION.md)) is built: a daily goal counted
+from completed work, a streak with two free freezes a month, the exam countdown with today's
+tasks, XP weighted towards writing, speaking and mocks, twelve milestones, and reminders with a
+chosen time, quiet hours, one a day at most and one-tap "fewer reminders", on web and Android. A
+UX audit of every learner page fixed what it found. Still needed from outside the codebase:
+sign-off of the ethical-design checklist by product and design leads, Hindi and Malayalam
+notification copy, and real learner data to tune the minutes and XP weights.
 
-Phase 15 adds streaks, goals, achievements and other motivation features on top of the learner
-model (phase 8), then audits the whole experience on web and mobile: navigation, empty and error
-states, accessibility (screen readers, contrast, text size) and performance on low-end phones.
-It needs no outside accounts; real learner sessions would make the audit far more useful.
+Phase 16 builds the operations side of the admin app (PRD M14) beyond the content workflow that
+exists: users and roles, support tools (look up a learner, see their activity, act on reports),
+AI usage and cost, feature and rule configuration (including the motivation rules), and the
+audit log. Its billing screens wait for monetisation (phase 17).

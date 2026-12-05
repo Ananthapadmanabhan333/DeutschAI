@@ -85,6 +85,7 @@ function LimitedPlayer({
       </View>
       {playing && (
         <View
+          accessible
           accessibilityRole="progressbar"
           accessibilityLabel={`${label} playing`}
           accessibilityValue={{ min: 0, max: 100, now: Math.round(progress * 100) }}

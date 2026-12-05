@@ -249,6 +249,7 @@ export function useCompleteLesson(lessonId: string) {
       void queryClient.invalidateQueries({ queryKey: keys.progress });
       void queryClient.invalidateQueries({ queryKey: ["review"] });
       void queryClient.invalidateQueries({ queryKey: ["history"] });
+      void queryClient.invalidateQueries({ queryKey: ["motivation"] });
     },
   });
 }
@@ -1155,5 +1156,68 @@ export function useDeleteResult() {
         }),
       ),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: examKeys.results }),
+  });
+}
+
+// --- daily goal, streak, XP, milestones and reminders (docs/MOTIVATION.md) --------------------
+
+export type Motivation = Schemas["MotivationOut"];
+export type ReminderSettings = Schemas["ReminderSettingsIO"];
+export type Achievement = Schemas["AchievementOut"];
+export type EarnedAchievement = Schemas["EarnedAchievementOut"];
+
+export const motivationKeys = {
+  summary: ["motivation"] as const,
+  reminders: ["motivation", "reminders"] as const,
+  catalogue: ["achievements", "catalogue"] as const,
+  earned: ["achievements", "earned"] as const,
+};
+
+/** Worked out by the server from completed work; refreshed whenever the learner comes back. */
+export function useMotivation() {
+  return useQuery({
+    queryKey: motivationKeys.summary,
+    queryFn: () => unwrap(browserApi().GET("/v1/me/motivation")),
+    refetchOnWindowFocus: true,
+  });
+}
+
+export function useReminderSettings() {
+  return useQuery({
+    queryKey: motivationKeys.reminders,
+    queryFn: () => unwrap(browserApi().GET("/v1/me/reminder-settings")),
+  });
+}
+
+export function useSaveReminderSettings() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: ReminderSettings) =>
+      unwrap(browserApi().PUT("/v1/me/reminder-settings", { body })),
+    onSuccess: (saved) => queryClient.setQueryData(motivationKeys.reminders, saved),
+  });
+}
+
+export function useFewerReminders() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => unwrap(browserApi().POST("/v1/me/reminder-settings/fewer")),
+    onSuccess: (saved) => queryClient.setQueryData(motivationKeys.reminders, saved),
+  });
+}
+
+export function useAchievementCatalogue() {
+  return useQuery({
+    queryKey: motivationKeys.catalogue,
+    queryFn: () =>
+      unwrap(browserApi().GET("/v1/achievements", { params: { query: { limit: 100 } } })),
+    staleTime: 10 * 60_000,
+  });
+}
+
+export function useEarnedAchievements() {
+  return useQuery({
+    queryKey: motivationKeys.earned,
+    queryFn: () => unwrap(browserApi().GET("/v1/me/achievements")),
   });
 }

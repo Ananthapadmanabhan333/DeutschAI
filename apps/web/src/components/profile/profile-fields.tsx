@@ -22,6 +22,7 @@ import {
   SelectValue,
 } from "@deutschai/ui/select";
 import {
+  goalChoices,
   exams,
   explanationLanguages,
   findRoute,
@@ -194,8 +195,6 @@ export function ExamFields() {
   );
 }
 
-const GOALS = [10, 15, 20, 30, 45, 60];
-
 export function PreferenceFields() {
   const { control } = useFormContext<ProfileValues>();
   return (
@@ -254,7 +253,7 @@ export function PreferenceFields() {
                 onValueChange={(v) => field.onChange(Number(v))}
                 className="grid max-w-md grid-cols-3 gap-2"
               >
-                {GOALS.map((minutes) => (
+                {goalChoices(Number(field.value)).map((minutes) => (
                   <ChoiceCard
                     key={minutes}
                     id={`goal-${minutes}`}

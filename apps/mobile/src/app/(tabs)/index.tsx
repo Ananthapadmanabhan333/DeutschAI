@@ -1,9 +1,12 @@
 import { mistakeCategoryLabels } from "@deutschai/domain";
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { Bell, BookOpen, ListRestart } from "lucide-react-native";
 import { Pressable, View } from "react-native";
 
 import { GoalCard } from "@/components/goal-card";
+import { ExamCountdownCard } from "@/components/motivation/exam-countdown";
+import { TodayCard } from "@/components/motivation/today-card";
 import { Section } from "@/components/section";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -28,6 +31,7 @@ function greeting(hour = new Date().getHours()) {
 
 export default function HomeScreen() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const me = useMe();
   const profile = me.data?.profile;
   const courses = useCourses(profile?.target_level ?? undefined, 3);
@@ -53,6 +57,8 @@ export default function HomeScreen() {
         void summary.refetch();
         void progress.refetch();
         void unread.refetch();
+        void queryClient.invalidateQueries({ queryKey: ["motivation"] });
+        void queryClient.invalidateQueries({ queryKey: ["exams"] });
       }}
     >
       <View className="flex-row items-start justify-between gap-3">
@@ -75,6 +81,8 @@ export default function HomeScreen() {
         </Pressable>
       </View>
 
+      <TodayCard />
+      <ExamCountdownCard />
       <GoalCard profile={profile} />
 
       <Section

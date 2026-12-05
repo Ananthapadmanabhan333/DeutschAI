@@ -1,5 +1,6 @@
 import { cefrLevels } from "@deutschai/design-tokens";
 import {
+  goalChoices,
   exams,
   explanationLanguages,
   findRoute,
@@ -133,8 +134,6 @@ export function ExamSection({ form }: { form: ProfileForm }) {
   );
 }
 
-const GOALS = [10, 15, 20, 30, 45, 60];
-
 export function PreferencesSection({ form }: { form: ProfileForm }) {
   const { values, set, errors } = form;
   return (
@@ -165,7 +164,7 @@ export function PreferencesSection({ form }: { form: ProfileForm }) {
       <View className="gap-2">
         <Text variant="label">Daily practice</Text>
         <ChoiceGroup label="Daily practice" className="flex-row flex-wrap">
-          {GOALS.map((minutes) => (
+          {goalChoices(Number(values.daily_goal_minutes)).map((minutes) => (
             <ChoiceItem
               key={minutes}
               title={`${minutes} min`}

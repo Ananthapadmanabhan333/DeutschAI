@@ -626,3 +626,54 @@ export function abandonExamAttempt(attemptId: string) {
     }),
   );
 }
+
+// --- daily goal, streak, XP, milestones and reminders (docs/MOTIVATION.md) --------------------
+
+export type Motivation = Schemas["MotivationOut"];
+export type ReminderSettings = Schemas["ReminderSettingsIO"];
+
+export function useMotivation() {
+  return useQuery({
+    queryKey: ["motivation"],
+    queryFn: () => unwrap(client().GET("/v1/me/motivation")),
+  });
+}
+
+export function useReminderSettings() {
+  return useQuery({
+    queryKey: ["motivation", "reminders"],
+    queryFn: () => unwrap(client().GET("/v1/me/reminder-settings")),
+  });
+}
+
+export function useSaveReminderSettings() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: ReminderSettings) =>
+      unwrap(client().PUT("/v1/me/reminder-settings", { body })),
+    onSuccess: (saved) => queryClient.setQueryData(["motivation", "reminders"], saved),
+  });
+}
+
+export function useFewerReminders() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => unwrap(client().POST("/v1/me/reminder-settings/fewer")),
+    onSuccess: (saved) => queryClient.setQueryData(["motivation", "reminders"], saved),
+  });
+}
+
+export function useAchievementCatalogue() {
+  return useQuery({
+    queryKey: ["achievements", "catalogue"],
+    queryFn: () => unwrap(client().GET("/v1/achievements", { params: { query: { limit: 100 } } })),
+    staleTime: 10 * 60_000,
+  });
+}
+
+export function useEarnedAchievements() {
+  return useQuery({
+    queryKey: ["achievements", "earned"],
+    queryFn: () => unwrap(client().GET("/v1/me/achievements")),
+  });
+}

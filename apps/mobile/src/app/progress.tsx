@@ -6,6 +6,7 @@ import { List, ListRow } from "@/components/ui/list";
 import { Screen } from "@/components/ui/screen";
 import { ErrorView, Skeleton } from "@/components/ui/states";
 import { Text } from "@/components/ui/text";
+import { appRoute } from "@/lib/app-route";
 import { useInsights, useRecommendations } from "@/lib/queries";
 
 /** What DeutschAI knows about the learner, from checked results, and what to do next. */
@@ -52,8 +53,8 @@ export default function ProgressScreen() {
                 title={r.title}
                 description={r.reason}
                 onPress={() => {
-                  const path = r.href.split("?")[0] ?? "/";
-                  if (path.startsWith("/")) router.push(path as never);
+                  const path = appRoute(r.href);
+                  if (path) router.push(path as never);
                 }}
               />
             ))}

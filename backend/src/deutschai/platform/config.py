@@ -112,6 +112,8 @@ class Settings(BaseSettings):
     # The oldest mobile app version the API still supports; older apps are asked to update
     # (PRD PLT-FR-10). Raise it after a change older apps can't handle.
     mobile_min_version: str = Field(default="0.1.0", pattern=r"^\d+\.\d+\.\d+$")
+    # Free streak freezes per calendar month (PRD GAM-FR-02); never sold.
+    streak_freezes_per_month: int = Field(default=2, ge=0, le=10)
     # Push delivery: "off" until FCM and APNs credentials exist (docs/OFFLINE.md).
     push_provider: Literal["off", "log"] = "off"
     # Audio a learner may have recognised per UTC day, in seconds.

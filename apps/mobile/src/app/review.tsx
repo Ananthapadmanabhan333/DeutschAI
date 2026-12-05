@@ -150,6 +150,7 @@ function ReviewSession({ kind }: { kind?: ReviewCard["kind"] }) {
     setReviewed((n) => n + 1);
     setIndex((i) => i + 1);
     void queryClient.invalidateQueries({ queryKey: ["review", "stats"] });
+    void queryClient.invalidateQueries({ queryKey: ["motivation"] });
   }, [queryClient]);
 
   if (queue.isPending) return <Skeleton className="h-72" />;

@@ -4,14 +4,21 @@ import uuid
 from dataclasses import dataclass
 from datetime import datetime
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from deutschai.modules.exams.models import ExamAttempt, ExamPlan, ReportedResult
+from deutschai.modules.exams.models import AttemptBlock, ExamAttempt, ExamPlan, ReportedResult
 from deutschai.modules.exams.service import ExamService
+from deutschai.platform.activity import DayCounts, add, local_day, since_clause
 from deutschai.platform.config import Settings
 
-__all__ = ["ExamModuleStatus", "ExamStatus", "exam_status", "learners_with_exam_dates"]
+__all__ = [
+    "ExamModuleStatus",
+    "ExamStatus",
+    "daily_activity",
+    "exam_status",
+    "learners_with_exam_dates",
+]
 
 
 @dataclass(frozen=True)
@@ -99,3 +106,46 @@ async def learners_with_exam_dates(session: AsyncSession) -> list[uuid.UUID]:
     """Learners whose exam plan has a date (for countdown reminders)."""
     rows = await session.scalars(select(ExamPlan.user_id).where(ExamPlan.exam_date.is_not(None)))
     return list(rows.all())
+
+
+MAX_BLOCK_SECONDS = 3 * 3600
+
+
+async def daily_activity(
+    session: AsyncSession, user_id: uuid.UUID, tz: str, since: datetime | None = None
+) -> DayCounts:
+    """Exam work per local day: timed mock parts and practice parts handed in, the time they
+    took (to the deadline at most), and mocks finished."""
+    out: DayCounts = {}
+    day = local_day(AttemptBlock.submitted_at, tz)
+    ended = func.least(
+        AttemptBlock.submitted_at,
+        func.coalesce(AttemptBlock.deadline_at, AttemptBlock.submitted_at),
+    )
+    seconds = func.least(func.extract("epoch", ended - AttemptBlock.started_at), MAX_BLOCK_SECONDS)
+    blocks = (
+        select(day, ExamAttempt.mode, func.count(), func.sum(seconds))
+        .join(ExamAttempt, ExamAttempt.id == AttemptBlock.attempt_id)
+        .where(ExamAttempt.user_id == user_id, since_clause(AttemptBlock.submitted_at, since))
+        .group_by(day, ExamAttempt.mode)
+    )
+    for d, mode, count, total in (await session.execute(blocks)).all():
+        name = "mock_parts" if mode == "mock" else "practice_parts"
+        add(out, [(d, count)], name)
+        add(out, [(d, max(0.0, float(total or 0)))], "exam_seconds")
+    finished = local_day(ExamAttempt.completed_at, tz)
+    add(
+        out,
+        await session.execute(
+            select(finished, func.count())
+            .where(
+                ExamAttempt.user_id == user_id,
+                ExamAttempt.mode == "mock",
+                ExamAttempt.status == "completed",
+                since_clause(ExamAttempt.completed_at, since),
+            )
+            .group_by(finished)
+        ),
+        "mocks_completed",
+    )
+    return out

@@ -170,7 +170,7 @@ class SyncService:
                 # answers already given online stand.
                 answered = {r.question_id for r in await repo.responses(attempt.id)}
                 responses = [r for r in responses if r.question_id not in answered]
-            out = await service.submit(attempt.id, responses)
+            out = await service.submit(attempt.id, responses, at=occurred)
             return {
                 "attempt_id": str(out.id),
                 "score_percent": float(out.score_percent)
@@ -180,7 +180,7 @@ class SyncService:
             }
         if isinstance(payload, LessonCompleted):
             service = LearningService(LearningRepository(self.session, self.user_id))
-            done = await service.complete_lesson(payload.lesson_id)
+            done = await service.complete_lesson(payload.lesson_id, at=occurred)
             return {"status": done.progress.status, "review_cards_added": done.review_cards_added}
         assert isinstance(payload, ReviewAnswered)  # noqa: S101 (the three payload types)
         card = await ReviewRepository(self.session, self.user_id).answer(

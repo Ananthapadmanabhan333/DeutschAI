@@ -1,4 +1,4 @@
-import { CalendarIcon, ClockIcon } from "lucide-react";
+import { CalendarIcon } from "lucide-react";
 import Link from "next/link";
 
 import { LevelLadder } from "@deutschai/ui/level-ladder";
@@ -26,7 +26,8 @@ function examLine(profile: Profile): string {
   return `${name} on ${formatDate(profile.exam_date)}, ${when}`;
 }
 
-/** The learner's goal: route, level ladder (current to target), exam and daily practice. */
+/** The learner's goal: route, level ladder (current to target) and exam. The daily practice
+ * goal is in the Today panel. */
 export function GoalPanel({ profile }: { profile: Profile }) {
   const route = findRoute(profile.route);
   return (
@@ -40,14 +41,10 @@ export function GoalPanel({ profile }: { profile: Profile }) {
             <CalendarIcon className="size-4" aria-hidden />
             {examLine(profile)}
           </p>
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <ClockIcon className="size-4" aria-hidden />
-            {profile.daily_goal_minutes} minutes of practice a day
-          </p>
         </div>
         <Link
           href="/settings"
-          className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+          className="inline-flex min-h-6 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
         >
           Change goal
         </Link>

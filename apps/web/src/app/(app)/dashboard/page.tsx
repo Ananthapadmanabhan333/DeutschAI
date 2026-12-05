@@ -7,6 +7,9 @@ import { PageSkeleton } from "@/components/app-shell/app-shell";
 import { PageHeader } from "@/components/app-shell/page-header";
 import { Recommendations } from "@/components/insights/recommendations";
 import { GoalPanel } from "@/components/learner/goal-panel";
+import { ExamCountdown } from "@/components/motivation/exam-countdown";
+import { TodayPanel } from "@/components/motivation/today-panel";
+import { Skeleton } from "@deutschai/ui/skeleton";
 import { ListSkeleton } from "@/components/learner/list-skeleton";
 import { Section } from "@/components/learner/section";
 import { EmptyState } from "@deutschai/ui/empty-state";
@@ -14,6 +17,7 @@ import { ErrorState } from "@deutschai/ui/error-state";
 import { Button } from "@deutschai/ui/button";
 import {
   useCourses,
+  useExamPlan,
   useLessonProgress,
   useMe,
   useMistakeSummary,
@@ -38,28 +42,47 @@ export default function DashboardPage() {
         title={name ? `${greeting()}, ${name}` : greeting()}
         description="Here's where you stand and what to do next."
       />
-      <GoalPanel profile={profile} />
-      <section aria-labelledby="next-for-you" className="mt-8 space-y-3">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="next-for-you" className="text-xl font-semibold">
-            Next for you
-          </h2>
-          <Link
-            href="/progress"
-            className="text-sm text-primary underline-offset-4 hover:underline"
-          >
-            Why these, and your progress
-          </Link>
-        </div>
-        <Recommendations limit={3} compact />
-      </section>
+      <TodayPanel />
+      <NextSteps />
       <ReviewsDue />
+      <div className="mt-8">
+        <GoalPanel profile={profile} />
+      </div>
       <div className="mt-10 grid gap-10 md:grid-cols-2">
         <CoursesForLevel level={profile.target_level ?? undefined} />
         <MistakesToReview />
       </div>
       <LessonActivity />
     </>
+  );
+}
+
+/** With an exam date ahead, the countdown with today's tasks; otherwise the next steps. */
+function NextSteps() {
+  const plan = useExamPlan();
+  if (plan.isPending) return <Skeleton className="mt-8 h-40 rounded-xl" />;
+  const days = plan.data?.days_left;
+  if (plan.data?.exam_date && days !== null && days !== undefined && days >= 0)
+    return (
+      <div className="mt-8">
+        <ExamCountdown plan={plan.data} />
+      </div>
+    );
+  return (
+    <section aria-labelledby="next-for-you" className="mt-8 space-y-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="next-for-you" className="text-xl font-semibold">
+          Next for you
+        </h2>
+        <Link
+          href="/progress"
+          className="inline-flex min-h-6 items-center text-sm text-primary underline-offset-4 hover:underline"
+        >
+          Why these, and your progress
+        </Link>
+      </div>
+      <Recommendations limit={3} compact />
+    </section>
   );
 }
 
