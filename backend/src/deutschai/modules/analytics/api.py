@@ -17,6 +17,7 @@ from deutschai.modules.identity import AuthenticatedUser, CurrentUser, Permissio
 from deutschai.modules.ops.public import record
 from deutschai.platform.db import DbSession
 from deutschai.platform.runtime import EffectiveSettings
+from deutschai.platform.security import rate_limit
 
 router = APIRouter(prefix="/v1", tags=["analytics"])
 admin_router = APIRouter(prefix="/v1/admin/analytics", tags=["admin: analytics"])
@@ -36,6 +37,7 @@ async def get_consent(user: CurrentUser, session: DbSession) -> AnalyticsConsent
     "/me/analytics-consent",
     response_model=AnalyticsConsentOut,
     summary="Allow or stop product events; stopping deletes the events already collected",
+    dependencies=[Depends(rate_limit("analytics_consent", 30, 3600))],
 )
 async def put_consent(
     body: AnalyticsConsentIn, user: CurrentUser, session: DbSession
@@ -48,6 +50,7 @@ async def put_consent(
     response_model=BatchResult,
     status_code=status.HTTP_202_ACCEPTED,
     summary="Product events from the apps (stored only with consent; no free text)",
+    dependencies=[Depends(rate_limit("analytics_events", 120, 60))],
 )
 async def post_events(body: EventBatch, user: CurrentUser, session: DbSession) -> BatchResult:
     return await AnalyticsService(session, user.user_id).ingest(body)

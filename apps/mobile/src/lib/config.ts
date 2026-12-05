@@ -26,10 +26,16 @@ export function readConfig(
     EXPO_PUBLIC_SUPABASE_URL: process.env.EXPO_PUBLIC_SUPABASE_URL,
     EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
   },
+  release = typeof __DEV__ !== "undefined" ? !__DEV__ : false,
 ): MobileConfig {
   const problems: string[] = [];
-  const apiUrl = validUrl(source.EXPO_PUBLIC_API_URL);
+  let apiUrl = validUrl(source.EXPO_PUBLIC_API_URL);
   if (!apiUrl) problems.push("EXPO_PUBLIC_API_URL is missing or not a valid http(s) URL.");
+  // Release builds talk to the API only over HTTPS (docs/SECURITY.md, MASVS-NETWORK).
+  if (release && apiUrl?.startsWith("http:")) {
+    problems.push("EXPO_PUBLIC_API_URL must use https in a release build.");
+    apiUrl = null;
+  }
 
   const supabaseUrl = validUrl(source.EXPO_PUBLIC_SUPABASE_URL);
   const key = source.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() || null;

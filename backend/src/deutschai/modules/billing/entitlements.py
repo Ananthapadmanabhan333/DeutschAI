@@ -278,7 +278,66 @@ class Entitlements:
         )
 
     async def meters(self) -> list[Meter]:
-        return [await self.meter(kind) for kind in USAGE_KINDS]
+        """Every meter at once: one query for credits and one for usage, whatever the number
+        of kinds (the plan page and support view load this on every visit)."""
+        ent = await self.current()
+        credit_rows = await self.session.execute(
+            select(Credit.kind, func.sum(Credit.amount - Credit.used))
+            .where(
+                Credit.user_id == self.user_id,
+                Credit.revoked_at.is_(None),
+                Credit.used < Credit.amount,
+                or_(Credit.expires_at.is_(None), Credit.expires_at > self.now),
+            )
+            .group_by(Credit.kind)
+        )
+        credits = {kind: int(n or 0) for kind, n in credit_rows.all()}
+        rules = {kind: allowance(ent.plan, kind) for kind in USAGE_KINDS}
+        windows: dict[str, tuple[datetime | None, datetime | None]] = {}
+        columns = []
+        for kind, rule in rules.items():
+            if rule is None:
+                continue
+            windows[kind] = window(rule.get("per", "lifetime"), self.now, self.tz)
+            if rule.get("by_scope"):
+                continue  # counted per item, when one is named (see meter)
+            start = windows[kind][0]
+            condition = UsageEvent.kind == kind
+            if start is not None:
+                condition = condition & (UsageEvent.occurred_at >= start)
+            used_sum = func.sum(UsageEvent.amount - UsageEvent.from_credits).filter(condition)
+            columns.append(func.coalesce(used_sum, 0).label(kind))
+        used: dict[str, int] = {}
+        if columns:
+            row = (
+                await self.session.execute(
+                    select(*columns).where(UsageEvent.user_id == self.user_id)
+                )
+            ).one()
+            used = {kind: int(value or 0) for kind, value in row._mapping.items()}
+        out = []
+        for kind, info in USAGE_KINDS.items():
+            rule = rules[kind]
+            left = credits.get(kind, 0)
+            if rule is None:
+                out.append(Meter(kind, info.label, None, None, False, 0, left, None, "unlimited"))
+                continue
+            limit = int(rule.get("limit", 0))
+            n = used.get(kind, 0)
+            out.append(
+                Meter(
+                    kind,
+                    info.label,
+                    limit,
+                    rule.get("per", "lifetime"),
+                    bool(rule.get("by_scope")),
+                    n,
+                    left,
+                    windows[kind][1],
+                    meter_state(n, limit, left),
+                )
+            )
+        return out
 
     async def check(self, kind: str, amount: int = 1, scope: str | None = None) -> Meter:
         """Refuses (402 quota_exceeded) when enforcement is on and the plan's allowance plus

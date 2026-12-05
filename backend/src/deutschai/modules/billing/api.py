@@ -29,6 +29,7 @@ from deutschai.platform.db import DbSession
 from deutschai.platform.errors import AppError, not_found
 from deutschai.platform.pagination import Page, Pagination
 from deutschai.platform.runtime import EffectiveSettings
+from deutschai.platform.security import rate_limit
 
 router = APIRouter(prefix="/v1/billing", tags=["billing"])
 admin_router = APIRouter(prefix="/v1/admin/users", tags=["admin: billing"])
@@ -186,6 +187,7 @@ async def account(
     response_model=s.CheckoutOut,
     status_code=status.HTTP_201_CREATED,
     summary="Start buying a plan or add-on on the web",
+    dependencies=[Depends(rate_limit("checkout", 20, 3600))],
 )
 async def start_checkout(body: s.CheckoutIn, user: CurrentUser, svc: Service) -> s.CheckoutOut:
     checkout, client = await svc.start_checkout(user.user_id, body.plan_code, body.buyer_state)
@@ -203,6 +205,7 @@ async def get_checkout(checkout_id: uuid.UUID, user: CurrentUser, svc: Service) 
     "/checkouts/{checkout_id}/razorpay-confirm",
     response_model=s.CheckoutOut,
     summary="Confirm a Razorpay Checkout payment (signature from the browser)",
+    dependencies=[Depends(rate_limit("checkout_confirm", 30, 3600))],
 )
 async def razorpay_confirm(
     checkout_id: uuid.UUID, body: s.RazorpayConfirmIn, user: CurrentUser, svc: Service
@@ -215,6 +218,7 @@ async def razorpay_confirm(
     "/sandbox/checkouts/{checkout_id}/complete",
     response_model=s.CheckoutOut,
     summary="Sandbox only: pay or fail a checkout (sent back as a signed webhook)",
+    dependencies=[Depends(rate_limit("sandbox_complete", 30, 3600))],
 )
 async def sandbox_complete(
     checkout_id: uuid.UUID, body: s.SandboxCompleteIn, user: CurrentUser, svc: Service
@@ -227,6 +231,7 @@ async def sandbox_complete(
     "/subscription/cancel",
     response_model=s.AccountOut,
     summary="Stop renewal; access continues to the end of the paid period",
+    dependencies=[Depends(rate_limit("cancel", 10, 3600))],
 )
 async def cancel(user: CurrentUser, svc: Service, settings: EffectiveSettings) -> s.AccountOut:
     await svc.cancel(user.user_id)
@@ -252,6 +257,7 @@ async def my_payments(user: CurrentUser, svc: Service, page: Pagination) -> Page
     response_model=s.RefundOut,
     status_code=status.HTTP_201_CREATED,
     summary="Ask for a refund: automatic within the plan's refund window, otherwise support",
+    dependencies=[Depends(rate_limit("refund_request", 10, 3600))],
 )
 async def request_refund(
     payment_id: uuid.UUID, body: s.RefundRequestIn, user: CurrentUser, svc: Service
@@ -290,6 +296,7 @@ async def invoice(
 @router.post(
     "/webhooks/{source}",
     summary="Payment provider notifications (sandbox, razorpay, revenuecat); signed",
+    dependencies=[Depends(rate_limit("webhooks", 600, 60, by="ip"))],
 )
 async def webhook(
     source: Literal["sandbox", "razorpay", "revenuecat"], request: Request, svc: Service

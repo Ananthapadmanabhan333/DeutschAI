@@ -25,6 +25,7 @@ from deutschai.modules.writing import public as writing_public
 from deutschai.platform.db import DbSession
 from deutschai.platform.errors import AppError, conflict, not_found
 from deutschai.platform.pagination import Page, Pagination, keyset_page
+from deutschai.platform.security import rate_limit
 
 router = APIRouter(prefix="/v1/reports", tags=["quality"])
 admin_router = APIRouter(prefix="/v1/admin/quality/reports", tags=["admin: quality"])
@@ -70,7 +71,12 @@ class ReportOut(MyReportOut):
     updated_at: datetime
 
 
-@router.post("", response_model=MyReportOut, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "",
+    response_model=MyReportOut,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(rate_limit("ai_reports", 30, 3600))],
+)
 async def report(body: ReportIn, user: CurrentUser, session: DbSession) -> MyReportOut:
     """Report an AI answer that looks wrong. One report per answer."""
     context = await CONTEXT[body.feature](session, user.user_id, body.source_id)

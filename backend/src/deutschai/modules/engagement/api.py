@@ -25,6 +25,7 @@ from deutschai.platform.db import DbSession
 from deutschai.platform.errors import not_found
 from deutschai.platform.pagination import Page, Pagination
 from deutschai.platform.runtime import EffectiveSettings
+from deutschai.platform.security import rate_limit
 
 router = APIRouter(prefix="/v1", tags=["engagement"])
 admin_router = APIRouter(prefix="/v1/admin/achievements", tags=["admin: achievements"])
@@ -129,6 +130,7 @@ class PushDeviceOut(BaseModel):
     "/me/push-devices",
     response_model=PushDeviceOut,
     summary="Register this device for push notifications (after the learner opts in)",
+    dependencies=[Depends(rate_limit("push_devices", 20, 3600))],
 )
 async def register_push_device(
     body: PushDeviceIn, user: CurrentUser, session: DbSession, request: Request

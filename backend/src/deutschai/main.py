@@ -24,6 +24,7 @@ from deutschai.platform.logging import configure_logging, get_logger
 from deutschai.platform.redis import create_redis
 from deutschai.platform.request_context import RequestContextMiddleware
 from deutschai.platform.runtime import RuntimeConfig
+from deutschai.platform.security import SecurityHeadersMiddleware
 from deutschai.platform.storage import build_object_store
 
 
@@ -66,6 +67,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lifespan=lifespan,
         docs_url=None if settings.is_production else "/docs",
         redoc_url=None,
+        # The apps use the committed schema; production doesn't publish it (docs/SECURITY.md).
+        openapi_url=None if settings.is_production else "/openapi.json",
     )
     app.state.settings = settings
     app.state.session_hooks = (audit_hook,)
@@ -79,6 +82,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             allow_headers=["Authorization", "Content-Type", "Idempotency-Key", "X-Request-ID"],
             expose_headers=["X-Request-ID"],
         )
+    app.add_middleware(SecurityHeadersMiddleware, settings=settings)
     app.add_middleware(RequestContextMiddleware)  # outermost: wraps CORS and error handling
     app.include_router(health_router)
     for router in ROUTERS:

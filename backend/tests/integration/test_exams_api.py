@@ -12,7 +12,7 @@ orals from request to report, and ownership.
 import hashlib
 import json
 from collections.abc import Iterator
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -237,7 +237,7 @@ def test_formats_plan_and_papers(world: World, ai: Any) -> None:
     assert (plan["blueprint_id"], plan["suggested_blueprint_id"]) == (None, "goethe_a1")
     bad = learner.put(f"{E}/plan", json={"blueprint_id": "goethe_a1", "focus_modules": ["x"]})
     assert bad.json()["code"] == "exam_unknown_module"
-    exam_day = date.today() + timedelta(days=20)
+    exam_day = datetime.now(UTC).date() + timedelta(days=20)
     plan = ok(
         learner.put(
             f"{E}/plan",
@@ -502,14 +502,15 @@ def test_results_reported_with_consent_verified_by_staff_and_calibration(
     assert "only, together with other learners' results" in consent["text"]
     body = {
         "blueprint_id": "goethe_a1",
-        "exam_date": (date.today() - timedelta(days=3)).isoformat(),
+        "exam_date": (datetime.now(UTC).date() - timedelta(days=3)).isoformat(),
         "modules": {"hoeren": {"passed": True, "points": 20, "max": 25}},
         "consent": True,
     }
     no_consent = learner.post(f"{E}/results", json={**body, "consent": False})
     assert no_consent.status_code == 400
     future = learner.post(
-        f"{E}/results", json={**body, "exam_date": (date.today() + timedelta(days=1)).isoformat()}
+        f"{E}/results",
+        json={**body, "exam_date": (datetime.now(UTC).date() + timedelta(days=1)).isoformat()},
     )
     assert future.json()["code"] == "exam_date_future"
     over = learner.post(

@@ -32,4 +32,15 @@ describe("readConfig", () => {
   it("rejects non-http URLs", () => {
     expect(readConfig({ EXPO_PUBLIC_API_URL: "ftp://example.com" }).apiUrl).toBeNull();
   });
+
+  it("refuses a plain-HTTP API address in a release build", () => {
+    const source = { EXPO_PUBLIC_API_URL: "http://api.example.test" };
+    expect(readConfig(source, false).apiUrl).toBe("http://api.example.test");
+    const release = readConfig(source, true);
+    expect(release.apiUrl).toBeNull();
+    expect(release.problems).toContain("EXPO_PUBLIC_API_URL must use https in a release build.");
+    expect(readConfig({ EXPO_PUBLIC_API_URL: "https://api.example.test" }, true).apiUrl).toBe(
+      "https://api.example.test",
+    );
+  });
 });

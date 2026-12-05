@@ -1,0 +1,23 @@
+# Secret scanning (docs/SECURITY.md). The default rules, plus a narrow allowlist of known false
+# positives; anything new that matches fails CI and must be removed and rotated, not allowlisted.
+title = "DeutschAI gitleaks config"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Fake keys in configuration tests"
+paths = [
+  '''apps/(web|admin)/src/lib/env\.test\.ts''',
+  '''apps/mobile/tests/config\.test\.ts''',
+]
+
+[[allowlists]]
+description = "Tatoeba sentence IDs in listening content (key: tatoeba-NNN)"
+paths = ['''backend/content/listening-[a-z0-9]+\.yaml''']
+regexes = ['''tatoeba-\d+''']
+
+[[allowlists]]
+description = "Example idempotency key in the architecture document"
+paths = ['''docs/SYSTEM_ARCHITECTURE\.md''']
+regexes = ['''0193b1f2-7c1e-7a10-9d2e-4b5f0c7e8a11''']

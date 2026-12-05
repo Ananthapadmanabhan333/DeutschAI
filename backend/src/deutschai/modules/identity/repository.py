@@ -17,22 +17,27 @@ class IdentityRepository:
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
 
-    async def ensure_user(self, user_id: uuid.UUID) -> User:
-        """Create the user row on first sight (idempotent) and refresh ``last_seen_at``."""
+    async def ensure_user(self, user_id: uuid.UUID) -> tuple[User, bool]:
+        """The user row, created on first sight (idempotent), with ``last_seen_at`` refreshed at
+        most every ``LAST_SEEN_RESOLUTION``. Returns the row and whether anything was written:
+        most requests only read (docs/PERFORMANCE.md)."""
         now = datetime.now(UTC)
-        await self.session.execute(
-            insert(User)
-            .values(id=user_id, status=UserStatus.ACTIVE, last_seen_at=now)
-            .on_conflict_do_nothing(index_elements=[User.id])
-        )
-        await self.session.execute(
-            update(User)
-            .where(User.id == user_id)
-            .where((User.last_seen_at.is_(None)) | (User.last_seen_at < now - LAST_SEEN_RESOLUTION))
-            .values(last_seen_at=now)
-        )
-        user = await self.session.get(User, user_id, populate_existing=True)
-        return must_exist(user, "user")
+        user = await self.session.get(User, user_id)
+        if user is None:
+            await self.session.execute(
+                insert(User)
+                .values(id=user_id, status=UserStatus.ACTIVE, last_seen_at=now)
+                .on_conflict_do_nothing(index_elements=[User.id])
+            )
+            user = await self.session.get(User, user_id, populate_existing=True)
+            return must_exist(user, "user"), True
+        if user.last_seen_at is None or user.last_seen_at < now - LAST_SEEN_RESOLUTION:
+            await self.session.execute(
+                update(User).where(User.id == user_id).values(last_seen_at=now)
+            )
+            user.last_seen_at = now
+            return user, True
+        return user, False
 
     async def get_user(self, user_id: uuid.UUID) -> User | None:
         return await self.session.get(User, user_id)

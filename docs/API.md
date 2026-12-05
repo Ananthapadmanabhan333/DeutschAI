@@ -4,7 +4,7 @@ The FastAPI backend in `backend/` serves every client (web, Android, iOS, admin)
 document generated from the code is the contract; this page explains the rules it follows.
 
 - Interactive docs: `http://127.0.0.1:8000/docs` (disabled in production).
-- OpenAPI JSON: `http://127.0.0.1:8000/openapi.json`, also committed as
+- OpenAPI JSON: `http://127.0.0.1:8000/openapi.json` (not served in production), also committed as
   `packages/api-client/openapi.json`, from which the TypeScript client is generated
   (`pnpm api-client:generate`).
 
@@ -124,8 +124,21 @@ change. Validation errors add an `errors` array with `loc`, `msg` and `type` for
 | 409 | `exercise_not_draft` | changing the questions of a published exercise |
 | 409 | `only_drafts_deletable` | deleting published or archived content |
 | 409 | `cannot_remove_own_admin`, `cannot_suspend_self` | admin self-protection |
+| 413 | `request_too_large` | the declared body is larger than `max_request_bytes` (25 MB) |
 | 422 | `invalid_reference` | a referenced parent, topic or vocabulary item does not exist |
+| 429 | `rate_limited` | too many requests to a limited route; `retry_after` (seconds) in the body and a `Retry-After` header |
 | 500 | `internal_error` | an unexpected error; details are logged, never returned |
+
+### Security headers and rate limits
+
+Every response carries `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,
+`Referrer-Policy: no-referrer`, a restrictive `Permissions-Policy` and a Content-Security-Policy
+(`default-src 'none'`); responses to signed-in requests add `Cache-Control: no-store`, and
+staging and production add HSTS. Routes that cost money or are easy to abuse have a per-learner
+limit per hour (per IP and minute for payment webhooks): checkout and its confirmation,
+cancellation, refund requests, AI reports, product events, consent changes, push device
+registration and staff data exports. The limits live in Redis and are skipped, with a log line,
+if Redis is unavailable. See [SECURITY.md](SECURITY.md).
 
 ## Endpoints
 

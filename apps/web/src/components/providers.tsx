@@ -6,7 +6,7 @@ import { useState, type ReactNode } from "react";
 
 import { Toaster } from "@deutschai/ui/sonner";
 import { TooltipProvider } from "@deutschai/ui/tooltip";
-import { ApiError } from "@/lib/api/client";
+import { ApiError } from "@deutschai/api-client";
 
 function makeQueryClient() {
   return new QueryClient({

@@ -29,6 +29,7 @@ from deutschai.platform.errors import not_found
 from deutschai.platform.logging import get_logger
 from deutschai.platform.pagination import Page, Pagination, keyset_page
 from deutschai.platform.runtime import OVERRIDABLE, EffectiveSettings, RuntimeConfig, validate
+from deutschai.platform.security import rate_limit
 
 router = APIRouter(prefix="/v1/admin", tags=["admin: operations"])
 log = get_logger("deutschai.ops")
@@ -268,6 +269,7 @@ class ExportIn(BaseModel):
 @router.post(
     "/support/users/{user_id}/export",
     summary="Everything stored about a learner, as JSON (recorded with the reason)",
+    dependencies=[Depends(rate_limit("data_export", 20, 3600))],
 )
 async def support_export(
     user_id: uuid.UUID,

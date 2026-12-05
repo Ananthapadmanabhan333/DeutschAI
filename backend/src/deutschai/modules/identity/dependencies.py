@@ -30,9 +30,10 @@ class AuthenticatedUser:
 async def get_current_user(principal: CurrentPrincipal, session: DbSession) -> AuthenticatedUser:
     """Verified token → local user row (created on first request) → roles from the database."""
     repo = IdentityRepository(session)
-    user = await repo.ensure_user(principal.user_id)
+    user, wrote = await repo.ensure_user(principal.user_id)
     roles = frozenset(await repo.roles_of(user.id))
-    await session.commit()
+    if wrote:
+        await session.commit()
     if user.status is not UserStatus.ACTIVE:
         raise AppError(
             status=403,

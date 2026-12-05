@@ -132,6 +132,10 @@ class Settings(BaseSettings):
     # Kept recordings are deleted after this many days (X-NFR-11).
     speech_recording_retention_days: int = Field(default=30, ge=1, le=365)
 
+    # Requests with a larger body are refused (413) before they are read; uploads have their
+    # own, smaller limits (speech_max_upload_bytes, content audio).
+    max_request_bytes: int = Field(default=25_000_000, ge=1_000_000)
+
     # --- Product analytics (modules/analytics, docs/ANALYTICS.md). Dashboard figures based on
     # fewer learners than this are hidden, so no one can be singled out. At least 5 in staging
     # and production.
@@ -216,6 +220,11 @@ class Settings(BaseSettings):
             raise ValueError(
                 "DEUTSCHAI_S3_ACCESS_KEY_ID is required in production: recordings must be kept "
                 "in object storage, not in memory"
+            )
+        if "*" in self.cors_allowed_origins:
+            raise ValueError(
+                "DEUTSCHAI_CORS_ALLOWED_ORIGINS cannot be '*': the API sends credentials, so list "
+                "the app origins"
             )
         if self.environment is Environment.PRODUCTION and self.billing_web_provider == "sandbox":
             raise ValueError(

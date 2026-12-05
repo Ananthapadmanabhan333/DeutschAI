@@ -1,7 +1,7 @@
 # Phase progress
 
 Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, with the evidence.
-"Done" means built, run and tested, not just written. Last updated 5 December 2026.
+"Done" means built, run and tested, not just written. Last updated 6 December 2026.
 
 | # | Phase | Status | Evidence |
 | --- | --- | --- | --- |
@@ -24,7 +24,8 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | 16 | Administration and operations dashboard | **Done (operations core); MFA built and tested but not yet enrolled end to end; email search needs the Supabase service key** | see below |
 | 17 | Monetisation | **Done with a sandbox gateway; Razorpay and RevenueCat adapters tested with signed samples, not live; prices unapproved; limits built but switched off** | see below |
 | 18 | Business intelligence and product analytics | **Done (P0); dashboards verified on local data only (too few learners to show figures); consent wording awaits legal review** | see below |
-| 19–20 | Audit, launch | Not started | [roadmap](DEVELOPMENT_ROADMAP.md) |
+| 19 | Production-readiness audit | **Done (internal ASVS L2 review, fixes, scanners in CI, load script, QA plan); external penetration test and staging measurements pending** | see below |
+| 20 | Commercial launch preparation | Not started | [roadmap](DEVELOPMENT_ROADMAP.md) |
 
 Phases 3–5 are committed as `4b7b561` on `feature/core-platform-learning-engine`; phase 6 is on
 `feature/ai-service-layer`, branched from it, phase 7 on `feature/ai-tutor`, branched from
@@ -33,8 +34,9 @@ phase 6, phase 8 on `feature/learner-intelligence`, branched from phase 7, phase
 branched from phase 9, phase 11 on `feature/speaking`, branched from phase 10, phase 12 on
 `feature/listening`, branched from phase 11, phase 13 on `feature/exams`, branched from
 phase 12, phase 14 on `feature/mobile`, branched from phase 13, phase 15 on
-`feature/gamification`, branched from phase 14, and phase 16 on `feature/operations`, branched
-from phase 15. `main` still holds only the foundation
+`feature/gamification`, branched from phase 14, phase 16 on `feature/operations`, branched
+from phase 15, phase 17 on `feature/billing`, phase 18 on `feature/analytics` and phase 19 on
+`feature/readiness`, each branched from the one before. `main` still holds only the foundation
 (`78939cd`).
 
 ## Phase 5: core learning engine
@@ -780,6 +782,89 @@ test; `alembic check` reports no drift.
 **Phase 13, exam preparation environment.** To finish phase 12's content: record the two
 dialogue scripts (two voices each, about 30 seconds), upload them at `/audio` in the admin
 app, check the drafted transcripts and submit them for review.
+
+## Phase 19: production-readiness audit
+
+Full descriptions: [SECURITY.md](SECURITY.md), [PERFORMANCE.md](PERFORMANCE.md),
+[QA_TEST_PLAN.md](QA_TEST_PLAN.md). Decisions by the owner: an internal OWASP ASVS Level 2
+review with fixes (the independent penetration test stays a launch gate); dependency and
+secret scanners run now and added to CI; a built-in load script with a query review; a QA test
+plan with a scripted browser pass.
+
+### What was done
+
+- **Security review**: assets, a STRIDE threat model per surface (learner API, staff API,
+  payment webhooks, web and admin, mobile, AI providers, supply chain, data protection), the
+  ASVS 4.0.3 Level 2 chapters and MASVS walked with a status for each, and a risk register of
+  what stays open.
+- **Fixed** (S-01 to S-08): security headers on the API (nosniff, frame denial, referrer
+  policy, permissions policy, CSP, `no-store` for signed-in requests, HSTS in staging and
+  production) and a Content-Security-Policy with headers on the web and admin apps; bodies over
+  25 MB refused before they are read; Redis rate limits on checkout, checkout confirmation,
+  sandbox completion, cancellation, refunds, payment webhooks (per IP), product events, consent
+  changes, AI reports, push devices and staff exports, answered with 429 and `Retry-After`; the
+  API schema and docs not served in production; a CORS wildcard refused at start-up; Android
+  backups off; release app builds refuse a plain-HTTP API.
+- **Scanners**, run on the whole repository and added to CI as the `security` job: pnpm audit
+  (fails on high or critical), pip-audit, gitleaks over the full history (pinned release,
+  checksum verified; eight false positives allowlisted narrowly).
+- **Authorisation sweep**: a test lists every route that needs no signed-in user; there are
+  five, all public by design (plans, billing states, payment webhooks, app config, signed
+  audio links).
+- **Performance**: a load script of the learner's main screens; signing in on each request now
+  reads first and writes only for new users or a `last_seen_at` more than 5 minutes old (two
+  statements and a commit fewer per request); plan meters in two grouped queries (the plan page
+  from 19 to 7 statements); the landing page stops loading the sign-in client (354 → 285 KB
+  gzip). At 50 local learners p50 fell from 32 to 15 ms and p90 from 119 to 68 ms. Per-page
+  JavaScript budgets for the web app, checked in CI.
+- **QA**: the test plan (automated suites, 16 manual journeys mapped to the PRD modules, device
+  and browser matrix, accessibility checks, entry and exit criteria, defect priorities) and a
+  browser pass over every learner and admin page under the new policies. New axe and content
+  tests for plans, billing, consent and progress components.
+
+### Tests run (6 December 2026)
+
+| Suite | Result |
+| --- | --- |
+| Backend lint, format and strict mypy (181 files) | clean |
+| Backend tests (6 new unit: the public-route list, API headers and CSP, the request size cap, production hiding the schema and sending HSTS, the rate limiter with a working and a broken Redis, the CORS wildcard) | 635 passed, 21 skipped (live AI tests without keys) |
+| API client regenerated | no change (the rate limits don't alter the schema) |
+| Domain | 87 passed |
+| Web typecheck, lint, tests (5 new: axe and content checks for plans, billing, consent, the week card, mistake and mock trends) | clean; 87 passed; production build within the budgets (landing 286 KB, sign-in 371, overview 383, progress 380, plans 387) |
+| Admin typecheck, lint, tests | clean; 28 passed |
+| Mobile typecheck, lint, Jest (1 new: release builds refuse HTTP) | clean; 55 passed |
+| Scanners | pnpm audit: no high or critical (2 moderate in Expo build tooling); pip-audit: none; gitleaks: no secrets |
+| Load script (local, 2 workers) | 10, 50 and 100 learners before and after the changes (PERFORMANCE.md) |
+| Browser (local API) | every learner and admin page loaded with all API calls 2xx and no CSP violations; listening audio played under the new policy |
+
+Found and fixed during the work:
+
+1. The rate limiter first keyed on Python's `hash()`, which differs between processes; it uses
+   SHA-256 now.
+2. Shared web providers imported the API error class through the module that also creates the
+   Supabase client, pulling it into the landing page.
+3. An exam-plan test used the machine's local date while the server counts in UTC, so it failed
+   between midnight and 05:30 in India; it uses the UTC date now.
+
+### Known issues and limits
+
+- **No external penetration test yet**: the launch gate (F-01). The open risk register in
+  SECURITY.md lists the rest: MFA on the hosted Supabase projects, inline scripts in the CSP,
+  trusted proxy headers for rate-limit IPs, Supabase Auth settings, Expo tooling advisories.
+- **Numbers are from one laptop**: capacity for 5,000 concurrent learners (X-NFR-20), timings
+  on a mid-range phone over 4G (X-NFR-01) and AI latencies (X-NFR-02) must be measured on
+  staging.
+- **Not covered by the browser pass**: Android on a device, AI journeys with live providers,
+  Safari, Firefox and Edge, a screen-reader pass, staff MFA end to end. The admin app has no
+  automated accessibility tests (F-06).
+- Motivation and insights read a learner's whole history; a daily rollup or short cache will be
+  needed as history grows.
+
+### Next recommended task
+
+**Phase 20, commercial launch preparation.** Before it can finish: the external penetration
+test, legal review of the privacy policy, terms and consent wording, a staging stack for the
+load and device measurements, and real beta feedback.
 
 ## Phase 18: business intelligence and product analytics
 
