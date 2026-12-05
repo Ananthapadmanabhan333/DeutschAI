@@ -198,8 +198,8 @@ date. With at least 200 matched results and a Spearman rank correlation of 0.7 o
 module's readiness becomes a "readiness estimate" with a ±1.96 standard deviation band; once
 calibrated it reverts to a practice estimate if the correlation falls below 0.6. The rule is
 tested with synthetic data (250 pairs at three noise levels). It runs from the admin app
-("Run calibration now"); a monthly schedule needs the scheduler that phase 19 or the worker setup
-brings. **No module is calibrated, because there are no real results yet.**
+("Run calibration now") and monthly from the scheduler (job `calibration`, the 1st at 02:30
+UTC). **No module is calibrated, because there are no real results yet.**
 
 ## Mock orals with a human examiner
 

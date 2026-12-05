@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { Suspense, useEffect } from "react";
 
+import { InviteGate } from "@/components/beta/invite-gate";
 import { Logo } from "@/components/brand/logo";
 import { OnboardingFlow } from "@/components/onboarding/onboarding-flow";
 import { SignOutButton } from "@/components/app-shell/sign-out-button";
@@ -14,7 +15,8 @@ import { useMe } from "@/lib/api/queries";
 export default function OnboardingPage() {
   const router = useRouter();
   const me = useMe();
-  const done = Boolean(me.data?.profile);
+  const needsInvite = me.data?.access === "invite_required";
+  const done = Boolean(me.data?.profile) && !needsInvite;
 
   useEffect(() => {
     if (done) router.replace("/dashboard");
@@ -40,6 +42,8 @@ export default function OnboardingPage() {
             onRetry={() => void me.refetch()}
             retrying={me.isFetching}
           />
+        ) : needsInvite ? (
+          <InviteGate />
         ) : (
           <Suspense>
             <OnboardingFlow />

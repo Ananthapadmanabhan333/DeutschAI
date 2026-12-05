@@ -1,0 +1,14 @@
+# Copy to terraform.tfvars (git-ignored) and fill in. No secrets belong here: secret values go
+# into AWS Secrets Manager after the first apply (docs/DEPLOYMENT.md).
+web_domain                 = "app.example.com"
+api_domain                 = "api.example.com"
+admin_domain               = "admin.example.com"
+origin_domain              = "origin.example.com"
+alb_certificate_arn        = "arn:aws:acm:ap-south-1:111111111111:certificate/REPLACE"
+cloudfront_certificate_arn = "arn:aws:acm:us-east-1:111111111111:certificate/REPLACE"
+supabase_url               = "https://REPLACE.supabase.co"
+github_repository          = "OWNER/REPO"
+image_tag                  = "REPLACE_WITH_COMMIT_SHA"
+alarm_emails               = []
+admin_allowed_cidrs        = []
+promote_from_ecr_repository_arns = [] # staging api repository ARN

@@ -15,6 +15,7 @@ describe("readConfig", () => {
     });
     expect(config).toEqual({
       apiUrl: "http://10.0.2.2:8000",
+      webUrl: null,
       supabase: { url: "https://abc.supabase.co", publishableKey: "sb_publishable_123" },
       problems: [],
     });
@@ -42,5 +43,18 @@ describe("readConfig", () => {
     expect(readConfig({ EXPO_PUBLIC_API_URL: "https://api.example.test" }, true).apiUrl).toBe(
       "https://api.example.test",
     );
+  });
+
+  it("reads the optional web URL, https only in a release build", () => {
+    const source = { EXPO_PUBLIC_API_URL: "https://api.example.test" };
+    expect(
+      readConfig({ ...source, EXPO_PUBLIC_WEB_URL: "https://deutschai.test/" }, true).webUrl,
+    ).toBe("https://deutschai.test");
+    expect(
+      readConfig({ ...source, EXPO_PUBLIC_WEB_URL: "http://10.0.2.2:3000" }, true).webUrl,
+    ).toBeNull();
+    expect(
+      readConfig({ ...source, EXPO_PUBLIC_WEB_URL: "http://10.0.2.2:3000" }, false).webUrl,
+    ).toBe("http://10.0.2.2:3000");
   });
 });

@@ -1,5 +1,30 @@
-# Terraform (not implemented yet)
+# Terraform
 
-No Terraform code exists in this repository yet. The planned AWS layout (one account per environment, ECS Fargate services for the API, workers and web apps, CloudFront and WAF, ElastiCache, S3 buckets per data class, KMS, Secrets Manager) is specified in [docs/SYSTEM_ARCHITECTURE.md](../../docs/SYSTEM_ARCHITECTURE.md), section 10, and decided in ADR-005 and ADR-018.
+AWS infrastructure for staging and production (ADR-005, ADR-018). **Written and validated,
+never applied**: see [docs/DEPLOYMENT.md](../../docs/DEPLOYMENT.md) for what it creates, the
+first-time setup, deploys and rollback.
 
-It will be written when the first deployable environment (staging) is needed.
+```
+envs/staging       thin root: small sizes, 2 zones, one NAT gateway
+envs/production    thin root: 3 zones, Redis replica, Razorpay
+modules/stack      one environment, composed from the modules below
+modules/network    VPC, subnets, NAT, VPC endpoints
+modules/storage    KMS keys, S3 buckets per data class
+modules/ecr        image repositories
+modules/redis      ElastiCache (Valkey)
+modules/alb        load balancer, host routing
+modules/edge       CloudFront and WAF
+modules/ecs_service  Fargate task definition and service
+modules/monitoring CloudWatch alarms and SNS topic
+modules/github_oidc  deploy role for GitHub Actions
+```
+
+Check without an AWS account:
+
+```bash
+terraform fmt -check -recursive
+cd envs/staging && terraform init -backend=false && terraform validate
+```
+
+Real `*.tfvars`, `backend.hcl`, state and `.terraform/` are git-ignored; the provider lock
+files are committed.

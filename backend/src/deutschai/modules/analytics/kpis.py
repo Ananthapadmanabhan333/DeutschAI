@@ -19,6 +19,7 @@ from deutschai.modules.ai import public as ai
 from deutschai.modules.analytics.metrics import BY_KEY, METRICS, Metric
 from deutschai.modules.analytics.models import Consent, Event
 from deutschai.modules.analytics.schemas import (
+    BetaCohortRow,
     CohortRow,
     Dashboard,
     EventCount,
@@ -209,7 +210,48 @@ class Kpis:
             features=self._features(activity, staff),
             events=await self._events(period_from),
             consent=await self._consent(),
+            beta=await self._beta(active, production),
         )
+
+    async def _beta(self, active: UserDays, production: UserDays) -> list[BetaCohortRow]:
+        cohorts = await identity.invite_cohorts(self.session)
+        if not cohorts:
+            return []
+        onboarded = {
+            s.user_id
+            for s in await identity.learner_signups(self.session, datetime(2000, 1, 1, tzinfo=UTC))
+            if s.onboarded_at is not None
+        }
+        week_start = self.today - timedelta(days=7)
+        week = {u for u, d in active if d > week_start}
+        producing = {u for u, d in production if d > week_start}
+        members: dict[str, set[uuid.UUID]] = defaultdict(set)
+        for user, cohort in cohorts.items():
+            members[cohort].add(user)
+        rows = []
+        for cohort in sorted(members):
+            users = members[cohort]
+            if len(users) < self.min_group:
+                rows.append(
+                    BetaCohortRow(
+                        cohort=cohort,
+                        joined=None,
+                        onboarded=None,
+                        active_7d=None,
+                        producing_7d=None,
+                    )
+                )
+                continue
+            rows.append(
+                BetaCohortRow(
+                    cohort=cohort,
+                    joined=len(users),
+                    onboarded=len(users & onboarded),
+                    active_7d=len(users & week),
+                    producing_7d=len(users & producing),
+                )
+            )
+        return rows
 
     def _count(self, key: str, n: int) -> MetricValue:
         metric = BY_KEY[key]

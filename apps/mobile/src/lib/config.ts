@@ -5,6 +5,8 @@
 
 export interface MobileConfig {
   apiUrl: string | null;
+  /** The web app, for pages the phone opens in the browser (the legal pages). Optional. */
+  webUrl: string | null;
   supabase: { url: string; publishableKey: string } | null;
   /** Human-readable problems, shown on the status screen instead of failing silently. */
   problems: string[];
@@ -23,6 +25,7 @@ function validUrl(value: string | undefined): string | null {
 export function readConfig(
   source: Record<string, string | undefined> = {
     EXPO_PUBLIC_API_URL: process.env.EXPO_PUBLIC_API_URL,
+    EXPO_PUBLIC_WEB_URL: process.env.EXPO_PUBLIC_WEB_URL,
     EXPO_PUBLIC_SUPABASE_URL: process.env.EXPO_PUBLIC_SUPABASE_URL,
     EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
   },
@@ -47,7 +50,9 @@ export function readConfig(
       "Supabase needs both EXPO_PUBLIC_SUPABASE_URL (a valid URL) and EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY.",
     );
   }
-  return { apiUrl, supabase, problems };
+  let webUrl = validUrl(source.EXPO_PUBLIC_WEB_URL);
+  if (release && webUrl?.startsWith("http:")) webUrl = null;
+  return { apiUrl, webUrl, supabase, problems };
 }
 
 export const config = readConfig();

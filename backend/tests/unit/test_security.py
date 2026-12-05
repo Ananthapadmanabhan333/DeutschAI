@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 
 from deutschai.main import create_app
 from deutschai.modules.identity import get_current_user
+from deutschai.modules.identity.dependencies import get_signed_in_user
 from deutschai.modules.registry import ROUTERS
 from deutschai.platform.config import Environment
 from deutschai.platform.security import CSP_API, rate_limit
@@ -26,9 +27,22 @@ PUBLIC = {
 }
 
 
+# Reviewed: an uninvited learner may use these during the closed beta (docs/LAUNCH.md).
+NOT_INVITE_GATED = {("GET", "/v1/me"), ("POST", "/v1/me/invite")}
+
+
+def _uses(dependant: Dependant, *calls: object) -> bool:
+    for dep in dependant.dependencies:
+        if dep.call in calls:
+            return True
+        if _uses(dep, *calls):
+            return True
+    return False
+
+
 def _needs_user(dependant: Dependant) -> bool:
     for dep in dependant.dependencies:
-        if dep.call is get_current_user:
+        if dep.call in (get_current_user, get_signed_in_user):
             return True
         if getattr(dep.call, "__qualname__", "").startswith("require."):
             return True
@@ -44,6 +58,17 @@ def test_every_route_needs_a_signed_in_user_unless_reviewed_as_public() -> None:
         (method, r.path) for r in routes if not _needs_user(r.dependant) for method in r.methods
     }
     assert public == PUBLIC
+
+
+def test_only_reviewed_routes_skip_the_invite_gate() -> None:
+    routes = [r for router in ROUTERS for r in router.routes if isinstance(r, APIRoute)]
+    ungated = {
+        (method, r.path)
+        for r in routes
+        if _uses(r.dependant, get_signed_in_user) and not _uses(r.dependant, get_current_user)
+        for method in r.methods
+    }
+    assert ungated == NOT_INVITE_GATED
 
 
 def test_responses_carry_security_headers(client: TestClient) -> None:
@@ -152,3 +177,19 @@ def test_cors_never_allows_every_origin() -> None:
     assert make_settings(cors_allowed_origins="http://localhost:3000").cors_allowed_origins == [
         "http://localhost:3000"
     ]
+
+
+def test_client_ip_from_a_trusted_edge_header() -> None:
+    from deutschai.platform.security import _without_port, client_ip
+
+    assert _without_port("198.51.100.10:46532") == "198.51.100.10"
+    assert _without_port("2001:db8::1:46532") == "2001:db8::1"
+    assert _without_port("[2001:db8::1]:443") == "2001:db8::1"
+    assert _without_port("198.51.100.10") == "198.51.100.10"
+    request = _Request(FakeRedis())
+    assert client_ip(request) == "10.0.0.1"  # no header configured: uvicorn's address
+    request.app.state.settings = make_settings(client_ip_header="cloudfront-viewer-address")
+    request.headers["cloudfront-viewer-address"] = "198.51.100.10:46532"
+    assert client_ip(request) == "198.51.100.10"
+    del request.headers["cloudfront-viewer-address"]
+    assert client_ip(request) == "10.0.0.1"

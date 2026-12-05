@@ -51,20 +51,24 @@ Phases 16 and 17 overlap: the admin dashboard's billing and AI-usage screens nee
 monetisation and AI phases first, so its user, role, content and audit parts can come
 earlier.
 
-## Next phase: 20, commercial launch preparation
+## After phase 20: launch execution
 
-Phase 19 (production-readiness audit) is done inside the codebase: an internal OWASP ASVS
-Level 2 review with a threat model and risk register ([SECURITY.md](SECURITY.md)), security
-headers, a request size cap and rate limits, dependency and secret scanning in CI, a load
-script with query fixes and web JavaScript budgets ([PERFORMANCE.md](PERFORMANCE.md)), and the
-QA test plan with launch criteria ([QA_TEST_PLAN.md](QA_TEST_PLAN.md)). Still needed from
-outside the codebase: an independent penetration test, a staging stack for load and device
-measurements, MFA and Auth settings on the hosted Supabase projects.
+Every roadmap phase is built (see [PHASE_PROGRESS.md](PHASE_PROGRESS.md)). Phase 20 added the
+closed-beta tools (invite codes, in-app feedback, beta cohorts), the job scheduler, crash and
+error reporting, draft legal pages, and the Terraform and deploy pipeline, validated but never
+applied ([LAUNCH.md](LAUNCH.md), [DEPLOYMENT.md](DEPLOYMENT.md)).
 
-Phase 20 prepares the commercial launch against the PRD's launch gates (section 19): staging
-and production deployment (infrastructure as code, pipelines, backups, monitoring and
-alerting, scheduled jobs), the closed beta (≥ 500 learners for two weeks, crash-free
-≥ 99.5%), store listings, the privacy policy, terms and refund terms with legal sign-off,
-support playbooks, and the go/no-go review. Several gates depend on people and evidence the
-codebase can't supply (Phase 0 validation, teacher and examiner sign-off, legal review, real
-beta feedback); the phase tracks them rather than claiming them.
+None of the PRD's launch gates is met yet. What remains is mostly outside the codebase, in
+roughly this order:
+
+1. **Phase 0 validation** (interviews, concierge pilot) and the venture gate, which decide
+   whether and what to launch (docs/BETA_LAUNCH_PLAN.md).
+2. **In the codebase**: account deletion in the apps (a DPDP launch blocker), a source-map
+   upload step for error reports, B1 content and more exam papers as content is written.
+3. **Staging**: an AWS account, applying the Terraform, Supabase projects with MFA and Auth
+   settings, Sentry projects, then the load test and device timings on staging.
+4. **People**: qualified-teacher review of the curriculum and AI suites, examiner sign-off of
+   the exam formats, legal review of the drafts ([LEGAL_REVIEW.md](LEGAL_REVIEW.md)), an
+   external penetration test, support playbooks and staffing.
+5. **Closed beta** of at least 500 learners for two weeks, then the go/no-go against all
+   eight gates.

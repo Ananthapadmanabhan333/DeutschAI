@@ -107,6 +107,7 @@ function Boards({ board, definitions }: { board: Dashboard; definitions: MetricD
         />
       </div>
       <Cohorts board={board} />
+      <BetaCohorts board={board} />
       <Events board={board} />
     </div>
   );
@@ -259,6 +260,59 @@ function Cell({ value }: { value: number | null | undefined }) {
     >
       {value}%
     </td>
+  );
+}
+
+function BetaCohorts({ board }: { board: Dashboard }) {
+  if (board.beta.length === 0) return null;
+  const columns = [
+    "Joined",
+    "Onboarded",
+    "Active, last 7 days",
+    "Speaking or writing, last 7 days",
+  ];
+  return (
+    <section aria-labelledby="beta" className="space-y-3">
+      <div>
+        <h2 id="beta" className="text-lg font-semibold">
+          Closed beta by invite cohort
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          Learners who joined with each cohort&apos;s invite codes, all time. Cohorts smaller than{" "}
+          {board.min_group} learners are hidden.
+        </p>
+      </div>
+      <div className="overflow-x-auto rounded-lg border bg-card">
+        <table className="w-full min-w-[560px] text-sm">
+          <thead className="text-muted-foreground">
+            <tr className="border-b">
+              <th scope="col" className="px-4 py-2 text-left font-medium">
+                Cohort
+              </th>
+              {columns.map((c) => (
+                <th key={c} scope="col" className="px-4 py-2 font-medium">
+                  {c}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {board.beta.map((row) => (
+              <tr key={row.cohort} className="border-b last:border-0">
+                <th scope="row" className="px-4 py-2 text-left font-mono text-xs font-normal">
+                  {row.cohort}
+                </th>
+                {[row.joined, row.onboarded, row.active_7d, row.producing_7d].map((n, i) => (
+                  <td key={columns[i]} className="px-4 py-2 text-center tabular-nums">
+                    {n ?? "hidden"}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 }
 

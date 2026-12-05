@@ -1,0 +1,11 @@
+# Provider downloads and local state never belong in git. The dependency lock files
+# (.terraform.lock.hcl) are committed.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+# Real variable and backend files hold account IDs and domains; only examples are committed.
+*.tfvars
+!*.tfvars.example
+backend.hcl

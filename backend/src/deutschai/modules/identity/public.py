@@ -7,6 +7,7 @@ from datetime import date, datetime
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from deutschai.modules.identity.invites import InviteService
 from deutschai.modules.identity.models import LearnerProfile, User, UserRole
 from deutschai.modules.identity.repository import IdentityRepository
 from deutschai.modules.identity.schemas import AdminUserOut, ProfileOut
@@ -19,6 +20,7 @@ __all__ = [
     "TeachingPreferences",
     "account_view",
     "display_name",
+    "invite_cohorts",
     "learner_signups",
     "learning_goals",
     "staff_user_ids",
@@ -116,3 +118,8 @@ async def learner_signups(session: AsyncSession, since: datetime) -> list[Signup
 async def staff_user_ids(session: AsyncSession) -> set[uuid.UUID]:
     """Everyone with a staff role, to leave out of learner figures."""
     return set((await session.scalars(select(UserRole.user_id).distinct())).all())
+
+
+async def invite_cohorts(session: AsyncSession) -> dict[uuid.UUID, str]:
+    """Each learner who joined with an invite code, and the code's cohort (docs/LAUNCH.md)."""
+    return await InviteService(session).cohorts()

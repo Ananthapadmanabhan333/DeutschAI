@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { planTerms, priceLine } from "@deutschai/domain";
 import { Button } from "@deutschai/ui/button";
 import {
@@ -104,6 +105,17 @@ export function BuyDialog({ plan, label }: { plan: Plan; label: string }) {
                 <li key={t}>{t}</li>
               ))}
           </ul>
+          <p className="text-sm text-muted-foreground">
+            Read the{" "}
+            <Link href="/refunds" target="_blank" className="underline underline-offset-4">
+              cancellation and refund terms
+            </Link>{" "}
+            and{" "}
+            <Link href="/terms" target="_blank" className="underline underline-offset-4">
+              terms of use
+            </Link>{" "}
+            before you pay.
+          </p>
           <div className="space-y-1.5">
             <Label htmlFor={`${id}-state`}>State you live in</Label>
             <Select value={state} onValueChange={setState}>

@@ -24,17 +24,19 @@ import { NotificationBell } from "./notification-bell";
 import { SignOutButton, useSignOut } from "./sign-out-button";
 import { UserMenu } from "./user-menu";
 import { AnalyticsTracker } from "@/components/analytics/analytics-provider";
+import { FeedbackDialog } from "@/components/beta/feedback-dialog";
 
 /**
  * The signed-in learner's frame: sidebar on large screens, a top bar with a menu sheet on
- * small ones. It loads the account once and sends learners without a profile to onboarding.
+ * small ones. It loads the account once and sends learners without a profile, or without an
+ * invite during the closed beta, to onboarding.
  */
 export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const me = useMe();
   const { signOut } = useSignOut();
   const [menuOpen, setMenuOpen] = useState(false);
-  const needsOnboarding = me.data && !me.data.profile;
+  const needsOnboarding = me.data && (!me.data.profile || me.data.access === "invite_required");
   const sessionExpired = me.error instanceof ApiError && me.error.status === 401;
 
   useEffect(() => {
@@ -72,9 +74,10 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
       <aside className="sticky top-0 hidden h-dvh flex-col border-r bg-card px-3 py-5 lg:flex">
         <Logo href="/dashboard" className="px-3" />
-        <nav aria-label="Main" className="mt-8 flex-1">
+        <nav aria-label="Main" className="mt-8 min-h-0 flex-1 overflow-y-auto">
           <NavList />
         </nav>
+        {account && <FeedbackDialog className="mb-2 w-full justify-start" />}
         {userMenu}
       </aside>
 
@@ -93,9 +96,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                   Go to another part of DeutschAI
                 </SheetDescription>
               </SheetHeader>
-              <nav aria-label="Main" className="mt-4 flex-1">
+              <nav aria-label="Main" className="mt-4 min-h-0 flex-1 overflow-y-auto">
                 <NavList onNavigate={() => setMenuOpen(false)} />
               </nav>
+              {account && <FeedbackDialog className="mb-2 w-full justify-start" />}
               {userMenu}
             </SheetContent>
           </Sheet>

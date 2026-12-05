@@ -2,8 +2,11 @@
 
 import { RotateCwIcon } from "lucide-react";
 import Link from "next/link";
+import { useEffect } from "react";
 
 import { Button } from "@deutschai/ui/button";
+
+import { reportError } from "@/lib/error-tracking";
 
 /** Shown when a page crashes while rendering. */
 export default function ErrorPage({
@@ -13,6 +16,7 @@ export default function ErrorPage({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  useEffect(() => reportError(error), [error]);
   return (
     <main id="main" className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center gap-6 px-5">
       <div className="space-y-2">

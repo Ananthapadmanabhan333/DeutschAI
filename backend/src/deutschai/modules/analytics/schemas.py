@@ -64,6 +64,17 @@ class CohortRow(BaseModel):
     d30: float | None
 
 
+class BetaCohortRow(BaseModel):
+    """Learners who joined with a closed-beta invite of this cohort (docs/LAUNCH.md). Counts
+    are hidden (None) when the cohort is smaller than the minimum group."""
+
+    cohort: str
+    joined: int | None
+    onboarded: int | None
+    active_7d: int | None
+    producing_7d: int | None
+
+
 class FeatureUse(BaseModel):
     feature: str
     learners: int | None
@@ -86,3 +97,4 @@ class Dashboard(BaseModel):
     features: list[FeatureUse]
     events: list[EventCount]
     consent: dict[str, int | None]
+    beta: list[BetaCohortRow]

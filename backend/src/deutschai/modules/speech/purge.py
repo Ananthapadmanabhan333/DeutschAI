@@ -1,4 +1,5 @@
-"""Deletes expired and orphaned speaking recordings (docs/SPEAKING.md). Run hourly:
+"""Deletes expired and orphaned speaking recordings (docs/SPEAKING.md). The scheduler runs it
+hourly (``python -m deutschai.scheduler``); by hand:
 
 uv run --env-file .env python -m deutschai.modules.speech.purge
 """

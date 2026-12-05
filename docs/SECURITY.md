@@ -94,13 +94,27 @@ on any known vulnerability, gitleaks fails on any new finding.
 | F-01 | No independent penetration test yet | High until done | **Launch gate**: commission an external test of API, web, admin and Android against this document |
 | F-02 | MFA enforcement not exercised end to end on hosted Supabase | Medium | Enable TOTP on the hosted projects; enrol every staff member; test before launch (docs/OPERATIONS.md) |
 | F-03 | CSP allows inline scripts (Next.js) | Medium | Move to a nonce-based CSP through middleware; then drop `'unsafe-inline'` |
-| F-04 | Rate limits key on the session token and client IP; behind a proxy the IP must come from trusted proxy headers | Medium | Run uvicorn with `--proxy-headers` and the load balancer in `--forwarded-allow-ips`; add WAF or CDN rate limiting at the edge |
+| F-04 | Rate limits key on the session token and client IP; behind a proxy the IP must come from trusted proxy headers | Low (addressed in code, phase 20) | The Terraform runs uvicorn trusting only the VPC and the API reads `CloudFront-Viewer-Address` (`DEUTSCHAI_CLIENT_IP_HEADER`), with the load balancer accepting CloudFront only; the WAF adds a per-IP rate rule. Verify on staging |
 | F-05 | Moderate advisories in Expo build tooling (`minimatch`) | Low (build time only, no untrusted input) | Take the fix with the next Expo SDK update; re-run audit |
 | F-06 | Admin app has no automated accessibility or DOM tests | Low (security-adjacent: staff error rates) | Add jsdom and Testing Library to admin; see docs/QA_TEST_PLAN.md |
 | F-07 | Supabase Auth settings (password policy, leaked-password protection, sign-in limits, email confirmation) are project settings, not code | Medium | Set and record them on staging and production before launch |
 | F-08 | Access tokens stay valid until expiry after sign-out or suspension | Low | Suspension is checked on every request (user status); keep JWT expiry at 1 hour or less |
 | F-09 | No certificate pinning in the mobile app | Low | Not planned for MVP (pinning complicates key rotation); revisit with the pen test |
-| F-10 | `max_request_bytes` checks `Content-Length`; chunked bodies without it are only bounded by the per-route limits | Low | Enforce body size at the load balancer as well |
+| F-10 | `max_request_bytes` checks `Content-Length`; chunked bodies without it are only bounded by the per-route limits | Low (addressed in Terraform, phase 20) | The WAF blocks POST, PUT and PATCH without `Content-Length`, so the API's check always applies. Verify on staging |
+
+## Phase 20 additions
+
+- **Error reports carry no learner content**: Sentry is off without a DSN; when on, the SDKs
+  collect no user identity, cookies, headers, bodies, query strings or local variables, and a
+  scrubber removes them again before sending (tests in backend, web and mobile).
+- **Closed-beta invite codes** are stored as SHA-256 hashes, shown once, and redemption is
+  rate-limited (10 an hour per learner); the gate is tested to leave only two routes open
+  (`tests/unit/test_security.py`).
+- **No static AWS keys in production**: `DEUTSCHAI_OBJECT_STORE=s3` uses the ECS task role.
+- **Install scripts**: `@sentry/cli` is explicitly not allowed to run its install script
+  (`pnpm-workspace.yaml`), like the other build-script packages.
+- **Found**: learners have no way to delete their account in the app (DPDP right to erasure);
+  the privacy draft offers deletion by email until it is built (docs/LAUNCH.md).
 
 ## Launch checklist (security)
 

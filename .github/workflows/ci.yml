@@ -130,6 +130,24 @@ jobs:
         env:
           EXPO_PUBLIC_API_URL: http://10.0.2.2:8000
 
+  terraform:
+    name: Terraform
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.2
+      - name: Formatting
+        working-directory: infrastructure/terraform
+        run: terraform fmt -check -recursive
+      - name: Validate each environment (no backend, no AWS credentials)
+        working-directory: infrastructure/terraform
+        run: |
+          for env in staging production; do
+            (cd "envs/$env" && terraform init -backend=false -input=false && terraform validate)
+          done
+
   security:
     name: Dependency and secret scanning
     runs-on: ubuntu-latest

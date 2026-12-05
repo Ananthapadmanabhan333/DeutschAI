@@ -157,8 +157,8 @@ Emailing invoices is not built.
 
 ## Jobs
 
-`uv run --env-file .env python -m deutschai.billing_jobs`, hourly until a scheduler exists, every
-step safe to repeat: sandbox renewals that are due, expiry (cancelled plans at period end,
+Run hourly by the scheduler (`python -m deutschai.scheduler`, job `billing`; by hand:
+`uv run --env-file .env python -m deutschai.billing_jobs`), every step safe to repeat: sandbox renewals that are due, expiry (cancelled plans at period end,
 failed renewals after grace), renewal reminders, closing checkouts left open for a day, and a
 count of provider events from the last day that weren't applied cleanly (logged as
 `billing.reconcile_attention`). Comparing with the providers' own payment lists (SUB-NFR-03)

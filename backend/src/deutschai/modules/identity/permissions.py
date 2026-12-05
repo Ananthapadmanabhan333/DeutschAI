@@ -41,6 +41,8 @@ class Permission(StrEnum):
     BILLING_MANAGE = "billing:manage"  # give plans, refund payments, decide refund requests
     PLANS_MANAGE = "plans:manage"  # edit the plan catalogue; prices need a second person
     ANALYTICS_READ = "analytics:read"  # product dashboards: aggregates only, views audited
+    BETA_MANAGE = "beta:manage"  # create and revoke closed-beta invite codes
+    FEEDBACK_TRIAGE = "feedback:triage"  # learners' feedback and bug reports: triage
 
 
 ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {
@@ -53,10 +55,14 @@ ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {
             Permission.BILLING_READ,
             Permission.BILLING_MANAGE,
             Permission.EXAMS_RESULTS,
+            Permission.BETA_MANAGE,
+            Permission.FEEDBACK_TRIAGE,
         }
     ),
     Role.EXAMINER: frozenset({Permission.EXAMS_CHECKPOINTS}),
-    Role.AI_QUALITY_REVIEWER: frozenset({Permission.QUALITY_REVIEW, Permission.AI_READ_USAGE}),
+    Role.AI_QUALITY_REVIEWER: frozenset(
+        {Permission.QUALITY_REVIEW, Permission.AI_READ_USAGE, Permission.FEEDBACK_TRIAGE}
+    ),
     Role.PRODUCT_ANALYST: frozenset({Permission.ANALYTICS_READ, Permission.AI_READ_USAGE}),
     Role.FINANCE: frozenset(
         {

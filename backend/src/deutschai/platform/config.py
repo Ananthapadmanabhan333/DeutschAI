@@ -36,6 +36,10 @@ class Settings(BaseSettings):
 
     environment: Environment = Environment.LOCAL
     service_name: str = "deutschai-api"
+    # Error tracking (docs/LAUNCH.md): off unless set. Reports are scrubbed of request bodies,
+    # query strings, cookies and auth headers. Traces are sampled at this rate (0 = none).
+    sentry_dsn: SecretStr | None = None
+    sentry_traces_sample_rate: float = Field(default=0.0, ge=0.0, le=1.0)
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     log_format: Literal["json", "console"] = "json"
 
@@ -87,6 +91,9 @@ class Settings(BaseSettings):
     # Without an access key, objects are kept in memory (tests and quick local runs only).
     s3_endpoint_url: AnyHttpUrl | None = None  # None means AWS's own endpoint
     s3_region: str = "ap-south-1"
+    # Where recordings and audio are kept. "s3" without keys uses AWS's default credentials
+    # (the ECS task role); None picks S3 when keys are set, otherwise memory (development).
+    object_store: Literal["memory", "s3"] | None = None
     s3_access_key_id: str | None = None
     s3_secret_access_key: SecretStr | None = None
     # Server-side encryption header for AWS, for example "AES256" or "aws:kms".
@@ -117,6 +124,9 @@ class Settings(BaseSettings):
     feature_tutor: bool = True
     feature_writing: bool = True
     feature_speaking: bool = True
+    # Closed beta (docs/LAUNCH.md): learners need an invite code before using the app. Staff are
+    # never gated. Switched in the console; off by default.
+    beta_invite_required: bool = False
     # Staff APIs need an MFA-verified session (PRD CMS-NFR-02). Turn off only for local
     # development and tests; it cannot be off in staging or production.
     staff_mfa_required: bool = True
@@ -134,6 +144,10 @@ class Settings(BaseSettings):
 
     # Requests with a larger body are refused (413) before they are read; uploads have their
     # own, smaller limits (speech_max_upload_bytes, content audio).
+    # A header the edge sets with the learner's address, trusted for rate limits per IP; set it
+    # only when every request comes through that edge (CloudFront: "cloudfront-viewer-address",
+    # with the load balancer accepting CloudFront only). None: uvicorn's client address.
+    client_ip_header: str | None = None
     max_request_bytes: int = Field(default=25_000_000, ge=1_000_000)
 
     # --- Product analytics (modules/analytics, docs/ANALYTICS.md). Dashboard figures based on
@@ -216,10 +230,10 @@ class Settings(BaseSettings):
                 raise ValueError(
                     "DEUTSCHAI_STAFF_MFA_REQUIRED cannot be false in staging and production"
                 )
-        if self.environment is Environment.PRODUCTION and not self.s3_access_key_id:
+        if self.environment is Environment.PRODUCTION and not self.uses_s3:
             raise ValueError(
-                "DEUTSCHAI_S3_ACCESS_KEY_ID is required in production: recordings must be kept "
-                "in object storage, not in memory"
+                "DEUTSCHAI_OBJECT_STORE=s3 (or DEUTSCHAI_S3_ACCESS_KEY_ID) is required in "
+                "production: recordings must be kept in object storage, not in memory"
             )
         if "*" in self.cors_allowed_origins:
             raise ValueError(
@@ -250,6 +264,12 @@ class Settings(BaseSettings):
                 "that passed an evaluation run may serve learners"
             )
         return self
+
+    @property
+    def uses_s3(self) -> bool:
+        return self.object_store == "s3" or (
+            self.object_store is None and bool(self.s3_access_key_id)
+        )
 
     @property
     def supabase_issuer(self) -> str | None:

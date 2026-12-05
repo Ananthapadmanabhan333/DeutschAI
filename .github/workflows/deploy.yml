@@ -1,0 +1,358 @@
+# Deploys to AWS (docs/DEPLOYMENT.md). Staging on every push to main; production by hand,
+# behind the "production" GitHub environment's required reviewers, promoting a commit that
+# staging has already run.
+#
+# Each GitHub environment (staging, production) needs these variables (not secrets; none of
+# them is sensitive):
+#   AWS_DEPLOY_ROLE_ARN     Terraform output deploy_role_arn
+#   STACK_NAME              deutschai-staging or deutschai-production (cluster and service prefix)
+#   ECR_PREFIX              the same as STACK_NAME (repositories are <prefix>/api, /web, /admin)
+#   API_DOMAIN, WEB_DOMAIN  public host names, for the smoke test
+#   NEXT_PUBLIC_API_URL, NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+#                           compiled into the web and admin builds
+# production also needs:
+#   STAGING_ACCOUNT_ID      the account whose API image is promoted
+#   STAGING_ECR_PREFIX      deutschai-staging
+#
+# Image tags are immutable, so a re-run skips images that were already pushed for the commit.
+
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "Commit SHA on main to promote to production (must have passed staging)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-${{ github.event_name == 'workflow_dispatch' && 'production' || 'staging' }}
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ap-south-1
+
+jobs:
+  staging:
+    name: Staging
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 60
+    env:
+      TAG: ${{ github.sha }}
+      STACK: ${{ vars.STACK_NAME }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Log in to ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Images already pushed for this commit
+        id: pushed
+        run: |
+          for repo in api web admin; do
+            if aws ecr describe-images --repository-name "${{ vars.ECR_PREFIX }}/$repo"                  --image-ids imageTag="$TAG" >/dev/null 2>&1; then
+              echo "$repo=true" >> "$GITHUB_OUTPUT"
+            fi
+          done
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build and push the API image
+        if: steps.pushed.outputs.api != 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: backend
+          target: runtime
+          push: true
+          tags: ${{ steps.ecr.outputs.registry }}/${{ vars.ECR_PREFIX }}/api:${{ env.TAG }}
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api
+
+      - name: Build and push the web image
+        if: steps.pushed.outputs.web != 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          push: true
+          tags: ${{ steps.ecr.outputs.registry }}/${{ vars.ECR_PREFIX }}/web:${{ env.TAG }}
+          build-args: |
+            APP_ENV=staging
+            NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL }}
+            NEXT_PUBLIC_SUPABASE_URL=${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+            NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+            NEXT_PUBLIC_SENTRY_DSN=${{ vars.NEXT_PUBLIC_SENTRY_DSN }}
+            NEXT_PUBLIC_APP_VERSION=${{ env.TAG }}
+          cache-from: type=gha,scope=web-staging
+          cache-to: type=gha,mode=max,scope=web-staging
+
+      - name: Build and push the admin image
+        if: steps.pushed.outputs.admin != 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/admin/Dockerfile
+          push: true
+          tags: ${{ steps.ecr.outputs.registry }}/${{ vars.ECR_PREFIX }}/admin:${{ env.TAG }}
+          build-args: |
+            APP_ENV=staging
+            NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL }}
+            NEXT_PUBLIC_SUPABASE_URL=${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+            NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+            NEXT_PUBLIC_SENTRY_DSN=${{ vars.NEXT_PUBLIC_SENTRY_DSN }}
+            NEXT_PUBLIC_APP_VERSION=${{ env.TAG }}
+          cache-from: type=gha,scope=admin-staging
+          cache-to: type=gha,mode=max,scope=admin-staging
+
+      - name: Migrate, then roll out
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}/${{ vars.ECR_PREFIX }}
+        run: |
+          set -euo pipefail
+
+          # New task definition revision with one container's image replaced.
+          register() {
+            local family=$1 container=$2 image=$3
+            aws ecs describe-task-definition --task-definition "$family" --query taskDefinition \
+              | jq --arg c "$container" --arg i "$image" '
+                  .containerDefinitions |= map(if .name == $c then .image = $i else . end)
+                  | del(.taskDefinitionArn, .revision, .status, .requiresAttributes,
+                        .compatibilities, .registeredAt, .registeredBy)' > td.json
+            aws ecs register-task-definition --cli-input-json file://td.json \
+              --query taskDefinition.taskDefinitionArn --output text
+          }
+
+          # 1. Migrations as a one-off task in the scheduler's network; stop on failure.
+          migrate=$(register "$STACK-migrate" migrate "$REGISTRY/api:$TAG")
+          network=$(aws ecs describe-services --cluster "$STACK" --services "$STACK-scheduler" \
+            --query 'services[0].networkConfiguration' --output json)
+          task=$(aws ecs run-task --cluster "$STACK" --task-definition "$migrate" \
+            --launch-type FARGATE --network-configuration "$network" \
+            --started-by "deploy-${TAG:0:12}" --query 'tasks[0].taskArn' --output text)
+          echo "Migration task: $task"
+          aws ecs wait tasks-stopped --cluster "$STACK" --tasks "$task"
+          code=$(aws ecs describe-tasks --cluster "$STACK" --tasks "$task" \
+            --query 'tasks[0].containers[0].exitCode' --output text)
+          if [ "$code" != "0" ]; then
+            echo "::error::Migrations failed (exit $code); see the /ecs/$STACK-migrate log group"
+            exit 1
+          fi
+
+          # 2. Services. ECS rolls each one; the circuit breaker rolls back tasks that fail.
+          declare -A images=(
+            [api]="$REGISTRY/api:$TAG" [scheduler]="$REGISTRY/api:$TAG"
+            [web]="$REGISTRY/web:$TAG" [admin]="$REGISTRY/admin:$TAG"
+          )
+          declare -A wanted
+          for svc in api scheduler web admin; do
+            arn=$(register "$STACK-$svc" "$svc" "${images[$svc]}")
+            wanted[$svc]=$arn
+            aws ecs update-service --cluster "$STACK" --service "$STACK-$svc" \
+              --task-definition "$arn" --query 'service.serviceName' --output text
+          done
+          aws ecs wait services-stable --cluster "$STACK" \
+            --services "$STACK-api" "$STACK-scheduler" "$STACK-web" "$STACK-admin"
+
+          # A rollback also ends "stable", so check each service runs the new revision.
+          for svc in api scheduler web admin; do
+            running=$(aws ecs describe-services --cluster "$STACK" --services "$STACK-$svc" \
+              --query 'services[0].taskDefinition' --output text)
+            if [ "$running" != "${wanted[$svc]}" ]; then
+              echo "::error::$svc was rolled back to $running"
+              exit 1
+            fi
+          done
+
+      - name: Smoke test
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 10); do
+            if curl -fsS "https://${{ vars.API_DOMAIN }}/health/ready" \
+              && curl -fsS -o /dev/null "https://${{ vars.WEB_DOMAIN }}/"; then
+              echo; echo "Staging is serving ${{ env.TAG }}"; exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::Smoke test failed"; exit 1
+
+  production:
+    name: Production
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 60
+    env:
+      TAG: ${{ inputs.commit }}
+      STACK: ${{ vars.STACK_NAME }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit }}
+          fetch-depth: 0
+
+      - name: Only commits on main
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          git merge-base --is-ancestor "$TAG" origin/main \
+            || { echo "::error::$TAG is not on main"; exit 1; }
+
+      - name: AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Registry and images already pushed
+        id: ecr
+        run: |
+          account=$(aws sts get-caller-identity --query Account --output text)
+          echo "account=$account" >> "$GITHUB_OUTPUT"
+          echo "registry=$account.dkr.ecr.$AWS_REGION.amazonaws.com" >> "$GITHUB_OUTPUT"
+          for repo in api web admin; do
+            if aws ecr describe-images --repository-name "${{ vars.ECR_PREFIX }}/$repo"                  --image-ids imageTag="$TAG" >/dev/null 2>&1; then
+              echo "$repo=true" >> "$GITHUB_OUTPUT"
+            fi
+          done
+
+      - name: Log in to ECR (production and staging registries)
+        uses: aws-actions/amazon-ecr-login@v2
+        with:
+          registries: ${{ steps.ecr.outputs.account }},${{ vars.STAGING_ACCOUNT_ID }}
+
+      - uses: docker/setup-buildx-action@v3
+
+      # The API image is promoted unchanged: same digest as the one staging ran.
+      - name: Promote the API image from staging
+        run: |
+          set -euo pipefail
+          prod="${{ steps.ecr.outputs.registry }}/${{ vars.ECR_PREFIX }}/api"
+          staging_repo="${{ vars.STAGING_ECR_PREFIX }}/api"
+          staging="${{ vars.STAGING_ACCOUNT_ID }}.dkr.ecr.$AWS_REGION.amazonaws.com/$staging_repo"
+          if [ "${{ steps.ecr.outputs.api }}" != "true" ]; then
+            docker buildx imagetools create --tag "$prod:$TAG" "$staging:$TAG"
+          fi
+          src=$(aws ecr describe-images --registry-id "${{ vars.STAGING_ACCOUNT_ID }}" \
+            --repository-name "$staging_repo" --image-ids imageTag="$TAG" \
+            --query 'imageDetails[0].imageDigest' --output text)
+          dst=$(aws ecr describe-images --repository-name "${{ vars.ECR_PREFIX }}/api" \
+            --image-ids imageTag="$TAG" --query 'imageDetails[0].imageDigest' --output text)
+          echo "staging $src, production $dst"
+          [ "$src" = "$dst" ] || { echo "::error::Digests differ"; exit 1; }
+
+      # Web and admin compile their environment's public URLs in, so they are built again from
+      # the same commit with production values.
+      - name: Build and push the web image
+        if: steps.ecr.outputs.web != 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          push: true
+          tags: ${{ steps.ecr.outputs.registry }}/${{ vars.ECR_PREFIX }}/web:${{ env.TAG }}
+          build-args: |
+            APP_ENV=production
+            NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL }}
+            NEXT_PUBLIC_SUPABASE_URL=${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+            NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+            NEXT_PUBLIC_SENTRY_DSN=${{ vars.NEXT_PUBLIC_SENTRY_DSN }}
+            NEXT_PUBLIC_APP_VERSION=${{ env.TAG }}
+
+      - name: Build and push the admin image
+        if: steps.ecr.outputs.admin != 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/admin/Dockerfile
+          push: true
+          tags: ${{ steps.ecr.outputs.registry }}/${{ vars.ECR_PREFIX }}/admin:${{ env.TAG }}
+          build-args: |
+            APP_ENV=production
+            NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL }}
+            NEXT_PUBLIC_SUPABASE_URL=${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+            NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+            NEXT_PUBLIC_SENTRY_DSN=${{ vars.NEXT_PUBLIC_SENTRY_DSN }}
+            NEXT_PUBLIC_APP_VERSION=${{ env.TAG }}
+
+      - name: Migrate, then roll out
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}/${{ vars.ECR_PREFIX }}
+        run: |
+          set -euo pipefail
+
+          register() {
+            local family=$1 container=$2 image=$3
+            aws ecs describe-task-definition --task-definition "$family" --query taskDefinition \
+              | jq --arg c "$container" --arg i "$image" '
+                  .containerDefinitions |= map(if .name == $c then .image = $i else . end)
+                  | del(.taskDefinitionArn, .revision, .status, .requiresAttributes,
+                        .compatibilities, .registeredAt, .registeredBy)' > td.json
+            aws ecs register-task-definition --cli-input-json file://td.json \
+              --query taskDefinition.taskDefinitionArn --output text
+          }
+
+          migrate=$(register "$STACK-migrate" migrate "$REGISTRY/api:$TAG")
+          network=$(aws ecs describe-services --cluster "$STACK" --services "$STACK-scheduler" \
+            --query 'services[0].networkConfiguration' --output json)
+          task=$(aws ecs run-task --cluster "$STACK" --task-definition "$migrate" \
+            --launch-type FARGATE --network-configuration "$network" \
+            --started-by "deploy-${TAG:0:12}" --query 'tasks[0].taskArn' --output text)
+          echo "Migration task: $task"
+          aws ecs wait tasks-stopped --cluster "$STACK" --tasks "$task"
+          code=$(aws ecs describe-tasks --cluster "$STACK" --tasks "$task" \
+            --query 'tasks[0].containers[0].exitCode' --output text)
+          if [ "$code" != "0" ]; then
+            echo "::error::Migrations failed (exit $code); see the /ecs/$STACK-migrate log group"
+            exit 1
+          fi
+
+          declare -A images=(
+            [api]="$REGISTRY/api:$TAG" [scheduler]="$REGISTRY/api:$TAG"
+            [web]="$REGISTRY/web:$TAG" [admin]="$REGISTRY/admin:$TAG"
+          )
+          declare -A wanted
+          for svc in api scheduler web admin; do
+            arn=$(register "$STACK-$svc" "$svc" "${images[$svc]}")
+            wanted[$svc]=$arn
+            aws ecs update-service --cluster "$STACK" --service "$STACK-$svc" \
+              --task-definition "$arn" --query 'service.serviceName' --output text
+          done
+          aws ecs wait services-stable --cluster "$STACK" \
+            --services "$STACK-api" "$STACK-scheduler" "$STACK-web" "$STACK-admin"
+
+          for svc in api scheduler web admin; do
+            running=$(aws ecs describe-services --cluster "$STACK" --services "$STACK-$svc" \
+              --query 'services[0].taskDefinition' --output text)
+            if [ "$running" != "${wanted[$svc]}" ]; then
+              echo "::error::$svc was rolled back to $running"
+              exit 1
+            fi
+          done
+
+      - name: Smoke test
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 10); do
+            if curl -fsS "https://${{ vars.API_DOMAIN }}/health/ready" \
+              && curl -fsS -o /dev/null "https://${{ vars.WEB_DOMAIN }}/"; then
+              echo; echo "Production is serving ${{ env.TAG }}"; exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::Smoke test failed"; exit 1

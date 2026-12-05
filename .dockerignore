@@ -1,0 +1,16 @@
+# Context for the web and admin images (built from the repository root). The backend image
+# uses backend/ as its own context with backend/.dockerignore.
+.git
+**/node_modules
+**/.next
+**/.turbo
+**/coverage
+**/*.tsbuildinfo
+**/.env
+**/.env.*
+!**/.env.example
+backend
+apps/mobile
+docs
+infrastructure
+.claude

@@ -3,8 +3,9 @@
 
     uv run --env-file .env python -m deutschai.reminders
 
-Run every hour until a scheduler exists: each learner's reminder goes out at the first run after
-their chosen time, outside quiet hours, at most once a day (every third day with "fewer").
+The scheduler runs it hourly (``python -m deutschai.scheduler``). Each learner's reminder goes
+out at the first run after their chosen time, outside quiet hours, at most once a day (every
+third day with "fewer").
 """
 
 import asyncio

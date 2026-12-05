@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { LEGAL_PAGES } from "@/components/legal/legal-page";
+
 import { Logo } from "@/components/brand/logo";
 import { RouteChooser } from "@/components/marketing/route-chooser";
 import { SiteHeader } from "@/components/marketing/site-header";
@@ -111,13 +113,21 @@ export default function LandingPage() {
               the Goethe-Institut. Always confirm with the authority handling your application.
             </p>
           </div>
-          <nav aria-label="Footer" className="flex gap-6">
+          <nav
+            aria-label="Footer"
+            className="grid grid-cols-2 gap-x-8 gap-y-2 sm:flex sm:flex-wrap sm:gap-6"
+          >
             <Link href="/sign-in" className="hover:text-foreground">
               Sign in
             </Link>
             <Link href="/sign-up" className="hover:text-foreground">
               Create account
             </Link>
+            {LEGAL_PAGES.map((page) => (
+              <Link key={page.href} href={page.href} className="hover:text-foreground">
+                {page.label}
+              </Link>
+            ))}
           </nav>
         </div>
       </footer>

@@ -1923,6 +1923,68 @@
         "title": "BatchResult",
         "type": "object"
       },
+      "BetaCohortRow": {
+        "description": "Learners who joined with a closed-beta invite of this cohort (docs/LAUNCH.md). Counts\nare hidden (None) when the cohort is smaller than the minimum group.",
+        "properties": {
+          "active_7d": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active 7D"
+          },
+          "cohort": {
+            "title": "Cohort",
+            "type": "string"
+          },
+          "joined": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Joined"
+          },
+          "onboarded": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Onboarded"
+          },
+          "producing_7d": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Producing 7D"
+          }
+        },
+        "required": [
+          "cohort",
+          "joined",
+          "onboarded",
+          "active_7d",
+          "producing_7d"
+        ],
+        "title": "BetaCohortRow",
+        "type": "object"
+      },
       "BlockKind": {
         "enum": [
           "text",
@@ -4300,6 +4362,13 @@
       },
       "Dashboard": {
         "properties": {
+          "beta": {
+            "items": {
+              "$ref": "#/components/schemas/BetaCohortRow"
+            },
+            "title": "Beta",
+            "type": "array"
+          },
           "cohorts": {
             "items": {
               "$ref": "#/components/schemas/CohortRow"
@@ -4378,7 +4447,8 @@
           "cohorts",
           "features",
           "events",
-          "consent"
+          "consent",
+          "beta"
         ],
         "title": "Dashboard",
         "type": "object"
@@ -7129,6 +7199,236 @@
         "title": "FeatureUse",
         "type": "object"
       },
+      "FeedbackApp": {
+        "enum": [
+          "web",
+          "android",
+          "ios"
+        ],
+        "title": "FeedbackApp",
+        "type": "string"
+      },
+      "FeedbackCounts": {
+        "properties": {
+          "in_review": {
+            "title": "In Review",
+            "type": "integer"
+          },
+          "new": {
+            "title": "New",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "new",
+          "in_review"
+        ],
+        "title": "FeedbackCounts",
+        "type": "object"
+      },
+      "FeedbackIn": {
+        "additionalProperties": false,
+        "properties": {
+          "app": {
+            "$ref": "#/components/schemas/FeedbackApp"
+          },
+          "app_version": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9A-Za-z.+-]{1,32}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App Version"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/FeedbackKind"
+          },
+          "message": {
+            "maxLength": 2000,
+            "minLength": 3,
+            "title": "Message",
+            "type": "string"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          }
+        },
+        "required": [
+          "kind",
+          "message",
+          "app"
+        ],
+        "title": "FeedbackIn",
+        "type": "object"
+      },
+      "FeedbackKind": {
+        "enum": [
+          "bug",
+          "idea",
+          "content",
+          "other"
+        ],
+        "title": "FeedbackKind",
+        "type": "string"
+      },
+      "FeedbackOut": {
+        "properties": {
+          "app": {
+            "$ref": "#/components/schemas/FeedbackApp"
+          },
+          "app_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App Version"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "handled_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handled By"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/FeedbackKind"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "staff_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Staff Note"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FeedbackStatus"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "user_id",
+          "kind",
+          "message",
+          "page",
+          "app",
+          "app_version",
+          "status",
+          "handled_by",
+          "staff_note",
+          "created_at"
+        ],
+        "title": "FeedbackOut",
+        "type": "object"
+      },
+      "FeedbackSentOut": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FeedbackStatus"
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ],
+        "title": "FeedbackSentOut",
+        "type": "object"
+      },
+      "FeedbackStatus": {
+        "enum": [
+          "new",
+          "in_review",
+          "resolved",
+          "not_actionable"
+        ],
+        "title": "FeedbackStatus",
+        "type": "string"
+      },
+      "FeedbackTriageIn": {
+        "additionalProperties": false,
+        "properties": {
+          "staff_note": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Staff Note"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FeedbackStatus"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "FeedbackTriageIn",
+        "type": "object"
+      },
       "FluencyOut": {
         "properties": {
           "longest_pause_seconds": {
@@ -8278,6 +8578,250 @@
         "title": "HistoryEvent",
         "type": "object"
       },
+      "InviteCreatedOut": {
+        "properties": {
+          "code": {
+            "description": "Shown once; only a hash is stored",
+            "title": "Code",
+            "type": "string"
+          },
+          "cohort": {
+            "title": "Cohort",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "hint": {
+            "description": "The code's last four characters",
+            "title": "Hint",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "max_uses": {
+            "title": "Max Uses",
+            "type": "integer"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "expired",
+              "used_up",
+              "revoked"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "uses": {
+            "title": "Uses",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "hint",
+          "label",
+          "cohort",
+          "max_uses",
+          "uses",
+          "expires_at",
+          "revoked_at",
+          "status",
+          "created_at",
+          "code"
+        ],
+        "title": "InviteCreatedOut",
+        "type": "object"
+      },
+      "InviteIn": {
+        "additionalProperties": false,
+        "properties": {
+          "cohort": {
+            "description": "Short slug grouping learners in the dashboards, such as kerala-nurses-1",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+            "title": "Cohort",
+            "type": "string"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "label": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "max_uses": {
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Max Uses",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "label",
+          "cohort",
+          "max_uses"
+        ],
+        "title": "InviteIn",
+        "type": "object"
+      },
+      "InviteOut": {
+        "properties": {
+          "cohort": {
+            "title": "Cohort",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "hint": {
+            "description": "The code's last four characters",
+            "title": "Hint",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "max_uses": {
+            "title": "Max Uses",
+            "type": "integer"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "expired",
+              "used_up",
+              "revoked"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "uses": {
+            "title": "Uses",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "hint",
+          "label",
+          "cohort",
+          "max_uses",
+          "uses",
+          "expires_at",
+          "revoked_at",
+          "status",
+          "created_at"
+        ],
+        "title": "InviteOut",
+        "type": "object"
+      },
+      "InviteRedeemIn": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "maxLength": 40,
+            "minLength": 4,
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "InviteRedeemIn",
+        "type": "object"
+      },
+      "InviteRedeemOut": {
+        "properties": {
+          "access": {
+            "const": "full",
+            "title": "Access",
+            "type": "string"
+          }
+        },
+        "required": [
+          "access"
+        ],
+        "title": "InviteRedeemOut",
+        "type": "object"
+      },
       "LearnerInsights": {
         "description": "The learner model: what DeutschAI knows about this learner, and from what.",
         "properties": {
@@ -9297,6 +9841,15 @@
       },
       "MeOut": {
         "properties": {
+          "access": {
+            "description": "invite_required: closed beta, enter an invite code (POST /v1/me/invite)",
+            "enum": [
+              "full",
+              "invite_required"
+            ],
+            "title": "Access",
+            "type": "string"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -9341,7 +9894,8 @@
           "roles",
           "permissions",
           "profile",
-          "created_at"
+          "created_at",
+          "access"
         ],
         "title": "MeOut",
         "type": "object"
@@ -10959,6 +11513,34 @@
         "title": "Page[ExerciseOut]",
         "type": "object"
       },
+      "Page_FeedbackOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FeedbackOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "Page[FeedbackOut]",
+        "type": "object"
+      },
       "Page_GrammarTopicOut_": {
         "properties": {
           "items": {
@@ -12354,7 +12936,9 @@
           "audit:read",
           "billing:manage",
           "plans:manage",
-          "analytics:read"
+          "analytics:read",
+          "beta:manage",
+          "feedback:triage"
         ],
         "title": "Permission",
         "type": "string"
@@ -25206,6 +25790,193 @@
         ]
       }
     },
+    "/v1/admin/feedback": {
+      "get": {
+        "operationId": "feedback_queue_v1_admin_feedback_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/FeedbackStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/FeedbackKind"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "description": "Page size",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Page size",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Opaque cursor from `next_cursor`",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Opaque cursor from `next_cursor`",
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_FeedbackOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The feedback queue, newest first",
+        "tags": [
+          "admin: quality"
+        ]
+      }
+    },
+    "/v1/admin/feedback/counts": {
+      "get": {
+        "operationId": "feedback_counts_v1_admin_feedback_counts_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackCounts"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Feedback Counts",
+        "tags": [
+          "admin: quality"
+        ]
+      }
+    },
+    "/v1/admin/feedback/{feedback_id}": {
+      "patch": {
+        "operationId": "triage_feedback_v1_admin_feedback__feedback_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "feedback_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Feedback Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackTriageIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Triage Feedback",
+        "tags": [
+          "admin: quality"
+        ]
+      }
+    },
     "/v1/admin/insights/experiments/practice": {
       "get": {
         "operationId": "experiment_report_v1_admin_insights_experiments_practice_get",
@@ -25229,6 +26000,128 @@
         "summary": "Results of the personalised-practice experiment (aggregates only)",
         "tags": [
           "admin: learner intelligence"
+        ]
+      }
+    },
+    "/v1/admin/invites": {
+      "get": {
+        "operationId": "list_invites_v1_admin_invites_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/InviteOut"
+                  },
+                  "title": "Response List Invites V1 Admin Invites Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Closed-beta invite codes",
+        "tags": [
+          "admin: beta"
+        ]
+      },
+      "post": {
+        "operationId": "create_invite_v1_admin_invites_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InviteCreatedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create an invite code (the code is shown only in this response)",
+        "tags": [
+          "admin: beta"
+        ]
+      }
+    },
+    "/v1/admin/invites/{invite_id}/revoke": {
+      "post": {
+        "operationId": "revoke_invite_v1_admin_invites__invite_id__revoke_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invite_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Invite Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InviteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stop a code from letting anyone in",
+        "tags": [
+          "admin: beta"
         ]
       }
     },
@@ -29741,6 +30634,52 @@
         ]
       }
     },
+    "/v1/feedback": {
+      "post": {
+        "operationId": "send_feedback_v1_feedback_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackSentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Send feedback or report a problem",
+        "tags": [
+          "quality"
+        ]
+      }
+    },
     "/v1/grammar-topics": {
       "get": {
         "operationId": "list_grammar_topics_v1_grammar_topics_get",
@@ -30409,6 +31348,52 @@
         "summary": "Allow or stop product events; stopping deletes the events already collected",
         "tags": [
           "analytics"
+        ]
+      }
+    },
+    "/v1/me/invite": {
+      "post": {
+        "operationId": "redeem_invite_v1_me_invite_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteRedeemIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InviteRedeemOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Enter a closed-beta invite code",
+        "tags": [
+          "identity"
         ]
       }
     },

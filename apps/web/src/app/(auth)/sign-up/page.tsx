@@ -27,6 +27,17 @@ export default function SignUpPage() {
       <Suspense>
         <SignUpForm />
       </Suspense>
+      <p className="mt-4 text-sm text-muted-foreground">
+        Before you create an account, read the{" "}
+        <Link href="/terms" className="underline underline-offset-4">
+          terms of use
+        </Link>{" "}
+        and the{" "}
+        <Link href="/privacy" className="underline underline-offset-4">
+          privacy policy
+        </Link>
+        .
+      </p>
     </AuthCard>
   );
 }

@@ -1357,6 +1357,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The feedback queue, newest first */
+        get: operations["feedback_queue_v1_admin_feedback_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/feedback/counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Feedback Counts */
+        get: operations["feedback_counts_v1_admin_feedback_counts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/feedback/{feedback_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Triage Feedback */
+        patch: operations["triage_feedback_v1_admin_feedback__feedback_id__patch"];
+        trace?: never;
+    };
     "/v1/admin/insights/experiments/practice": {
         parameters: {
             query?: never;
@@ -1368,6 +1419,41 @@ export interface paths {
         get: operations["experiment_report_v1_admin_insights_experiments_practice_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Closed-beta invite codes */
+        get: operations["list_invites_v1_admin_invites_get"];
+        put?: never;
+        /** Create an invite code (the code is shown only in this response) */
+        post: operations["create_invite_v1_admin_invites_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/invites/{invite_id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop a code from letting anyone in */
+        post: operations["revoke_invite_v1_admin_invites__invite_id__revoke_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2718,6 +2804,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send feedback or report a problem */
+        post: operations["send_feedback_v1_feedback_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/grammar-topics": {
         parameters: {
             query?: never;
@@ -2935,6 +3038,23 @@ export interface paths {
         /** Allow or stop product events; stopping deletes the events already collected */
         put: operations["put_consent_v1_me_analytics_consent_put"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/invite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Enter a closed-beta invite code */
+        post: operations["redeem_invite_v1_me_invite_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4425,6 +4545,23 @@ export interface components {
             stored: number;
         };
         /**
+         * BetaCohortRow
+         * @description Learners who joined with a closed-beta invite of this cohort (docs/LAUNCH.md). Counts
+         *     are hidden (None) when the cohort is smaller than the minimum group.
+         */
+        BetaCohortRow: {
+            /** Active 7D */
+            active_7d: number | null;
+            /** Cohort */
+            cohort: string;
+            /** Joined */
+            joined: number | null;
+            /** Onboarded */
+            onboarded: number | null;
+            /** Producing 7D */
+            producing_7d: number | null;
+        };
+        /**
          * BlockKind
          * @enum {string}
          */
@@ -5277,6 +5414,8 @@ export interface components {
         };
         /** Dashboard */
         Dashboard: {
+            /** Beta */
+            beta: components["schemas"]["BetaCohortRow"][];
             /** Cohorts */
             cohorts: components["schemas"]["CohortRow"][];
             /** Consent */
@@ -6186,6 +6325,85 @@ export interface components {
             /** Learners */
             learners: number | null;
         };
+        /**
+         * FeedbackApp
+         * @enum {string}
+         */
+        FeedbackApp: "web" | "android" | "ios";
+        /** FeedbackCounts */
+        FeedbackCounts: {
+            /** In Review */
+            in_review: number;
+            /** New */
+            new: number;
+        };
+        /** FeedbackIn */
+        FeedbackIn: {
+            app: components["schemas"]["FeedbackApp"];
+            /** App Version */
+            app_version?: string | null;
+            kind: components["schemas"]["FeedbackKind"];
+            /** Message */
+            message: string;
+            /** Page */
+            page?: string | null;
+        };
+        /**
+         * FeedbackKind
+         * @enum {string}
+         */
+        FeedbackKind: "bug" | "idea" | "content" | "other";
+        /** FeedbackOut */
+        FeedbackOut: {
+            app: components["schemas"]["FeedbackApp"];
+            /** App Version */
+            app_version: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Handled By */
+            handled_by: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["FeedbackKind"];
+            /** Message */
+            message: string;
+            /** Page */
+            page: string | null;
+            /** Staff Note */
+            staff_note: string | null;
+            status: components["schemas"]["FeedbackStatus"];
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+        };
+        /** FeedbackSentOut */
+        FeedbackSentOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            status: components["schemas"]["FeedbackStatus"];
+        };
+        /**
+         * FeedbackStatus
+         * @enum {string}
+         */
+        FeedbackStatus: "new" | "in_review" | "resolved" | "not_actionable";
+        /** FeedbackTriageIn */
+        FeedbackTriageIn: {
+            /** Staff Note */
+            staff_note?: string | null;
+            status: components["schemas"]["FeedbackStatus"];
+        };
         /** FluencyOut */
         FluencyOut: {
             /** Longest Pause Seconds */
@@ -6563,6 +6781,108 @@ export interface components {
              */
             type: "lesson_completed" | "exercise_submitted";
         };
+        /** InviteCreatedOut */
+        InviteCreatedOut: {
+            /**
+             * Code
+             * @description Shown once; only a hash is stored
+             */
+            code: string;
+            /** Cohort */
+            cohort: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Expires At */
+            expires_at: string | null;
+            /**
+             * Hint
+             * @description The code's last four characters
+             */
+            hint: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Label */
+            label: string;
+            /** Max Uses */
+            max_uses: number;
+            /** Revoked At */
+            revoked_at: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "expired" | "used_up" | "revoked";
+            /** Uses */
+            uses: number;
+        };
+        /** InviteIn */
+        InviteIn: {
+            /**
+             * Cohort
+             * @description Short slug grouping learners in the dashboards, such as kerala-nurses-1
+             */
+            cohort: string;
+            /** Expires At */
+            expires_at?: string | null;
+            /** Label */
+            label: string;
+            /** Max Uses */
+            max_uses: number;
+        };
+        /** InviteOut */
+        InviteOut: {
+            /** Cohort */
+            cohort: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Expires At */
+            expires_at: string | null;
+            /**
+             * Hint
+             * @description The code's last four characters
+             */
+            hint: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Label */
+            label: string;
+            /** Max Uses */
+            max_uses: number;
+            /** Revoked At */
+            revoked_at: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "expired" | "used_up" | "revoked";
+            /** Uses */
+            uses: number;
+        };
+        /** InviteRedeemIn */
+        InviteRedeemIn: {
+            /** Code */
+            code: string;
+        };
+        /** InviteRedeemOut */
+        InviteRedeemOut: {
+            /**
+             * Access
+             * @constant
+             */
+            access: "full";
+        };
         /**
          * LearnerInsights
          * @description The learner model: what DeutschAI knows about this learner, and from what.
@@ -6930,6 +7250,12 @@ export interface components {
         };
         /** MeOut */
         MeOut: {
+            /**
+             * Access
+             * @description invite_required: closed beta, enter an invite code (POST /v1/me/invite)
+             * @enum {string}
+             */
+            access: "full" | "invite_required";
             /**
              * Created At
              * Format: date-time
@@ -7464,6 +7790,13 @@ export interface components {
             /** Next Cursor */
             next_cursor: string | null;
         };
+        /** Page[FeedbackOut] */
+        Page_FeedbackOut_: {
+            /** Items */
+            items: components["schemas"]["FeedbackOut"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
         /** Page[GrammarTopicOut] */
         Page_GrammarTopicOut_: {
             /** Items */
@@ -7839,7 +8172,7 @@ export interface components {
          * Permission
          * @enum {string}
          */
-        Permission: "content:read_all" | "content:write" | "content:publish" | "users:read" | "users:manage" | "roles:manage" | "billing:read" | "achievements:manage" | "ai:read_usage" | "ai:manage" | "insights:read_experiments" | "exams:checkpoints" | "exams:results" | "quality:review" | "users:export" | "config:manage" | "audit:read" | "billing:manage" | "plans:manage" | "analytics:read";
+        Permission: "content:read_all" | "content:write" | "content:publish" | "users:read" | "users:manage" | "roles:manage" | "billing:read" | "achievements:manage" | "ai:read_usage" | "ai:manage" | "insights:read_experiments" | "exams:checkpoints" | "exams:results" | "quality:review" | "users:export" | "config:manage" | "audit:read" | "billing:manage" | "plans:manage" | "analytics:read" | "beta:manage" | "feedback:triage";
         /** PhraseOut */
         PhraseOut: {
             /** English */
@@ -13642,6 +13975,97 @@ export interface operations {
             };
         };
     };
+    feedback_queue_v1_admin_feedback_get: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["FeedbackStatus"] | null;
+                kind?: components["schemas"]["FeedbackKind"] | null;
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque cursor from `next_cursor` */
+                cursor?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_FeedbackOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    feedback_counts_v1_admin_feedback_counts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedbackCounts"];
+                };
+            };
+        };
+    };
+    triage_feedback_v1_admin_feedback__feedback_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                feedback_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeedbackTriageIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedbackOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     experiment_report_v1_admin_insights_experiments_practice_get: {
         parameters: {
             query?: never;
@@ -13658,6 +14082,90 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ExperimentReport"];
+                };
+            };
+        };
+    };
+    list_invites_v1_admin_invites_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InviteOut"][];
+                };
+            };
+        };
+    };
+    create_invite_v1_admin_invites_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InviteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InviteCreatedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revoke_invite_v1_admin_invites__invite_id__revoke_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invite_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InviteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -16391,6 +16899,39 @@ export interface operations {
             };
         };
     };
+    send_feedback_v1_feedback_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeedbackIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedbackSentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_grammar_topics_v1_grammar_topics_get: {
         parameters: {
             query?: {
@@ -16791,6 +17332,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AnalyticsConsentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    redeem_invite_v1_me_invite_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InviteRedeemIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InviteRedeemOut"];
                 };
             };
             /** @description Validation Error */

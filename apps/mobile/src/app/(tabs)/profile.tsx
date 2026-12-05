@@ -1,7 +1,7 @@
 import { examLabel, explanationLanguages, findRoute } from "@deutschai/domain";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Platform, View } from "react-native";
+import { Linking, Platform, View } from "react-native";
 
 import { Button } from "@/components/ui/button";
 import { ChoiceGroup, ChoiceItem } from "@/components/ui/choice";
@@ -13,8 +13,16 @@ import { Screen } from "@/components/ui/screen";
 import { Text } from "@/components/ui/text";
 import { useToast } from "@/components/ui/toast";
 import { useAuth } from "@/lib/auth";
+import { config } from "@/lib/config";
 import { useMe } from "@/lib/queries";
 import { useAppTheme } from "@/lib/theme";
+
+const LEGAL_PAGES = [
+  { path: "/privacy", title: "Privacy policy" },
+  { path: "/terms", title: "Terms of use" },
+  { path: "/refunds", title: "Cancellation and refunds" },
+  { path: "/ai", title: "How DeutschAI uses AI" },
+];
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -92,7 +100,26 @@ export default function ProfileScreen() {
           onPress={() => router.push("/plan")}
         />
         <ListRow title="Reminders and data saver" onPress={() => router.push("/settings")} />
+        <ListRow
+          title="Send feedback"
+          description="Tell the team what's broken or missing"
+          onPress={() => router.push("/feedback")}
+        />
       </List>
+
+      {config.webUrl && (
+        <List>
+          {LEGAL_PAGES.map((page, i) => (
+            <ListRow
+              key={page.path}
+              first={i === 0}
+              title={page.title}
+              accessibilityHint="Opens in your browser"
+              onPress={() => void Linking.openURL(`${config.webUrl}${page.path}`)}
+            />
+          ))}
+        </List>
+      )}
 
       <View className="gap-3">
         <Text variant="heading" className="text-lg">

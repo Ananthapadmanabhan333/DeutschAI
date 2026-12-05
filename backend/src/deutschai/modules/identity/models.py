@@ -7,6 +7,8 @@ from sqlalchemy import (
     Date,
     DateTime,
     ForeignKey,
+    Index,
+    Integer,
     SmallInteger,
     String,
     Uuid,
@@ -15,7 +17,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column
 
 from deutschai.modules.identity.permissions import Role
-from deutschai.platform.models import Base, Timestamps, str_enum
+from deutschai.platform.models import Base, Timestamps, UUIDPrimaryKey, str_enum
 from deutschai.platform.types import CefrLevel, ExplanationLanguage, UiLanguage
 
 SCHEMA = "identity"
@@ -97,3 +99,45 @@ class LearnerProfile(Timestamps, Base):
     exam_date: Mapped[date | None] = mapped_column(Date)
     daily_goal_minutes: Mapped[int] = mapped_column(SmallInteger, default=15, nullable=False)
     timezone: Mapped[str] = mapped_column(String(64), default="Asia/Kolkata", nullable=False)
+
+
+class Invite(UUIDPrimaryKey, Timestamps, Base):
+    """A closed-beta invite code (docs/LAUNCH.md). Only a hash of the code is kept; staff see
+    the code once, when they create it, and its last four characters afterwards."""
+
+    __tablename__ = "invites"
+    __table_args__ = (
+        CheckConstraint("max_uses BETWEEN 1 AND 10000", name="max_uses_range"),
+        CheckConstraint("uses >= 0 AND uses <= max_uses", name="uses_within_max"),
+        CheckConstraint("cohort ~ '^[a-z0-9][a-z0-9-]{0,39}$'", name="cohort_slug"),
+        {"schema": SCHEMA},
+    )
+
+    code_hash: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    hint: Mapped[str] = mapped_column(String(4), nullable=False)
+    label: Mapped[str] = mapped_column(String(120), nullable=False)
+    cohort: Mapped[str] = mapped_column(String(40), nullable=False)
+    max_uses: Mapped[int] = mapped_column(Integer, nullable=False)
+    uses: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey(f"{SCHEMA}.users.id", ondelete="SET NULL")
+    )
+
+
+class InviteRedemption(Base):
+    """Which invite let a learner in; one per learner."""
+
+    __tablename__ = "invite_redemptions"
+    __table_args__ = (Index("ix_invite_redemptions_invite", "invite_id"), {"schema": SCHEMA})
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey(f"{SCHEMA}.users.id", ondelete="CASCADE"), primary_key=True
+    )
+    invite_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey(f"{SCHEMA}.invites.id", ondelete="RESTRICT"), nullable=False
+    )
+    redeemed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )

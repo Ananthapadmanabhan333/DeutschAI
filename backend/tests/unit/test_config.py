@@ -30,9 +30,13 @@ def test_production_requires_object_storage_for_recordings() -> None:
         "media_signing_key": "m" * 32,
         **PAYMENTS,
     }
-    with pytest.raises(ValidationError, match="S3_ACCESS_KEY_ID is required in production"):
+    with pytest.raises(ValidationError, match=r"OBJECT_STORE=s3 .* is required in production"):
         make_settings(**prod)
-    assert make_settings(**prod, s3_access_key_id="key").s3_access_key_id == "key"
+    assert make_settings(**prod, s3_access_key_id="key").uses_s3
+    # On AWS the task role supplies credentials: no static keys needed.
+    assert make_settings(**prod, object_store="s3").uses_s3
+    with pytest.raises(ValidationError, match="required in production"):
+        make_settings(**prod, object_store="memory", s3_access_key_id="key")
 
 
 @pytest.mark.parametrize("environment", [Environment.STAGING, Environment.PRODUCTION])

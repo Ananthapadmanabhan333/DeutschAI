@@ -35,12 +35,15 @@ import { Text } from "@/components/ui/text";
 import { ToastProvider } from "@/components/ui/toast";
 import { useUpdateRequired } from "@/lib/app-version";
 import { AuthProvider, useAuth } from "@/lib/auth";
+import { startErrorTracking } from "@/lib/error-tracking";
 import { SyncProvider } from "@/lib/offline/sync";
 import { useNotificationLinks } from "@/lib/push";
 import { useMe } from "@/lib/queries";
 import { AppThemeProvider, useAppTheme } from "@/lib/theme";
 
 void SplashScreen.preventAutoHideAsync();
+// Crash reporting starts before anything else can fail, when it's configured (docs/LAUNCH.md).
+startErrorTracking();
 
 // Queries pause while the device is offline and resume when it is back (TanStack Query).
 if (Platform.OS !== "web") {
@@ -154,8 +157,9 @@ function useNavigationTheme(): Theme {
 }
 
 /**
- * Three kinds of visitor, three sets of screens: signed out (welcome and auth), signed in
- * without a profile (onboarding), and signed in with a profile (the learner app).
+ * Four kinds of visitor, four sets of screens: signed out (welcome and auth), signed in but
+ * not yet invited during the closed beta (the invite code), signed in without a profile
+ * (onboarding), and signed in with a profile (the learner app).
  */
 function RootNavigator() {
   const { ready, session, signOut } = useAuth();
@@ -164,6 +168,7 @@ function RootNavigator() {
   const me = useMe();
   const signedIn = Boolean(session);
   const hasProfile = Boolean(me.data?.profile);
+  const needsInvite = me.data?.access === "invite_required";
   const waiting = !ready || (signedIn && me.isPending && me.fetchStatus !== "paused");
   const updateRequired = useUpdateRequired();
   useNotificationLinks();
@@ -224,11 +229,15 @@ function RootNavigator() {
           <Stack.Screen name="index" />
           <Stack.Screen name="(auth)" />
         </Stack.Protected>
-        <Stack.Protected guard={signedIn && !hasProfile}>
+        <Stack.Protected guard={signedIn && needsInvite}>
+          <Stack.Screen name="invite" />
+        </Stack.Protected>
+        <Stack.Protected guard={signedIn && !needsInvite && !hasProfile}>
           <Stack.Screen name="onboarding" />
         </Stack.Protected>
-        <Stack.Protected guard={signedIn && hasProfile}>
+        <Stack.Protected guard={signedIn && !needsInvite && hasProfile}>
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="feedback" options={{ ...header, title: "Send feedback" }} />
           <Stack.Screen name="notifications" options={{ ...header, title: "Notifications" }} />
           <Stack.Screen name="course/[id]" options={{ ...header, title: "Course" }} />
           <Stack.Screen name="lesson/[id]" options={{ ...header, title: "Lesson" }} />

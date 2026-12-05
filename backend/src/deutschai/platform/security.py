@@ -80,9 +80,26 @@ class SecurityHeadersMiddleware:
         await self.app(scope, receive, send_with_headers)
 
 
+def _without_port(value: str) -> str:
+    """``1.2.3.4:5678`` → ``1.2.3.4``; ``[2001:db8::1]:5678`` or CloudFront's
+    ``2001:db8::1:5678`` → ``2001:db8::1``; an address without a port is kept."""
+    if value.startswith("["):
+        return value[1:].split("]", 1)[0]
+    if ":" in value:
+        return value.rsplit(":", 1)[0]
+    return value
+
+
 def client_ip(request: Request) -> str:
-    """The caller's address as uvicorn reports it (run behind the load balancer with
+    """The caller's address: from the edge's header when ``client_ip_header`` is set (CloudFront
+    sends address and port), otherwise as uvicorn reports it (run behind the load balancer with
     ``--proxy-headers`` and its address in ``--forwarded-allow-ips``)."""
+    settings = getattr(request.app.state, "settings", None)
+    header = getattr(settings, "client_ip_header", None)
+    if header:
+        value = request.headers.get(header, "").strip()
+        if value:
+            return _without_port(value)
     return request.client.host if request.client else "unknown"
 
 

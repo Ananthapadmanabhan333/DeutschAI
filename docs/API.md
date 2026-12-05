@@ -444,3 +444,16 @@ Staff: `/v1/admin/content/audio` (the generic admin content routes and lifecycle
 `audio_not_ready` and `audio_not_published` (409). See
 [LISTENING.md](LISTENING.md#api-and-apps).
 
+
+## Closed beta endpoints
+
+Learners: `GET /v1/me` adds `access` (`full` or `invite_required`); `POST /v1/me/invite` enters
+an invite code (dashes, spaces and case ignored; 10 tries an hour); `POST /v1/feedback` sends
+feedback (kind, message, page path, app and version; 20 an hour). While the setting
+`beta_invite_required` is on, every other learner route answers `403 invite_required` for a
+learner without a redeemed invite; staff are never gated. Staff: `GET` and `POST
+/v1/admin/invites` and `POST /v1/admin/invites/{id}/revoke` (`beta:manage`; the code is returned
+only by the `POST` that creates it); `GET /v1/admin/feedback?status=&kind=`, `GET
+/v1/admin/feedback/counts` and `PATCH /v1/admin/feedback/{id}` (`feedback:triage`). The
+analytics dashboard adds `beta` (per invite cohort). New error codes: `invite_required` (403),
+`invite_invalid` (400), `invite_used_up` and `invite_expired` (409). See [LAUNCH.md](LAUNCH.md).

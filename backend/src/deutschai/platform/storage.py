@@ -129,6 +129,6 @@ class S3ObjectStore:
 
 
 def build_object_store(settings: Settings, bucket: str) -> ObjectStore:
-    if settings.s3_access_key_id:
+    if settings.uses_s3:
         return S3ObjectStore(settings, bucket)
     return MemoryObjectStore()

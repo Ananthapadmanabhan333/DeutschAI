@@ -7,12 +7,14 @@ from typing import Annotated
 
 from fastapi import Depends, Request
 
+from deutschai.modules.identity.invites import InviteService
 from deutschai.modules.identity.models import UserStatus
 from deutschai.modules.identity.permissions import Permission, Role, permissions_for
 from deutschai.modules.identity.repository import IdentityRepository
 from deutschai.platform.auth import CurrentPrincipal
 from deutschai.platform.db import DbSession
 from deutschai.platform.errors import AppError
+from deutschai.platform.runtime import EffectiveSettings
 
 
 @dataclass(frozen=True)
@@ -27,8 +29,9 @@ class AuthenticatedUser:
         return permission in self.permissions
 
 
-async def get_current_user(principal: CurrentPrincipal, session: DbSession) -> AuthenticatedUser:
-    """Verified token → local user row (created on first request) → roles from the database."""
+async def get_signed_in_user(principal: CurrentPrincipal, session: DbSession) -> AuthenticatedUser:
+    """Verified token → local user row (created on first request) → roles from the database.
+    Not gated by the closed beta: for the few routes an uninvited learner still needs."""
     repo = IdentityRepository(session)
     user, wrote = await repo.ensure_user(principal.user_id)
     roles = frozenset(await repo.roles_of(user.id))
@@ -44,6 +47,28 @@ async def get_current_user(principal: CurrentPrincipal, session: DbSession) -> A
     return AuthenticatedUser(
         user_id=user.id, roles=roles, permissions=permissions_for(roles), aal=principal.aal
     )
+
+
+SignedInUser = Annotated[AuthenticatedUser, Depends(get_signed_in_user)]
+
+
+async def get_current_user(
+    user: SignedInUser, session: DbSession, settings: EffectiveSettings
+) -> AuthenticatedUser:
+    """The signed-in user, who must also be let in: during the closed beta (setting
+    ``beta_invite_required``) learners need a redeemed invite; staff never do."""
+    if (
+        settings.beta_invite_required
+        and not user.roles
+        and not await InviteService(session).has_access(user.user_id)
+    ):
+        raise AppError(
+            status=403,
+            code="invite_required",
+            title="Enter your invite code",
+            detail="DeutschAI is in a closed beta. Enter the code from your invitation.",
+        )
+    return user
 
 
 CurrentUser = Annotated[AuthenticatedUser, Depends(get_current_user)]

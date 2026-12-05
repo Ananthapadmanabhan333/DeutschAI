@@ -18,6 +18,7 @@ from deutschai.modules.registry import ROUTERS
 from deutschai.platform.auth import JwtVerifier
 from deutschai.platform.config import Settings, get_settings
 from deutschai.platform.db import Database
+from deutschai.platform.error_tracking import init_error_tracking
 from deutschai.platform.errors import register_error_handlers
 from deutschai.platform.health import router as health_router
 from deutschai.platform.logging import configure_logging, get_logger
@@ -37,6 +38,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         fmt=settings.log_format,
     )
     log = get_logger("deutschai.app")
+    init_error_tracking(settings, "api")
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:

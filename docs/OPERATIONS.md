@@ -16,9 +16,9 @@ Code: `backend/src/deutschai/modules/ops` (audit, configuration, support console
 | --- | --- |
 | Content editor | `content:read_all`, `content:write` |
 | Content reviewer | `content:read_all`, `content:publish` |
-| Support | `users:read`, `users:export`, `billing:read`, `billing:manage`, `exams:results` |
+| Support | `users:read`, `users:export`, `billing:read`, `billing:manage`, `exams:results`, `beta:manage`, `feedback:triage` (phase 20) |
 | Examiner | `exams:checkpoints` |
-| AI-quality reviewer | `quality:review`, `ai:read_usage` |
+| AI-quality reviewer | `quality:review`, `ai:read_usage`, `feedback:triage` (phase 20) |
 | Product analyst (phase 18) | `analytics:read`, `ai:read_usage` |
 | Finance | `billing:read`, `billing:manage`, `plans:manage`, `ai:read_usage`, `analytics:read` |
 | Administrator | every permission, including `roles:manage`, `users:manage`, `config:manage`, `audit:read` |
@@ -141,6 +141,19 @@ setting's own rules and recorded with a reason:
 The admin app shows AI calls, failures, tokens, latency and estimated cost by task, feature,
 model, day or result over 1 to 90 days (`ai:read_usage`), from the AI call ledger. Costs are
 estimates from the price table, not provider invoices.
+
+## Closed beta: invites and feedback (phase 20)
+
+Invite codes (Invites, `beta:manage`) and the switch **Invite code required** (Settings, group
+Access) control who gets in during the closed beta; the feedback queue (Feedback,
+`feedback:triage`) holds what learners send from the apps. How they work: docs/LAUNCH.md.
+
+## Scheduled jobs (phase 20)
+
+One scheduler process runs reminders, billing housekeeping, the recording purge and the monthly
+calibration (`python -m deutschai.scheduler`; `--list` for the times, `--once <job>` to run one
+now). Watch for `job.failed` log events and a stale `scheduler:heartbeat` key in Redis
+(refreshed every minute). Details: docs/LAUNCH.md.
 
 ## Tests
 

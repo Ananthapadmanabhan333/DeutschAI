@@ -17,6 +17,8 @@ function securityHeaders() {
   };
   const api = origin(process.env.NEXT_PUBLIC_API_URL);
   const supabase = origin(process.env.NEXT_PUBLIC_SUPABASE_URL);
+  // Error reports go to Sentry's ingest host, allowed only when a DSN is set (docs/LAUNCH.md).
+  const errors = origin(process.env.NEXT_PUBLIC_SENTRY_DSN);
   const csp = [
     "default-src 'self'",
     `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
@@ -24,7 +26,7 @@ function securityHeaders() {
     "img-src 'self' data: blob:",
     "font-src 'self' data:",
     `media-src 'self' blob: ${api}`,
-    `connect-src 'self' ${api} ${supabase}${dev ? " ws: http://localhost:* http://127.0.0.1:*" : ""}`,
+    `connect-src 'self' ${api} ${supabase}${errors ? ` ${errors}` : ""}${dev ? " ws: http://localhost:* http://127.0.0.1:*" : ""}`,
     "frame-src 'none'",
     "object-src 'none'",
     "base-uri 'self'",

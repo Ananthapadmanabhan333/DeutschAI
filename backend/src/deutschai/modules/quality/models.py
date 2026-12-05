@@ -69,3 +69,49 @@ class AIReport(UUIDPrimaryKey, Timestamps, Base):
     fix_link: Mapped[str | None] = mapped_column(String(500))
     reply: Mapped[str | None] = mapped_column(String(1000))
     replied_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class FeedbackKind(StrEnum):
+    BUG = "bug"  # something doesn't work
+    IDEA = "idea"  # a suggestion
+    CONTENT = "content"  # a mistake in a lesson, exercise or recording
+    OTHER = "other"
+
+
+class FeedbackApp(StrEnum):
+    WEB = "web"
+    ANDROID = "android"
+    IOS = "ios"
+
+
+class FeedbackStatus(StrEnum):
+    NEW = "new"
+    IN_REVIEW = "in_review"
+    RESOLVED = "resolved"  # fixed, or answered
+    NOT_ACTIONABLE = "not_actionable"
+
+
+class Feedback(UUIDPrimaryKey, Timestamps, Base):
+    """In-app feedback and bug reports during the beta (docs/LAUNCH.md). The message is the
+    learner's own words; it leaves with their account."""
+
+    __tablename__ = "feedback"
+    __table_args__ = (
+        Index("ix_feedback_status_created", "status", text("created_at DESC")),
+        Index("ix_feedback_user", "user_id"),
+        {"schema": SCHEMA},
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey(USERS, ondelete="CASCADE"), nullable=False
+    )
+    kind: Mapped[FeedbackKind] = mapped_column(str_enum(FeedbackKind, "kind", 16), nullable=False)
+    message: Mapped[str] = mapped_column(String(2000), nullable=False)
+    page: Mapped[str | None] = mapped_column(String(200))
+    app: Mapped[FeedbackApp] = mapped_column(str_enum(FeedbackApp, "app", 8), nullable=False)
+    app_version: Mapped[str | None] = mapped_column(String(32))
+    status: Mapped[FeedbackStatus] = mapped_column(
+        str_enum(FeedbackStatus, "status", 16), default=FeedbackStatus.NEW, nullable=False
+    )
+    handled_by: Mapped[uuid.UUID | None] = mapped_column()
+    staff_note: Mapped[str | None] = mapped_column(Text)

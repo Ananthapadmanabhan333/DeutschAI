@@ -1,6 +1,6 @@
 import uuid
 from datetime import date, datetime
-from typing import Annotated
+from typing import Annotated, Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
@@ -54,6 +54,45 @@ class MeOut(BaseModel):
     permissions: list[Permission]
     profile: ProfileOut | None
     created_at: datetime
+    access: Literal["full", "invite_required"] = Field(
+        description="invite_required: closed beta, enter an invite code (POST /v1/me/invite)"
+    )
+
+
+class InviteRedeemIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    code: Annotated[str, StringConstraints(strip_whitespace=True, min_length=4, max_length=40)]
+
+
+class InviteRedeemOut(BaseModel):
+    access: Literal["full"]
+
+
+class InviteIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    label: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+    cohort: Annotated[str, StringConstraints(pattern=r"^[a-z0-9][a-z0-9-]{0,39}$")] = Field(
+        description="Short slug grouping learners in the dashboards, such as kerala-nurses-1"
+    )
+    max_uses: int = Field(ge=1, le=10000)
+    expires_at: datetime | None = None
+
+
+class InviteOut(BaseModel):
+    id: uuid.UUID
+    hint: str = Field(description="The code's last four characters")
+    label: str
+    cohort: str
+    max_uses: int
+    uses: int
+    expires_at: datetime | None
+    revoked_at: datetime | None
+    status: Literal["active", "expired", "used_up", "revoked"]
+    created_at: datetime
+
+
+class InviteCreatedOut(InviteOut):
+    code: str = Field(description="Shown once; only a hash is stored")
 
 
 class AdminUserOut(BaseModel):

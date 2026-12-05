@@ -18,9 +18,11 @@ import {
   GraduationCapIcon,
   LanguagesIcon,
   LogOutIcon,
+  MessageSquareIcon,
   ScrollTextIcon,
   SlidersHorizontalIcon,
   SpellCheckIcon,
+  TicketIcon,
   UsersIcon,
   VideoIcon,
 } from "lucide-react";
@@ -50,6 +52,8 @@ const nav = [
   },
   { href: "/users", label: "Users and support", icon: UsersIcon, permission: "users:read" },
   { href: "/reports", label: "AI reports", icon: FlagIcon, permission: "quality:review" },
+  { href: "/feedback", label: "Feedback", icon: MessageSquareIcon, permission: "feedback:triage" },
+  { href: "/invites", label: "Invites", icon: TicketIcon, permission: "beta:manage" },
   { href: "/analytics", label: "Analytics", icon: BarChart3Icon, permission: "analytics:read" },
   { href: "/ai-usage", label: "AI usage", icon: CpuIcon, permission: "ai:read_usage" },
   {

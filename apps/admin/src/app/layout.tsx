@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Archivo } from "next/font/google";
 
+import { ErrorTracking } from "@/components/error-tracking";
 import { Providers } from "@/components/providers";
 
 import "./globals.css";
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <Providers>{children}</Providers>
+        <ErrorTracking />
       </body>
     </html>
   );

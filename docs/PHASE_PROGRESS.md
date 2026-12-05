@@ -25,7 +25,7 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | 17 | Monetisation | **Done with a sandbox gateway; Razorpay and RevenueCat adapters tested with signed samples, not live; prices unapproved; limits built but switched off** | see below |
 | 18 | Business intelligence and product analytics | **Done (P0); dashboards verified on local data only (too few learners to show figures); consent wording awaits legal review** | see below |
 | 19 | Production-readiness audit | **Done (internal ASVS L2 review, fixes, scanners in CI, load script, QA plan); external penetration test and staging measurements pending** | see below |
-| 20 | Commercial launch preparation | Not started | [roadmap](DEVELOPMENT_ROADMAP.md) |
+| 20 | Commercial launch preparation | **Built: closed-beta tools, scheduler, error reporting (off until a DSN is set), draft legal pages, Terraform and deploy pipeline (validated, never applied); no launch gate met yet** | see below |
 
 Phases 3–5 are committed as `4b7b561` on `feature/core-platform-learning-engine`; phase 6 is on
 `feature/ai-service-layer`, branched from it, phase 7 on `feature/ai-tutor`, branched from
@@ -36,7 +36,7 @@ branched from phase 9, phase 11 on `feature/speaking`, branched from phase 10, p
 phase 12, phase 14 on `feature/mobile`, branched from phase 13, phase 15 on
 `feature/gamification`, branched from phase 14, phase 16 on `feature/operations`, branched
 from phase 15, phase 17 on `feature/billing`, phase 18 on `feature/analytics` and phase 19 on
-`feature/readiness`, each branched from the one before. `main` still holds only the foundation
+`feature/readiness` and phase 20 on `feature/launch`, each branched from the one before. `main` still holds only the foundation
 (`78939cd`).
 
 ## Phase 5: core learning engine
@@ -782,6 +782,94 @@ test; `alembic check` reports no drift.
 **Phase 13, exam preparation environment.** To finish phase 12's content: record the two
 dialogue scripts (two voices each, about 30 seconds), upload them at `/audio` in the admin
 app, check the drafted transcripts and submit them for review.
+
+## Phase 20: commercial launch preparation
+
+Full descriptions: [LAUNCH.md](LAUNCH.md) (gates, closed beta, scheduler, error reporting,
+legal drafts), [DEPLOYMENT.md](DEPLOYMENT.md) (infrastructure and deploys),
+[LEGAL_REVIEW.md](LEGAL_REVIEW.md). Decisions by the owner: Terraform and continuous deployment
+written and validated but never applied (no AWS account); legal pages as drafts marked for
+review, written from what the product does; invite codes and in-app feedback for the closed
+beta; Sentry wired in but off until a DSN is set.
+
+### What was built
+
+- **Launch gates tracked honestly**: all eight PRD gates with their status. None is met; gates
+  7 and 8 are partly ready; the rest need people and evidence outside the codebase.
+- **Closed beta**: invite codes per cohort (hashed, shown once, revocable, rate-limited); the
+  runtime switch Invite code required, which gates learners (never staff) except for two
+  reviewed routes; invite screens on web and Android before onboarding; Send feedback from
+  every web page and the Android Me tab, with a triage queue in the admin app; beta cohorts on
+  the Analytics page.
+- **Scheduler**: one process for the hourly jobs (reminders and weekly summaries, billing,
+  recording purge) and the monthly calibration, with a Redis lock per job and slot, a
+  heartbeat, and `--once`/`--list`.
+- **Crash and error reporting**: Sentry in the API, scheduler, web, admin and Android, off
+  without a DSN; minimal data collection configured in each SDK plus a scrubber on every
+  report; the browser SDK loads lazily (landing page +1 KB).
+- **Legal drafts**: privacy policy, terms of use, cancellation and refunds, and how DeutschAI
+  uses AI, with a draft banner and highlighted placeholders, linked from the landing page,
+  sign-up, the payment dialog and the Android Me tab.
+- **Deployment** (written by a parallel agent, reviewed here): Terraform for AWS ap-south-1
+  (network, ECS Fargate services for API, scheduler, web and admin, a migration task, ALB,
+  CloudFront with WAF, Valkey, S3 buckets with lifecycle and Object Lock, KMS, Secrets Manager
+  names, ECR, alarms, GitHub OIDC role) for staging and production; web and admin Dockerfiles;
+  a deploy workflow (staging on every push to main, production by approval with the same API
+  image); a Terraform job in CI.
+- **Backend for deployment**: `DEUTSCHAI_OBJECT_STORE=s3` lets production use the task role
+  instead of static keys; `DEUTSCHAI_CLIENT_IP_HEADER` takes the learner's address from
+  CloudFront for per-IP limits (SECURITY.md F-04).
+
+### Database changes
+
+Migration `0016` adds `identity.invites`, `identity.invite_redemptions` and `quality.feedback`
+(deny-all RLS). Upgrade, downgrade and re-upgrade were run on the local database and upgrade on
+the test database; `alembic check` reports no drift.
+
+### Tests run (6 December 2026)
+
+| Suite | Result |
+| --- | --- |
+| Backend lint, format and strict mypy (185 files) | clean |
+| Backend tests (new: scheduler timing, locks and failures; every job against a real database; the invite gate end to end; feedback and its export; beta cohorts; only two routes skip the gate; client IP from CloudFront; object store without keys; error-report scrubbing on a real captured event) | 647 passed, 21 skipped (live AI tests without keys) |
+| Migration `0016` up, down, up; `alembic check` | clean |
+| API client regenerated | updated for the new endpoints and fields |
+| Domain | 87 passed |
+| Web typecheck, lint, tests (new: invite screen, feedback dialog, the four legal pages with axe; the error-report scrubbers) | clean; 96 passed; production build within the budgets (landing 287 KB, sign-in 372, overview 389, progress 385, plans 392) |
+| Admin typecheck, lint, tests, production build | clean; 28 passed |
+| Mobile typecheck, lint, Jest (new: web URL config, crash-report scrubbing), Android Metro bundle | clean; 58 passed; bundle exported |
+| Terraform 1.17.2 `fmt -check` and `validate` (staging and production) | clean; both valid (AWS provider 6.75.0), after the changes made here |
+| Docker images (by the infrastructure agent) | web and admin built, served 200 with their security headers as a non-root user |
+| Browser (local) | legal pages signed out; feedback sent from the web app and triaged in admin; an invite created and revoked with its reason in the audit log; Settings and Analytics load; no CSP violations |
+
+Found and fixed during the work:
+
+1. **The web menu was cut off on short screens** (pre-existing): below about 700 px the menu
+   sheet ended at "Plan", so settings and sign-out could not be reached. The navigation now
+   scrolls.
+2. The role matrix test caught the two new permissions; OPERATIONS.md and the test now list them.
+3. This Sentry generation collects user data, headers and bodies by default; every SDK is now
+   configured to collect none, besides the scrubbers.
+4. `@sentry/cli` wanted to run an install script that downloads a binary; it is now explicitly
+   disallowed (only source-map upload needs it).
+
+### Known issues and limits
+
+- **No launch gate is met.** See LAUNCH.md for what each needs.
+- **Account deletion is missing** in the apps and the admin tool (DPDP); a launch blocker.
+- **Never deployed**: the Terraform has not been applied and the deploy workflow has not run.
+- **Not checked on a device**: the Android invite, feedback and crash-reporting changes were
+  tested with Jest and the Metro bundle only; the new native Sentry module needs a new
+  development build.
+- **No Sentry account**: reporting stays off; source maps are not uploaded.
+- Legal pages are drafts with placeholders; the invite screen was verified by component tests,
+  since the local account is staff.
+
+### Next recommended task
+
+All roadmap phases are built. Next comes launch execution with the owner: staging deployment,
+account deletion, the legal review, the penetration test, Phase 0 validation, content and
+examiner sign-off, then the closed beta.
 
 ## Phase 19: production-readiness audit
 

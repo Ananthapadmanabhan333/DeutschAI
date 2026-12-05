@@ -88,6 +88,12 @@ OVERRIDABLE: dict[str, Overridable] = {
             "Older apps show an update screen. Raise it after a change old apps can't handle.",
             "Apps",
         ),
+        Overridable(
+            "beta_invite_required",
+            "Invite code required",
+            "Closed beta: new learners must enter an invite code. Turn off to open sign-up.",
+            "Access",
+        ),
     )
 }
 

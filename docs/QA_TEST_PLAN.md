@@ -45,6 +45,8 @@ request appears.
 | J14 | Staff content | Draft, review and publish a lesson; upload a recording with transcript | M14 |
 | J15 | Staff operations | MFA, find a learner, support view, export, give a plan, refund, triage a report, change a setting, read the audit log, open Analytics | M14, M11 |
 | J16 | Privacy | Usage sharing on and off; voice consent withdrawn; data export contents; account deletion | X-NFR-09, X-NFR-19 |
+| J17 | Closed beta | With Invite code required on: sign up, see the invite screen, a wrong code, the right one, onboarding; Send feedback from a lesson; staff triage it; revoke the code | Phase 20 |
+| J18 | Legal pages | Privacy, terms, refunds and AI pages reachable signed out, from sign-up, from the payment dialog and from the Android Me tab | Launch gate 5 |
 
 ## Devices and browsers (X-NFR-05)
 
@@ -92,3 +94,20 @@ AI journeys with live providers (no keys in this session); Safari, Firefox and E
 screen-reader pass; staff MFA end to end. These stay on the release-candidate checklist.
 
 Defects found and fixed in this phase are listed in docs/PHASE_PROGRESS.md (phase 19).
+
+## Phase 20 pass (6 December 2026, local stack)
+
+| Area | Result |
+| --- | --- |
+| Legal pages | `/privacy`, `/terms`, `/refunds`, `/ai` load signed out with the draft banner; no console errors |
+| Send feedback | Sent from the web app (201); arrived in the admin Feedback queue with kind, app and page path; triaged to resolved with a note |
+| Invites | Created a code in the admin app (shown once, form cleared), revoked it with a reason; the reason is in the audit log |
+| Settings and Analytics | The Invite code required switch is listed; Analytics loads |
+| Automated | Backend integration tests for the gate (staff ungated, wrong, used-up and revoked codes, launch switch), feedback and beta cohorts; web axe tests for the invite screen, feedback dialog and the four legal pages; mobile Jest for crash-report scrubbing |
+
+The invite screen itself was checked by component tests, not in the browser: the local account
+is staff, and staff are never gated.
+
+**Defect found and fixed (P2):** on screens shorter than about 700 px the web menu was cut off
+below "Plan", so the account menu (settings, sign out) could not be reached; the navigation now
+scrolls inside the sidebar and the menu sheet.

@@ -1,15 +1,27 @@
 import uuid
+from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path, Query, status
 
-from deutschai.modules.identity.dependencies import AuthenticatedUser, CurrentUser, require
-from deutschai.modules.identity.models import UserStatus
+from deutschai.modules.identity.dependencies import (
+    AuthenticatedUser,
+    CurrentUser,
+    SignedInUser,
+    require,
+)
+from deutschai.modules.identity.invites import InviteService, invite_status
+from deutschai.modules.identity.models import Invite, UserStatus
 from deutschai.modules.identity.permissions import Permission, Role
 from deutschai.modules.identity.repository import IdentityRepository
 from deutschai.modules.identity.schemas import (
     AdminUserOut,
     AdminUserRow,
+    InviteCreatedOut,
+    InviteIn,
+    InviteOut,
+    InviteRedeemIn,
+    InviteRedeemOut,
     MeOut,
     ProfileIn,
     ProfileOut,
@@ -18,16 +30,25 @@ from deutschai.modules.identity.schemas import (
 from deutschai.platform.db import DbSession
 from deutschai.platform.errors import AppError, must_exist, not_found
 from deutschai.platform.pagination import Page, Pagination
+from deutschai.platform.runtime import EffectiveSettings
+from deutschai.platform.security import rate_limit
 
 router = APIRouter(prefix="/v1", tags=["identity"])
 admin_router = APIRouter(prefix="/v1/admin/users", tags=["admin: users"])
+invites_router = APIRouter(prefix="/v1/admin/invites", tags=["admin: beta"])
+BetaManager = Annotated[AuthenticatedUser, Depends(require(Permission.BETA_MANAGE))]
 
 
 @router.get("/me", response_model=MeOut, summary="The signed-in user, roles and profile")
-async def get_me(user: CurrentUser, session: DbSession) -> MeOut:
+async def get_me(user: SignedInUser, session: DbSession, settings: EffectiveSettings) -> MeOut:
     repo = IdentityRepository(session)
     row = must_exist(await repo.get_user(user.user_id), "user")
     profile = await repo.get_profile(user.user_id)
+    gated = (
+        settings.beta_invite_required
+        and not user.roles
+        and not await InviteService(session).has_access(user.user_id)
+    )
     return MeOut(
         user_id=row.id,
         status=row.status,
@@ -35,7 +56,65 @@ async def get_me(user: CurrentUser, session: DbSession) -> MeOut:
         permissions=sorted(user.permissions),
         profile=ProfileOut.model_validate(profile) if profile else None,
         created_at=row.created_at,
+        access="invite_required" if gated else "full",
     )
+
+
+@router.post(
+    "/me/invite",
+    response_model=InviteRedeemOut,
+    summary="Enter a closed-beta invite code",
+    dependencies=[Depends(rate_limit("invite_redeem", 10, 3600))],
+)
+async def redeem_invite(
+    body: InviteRedeemIn, user: SignedInUser, session: DbSession
+) -> InviteRedeemOut:
+    await InviteService(session).redeem(user.user_id, body.code)
+    return InviteRedeemOut(access="full")
+
+
+def _invite_out(invite: Invite) -> InviteOut:
+    return InviteOut(
+        id=invite.id,
+        hint=invite.hint,
+        label=invite.label,
+        cohort=invite.cohort,
+        max_uses=invite.max_uses,
+        uses=invite.uses,
+        expires_at=invite.expires_at,
+        revoked_at=invite.revoked_at,
+        status=invite_status(invite, datetime.now(UTC)),  # type: ignore[arg-type]
+        created_at=invite.created_at,
+    )
+
+
+@invites_router.get("", response_model=list[InviteOut], summary="Closed-beta invite codes")
+async def list_invites(_: BetaManager, session: DbSession) -> list[InviteOut]:
+    return [_invite_out(i) for i in await InviteService(session).list()]
+
+
+@invites_router.post(
+    "",
+    response_model=InviteCreatedOut,
+    status_code=status.HTTP_201_CREATED,
+    summary="Create an invite code (the code is shown only in this response)",
+)
+async def create_invite(body: InviteIn, actor: BetaManager, session: DbSession) -> InviteCreatedOut:
+    invite, code = await InviteService(session).create(
+        label=body.label,
+        cohort=body.cohort,
+        max_uses=body.max_uses,
+        expires_at=body.expires_at,
+        created_by=actor.user_id,
+    )
+    return InviteCreatedOut(**_invite_out(invite).model_dump(), code=code)
+
+
+@invites_router.post(
+    "/{invite_id}/revoke", response_model=InviteOut, summary="Stop a code from letting anyone in"
+)
+async def revoke_invite(invite_id: uuid.UUID, _: BetaManager, session: DbSession) -> InviteOut:
+    return _invite_out(await InviteService(session).revoke(invite_id))
 
 
 @router.get("/me/profile", response_model=ProfileOut)

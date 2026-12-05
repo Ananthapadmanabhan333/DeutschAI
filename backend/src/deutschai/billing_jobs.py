@@ -3,7 +3,8 @@ failed renewal's grace period, renewal reminders, stale checkouts and reconcilia
 
     uv run --env-file .env python -m deutschai.billing_jobs
 
-Run every hour until a scheduler exists; every step is safe to repeat.
+The scheduler runs it hourly (``python -m deutschai.scheduler``); every step is safe to
+repeat.
 """
 
 import asyncio
