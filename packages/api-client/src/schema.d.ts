@@ -1552,6 +1552,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/support/users/{user_id}/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Delete a learner's account on their request (recorded with the reason) */
+        post: operations["support_delete_account_v1_admin_support_users__user_id__delete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/support/users/{user_id}/export": {
         parameters: {
             query?: never;
@@ -3037,6 +3054,40 @@ export interface paths {
         get: operations["get_consent_v1_me_analytics_consent_get"];
         /** Allow or stop product events; stopping deletes the events already collected */
         put: operations["put_consent_v1_me_analytics_consent_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Delete your account and everything stored about you (cannot be undone) */
+        post: operations["delete_my_account_v1_me_delete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/deletion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What deleting your account would do */
+        get: operations["deletion_preview_v1_me_deletion_get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -5465,6 +5516,34 @@ export interface components {
         DecisionIn: {
             /** Reason */
             reason: string;
+        };
+        /** DeleteAccountIn */
+        DeleteAccountIn: {
+            /**
+             * Confirm
+             * @constant
+             */
+            confirm: "DELETE";
+        };
+        /**
+         * DeletionPreviewOut
+         * @description What deleting the account would do, shown before the learner confirms.
+         */
+        DeletionPreviewOut: {
+            /** Access Until */
+            access_until: string | null;
+            /** Blocked Reason */
+            blocked_reason: ("staff_account" | "manage_in_store") | null;
+            /** Can Delete */
+            can_delete: boolean;
+            /** Invoices Kept */
+            invoices_kept: number;
+            /** Plan Name */
+            plan_name: string | null;
+            /** Renewal Cancelled */
+            renewal_cancelled: boolean;
+            /** Store Manage Url */
+            store_manage_url: string | null;
         };
         /**
          * DictationSpec
@@ -8172,7 +8251,7 @@ export interface components {
          * Permission
          * @enum {string}
          */
-        Permission: "content:read_all" | "content:write" | "content:publish" | "users:read" | "users:manage" | "roles:manage" | "billing:read" | "achievements:manage" | "ai:read_usage" | "ai:manage" | "insights:read_experiments" | "exams:checkpoints" | "exams:results" | "quality:review" | "users:export" | "config:manage" | "audit:read" | "billing:manage" | "plans:manage" | "analytics:read" | "beta:manage" | "feedback:triage";
+        Permission: "content:read_all" | "content:write" | "content:publish" | "users:read" | "users:manage" | "roles:manage" | "billing:read" | "achievements:manage" | "ai:read_usage" | "ai:manage" | "insights:read_experiments" | "exams:checkpoints" | "exams:results" | "quality:review" | "users:export" | "users:delete" | "config:manage" | "audit:read" | "billing:manage" | "plans:manage" | "analytics:read" | "beta:manage" | "feedback:triage";
         /** PhraseOut */
         PhraseOut: {
             /** English */
@@ -9656,6 +9735,16 @@ export interface components {
             grants: components["schemas"]["GrantOut"][];
             /** Refunds */
             refunds: components["schemas"]["RefundOut"][];
+        };
+        /** StaffDeleteIn */
+        StaffDeleteIn: {
+            /**
+             * Confirm User Id
+             * Format: uuid
+             */
+            confirm_user_id: string;
+            /** Reason */
+            reason: string;
         };
         /** StaffRefundIn */
         StaffRefundIn: {
@@ -14358,6 +14447,39 @@ export interface operations {
             };
         };
     };
+    support_delete_account_v1_admin_support_users__user_id__delete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffDeleteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     support_export_v1_admin_support_users__user_id__export_post: {
         parameters: {
             query?: never;
@@ -17341,6 +17463,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_my_account_v1_me_delete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteAccountIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deletion_preview_v1_me_deletion_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeletionPreviewOut"];
                 };
             };
         };

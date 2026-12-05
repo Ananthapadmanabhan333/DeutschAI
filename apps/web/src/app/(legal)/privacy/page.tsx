@@ -148,7 +148,10 @@ export default function PrivacyPage() {
         <ul>
           <li>Voice recordings: 30 days at most, and at once if you withdraw voice consent.</li>
           <li>Usage-sharing data: until you turn usage sharing off, which deletes it.</li>
-          <li>Payment records and invoices: as long as tax law requires.</li>
+          <li>
+            Invoices: as long as tax law requires, also after you delete your account (then without
+            a link to you).
+          </li>
           <li>Everything else: while you have an account.</li>
         </ul>
       </Section>
@@ -165,9 +168,12 @@ export default function PrivacyPage() {
             <Placeholder>privacy contact email</Placeholder>.
           </li>
           <li>
-            Delete your account: deleting it in the app isn&apos;t available yet. Until it is, write
-            to <Placeholder>privacy contact email</Placeholder> and we delete your account and its
-            data within <Placeholder>period</Placeholder>.
+            Delete your account in Settings (on the web) or under Me (in the Android app). It
+            happens straight away: everything we keep about you is deleted, with your sign-in,
+            except invoices, which tax law requires us to keep, without a link to you. A plan bought
+            in Google Play must be cancelled there first. You can also write to{" "}
+            <Placeholder>privacy contact email</Placeholder> and we delete it within{" "}
+            <Placeholder>period</Placeholder>.
           </li>
           <li>
             If you&apos;re not satisfied with our answer, you can complain to our grievance officer

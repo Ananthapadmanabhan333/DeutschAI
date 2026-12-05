@@ -41,6 +41,7 @@ MATRIX: dict[Role, set[str]] = {
     Role.SUPPORT: {
         "users:read",
         "users:export",
+        "users:delete",
         "billing:read",
         "billing:manage",
         "exams:results",
@@ -69,6 +70,8 @@ def test_roles_have_exactly_the_documented_permissions() -> None:
         assert [r for r, ps in MATRIX.items() if permission in ps] == [Role.ADMIN]
     # Prices are finance's (with a second person); support can refund and give plans.
     assert [r for r, ps in MATRIX.items() if "plans:manage" in ps] == [Role.FINANCE, Role.ADMIN]
+    # Deleting an account on request is support's, like the data export.
+    assert [r for r, ps in MATRIX.items() if "users:delete" in ps] == [Role.SUPPORT, Role.ADMIN]
 
 
 @pytest.mark.parametrize(

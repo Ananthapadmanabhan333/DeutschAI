@@ -33,7 +33,7 @@ limit, rate limiter), `next.config.ts` in web and admin (CSP and headers),
 | Mobile app | Token theft from the device; cleartext traffic; backup extraction; malicious deep links | Tokens in SecureStore (Keystore/Keychain); HTTPS required in release builds; Android backup off; deep links mapped through an allowlist (`appRoute`) |
 | AI providers | Prompt injection leaking other data; personal data sent to providers | Prompts carry only the learner's own context; pseudonymous user IDs; redaction before provider calls (docs/AI_GATEWAY.md); outputs validated against schemas |
 | Supply chain | Vulnerable or malicious dependencies; leaked secrets | Lockfiles; pnpm audit, pip-audit and gitleaks in CI; secrets only in environment variables, never `NEXT_PUBLIC_`/`EXPO_PUBLIC_` |
-| Data protection | Over-collection; retention; access requests | Consent for voice and product events; 30-day recording purge; data export and deletion cascade; pseudonymous analytics |
+| Data protection | Over-collection; retention; access requests | Consent for voice and product events; 30-day recording purge; data export; in-app account deletion (with the sign-in user); pseudonymous analytics |
 
 ## ASVS 4.0.3 Level 2 walk
 
@@ -108,13 +108,43 @@ on any known vulnerability, gitleaks fails on any new finding.
   collect no user identity, cookies, headers, bodies, query strings or local variables, and a
   scrubber removes them again before sending (tests in backend, web and mobile).
 - **Closed-beta invite codes** are stored as SHA-256 hashes, shown once, and redemption is
-  rate-limited (10 an hour per learner); the gate is tested to leave only two routes open
+  rate-limited (10 an hour per learner); the gate is tested to leave only four routes open:
+  reading your own state, entering a code, and seeing and confirming account deletion
   (`tests/unit/test_security.py`).
 - **No static AWS keys in production**: `DEUTSCHAI_OBJECT_STORE=s3` uses the ECS task role.
 - **Install scripts**: `@sentry/cli` is explicitly not allowed to run its install script
   (`pnpm-workspace.yaml`), like the other build-script packages.
-- **Found**: learners have no way to delete their account in the app (DPDP right to erasure);
-  the privacy draft offers deletion by email until it is built (docs/LAUNCH.md).
+- **Account deletion** (DPDP right to erasure) is built: see below.
+
+## Account deletion
+
+Learners delete their account in Settings (web) or under Me (Android): the app shows what will
+happen (plan, renewal, invoices kept), asks for the word DELETE, and calls `POST
+/v1/me/delete`. Support deletes an account on an emailed request from the support console
+(`users:delete`, with a reason and the user ID typed again; audited). Both run
+`modules/ops/account.py`:
+
+1. **Staff accounts are refused**; an admin removes their roles first.
+2. **Nothing is charged afterwards**: a renewing web plan is cancelled at Razorpay; a Google Play
+   plan must be cancelled in the store first (the server can't), so deletion waits for that.
+3. **Database**: the user row is deleted and every module's rows go with it (`ON DELETE
+   CASCADE`, tested by counting every table with a `user_id`). GST invoices are kept for tax
+   law, with their links to the user and the payment cleared. The account's random ID goes into
+   `identity.deleted_accounts`.
+4. **Sign-in**: the Supabase Auth user is deleted with the service-role key, which ends every
+   session. If that fails, the transaction is rolled back and nothing is deleted. An access
+   token issued earlier stays valid for up to an hour, but the tombstone makes the API answer
+   `401 account_deleted` instead of creating a new empty account for it.
+5. **Files**: recordings under `recordings/<user>/` are deleted after the commit; the hourly
+   purge removes any it missed.
+6. **Devices**: the apps sign out locally; Android also removes downloaded chapters and queued
+   answers. Push devices are deleted with the account.
+
+Not deleted: the audit log of staff actions about the person (staff data, append-only) and
+logs, which never hold learner text and expire on their own schedule. Without the service-role
+key (local runs only) the Supabase user is kept and a warning logged; staging and production
+always have the key. Tests: `tests/integration/test_account_deletion.py`, plus the web, admin
+and Android screens.
 
 ## Launch checklist (security)
 

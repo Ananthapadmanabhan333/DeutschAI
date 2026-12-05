@@ -52,7 +52,13 @@ ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
     APP_ENV=$APP_ENV \
     NODE_ENV=production \
     NEXT_OUTPUT_STANDALONE=true
-RUN pnpm --filter @deutschai/admin build && mkdir -p apps/admin/public
+# Source maps for error reports (docs/LAUNCH.md): with the BuildKit secret "sentry_auth_token"
+# and SENTRY_ORG / SENTRY_PROJECT, the build makes browser source maps, uploads them to Sentry
+# and deletes them; without, none are made. Maps are never served.
+ARG SENTRY_ORG=
+ARG SENTRY_PROJECT=
+COPY scripts/upload-sourcemaps.sh scripts/
+RUN --mount=type=secret,id=sentry_auth_token     if [ -s /run/secrets/sentry_auth_token ] && [ -n "$SENTRY_ORG" ] && [ -n "$SENTRY_PROJECT" ]; then       export SOURCE_MAPS=true;     fi     && pnpm --filter @deutschai/admin build && mkdir -p apps/admin/public     && SENTRY_RELEASE="$NEXT_PUBLIC_APP_VERSION" sh scripts/upload-sourcemaps.sh apps/admin/.next/static
 
 FROM ${NODE_IMAGE} AS runtime
 ENV NODE_ENV=production \

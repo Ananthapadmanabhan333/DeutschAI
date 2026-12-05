@@ -394,12 +394,12 @@ class Invoice(UUIDPrimaryKey, CreatedAt, Base):
     )
 
     number: Mapped[str] = mapped_column(String(40), nullable=False)
-    payment_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey(f"{SCHEMA}.payments.id", ondelete="CASCADE"), nullable=False
+    # Both are cleared when the learner's account is deleted: tax law requires the invoice to
+    # be kept, the link to the person is not (docs/BILLING.md, "Account deletion").
+    payment_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey(f"{SCHEMA}.payments.id", ondelete="SET NULL")
     )
-    user_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey(USERS, ondelete="CASCADE"), nullable=False
-    )
+    user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey(USERS, ondelete="SET NULL"))
     buyer_state: Mapped[str] = mapped_column(String(2), nullable=False)
     seller: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
     description: Mapped[str] = mapped_column(String(200), nullable=False)

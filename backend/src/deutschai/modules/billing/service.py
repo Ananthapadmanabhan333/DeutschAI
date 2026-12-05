@@ -250,6 +250,24 @@ class BillingService:
         await self.session.refresh(sub)
         return sub
 
+    async def stop_renewal_for_deletion(self, user_id: uuid.UUID) -> None:
+        """Before an account is deleted: nothing may be charged afterwards. A web plan's renewal
+        is cancelled at the provider; a store plan can only be cancelled in the store, so the
+        deletion waits for the learner to do that (409 ``manage_in_store``)."""
+        sub = await self.live_subscription(user_id)
+        if sub is None or not sub.auto_renews:
+            return
+        if sub.provider in STORE_PROVIDERS:
+            raise AppError(
+                status=409,
+                code="manage_in_store",
+                title="Cancel your plan in Google Play first",
+                detail="It renews through Google Play, which we can't stop for you. Cancel it "
+                "there, then delete your account.",
+                extra={"manage_url": store_manage_url(self.settings, sub)},
+            )
+        await self.gateway.cancel(sub)
+
     # --- refunds ------------------------------------------------------------------------
 
     async def _first_purchase(self, payment: Payment) -> bool:

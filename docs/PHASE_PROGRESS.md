@@ -26,6 +26,7 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | 18 | Business intelligence and product analytics | **Done (P0); dashboards verified on local data only (too few learners to show figures); consent wording awaits legal review** | see below |
 | 19 | Production-readiness audit | **Done (internal ASVS L2 review, fixes, scanners in CI, load script, QA plan); external penetration test and staging measurements pending** | see below |
 | 20 | Commercial launch preparation | **Built: closed-beta tools, scheduler, error reporting (off until a DSN is set), draft legal pages, Terraform and deploy pipeline (validated, never applied); no launch gate met yet** | see below |
+| after 20 | Account deletion and source maps | **Built: in-app and support account deletion (with the sign-in user); web and admin source-map upload (not yet run against Sentry); Android source maps not done** | see below |
 
 Phases 3–5 are committed as `4b7b561` on `feature/core-platform-learning-engine`; phase 6 is on
 `feature/ai-service-layer`, branched from it, phase 7 on `feature/ai-tutor`, branched from
@@ -782,6 +783,75 @@ test; `alembic check` reports no drift.
 **Phase 13, exam preparation environment.** To finish phase 12's content: record the two
 dialogue scripts (two voices each, about 30 seconds), upload them at `/audio` in the admin
 app, check the drafted transcripts and submit them for review.
+
+## After phase 20: account deletion and source maps
+
+The two launch items left in the codebase after phase 20 ([LAUNCH.md](LAUNCH.md)). Also on
+`feature/launch`.
+
+### What was built
+
+- **Account deletion** (DPDP right to erasure, a launch blocker):
+  - Learners: **Delete account** in Settings on the web and under Me on Android. The app shows
+    what happens (plan and renewal, invoices kept, no refund by deleting), asks for the word
+    DELETE, then signs out; Android also removes downloaded chapters and queued answers.
+  - Support: **Delete account** in the support console for an emailed request, with a reason and
+    the user ID pasted again, recorded in the audit log. New permission `users:delete` (support,
+    admin).
+  - One service for both (`modules/ops/account.py`): refuses staff accounts; cancels a web
+    renewal at the provider; waits for a Google Play plan to be cancelled in the store; deletes
+    the rows (cascade), keeps a tombstone of the random ID, deletes the Supabase sign-in user
+    (rolled back if that fails), then the recordings.
+  - GST invoices are kept for tax law, with their links to the user and payment cleared.
+  - A token issued before the deletion gets `401 account_deleted` instead of a new empty
+    account.
+  - The privacy draft now describes in-app deletion.
+- **Source maps for web and admin**: the image builds upload browser source maps to Sentry
+  (debug IDs, `@sentry/cli` 3.8.3 via `npx` in the build) and delete them, when the deploy
+  workflow has `SENTRY_AUTH_TOKEN` (a BuildKit secret), `SENTRY_ORG` and `SENTRY_PROJECT_WEB`;
+  without them no maps are made.
+
+### Database changes
+
+Migration `0017`: `identity.deleted_accounts` (deny-all RLS), and `billing.invoices.user_id` and
+`payment_id` nullable with `ON DELETE SET NULL`. Upgrade, downgrade and re-upgrade were run;
+`alembic check` reports no drift. The downgrade refuses while invoices of deleted accounts
+exist.
+
+### Tests run (6 December 2026)
+
+| Suite | Result |
+| --- | --- |
+| Backend lint, format and strict mypy | clean (199 source files) |
+| Backend (6 new integration tests) | 653 passed, 21 skipped (live AI tests without keys); two permission and gate registries updated for the new routes |
+| Web (3 new), lint, types, bundle budgets | 99 passed; clean; all pages within budget |
+| Admin lint, types, tests | clean; 28 passed |
+| Mobile (3 new), lint, types | 61 passed; clean |
+| Supabase helper against the local sign-in service | user created, deleted (then 404), deleting again counts as done |
+| Live local API | preview, wrong confirmation refused (400), deletion 204, then `401 account_deleted`; logs hold no personal data |
+| Browser | web dialog shows the staff refusal; Android screen (Expo web) and the admin dialog render, the admin button stays disabled until the ID is pasted (no real account deleted) |
+| Web image build without a token | builds; upload skipped; no browser `.map` files in the image |
+| Web build with `SOURCE_MAPS=true` | 74 maps for 76 chunks |
+
+### Known issues and limits
+
+- **Not run against Sentry**: no Sentry account yet, so the upload itself (inject and upload) is
+  untested; the guard and skip paths are.
+- **Android source maps not uploaded**: they come from the Gradle release build and need the
+  Sentry Expo plugin and EAS Build (docs/LAUNCH.md).
+- **The full deletion click-through wasn't done in the browser**: the browser pane was signed in
+  to existing local accounts, which were left alone. The web and Android success paths are
+  covered by component tests and the live API run.
+- **Local runs keep the Supabase user** (no service key locally); staging and production have
+  it.
+- **Legal questions** on invoice retention, the deletion deadline for emailed requests and the
+  no-refund wording are in LEGAL_REVIEW.md.
+
+### Next recommended task
+
+Outside the codebase (DEVELOPMENT_ROADMAP.md): Phase 0 validation, then staging (AWS account,
+Terraform apply, Supabase and Sentry projects). In the codebase: B1 content and more exam papers
+as teachers write and review them.
 
 ## Phase 20: commercial launch preparation
 

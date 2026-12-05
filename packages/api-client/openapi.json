@@ -4502,6 +4502,98 @@
         "title": "DecisionIn",
         "type": "object"
       },
+      "DeleteAccountIn": {
+        "additionalProperties": false,
+        "properties": {
+          "confirm": {
+            "const": "DELETE",
+            "title": "Confirm",
+            "type": "string"
+          }
+        },
+        "required": [
+          "confirm"
+        ],
+        "title": "DeleteAccountIn",
+        "type": "object"
+      },
+      "DeletionPreviewOut": {
+        "description": "What deleting the account would do, shown before the learner confirms.",
+        "properties": {
+          "access_until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Access Until"
+          },
+          "blocked_reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "staff_account",
+                  "manage_in_store"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blocked Reason"
+          },
+          "can_delete": {
+            "title": "Can Delete",
+            "type": "boolean"
+          },
+          "invoices_kept": {
+            "title": "Invoices Kept",
+            "type": "integer"
+          },
+          "plan_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Name"
+          },
+          "renewal_cancelled": {
+            "title": "Renewal Cancelled",
+            "type": "boolean"
+          },
+          "store_manage_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Store Manage Url"
+          }
+        },
+        "required": [
+          "plan_name",
+          "access_until",
+          "renewal_cancelled",
+          "store_manage_url",
+          "invoices_kept",
+          "can_delete",
+          "blocked_reason"
+        ],
+        "title": "DeletionPreviewOut",
+        "type": "object"
+      },
       "DictationSpec": {
         "additionalProperties": false,
         "description": "Type what you hear. The question's audio clip is required.",
@@ -12932,6 +13024,7 @@
           "exams:results",
           "quality:review",
           "users:export",
+          "users:delete",
           "config:manage",
           "audit:read",
           "billing:manage",
@@ -16983,6 +17076,28 @@
           "refunds"
         ],
         "title": "StaffBillingOut",
+        "type": "object"
+      },
+      "StaffDeleteIn": {
+        "additionalProperties": false,
+        "properties": {
+          "confirm_user_id": {
+            "format": "uuid",
+            "title": "Confirm User Id",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "confirm_user_id"
+        ],
+        "title": "StaffDeleteIn",
         "type": "object"
       },
       "StaffRefundIn": {
@@ -26466,6 +26581,57 @@
         ]
       }
     },
+    "/v1/admin/support/users/{user_id}/delete": {
+      "post": {
+        "operationId": "support_delete_account_v1_admin_support_users__user_id__delete_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffDeleteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete a learner's account on their request (recorded with the reason)",
+        "tags": [
+          "admin: operations"
+        ]
+      }
+    },
     "/v1/admin/support/users/{user_id}/export": {
       "post": {
         "operationId": "support_export_v1_admin_support_users__user_id__export_post",
@@ -31348,6 +31514,71 @@
         "summary": "Allow or stop product events; stopping deletes the events already collected",
         "tags": [
           "analytics"
+        ]
+      }
+    },
+    "/v1/me/delete": {
+      "post": {
+        "operationId": "delete_my_account_v1_me_delete_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteAccountIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete your account and everything stored about you (cannot be undone)",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/v1/me/deletion": {
+      "get": {
+        "operationId": "deletion_preview_v1_me_deletion_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletionPreviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "What deleting your account would do",
+        "tags": [
+          "account"
         ]
       }
     },

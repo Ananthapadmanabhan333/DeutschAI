@@ -471,7 +471,12 @@ explicit permission (for example `billing:read`), never through the learner endp
 ### Deleting a user
 
 Deleting a row from `identity.users` removes all of that user's rows in every module through
-`ON DELETE CASCADE`. Content they authored as staff survives with `created_by` set to NULL. The
+`ON DELETE CASCADE`. Content they authored as staff survives with `created_by` set to NULL.
+GST invoices (`billing.invoices`) survive too, because tax law requires them: their `user_id`
+and `payment_id` are set to NULL (migration `0017`). The account's ID is recorded in
+`identity.deleted_accounts` (ID, `self` or `staff`, time; no personal data), so a sign-in token
+issued before the deletion can't create the account again. Learners and support delete accounts
+through the API, never by hand (docs/SECURITY.md, "Account deletion"). The
 test `test_deleting_a_user_removes_all_of_their_data` counts the user's rows in every table with
 a `user_id` column before and after.
 
@@ -517,7 +522,6 @@ These tables or columns are deliberately absent until the feature that needs the
 - AI reply generation, embeddings and retrieval (the `vector` extension is installed, unused).
 - Streaks, XP and leaderboards; push or email notification delivery.
 - Coupons, promo codes and referral credit (billing tables came in phase 17; see [BILLING.md](BILLING.md)).
-- Audit log of staff actions, and soft deletion or data export for GDPR/DPDP requests.
 
 ## Learning engine tables
 

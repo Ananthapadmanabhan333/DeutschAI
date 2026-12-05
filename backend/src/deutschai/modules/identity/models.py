@@ -57,6 +57,24 @@ class User(Timestamps, Base):
     last_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
+class DeletedAccount(Base):
+    """A deleted account's ID (docs/DATABASE.md, "Deleting a user"). It stops a sign-in token
+    issued before the deletion from creating the account again, and counts deletions. It holds
+    no personal data: the ID is random, and the sign-in user it named is deleted too."""
+
+    __tablename__ = "deleted_accounts"
+    __table_args__ = (
+        CheckConstraint("initiated_by IN ('self', 'staff')", name="initiated_by"),
+        {"schema": SCHEMA},
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True)
+    initiated_by: Mapped[str] = mapped_column(String(8), nullable=False)
+    deleted_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
 class UserRole(Base):
     __tablename__ = "user_roles"
     __table_args__ = {"schema": SCHEMA}

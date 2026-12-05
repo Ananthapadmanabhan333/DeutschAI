@@ -16,11 +16,12 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from deutschai.modules.billing.catalog import load_plans
-from deutschai.modules.billing.entitlements import Entitlements, live
+from deutschai.modules.billing.entitlements import STORE_PROVIDERS, Entitlements, live
 from deutschai.modules.billing.gst import split_inclusive
 from deutschai.modules.billing.models import (
     Checkout,
     CheckoutStatus,
+    Invoice,
     Payment,
     PaymentStatus,
     PlanKind,
@@ -36,13 +37,16 @@ from deutschai.platform.runtime import EffectiveSettings
 
 __all__ = [
     "BillingFacts",
+    "DeletionBilling",
     "Meter",
     "PlanSummary",
     "UsageMeter",
     "billing_facts",
+    "deletion_billing",
     "paying_user_ids",
     "plan_summary",
     "record_usage",
+    "stop_renewal_for_deletion",
 ]
 
 
@@ -174,3 +178,43 @@ async def paying_user_ids(session: AsyncSession, at: datetime) -> set[uuid.UUID]
         )
     )
     return {s.user_id for s in subs if s.plan_code in paid and live(s, at)}
+
+
+@dataclass(frozen=True)
+class DeletionBilling:
+    """What deleting the account means for the learner's plan and invoices."""
+
+    plan_name: str | None  # the live plan, if any
+    access_until: datetime | None
+    renews: bool  # a web renewal, cancelled by the deletion
+    store_manage_url: str | None  # set when a store plan must be cancelled in the store first
+    invoices_kept: int  # kept for tax law, no longer linked to the account
+
+
+async def deletion_billing(
+    session: AsyncSession, settings: Settings, user_id: uuid.UUID
+) -> DeletionBilling:
+    # Imported here: the service reaches engagement and exams, which import this module.
+    from deutschai.modules.billing.service import BillingService, store_manage_url
+
+    sub = await BillingService(session, settings).live_subscription(user_id)
+    invoices = await session.scalar(
+        select(func.count()).select_from(Invoice).where(Invoice.user_id == user_id)
+    )
+    names = {p.code: p.name for p in await load_plans(session)}
+    store = sub is not None and sub.auto_renews and sub.provider in STORE_PROVIDERS
+    return DeletionBilling(
+        plan_name=names.get(sub.plan_code, sub.plan_code) if sub else None,
+        access_until=sub.current_period_end if sub else None,
+        renews=bool(sub and sub.auto_renews and not store),
+        store_manage_url=store_manage_url(settings, sub) if sub and store else None,
+        invoices_kept=int(invoices or 0),
+    )
+
+
+async def stop_renewal_for_deletion(
+    session: AsyncSession, settings: Settings, user_id: uuid.UUID
+) -> None:
+    from deutschai.modules.billing.service import BillingService
+
+    await BillingService(session, settings).stop_renewal_for_deletion(user_id)

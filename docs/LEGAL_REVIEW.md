@@ -32,8 +32,11 @@ referenced where they overlap (PRD section 20).
    valid as worded in the apps, and is a separate notice needed at sign-up? (PRD OQ-05)
 2. **Children.** What minimum age, and is verifiable parental consent needed for anyone under
    18? The product is designed for adults.
-3. **Account deletion.** In-app deletion is not built; deletion is by email for now. Is that
-   acceptable for a closed beta, and what is the deadline to act on a request?
+3. **Account deletion.** Learners can now delete their account in the app, at once; emailed
+   requests are handled by support. What is the deadline to act on an emailed request? Is it
+   right to keep GST invoices (with no link to the person) after deletion, and for how long?
+   Deleting doesn't refund the time left on a plan, and a Google Play plan must be cancelled in
+   the store first: is that acceptable as worded?
 4. **Cross-border processing.** Learner text (with contact and payment details removed, under a
    pseudonymous ID) goes to Google and OpenAI. What notice and contractual terms are needed?
 5. **Exam names.** May the exam names be used descriptively as worded ("not affiliated with, or

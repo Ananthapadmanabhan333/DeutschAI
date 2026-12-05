@@ -155,6 +155,16 @@ Emailing invoices is not built.
 | `billing:manage` | support, finance, admin | give or end a plan (with a reason); refund a web payment; decide refund requests; sandbox renewals |
 | `plans:manage` | finance, admin | edit plans; propose and approve prices (two people) |
 
+## Account deletion
+
+Deleting an account (docs/SECURITY.md) first stops anything renewing: a web plan's renewal is
+cancelled at Razorpay (as with **Cancel**, at the period end; nothing more is charged), and a
+Google Play plan must be cancelled in the store first (`409 manage_in_store`). Subscriptions,
+payments, usage, credits, grants and refunds are then deleted with the account; GST invoices
+are kept for tax law with `user_id` and `payment_id` cleared, and their page says the customer
+account was deleted. Deleting doesn't refund the time left; learners who want a refund ask
+before deleting. A later webhook for a deleted subscription finds nothing to update.
+
 ## Jobs
 
 Run hourly by the scheduler (`python -m deutschai.scheduler`, job `billing`; by hand:

@@ -89,6 +89,14 @@ a user, so that a new module's tables are included without anyone remembering to
 Sign-in details stay with Supabase Auth and are not included; recordings in object storage appear
 as their keys; the audit log is staff data and is left out.
 
+### Account deletion (DPDP erasure requests)
+
+Learners delete their own account in the apps. For an emailed request, support opens the person
+in **Users and support** and uses **Delete account** (`users:delete`): a reason and the user ID
+pasted again, recorded in the audit log. Export their data first if they asked for a copy.
+Staff accounts can't be deleted until an admin removes their roles; a Google Play plan must be
+cancelled in the store first. What is deleted and kept: [SECURITY.md](SECURITY.md#account-deletion).
+
 ## Reports on AI answers (CMS-FR-12)
 
 Learners tap **Report a problem** on a tutor answer, writing feedback or spoken-answer feedback

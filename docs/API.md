@@ -111,6 +111,7 @@ change. Validation errors add an `errors` array with `loc`, `msg` and `type` for
 | 400 | `unknown_question` | a submitted question is not part of the exercise |
 | 400 | `constraint_violation` | the data breaks a database rule not caught earlier |
 | 401 | `unauthenticated` | no valid token |
+| 401 | `account_deleted` | the token belongs to an account that was deleted |
 | 403 | `forbidden` | the caller lacks a permission |
 | 403 | `account_suspended` | the caller's account is suspended |
 | 404 | `not_found` | the resource does not exist, is not published, or is not the caller's |
@@ -151,6 +152,8 @@ All `/v1` endpoints require a bearer token.
 | GET | `/v1/me` | user ID, status, roles, permissions and profile |
 | GET | `/v1/me/profile` | 404 until a profile is saved |
 | PUT | `/v1/me/profile` | create or replace; target level must not be below current level |
+| GET | `/v1/me/deletion` | what deleting the account would do: plan and renewal, invoices kept, and `can_delete` with `blocked_reason` (`staff_account`, `manage_in_store`) |
+| POST | `/v1/me/delete` | body `{"confirm": "DELETE"}`; 204; deletes the account at once (see [Account deletion](#account-deletion-endpoints)) |
 
 ### Catalogue (published content only)
 
@@ -457,3 +460,17 @@ only by the `POST` that creates it); `GET /v1/admin/feedback?status=&kind=`, `GE
 /v1/admin/feedback/counts` and `PATCH /v1/admin/feedback/{id}` (`feedback:triage`). The
 analytics dashboard adds `beta` (per invite cohort). New error codes: `invite_required` (403),
 `invite_invalid` (400), `invite_used_up` and `invite_expired` (409). See [LAUNCH.md](LAUNCH.md).
+
+## Account deletion endpoints
+
+`POST /v1/me/delete` (learners, also before redeeming an invite; 5 an hour) and `POST
+/v1/admin/support/users/{id}/delete` (`users:delete`, held by support and admins; body
+`reason` and `confirm_user_id`, the same ID typed again; recorded in the audit log) run the
+same steps: refuse staff accounts (`409 staff_account`); cancel a renewing web plan at the
+provider, or refuse while a Google Play plan still renews (`409 manage_in_store`, with
+`manage_url`); delete every row of the account and keep its ID in `identity.deleted_accounts`;
+delete the Supabase Auth user, which ends every session (on failure nothing is deleted: `503
+auth_unavailable`); then delete the recording files. GST invoices are kept without the link to
+the account. A token issued before the deletion then gets `401 account_deleted` instead of a
+new, empty account. Other codes: `confirmation_mismatch` (400). Suspended accounts can't call
+the learner route; support deletes those on request. See [SECURITY.md](SECURITY.md#account-deletion).

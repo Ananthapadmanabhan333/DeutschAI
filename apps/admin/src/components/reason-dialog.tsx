@@ -10,6 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@deutschai/ui/dialog";
+import { Input } from "@deutschai/ui/input";
 import { Label } from "@deutschai/ui/label";
 import { Spinner } from "@deutschai/ui/spinner";
 import { Textarea } from "@deutschai/ui/textarea";
@@ -27,6 +28,8 @@ export function ReasonDialog({
   confirmLabel,
   destructive = false,
   busy = false,
+  confirmText,
+  confirmHint,
   onConfirm,
 }: {
   open: boolean;
@@ -36,23 +39,34 @@ export function ReasonDialog({
   confirmLabel: string;
   destructive?: boolean;
   busy?: boolean;
+  /** For actions that can't be undone: this text must be typed (or pasted) before confirming. */
+  confirmText?: string;
+  confirmHint?: string;
   onConfirm: (reason: string) => void;
 }) {
   const id = useId();
   const [reason, setReason] = useState("");
+  const [typed, setTyped] = useState("");
   // Start empty each time it opens, also after the caller closed it on success (which doesn't
   // go through onOpenChange), so an earlier reason is never carried into the next action.
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
-    if (open) setReason("");
+    if (open) {
+      setReason("");
+      setTyped("");
+    }
   }
-  const valid = reason.trim().length >= 3;
+  const valid =
+    reason.trim().length >= 3 && (confirmText === undefined || typed.trim() === confirmText);
   return (
     <Dialog
       open={open}
       onOpenChange={(next) => {
-        if (!next) setReason("");
+        if (!next) {
+          setReason("");
+          setTyped("");
+        }
         onOpenChange(next);
       }}
     >
@@ -80,6 +94,21 @@ export function ReasonDialog({
               required
             />
           </div>
+          {confirmText !== undefined && (
+            <div className="space-y-1.5">
+              <Label htmlFor={`${id}-confirm`}>
+                {confirmHint ?? `Type ${confirmText} to confirm`}
+              </Label>
+              <Input
+                id={`${id}-confirm`}
+                value={typed}
+                autoComplete="off"
+                spellCheck={false}
+                className="font-mono"
+                onChange={(e) => setTyped(e.target.value)}
+              />
+            </div>
+          )}
           <DialogFooter>
             <DialogClose asChild>
               <Button type="button" variant="ghost">

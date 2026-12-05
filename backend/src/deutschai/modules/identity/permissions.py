@@ -36,6 +36,7 @@ class Permission(StrEnum):
     EXAMS_RESULTS = "exams:results"  # verify reported exam results, run calibration
     QUALITY_REVIEW = "quality:review"  # learners' reports on AI answers: triage and reply
     USERS_EXPORT = "users:export"  # export everything stored about a learner (with a reason)
+    USERS_DELETE = "users:delete"  # delete a learner's account on request (with a reason)
     CONFIG_MANAGE = "config:manage"  # change runtime settings and feature switches
     AUDIT_READ = "audit:read"  # read the audit log of staff actions
     BILLING_MANAGE = "billing:manage"  # give plans, refund payments, decide refund requests
@@ -52,6 +53,7 @@ ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {
         {
             Permission.USERS_READ,
             Permission.USERS_EXPORT,
+            Permission.USERS_DELETE,
             Permission.BILLING_READ,
             Permission.BILLING_MANAGE,
             Permission.EXAMS_RESULTS,

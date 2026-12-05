@@ -94,6 +94,11 @@ def render_html(invoice: Invoice, issued_at: datetime, tz: str) -> str:
     e = html.escape
     rate = int(s.get("rate_bp") or 1800) / 100
     state = f"{invoice.buyer_state} - {STATES.get(invoice.buyer_state, 'Unknown')}"
+    customer = (
+        f"Customer ID {e(str(invoice.user_id))}"
+        if invoice.user_id
+        else "Customer account deleted; invoice kept as tax law requires"
+    )
     rows = [("Taxable value", invoice.taxable_minor)]
     if invoice.igst_minor:
         rows.append((f"IGST {rate:g}%", invoice.igst_minor))
@@ -134,5 +139,5 @@ dl{{display:grid;grid-template-columns:max-content 1fr;gap:2px 16px}} dt{{color:
 </dl>
 <table>{lines}<tr class="total"><td>Total (GST included)</td>
 <td>{rupees(invoice.total_minor)}</td></tr></table>
-<p>Price includes GST. Customer ID {e(str(invoice.user_id))}.</p>
+<p>Price includes GST. {customer}.</p>
 </body></html>"""

@@ -164,6 +164,11 @@ export default function ProfileScreen() {
           variant="ghost"
           onPress={() => setConfirmOpen(true)}
         />
+        <Button
+          label="Delete account"
+          variant="ghost"
+          onPress={() => router.push("/delete-account")}
+        />
       </View>
 
       <ConfirmDialog

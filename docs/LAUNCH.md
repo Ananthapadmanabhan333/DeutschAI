@@ -81,9 +81,22 @@ what is never sent is what learners wrote or said:
 
 The browser SDK loads only when a DSN is set, in its own chunk (the landing page grew by 1 KB).
 The Content-Security-Policy allows the DSN's host only when one is set. On Android, release
-sessions give the **crash-free rate for launch gate 6**. Source maps are not uploaded yet (the
-Sentry CLI's install script is disallowed in the workspace), so stack traces are minified until
-an upload step is added to the release build.
+sessions give the **crash-free rate for launch gate 6**.
+
+**Source maps (web and admin).** The image build uploads the browser source maps to Sentry and
+then deletes them, so reports show readable stack traces and the maps are never served
+(`scripts/upload-sourcemaps.sh`). It runs only when the build has the BuildKit secret
+`sentry_auth_token` and the `SENTRY_ORG` and `SENTRY_PROJECT` build arguments (the deploy
+workflow passes `secrets.SENTRY_AUTH_TOKEN`, `vars.SENTRY_ORG` and `vars.SENTRY_PROJECT_WEB`);
+otherwise no maps are made. Reports are matched to maps by debug IDs that `sentry-cli
+sourcemaps inject` writes into the code, and the release is the app version. It uses
+`@sentry/cli` 3.8.3 through `npx` inside the image build, outside the workspace, where its
+install script stays disallowed; version 4 is a rewrite with a different command.
+
+**Android source maps are not uploaded yet.** The Hermes bundle's maps are made inside the
+Gradle release build, which needs `@sentry/react-native`'s Expo plugin and the Sentry CLI there;
+set that up with EAS Build once the Sentry project exists. Until then Android stack traces are
+minified.
 
 ## Legal pages (drafts)
 
@@ -94,19 +107,21 @@ a "Draft, pending legal review" banner; details only the company can supply (leg
 address, contacts, grievance officer, minimum age, liability and law) are highlighted
 placeholders. Questions for the lawyer: [LEGAL_REVIEW.md](LEGAL_REVIEW.md).
 
-**Found while writing them:** learners can't delete their account in the app, and staff have no
-deletion tool either (the database cascades exist). The privacy draft says so honestly and offers
-deletion by email; in-app deletion (with the Supabase Auth user) is a launch blocker under DPDP.
+**Account deletion** (found missing while writing them, a DPDP launch blocker) is now built:
+learners delete their account in Settings on the web or under Me on Android, and support can
+delete one on request from the support console. It deletes the Supabase sign-in user too, stops
+a web renewal, keeps GST invoices without the link to the person, and is described in the
+privacy draft ([SECURITY.md](SECURITY.md#account-deletion)).
 
 ## Before the beta
 
 1. Staging: apply the Terraform, fill the secrets, deploy (docs/DEPLOYMENT.md); MFA and Auth
    settings on the hosted Supabase project (docs/SECURITY.md F-02, F-07).
-2. Sentry projects for API, web and Android; DSNs in the environment; a source-map upload step.
-3. Account deletion in the app.
-4. Legal review of the four pages and the consent wording; fill the placeholders.
-5. Penetration test (docs/SECURITY.md F-01); staging load test and device timings
+2. Sentry projects for API, web and Android; DSNs in the environment; `SENTRY_AUTH_TOKEN`,
+   `SENTRY_ORG` and `SENTRY_PROJECT_WEB` in the deploy workflow; Android source maps with EAS.
+3. Legal review of the four pages and the consent wording; fill the placeholders.
+4. Penetration test (docs/SECURITY.md F-01); staging load test and device timings
    (docs/PERFORMANCE.md).
-6. The release-candidate journeys of docs/QA_TEST_PLAN.md on the device matrix.
-7. Turn on **Invite code required**, create the first cohort's codes, and send the invitations
+5. The release-candidate journeys of docs/QA_TEST_PLAN.md on the device matrix.
+6. Turn on **Invite code required**, create the first cohort's codes, and send the invitations
    (docs/BETA_LAUNCH_PLAN.md).

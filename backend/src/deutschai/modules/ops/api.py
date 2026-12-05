@@ -6,7 +6,6 @@ import uuid
 from datetime import UTC, datetime
 from typing import Annotated, Any
 
-import httpx
 from fastapi import APIRouter, Depends, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, StringConstraints
 from sqlalchemy import delete, select
@@ -23,6 +22,7 @@ from deutschai.modules.ops.export import export_user
 from deutschai.modules.ops.models import AuditEvent, ConfigValue
 from deutschai.modules.quality.public import report_counts
 from deutschai.modules.speech.public import ConsentState, consent_state
+from deutschai.platform.auth_admin import auth_user_email, can_manage_auth_users
 from deutschai.platform.config import Settings
 from deutschai.platform.db import DbSession
 from deutschai.platform.errors import not_found
@@ -198,26 +198,7 @@ class SupportOverview(BaseModel):
 
 
 async def _email(request: Request, user_id: uuid.UUID) -> str | None:
-    settings: Settings = request.app.state.settings
-    key = settings.supabase_service_role_key
-    base = settings.supabase_internal_url or settings.supabase_url
-    if key is None or base is None:
-        return None
-    try:
-        response = await request.app.state.http.get(
-            f"{str(base).rstrip('/')}/auth/v1/admin/users/{user_id}",
-            headers={
-                "apikey": key.get_secret_value(),
-                "Authorization": f"Bearer {key.get_secret_value()}",
-            },
-        )
-    except httpx.HTTPError:
-        log.warning("support.email_lookup_failed")
-        return None
-    if response.status_code != 200:
-        return None
-    email = response.json().get("email")
-    return str(email) if email else None
+    return await auth_user_email(request.app.state.http, request.app.state.settings, user_id)
 
 
 @router.get(
@@ -240,7 +221,7 @@ async def support_overview(
     overview = SupportOverview(
         account=account,
         email=await _email(request, user_id),
-        email_lookup=request.app.state.settings.supabase_service_role_key is not None,
+        email_lookup=can_manage_auth_users(request.app.state.settings),
         learning=await learner_totals(session, user_id, now),
         engagement=await engagement_summary(session, current, user_id),
         plan=await plan_summary(session, user_id, current),

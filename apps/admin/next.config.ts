@@ -56,6 +56,9 @@ const nextConfig: NextConfig = {
   // does not serve standalone builds: set NEXT_OUTPUT_STANDALONE=true in the image build.
   ...(process.env.NEXT_OUTPUT_STANDALONE === "true" ? { output: "standalone" as const } : {}),
   poweredByHeader: false,
+  // Browser source maps only for the image build that uploads them to Sentry and then deletes
+  // them (scripts/upload-sourcemaps.sh); never served.
+  productionBrowserSourceMaps: process.env.SOURCE_MAPS === "true",
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders() }];
   },

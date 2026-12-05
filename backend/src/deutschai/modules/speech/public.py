@@ -10,22 +10,25 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from deutschai.modules.speech.api import Service as SpeechServiceDep
-from deutschai.modules.speech.api import read_upload
+from deutschai.modules.speech.api import SpeechStore, read_upload
 from deutschai.modules.speech.catalog import catalog
 from deutschai.modules.speech.models import SpeechAttempt, SpeechConsent
 from deutschai.modules.speech.service import SpeechService, Upload
 from deutschai.platform.activity import DayCounts, UserDays, add, local_day, since_clause, user_days
+from deutschai.platform.storage import ObjectStore
 
 __all__ = [
     "ExamSpeakingScore",
     "ExamSpeakingTask",
     "SpeechService",
     "SpeechServiceDep",
+    "SpeechStore",
     "Upload",
     "active_user_days",
     "ai_observed_error_categories",
     "consent_state",
     "daily_activity",
+    "delete_user_recordings",
     "exam_speaking_task",
     "read_upload",
     "report_context",
@@ -195,3 +198,12 @@ async def speaking_task_days(session: AsyncSession, tz: str, since: datetime) ->
         since,
         SpeechAttempt.kind == "task",
     )
+
+
+async def delete_user_recordings(store: ObjectStore, user_id: uuid.UUID) -> int:
+    """Deletes every recording file of a learner whose account is being deleted. The hourly
+    purge removes any it misses, as files without an attempt."""
+    keys = await store.keys(f"recordings/{user_id}/")
+    for key in keys:
+        await store.delete(key)
+    return len(keys)

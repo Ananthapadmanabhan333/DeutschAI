@@ -63,8 +63,9 @@ roughly this order:
 
 1. **Phase 0 validation** (interviews, concierge pilot) and the venture gate, which decide
    whether and what to launch (docs/BETA_LAUNCH_PLAN.md).
-2. **In the codebase**: account deletion in the apps (a DPDP launch blocker), a source-map
-   upload step for error reports, B1 content and more exam papers as content is written.
+2. **In the codebase**: account deletion and the source-map upload are built (after phase
+   20, below). Left: B1 content and more exam papers as teachers write and review them, and
+   Android source maps once Sentry and EAS Build are set up (docs/LAUNCH.md).
 3. **Staging**: an AWS account, applying the Terraform, Supabase projects with MFA and Auth
    settings, Sentry projects, then the load test and device timings on staging.
 4. **People**: qualified-teacher review of the curriculum and AI suites, examiner sign-off of

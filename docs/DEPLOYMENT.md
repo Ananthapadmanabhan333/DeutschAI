@@ -69,6 +69,11 @@ feature switches) go in the `api_environment` and `web_environment` variables.
 
 The web and admin images compile `NEXT_PUBLIC_*` values (API URL, Supabase URL and publishable
 key) into the browser code and the Content-Security-Policy, so they are built per environment.
+With the repository secret `SENTRY_AUTH_TOKEN` and the variables `SENTRY_ORG` and
+`SENTRY_PROJECT_WEB`, the image builds also upload browser source maps to Sentry and delete
+them ([LAUNCH.md](LAUNCH.md)); the token reaches the build as a BuildKit secret, never as a
+build argument or a layer. `DEUTSCHAI_SUPABASE_SERVICE_ROLE_KEY` is also what lets the API
+delete a learner's sign-in user when they delete their account.
 The API image is the same for both and is promoted by digest.
 
 ## First-time setup (per environment)

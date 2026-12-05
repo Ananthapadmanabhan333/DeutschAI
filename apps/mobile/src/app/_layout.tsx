@@ -265,6 +265,7 @@ function RootNavigator() {
           <Stack.Screen name="exams/paper/[id]" options={{ ...header, title: "Paper" }} />
           <Stack.Screen name="exams/attempt/[id]" options={{ ...header, title: "Exam" }} />
           <Stack.Screen name="edit-profile" options={{ ...header, title: "Goal and level" }} />
+          <Stack.Screen name="delete-account" options={{ ...header, title: "Delete account" }} />
           <Stack.Screen
             name="change-password"
             options={{ ...header, title: "Change password", presentation: "modal" }}

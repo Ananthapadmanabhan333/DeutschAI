@@ -26,6 +26,7 @@ from deutschai.modules.learning import engine_api as learning_engine_api
 from deutschai.modules.learning import listening_api as learning_listening_api
 from deutschai.modules.learning import models as learning_models
 from deutschai.modules.learning import sync_api as learning_sync_api
+from deutschai.modules.ops import account as ops_account
 from deutschai.modules.ops import api as ops_api
 from deutschai.modules.ops import models as ops_models
 from deutschai.modules.quality import api as quality_api
@@ -89,4 +90,6 @@ ROUTERS: tuple[APIRouter, ...] = (
     quality_feedback.router,
     quality_feedback.admin_router,
     ops_api.router,
+    ops_account.me_router,
+    ops_account.admin_router,
 )

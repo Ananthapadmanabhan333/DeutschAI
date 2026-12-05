@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
+import { DeleteAccount } from "@/components/account/delete-account";
 import { PageSkeleton } from "@/components/app-shell/app-shell";
 import { PageHeader } from "@/components/app-shell/page-header";
 import { SignOutButton, useSignOut } from "@/components/app-shell/sign-out-button";
@@ -213,6 +214,13 @@ function AccountSection() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+      </div>
+      <div className="max-w-lg space-y-3 border-t pt-8">
+        <h3 className="font-semibold">Delete account</h3>
+        <p className="text-sm text-muted-foreground">
+          Deletes your account and everything DeutschAI keeps about you. It can&apos;t be undone.
+        </p>
+        <DeleteAccount />
       </div>
     </div>
   );

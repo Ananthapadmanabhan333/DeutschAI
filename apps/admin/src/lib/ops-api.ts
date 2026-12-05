@@ -104,6 +104,23 @@ export async function exportUserData(id: string, reason: string): Promise<void> 
   URL.revokeObjectURL(url);
 }
 
+/** Deletes the learner's account on their request (recorded with the reason; can't be undone). */
+export function useDeleteAccount(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (reason: string) =>
+      request<void>("POST", `/v1/admin/support/users/${id}/delete`, {
+        reason,
+        confirm_user_id: id,
+      }),
+    onSuccess: () => {
+      queryClient.removeQueries({ queryKey: ["ops", "user", id] });
+      void queryClient.invalidateQueries({ queryKey: ["ops", "users"] });
+      void queryClient.invalidateQueries({ queryKey: ["ops", "audit"] });
+    },
+  });
+}
+
 // --- AI reports ------------------------------------------------------------------------------
 
 export function useReportCounts(enabled = true) {

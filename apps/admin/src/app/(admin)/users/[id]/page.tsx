@@ -8,7 +8,7 @@ import { Label } from "@deutschai/ui/label";
 import { Skeleton } from "@deutschai/ui/skeleton";
 import { ArrowLeftIcon, DownloadIcon } from "lucide-react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { type ReactNode, useState } from "react";
 import { toast } from "sonner";
 
@@ -23,6 +23,7 @@ import {
   type SupportOverview,
   exportUserData,
   useAdminUser,
+  useDeleteAccount,
   useSetRole,
   useSetStatus,
   useSupportOverview,
@@ -74,11 +75,12 @@ export default function UserPage() {
             user={u}
             canManage={can(me.data, "users:manage")}
             canExport={can(me.data, "users:export")}
+            canDelete={can(me.data, "users:delete")}
           />
         }
       />
       <p className="mb-6 max-w-prose text-sm text-muted-foreground">
-        Opening this page is recorded in the audit log, as is every change and export.
+        Opening this page is recorded in the audit log, as is every change, export and deletion.
       </p>
       <div className="grid gap-4 lg:grid-cols-2">
         {can(me.data, "roles:manage") && <RolesCard user={u} />}
@@ -266,16 +268,21 @@ function Actions({
   user,
   canManage,
   canExport,
+  canDelete,
 }: {
   user: AdminUser;
   canManage: boolean;
   canExport: boolean;
+  canDelete: boolean;
 }) {
   const setStatus = useSetStatus(user.user_id);
-  const [dialog, setDialog] = useState<"suspend" | "reactivate" | "export" | null>(null);
+  const remove = useDeleteAccount(user.user_id);
+  const router = useRouter();
+  const [dialog, setDialog] = useState<"suspend" | "reactivate" | "export" | "delete" | null>(null);
   const [exporting, setExporting] = useState(false);
   const suspended = user.status !== "active";
-  if (!canManage && !canExport) return null;
+  const staff = user.roles.length > 0;
+  if (!canManage && !canExport && !canDelete) return null;
   return (
     <div className="flex flex-wrap gap-2">
       {canExport && (
@@ -292,6 +299,37 @@ function Actions({
           {suspended ? "Reactivate account" : "Suspend account"}
         </Button>
       )}
+      {canDelete && (
+        <Button
+          variant="destructive"
+          disabled={staff}
+          title={staff ? "Remove their staff roles first" : undefined}
+          onClick={() => setDialog("delete")}
+        >
+          Delete account
+        </Button>
+      )}
+      <ReasonDialog
+        open={dialog === "delete"}
+        onOpenChange={(open) => !open && setDialog(null)}
+        title="Delete this account"
+        description="For a deletion request from the account holder. Everything stored about them is deleted, with their sign-in; a renewing web plan is cancelled; invoices are kept without the link to them. It can't be undone. Export their data first if they asked for a copy."
+        confirmLabel="Delete account"
+        confirmText={user.user_id}
+        confirmHint="Paste their user ID to confirm"
+        destructive
+        busy={remove.isPending}
+        onConfirm={(reason) =>
+          remove.mutate(reason, {
+            onSuccess: () => {
+              toast.success("Account deleted");
+              setDialog(null);
+              router.replace("/users");
+            },
+            onError: (e) => toast.error(errorMessage(e)),
+          })
+        }
+      />
       <ReasonDialog
         open={dialog === "export"}
         onOpenChange={(open) => !open && setDialog(null)}

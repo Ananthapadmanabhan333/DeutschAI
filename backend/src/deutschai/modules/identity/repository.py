@@ -5,9 +5,15 @@ from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from deutschai.modules.identity.models import LearnerProfile, User, UserRole, UserStatus
+from deutschai.modules.identity.models import (
+    DeletedAccount,
+    LearnerProfile,
+    User,
+    UserRole,
+    UserStatus,
+)
 from deutschai.modules.identity.permissions import Role
-from deutschai.platform.errors import must_exist
+from deutschai.platform.errors import AppError, must_exist
 from deutschai.platform.pagination import PageParams, keyset_page
 
 LAST_SEEN_RESOLUTION = timedelta(minutes=5)
@@ -24,6 +30,13 @@ class IdentityRepository:
         now = datetime.now(UTC)
         user = await self.session.get(User, user_id)
         if user is None:
+            if await self.session.get(DeletedAccount, user_id) is not None:
+                raise AppError(
+                    status=401,
+                    code="account_deleted",
+                    title="This account has been deleted",
+                    detail="Sign up again to start a new account.",
+                )
             await self.session.execute(
                 insert(User)
                 .values(id=user_id, status=UserStatus.ACTIVE, last_seen_at=now)

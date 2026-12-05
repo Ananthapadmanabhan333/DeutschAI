@@ -28,7 +28,13 @@ PUBLIC = {
 
 
 # Reviewed: an uninvited learner may use these during the closed beta (docs/LAUNCH.md).
-NOT_INVITE_GATED = {("GET", "/v1/me"), ("POST", "/v1/me/invite")}
+# An uninvited learner can still read their state, enter a code, and delete their account.
+NOT_INVITE_GATED = {
+    ("GET", "/v1/me"),
+    ("POST", "/v1/me/invite"),
+    ("GET", "/v1/me/deletion"),
+    ("POST", "/v1/me/delete"),
+}
 
 
 def _uses(dependant: Dependant, *calls: object) -> bool:
