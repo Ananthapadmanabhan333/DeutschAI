@@ -8,6 +8,7 @@ import { ErrorView, Skeleton } from "@/components/ui/states";
 import { Text } from "@/components/ui/text";
 import { appRoute } from "@/lib/app-route";
 import { useInsights, useRecommendations } from "@/lib/queries";
+import { MistakeTrends, WeekCard } from "@/components/progress/week-card";
 
 /** What DeutschAI knows about the learner, from checked results, and what to do next. */
 export default function ProgressScreen() {
@@ -40,6 +41,8 @@ export default function ProgressScreen() {
           {data.accuracy_last_30_days.correct} of {data.accuracy_last_30_days.answers} answers right
         </Text>
       </Card>
+      <WeekCard />
+      <MistakeTrends />
       {recs.data && recs.data.length > 0 && (
         <View className="gap-3">
           <Text variant="heading" className="text-lg">

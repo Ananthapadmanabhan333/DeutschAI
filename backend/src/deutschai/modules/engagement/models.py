@@ -4,6 +4,7 @@ from enum import StrEnum
 from typing import Any
 
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     Date,
     DateTime,
@@ -168,3 +169,7 @@ class ReminderSettings(Timestamps, Base):
     remind_at: Mapped[time] = mapped_column(Time, default=time(19, 0), nullable=False)
     quiet_from: Mapped[time] = mapped_column(Time, default=time(22, 0), nullable=False)
     quiet_until: Mapped[time] = mapped_column(Time, default=time(7, 0), nullable=False)
+    # A short summary of last week every Monday (PRD ANL-FR-05), in the app and as a push.
+    weekly_summary: Mapped[bool] = mapped_column(
+        Boolean, default=True, server_default=text("true"), nullable=False
+    )

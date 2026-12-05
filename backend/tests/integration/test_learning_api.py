@@ -174,7 +174,15 @@ def test_mistake_summary_and_resolution(world: World) -> None:
             )
         )
     summary = ok(learner.get("/v1/mistakes/summary"))
-    assert summary == [{"category": "case", "unresolved": 2, "total": 2}]
+    assert summary == [
+        {
+            "category": "case",
+            "unresolved": 2,
+            "total": 2,
+            "last_14_days": 2,
+            "previous_14_days": 0,
+        }
+    ]
 
     first = ok(learner.get("/v1/mistakes"))["items"][0]
     resolved = ok(learner.post(f"/v1/mistakes/{first['id']}/resolve"))
@@ -183,7 +191,13 @@ def test_mistake_summary_and_resolution(world: World) -> None:
     assert again["resolved_at"] == resolved["resolved_at"]  # idempotent
     assert len(ok(learner.get("/v1/mistakes", params={"unresolved": True}))["items"]) == 1
     assert ok(learner.get("/v1/mistakes/summary")) == [
-        {"category": "case", "unresolved": 1, "total": 2}
+        {
+            "category": "case",
+            "unresolved": 1,
+            "total": 2,
+            "last_14_days": 2,
+            "previous_14_days": 0,
+        }
     ]
 
 

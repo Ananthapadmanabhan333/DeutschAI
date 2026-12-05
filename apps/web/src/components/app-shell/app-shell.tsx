@@ -23,6 +23,7 @@ import { NavList } from "./nav-items";
 import { NotificationBell } from "./notification-bell";
 import { SignOutButton, useSignOut } from "./sign-out-button";
 import { UserMenu } from "./user-menu";
+import { AnalyticsTracker } from "@/components/analytics/analytics-provider";
 
 /**
  * The signed-in learner's frame: sidebar on large screens, a top bar with a menu sheet on
@@ -103,7 +104,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         </header>
         <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-5 pt-6 pb-16 sm:px-8 lg:pt-2">
           {/* Pages read route params; Suspense keeps the frame static while they resolve. */}
-          <Suspense fallback={<PageSkeleton />}>{children}</Suspense>
+          <Suspense fallback={<PageSkeleton />}>
+            {account && <AnalyticsTracker />}
+            {children}
+          </Suspense>
         </main>
       </div>
     </div>

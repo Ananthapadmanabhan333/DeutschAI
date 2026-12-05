@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { View } from "react-native";
+import { Switch, View } from "react-native";
 
 import { Button } from "@/components/ui/button";
 import { ChoiceGroup, ChoiceItem } from "@/components/ui/choice";
@@ -8,6 +8,7 @@ import { Text } from "@/components/ui/text";
 import { TextField } from "@/components/ui/text-field";
 import { useToast } from "@/components/ui/toast";
 import { type ReminderSettings, useReminderSettings, useSaveReminderSettings } from "@/lib/queries";
+import { useAppTheme } from "@/lib/theme";
 
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 const FREQUENCIES: { value: ReminderSettings["frequency"]; title: string; description: string }[] =
@@ -28,6 +29,7 @@ export function ReminderSettingsCard() {
 
 function Editor({ initial }: { initial: ReminderSettings }) {
   const toast = useToast();
+  const { colors } = useAppTheme();
   const save = useSaveReminderSettings();
   const [values, setValues] = useState(initial);
   const set = (patch: Partial<ReminderSettings>) => setValues((v) => ({ ...v, ...patch }));
@@ -84,6 +86,22 @@ function Editor({ initial }: { initial: ReminderSettings }) {
           )}
         </View>
       )}
+      <View className="flex-row items-center gap-3">
+        <View className="flex-1 gap-0.5">
+          <Text variant="body" className="font-medium">
+            Weekly summary on Mondays
+          </Text>
+          <Text variant="muted">
+            Last week&apos;s practice and next week&apos;s focus, even when daily reminders are off.
+          </Text>
+        </View>
+        <Switch
+          accessibilityLabel="Weekly summary on Mondays"
+          value={values.weekly_summary ?? true}
+          onValueChange={(weekly_summary) => set({ weekly_summary })}
+          trackColor={{ true: colors.primary, false: colors.muted }}
+        />
+      </View>
       <Text variant="muted">
         A reminder comes only when today&apos;s goal isn&apos;t met yet, and never in quiet hours.
         Times are in your profile&apos;s time zone.

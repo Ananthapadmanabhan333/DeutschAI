@@ -7,6 +7,7 @@ import { PageSkeleton } from "@/components/app-shell/app-shell";
 import { PageHeader } from "@/components/app-shell/page-header";
 import { Recommendations } from "@/components/insights/recommendations";
 import { GoalPanel } from "@/components/learner/goal-panel";
+import { ConsentPrompt } from "@/components/analytics/consent";
 import { ExamCountdown } from "@/components/motivation/exam-countdown";
 import { TodayPanel } from "@/components/motivation/today-panel";
 import { Skeleton } from "@deutschai/ui/skeleton";
@@ -43,6 +44,9 @@ export default function DashboardPage() {
         description="Here's where you stand and what to do next."
       />
       <TodayPanel />
+      <div className="mt-6">
+        <ConsentPrompt />
+      </div>
       <NextSteps />
       <ReviewsDue />
       <div className="mt-8">

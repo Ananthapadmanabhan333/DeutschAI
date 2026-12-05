@@ -20,6 +20,7 @@ import {
   type Notification,
 } from "@/lib/queries";
 import { cn } from "@/lib/utils";
+import { track } from "@/lib/analytics";
 
 export default function NotificationsScreen() {
   const toast = useToast();
@@ -112,6 +113,8 @@ function NotificationRow({
       disabled={!unread && !path}
       onPress={() => {
         if (unread) markRead.mutate(n.id);
+        if (typeof n.data.kind === "string" && /^[a-z0-9_]{2,40}$/.test(n.data.kind))
+          track("notification_opened", { kind: n.data.kind });
         if (path) router.push(path as never);
       }}
       className={cn("flex-row gap-3 p-4 active:bg-accent", !first && "border-t border-border")}

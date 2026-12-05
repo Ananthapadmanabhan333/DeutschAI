@@ -10,6 +10,7 @@ import {
 import type { ColorValue } from "react-native";
 
 import { useAppTheme } from "@/lib/theme";
+import { AnalyticsConsentSync } from "@/components/analytics/consent";
 
 function tabIcon(Glyph: LucideIcon) {
   return function TabIcon({ color, size }: { color: ColorValue; size: number }) {
@@ -21,21 +22,30 @@ function tabIcon(Glyph: LucideIcon) {
 export default function TabsLayout() {
   const { colors } = useAppTheme();
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.mutedForeground,
-        tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.border },
-        tabBarLabelStyle: { fontFamily: "Archivo_500Medium", fontSize: 12 },
-        sceneStyle: { backgroundColor: colors.background },
-      }}
-    >
-      <Tabs.Screen name="index" options={{ title: "Home", tabBarIcon: tabIcon(Home) }} />
-      <Tabs.Screen name="courses" options={{ title: "Learn", tabBarIcon: tabIcon(BookOpen) }} />
-      <Tabs.Screen name="practice" options={{ title: "Practice", tabBarIcon: tabIcon(Dumbbell) }} />
-      <Tabs.Screen name="exams" options={{ title: "Exams", tabBarIcon: tabIcon(GraduationCap) }} />
-      <Tabs.Screen name="profile" options={{ title: "Me", tabBarIcon: tabIcon(UserRound) }} />
-    </Tabs>
+    <>
+      <AnalyticsConsentSync />
+      <Tabs
+        screenOptions={{
+          headerShown: false,
+          tabBarActiveTintColor: colors.primary,
+          tabBarInactiveTintColor: colors.mutedForeground,
+          tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.border },
+          tabBarLabelStyle: { fontFamily: "Archivo_500Medium", fontSize: 12 },
+          sceneStyle: { backgroundColor: colors.background },
+        }}
+      >
+        <Tabs.Screen name="index" options={{ title: "Home", tabBarIcon: tabIcon(Home) }} />
+        <Tabs.Screen name="courses" options={{ title: "Learn", tabBarIcon: tabIcon(BookOpen) }} />
+        <Tabs.Screen
+          name="practice"
+          options={{ title: "Practice", tabBarIcon: tabIcon(Dumbbell) }}
+        />
+        <Tabs.Screen
+          name="exams"
+          options={{ title: "Exams", tabBarIcon: tabIcon(GraduationCap) }}
+        />
+        <Tabs.Screen name="profile" options={{ title: "Me", tabBarIcon: tabIcon(UserRound) }} />
+      </Tabs>
+    </>
   );
 }

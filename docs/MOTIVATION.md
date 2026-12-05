@@ -1,6 +1,7 @@
 # Motivation: daily goal, streak, XP, milestones and reminders
 
-PRD module M12 (GAM-FR-01 to 06, the P0 requirements), built in phase 15. Weekly quests and
+PRD module M12 (GAM-FR-01 to 06, the P0 requirements), built in phase 15. The weekly summary
+(phase 18) uses the same activity and goal; see [ANALYTICS.md](ANALYTICS.md). Weekly quests and
 leagues (P1) and cohort challenges and share cards (P2) are not built.
 
 Code: `backend/src/deutschai/modules/engagement/rules.py` (the rules, pure functions),

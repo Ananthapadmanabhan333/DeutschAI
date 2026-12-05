@@ -162,7 +162,10 @@ async def list_mistakes(
 @router.get("/mistakes/summary", response_model=list[MistakeSummaryItem])
 async def mistake_summary(user: CurrentUser, session: DbSession) -> list[MistakeSummaryItem]:
     rows = await _repo(session, user).mistake_summary()
-    return [MistakeSummaryItem(category=c, unresolved=u, total=t) for c, u, t in rows]
+    return [
+        MistakeSummaryItem(category=c, unresolved=u, total=t, last_14_days=r, previous_14_days=p)
+        for c, u, t, r, p in rows
+    ]
 
 
 @router.post("/mistakes/{mistake_id}/resolve", response_model=MistakeOut)

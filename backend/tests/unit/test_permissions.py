@@ -30,6 +30,7 @@ def test_finance_handles_billing_and_reads_ai_cost() -> None:
         Permission.BILLING_MANAGE,
         Permission.PLANS_MANAGE,
         Permission.AI_READ_USAGE,
+        Permission.ANALYTICS_READ,
     }
 
 

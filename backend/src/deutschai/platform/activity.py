@@ -5,10 +5,12 @@ as named counts (``{"lessons_completed": 2, "cards_reviewed": 40}``). The engage
 turns them into practice minutes, XP, streaks and milestones; modules only count.
 """
 
+import uuid
 from datetime import date, datetime
 from typing import Any
 
-from sqlalchemy import func
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.sql import ColumnElement
 
 DayCounts = dict[date, dict[str, float]]
@@ -42,3 +44,24 @@ def since_clause(column: Any, since: datetime | None) -> ColumnElement[bool]:
     """Rows from ``since`` on (all rows with a time when ``since`` is None)."""
     clause: ColumnElement[bool] = column >= since if since is not None else column.is_not(None)
     return clause
+
+
+# --- across learners (product analytics, docs/ANALYTICS.md) ------------------------------------
+
+UserDays = set[tuple[uuid.UUID, date]]
+
+
+async def user_days(
+    session: AsyncSession,
+    user_column: Any,
+    time_column: Any,
+    tz: str,
+    since: datetime,
+    *where: ColumnElement[bool],
+) -> UserDays:
+    """(learner, local day) pairs with at least one row since a time: who was active when."""
+    day = local_day(time_column, tz)
+    rows = await session.execute(
+        select(user_column, day).where(time_column >= since, *where).distinct()
+    )
+    return {(r[0], r[1]) for r in rows.all() if r[0] is not None and r[1] is not None}

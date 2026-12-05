@@ -7,16 +7,25 @@ from datetime import datetime
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from deutschai.modules.exams.models import AttemptBlock, ExamAttempt, ExamPlan, ReportedResult
+from deutschai.modules.exams.models import (
+    AttemptBlock,
+    Calibration,
+    ExamAttempt,
+    ExamPlan,
+    ReportedResult,
+)
 from deutschai.modules.exams.service import ExamService
-from deutschai.platform.activity import DayCounts, add, local_day, since_clause
+from deutschai.platform.activity import DayCounts, UserDays, add, local_day, since_clause, user_days
 from deutschai.platform.config import Settings
 
 __all__ = [
+    "CalibrationFact",
     "ExamModuleStatus",
     "ExamStatus",
+    "active_user_days",
     "daily_activity",
     "exam_status",
+    "latest_calibration",
     "learners_with_exam_dates",
 ]
 
@@ -149,3 +158,33 @@ async def daily_activity(
         "mocks_completed",
     )
     return out
+
+
+async def active_user_days(session: AsyncSession, tz: str, since: datetime) -> UserDays:
+    """Learners and the local days they started a mock exam or exam practice (analytics)."""
+    return await user_days(session, ExamAttempt.user_id, ExamAttempt.created_at, tz, since)
+
+
+@dataclass(frozen=True)
+class CalibrationFact:
+    blueprint_id: str
+    module_key: str
+    matched: int
+    rho: float | None
+    status: str
+    created_at: datetime
+
+
+async def latest_calibration(session: AsyncSession) -> list[CalibrationFact]:
+    """The latest mock-to-real calibration per exam module (docs/EXAMS.md)."""
+    rows = (
+        await session.scalars(select(Calibration).order_by(Calibration.created_at.desc()))
+    ).all()
+    seen: dict[tuple[str, str], CalibrationFact] = {}
+    for r in rows:
+        key = (r.blueprint_id, r.module_key)
+        if key not in seen:
+            seen[key] = CalibrationFact(
+                r.blueprint_id, r.module_key, r.matched, r.rho, r.status, r.created_at
+            )
+    return list(seen.values())

@@ -26,6 +26,7 @@ vi.mock("@/lib/api/queries", async (importOriginal) => ({
       remind_at: "19:00",
       quiet_from: "22:00",
       quiet_until: "07:00",
+      weekly_summary: true,
     } satisfies ReminderSettings,
     isPending: false,
     isError: false,
@@ -127,13 +128,22 @@ describe("ReminderSettingsForm", () => {
     const from = screen.getByLabelText("Remind me from");
     await user.clear(from);
     await user.type(from, "08:30");
+    await user.click(screen.getByLabelText("Weekly summary on Mondays"));
     await user.click(screen.getByRole("button", { name: "Save reminder settings" }));
     expect(saveReminders).toHaveBeenCalledWith(
-      { frequency: "fewer", remind_at: "08:30", quiet_from: "22:00", quiet_until: "07:00" },
+      {
+        frequency: "fewer",
+        remind_at: "08:30",
+        quiet_from: "22:00",
+        quiet_until: "07:00",
+        weekly_summary: false,
+      },
       expect.anything(),
     );
     await user.click(screen.getByLabelText(/^Off/));
     expect(screen.getByLabelText("Quiet from")).toBeDisabled();
+    // The weekly summary is its own choice: it stays available with reminders off.
+    expect(screen.getByLabelText("Weekly summary on Mondays")).toBeEnabled();
     expect(await axeViolations(container)).toEqual([]);
   });
 });

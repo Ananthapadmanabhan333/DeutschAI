@@ -27,6 +27,10 @@ import { Form } from "@deutschai/ui/form";
 import { Progress } from "@deutschai/ui/progress";
 import { errorMessage } from "@deutschai/ui/error-state";
 import { useSaveProfile } from "@/lib/api/queries";
+import { track } from "@/lib/analytics";
+
+// The steps' names in the product event taxonomy (docs/ANALYTICS.md).
+const STEP_KEYS = ["route", "level", "exam", "preferences"] as const;
 
 const STEPS: { title: string; description: string; fields: (keyof ProfileValues)[] }[] = [
   {
@@ -72,10 +76,12 @@ export function OnboardingFlow() {
   // Move focus to the new step's heading so screen reader users hear where they are.
   useEffect(() => {
     heading.current?.focus();
+    track("onboarding_step_viewed", { step: STEP_KEYS[step]! });
   }, [step]);
 
   async function next() {
     if (!(await form.trigger(current.fields))) return;
+    track("onboarding_step_completed", { step: STEP_KEYS[step]! });
     if (!last) return setStep((s) => s + 1);
     setError(null);
     try {

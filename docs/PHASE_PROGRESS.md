@@ -23,7 +23,8 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | 15 | Gamification and full UX audit | **Done (P0 features) on web and Android; ethical-design checklist awaits product and design sign-off; English copy only** | see below |
 | 16 | Administration and operations dashboard | **Done (operations core); MFA built and tested but not yet enrolled end to end; email search needs the Supabase service key** | see below |
 | 17 | Monetisation | **Done with a sandbox gateway; Razorpay and RevenueCat adapters tested with signed samples, not live; prices unapproved; limits built but switched off** | see below |
-| 18–20 | Analytics, audit, launch | Not started | [roadmap](DEVELOPMENT_ROADMAP.md) |
+| 18 | Business intelligence and product analytics | **Done (P0); dashboards verified on local data only (too few learners to show figures); consent wording awaits legal review** | see below |
+| 19–20 | Audit, launch | Not started | [roadmap](DEVELOPMENT_ROADMAP.md) |
 
 Phases 3–5 are committed as `4b7b561` on `feature/core-platform-learning-engine`; phase 6 is on
 `feature/ai-service-layer`, branched from it, phase 7 on `feature/ai-tutor`, branched from
@@ -779,6 +780,93 @@ test; `alembic check` reports no drift.
 **Phase 13, exam preparation environment.** To finish phase 12's content: record the two
 dialogue scripts (two voices each, about 30 seconds), upload them at `/audio` in the admin
 app, check the drafted transcripts and submit them for review.
+
+## Phase 18: business intelligence and product analytics
+
+Full description: [ANALYTICS.md](ANALYTICS.md). Decisions by the owner: first-party analytics
+in Postgres (no third-party SDK); KPIs from the service's own records, extra product events
+only with opt-in consent; P0 scope (ANL-FR-01 to 07); a new Product analyst role.
+
+### What was built
+
+- **Launch KPIs** (PRD section 18) computed from records each module already keeps, read
+  through new public aggregate functions (ADR-001): onboarding completion, activation, D1/D7/D30
+  retention, production practice, AI report rate, AI cost ratio, checkout completion,
+  free-to-paid, refund rate, mock calibration, weekly and monthly actives, AI cost per active.
+  Metrics outside the product (NPS, sponsors, CAC payback, ready-learner pass rate) are listed
+  with their source. Each is judged against the PRD's success and stretch targets.
+- **Metrics dictionary** in code (served to the admin app) and in ANALYTICS.md, kept in step by a
+  test (ANL-NFR-03).
+- **Admin Analytics**: the KPIs by group, an activation funnel, retention cohorts by sign-up
+  week, use of each area, product events and consent counts; 7, 30 or 90 days; learners only
+  (staff left out); figures from fewer than `analytics_min_group` learners hidden (10 by
+  default, at least 5 in staging and production); every opening audited. New **Product
+  analyst** role (`analytics:read`, `ai:read_usage`); finance also gets `analytics:read`.
+- **Product events** (ANL-FR-06): eight events for what records can't show (onboarding steps,
+  areas opened, paywall views, plan chosen, notifications opened, quota messages, weekly summary
+  opened). Every property is an enumerated value or a short code; a test walks the published
+  schema to prove no field can carry free text. Stored only with consent, under a random
+  analytics ID; withdrawing consent deletes them, account deletion removes them, and the data
+  export includes them. Apps keep events from before a decision in memory and send them only
+  if the learner then allows it.
+- **Consent**: asked once on the web dashboard and Android home, changeable in Settings, with
+  what is and isn't collected.
+- **Weekly summary** (ANL-FR-05): Monday from 09:00 local time, outside quiet hours, for learners
+  active in the last two weeks: minutes against the plan, active days, lessons, texts and spoken
+  answers, milestones, next week's focus and days to the exam; in the app and as a push; on by
+  default, off in reminder settings; sent by the hourly reminders job.
+- **Progress** (ANL-FR-01 to 04): this week against the plan and last week; the five most
+  frequent mistake types with their two-week trend and a practise link; mock exam results over
+  time labelled as practice estimates. Android shows the weeks and the mistake trends.
+
+### Database changes
+
+Migration `0015` adds `analytics.subjects`, `analytics.consents` and `analytics.events` (deny-all
+RLS), `engagement.reminder_settings.weekly_summary`, and `product_analyst` to the role check.
+Upgrade, downgrade and re-upgrade were run on the local and test databases; `alembic check`
+reports no drift.
+
+### Tests run (5 December 2026)
+
+| Suite | Result |
+| --- | --- |
+| Backend lint, format and strict mypy (179 files) | clean |
+| Backend tests (17 new unit: no free text in the event schema, taxonomy, dictionary matches the docs, all section 18 metrics, target direction, minimum group in shared environments, weekly wording; 13 new integration: consent and intake, schema refusals, pseudonymous storage with export and deletion, access and audit, KPIs, funnel and cohorts on seeded learners, hidden small groups, weekly summary on demand and on Monday, the 50-mistake error profile) | 629 passed, 21 skipped (live AI tests without keys) |
+| Migration `0015` up, down, up (local and test databases); `alembic check` | clean |
+| Domain (mistake trends, plan lines) | 87 passed |
+| Web typecheck, lint, tests (consent gating in the event client; the weekly-summary setting) | clean; 82 passed |
+| Admin typecheck, lint, tests (navigation for product analysts) | clean; 28 passed |
+| Mobile typecheck, lint, Jest (consent gating on the phone) | clean; 54 passed |
+| Browser (local API) | the consent question on the dashboard; allowing it, then events arriving as the plans and progress pages opened (only enumerated values stored); turning it off in Settings, which deleted every event and the analytics ID; Progress with this week and last week; the admin Analytics page with every section, figures hidden for too few learners |
+
+Found and fixed during the work:
+
+1. React's development double-run of effects recorded each paywall view twice; page views are
+   now tracked once per mount.
+2. Two existing tests compared exact response shapes and needed the new fields
+   (`weekly_summary`, the mistake trend counts).
+3. A schema name clashed with the speaking module's consent models (caught by its test); the
+   analytics ones are now `AnalyticsConsentIn` and `AnalyticsConsentOut`.
+
+### Known issues and limits
+
+- **Not enough data to show figures locally**: the dashboards were checked end to end in tests
+  with seeded learners; in the browser almost everything is hidden by the minimum group, as
+  intended.
+- **Ready-learner pass rate** needs readiness ratings kept at exam time (not stored yet).
+- **Consent wording** needs legal review for DPDP before launch.
+- **Not built**: A/B experiments beyond the practice experiment (ANL-FR-08), predicted ready
+  date (ANL-FR-09), shareable report (ANL-FR-10), cohort benchmarks (ANL-FR-11), weekly summary
+  by email, export to a warehouse or PostHog, quota messages are not yet tracked in the apps,
+  and the Android Progress screen has no mock-exam trend.
+- Local only: the test account allowed usage sharing for the browser check and then turned it
+  off, so it is recorded as declined; its events were deleted.
+
+### Next recommended task
+
+**Phase 19, production-readiness audit.** Before launch for analytics: legal review of the
+consent wording, re-based targets after Phase 0, and a scheduler for the hourly reminders job
+(which now also sends the weekly summaries).
 
 ## Phase 17: monetisation
 

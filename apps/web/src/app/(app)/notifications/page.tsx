@@ -20,6 +20,7 @@ import {
 } from "@/lib/api/queries";
 import { formatRelative } from "@deutschai/domain";
 import { cn } from "@/lib/utils";
+import { track } from "@/lib/analytics";
 
 export default function NotificationsPage() {
   const [unreadOnly, setUnreadOnly] = useState(false);
@@ -170,7 +171,11 @@ function NotificationRow({ notification: n }: { notification: Notification }) {
           {url ? (
             <Link
               href={url}
-              onClick={() => unread && markRead.mutate(n.id)}
+              onClick={() => {
+                if (unread) markRead.mutate(n.id);
+                if (typeof n.data.kind === "string" && /^[a-z0-9_]{2,40}$/.test(n.data.kind))
+                  track("notification_opened", { kind: n.data.kind });
+              }}
               className="underline-offset-4 hover:underline"
             >
               {n.title}

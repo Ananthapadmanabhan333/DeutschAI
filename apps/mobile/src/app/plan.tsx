@@ -7,6 +7,8 @@ import { Screen } from "@/components/ui/screen";
 import { ErrorView, Skeleton } from "@/components/ui/states";
 import { Text } from "@/components/ui/text";
 import { type BillingAccount, useBillingAccount } from "@/lib/queries";
+import { useEffect, useRef } from "react";
+import { track } from "@/lib/analytics";
 
 /**
  * The learner's plan and usage (PRD SUB-FR-06, 07). Store purchases are managed in Google
@@ -14,6 +16,12 @@ import { type BillingAccount, useBillingAccount } from "@/lib/queries";
  */
 export default function PlanScreen() {
   const account = useBillingAccount();
+  const tracked = useRef(false);
+  useEffect(() => {
+    if (tracked.current) return;
+    tracked.current = true;
+    track("paywall_viewed", { surface: "plan_page" });
+  }, []);
   if (account.isPending)
     return (
       <Screen>

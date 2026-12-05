@@ -147,6 +147,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/analytics/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Launch KPIs, funnel, retention cohorts, feature use and product events */
+        get: operations["dashboard_v1_admin_analytics_dashboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/analytics/metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The metrics dictionary: every launch KPI's definition and targets */
+        get: operations["metrics_v1_admin_analytics_metrics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/audit": {
         parameters: {
             query?: never;
@@ -1824,6 +1858,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/analytics/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Product events from the apps (stored only with consent; no free text) */
+        post: operations["post_events_v1_analytics_events_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/app-config": {
         parameters: {
             query?: never;
@@ -2872,6 +2923,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/analytics-consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether you allow product events (null: not asked yet) */
+        get: operations["get_consent_v1_me_analytics_consent_get"];
+        /** Allow or stop product events; stopping deletes the events already collected */
+        put: operations["put_consent_v1_me_analytics_consent_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me/motivation": {
         parameters: {
             query?: never;
@@ -2970,6 +3039,23 @@ export interface paths {
         put?: never;
         /** One tap: fewer learning reminders (every third day at most; off if already fewer) */
         post: operations["fewer_reminders_v1_me_reminder_settings_fewer_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/weekly-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Last week's (or this week's) practice, wins, mistakes and next focus */
+        get: operations["my_weekly_summary_v1_me_weekly_summary_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3885,6 +3971,20 @@ export interface components {
             /** Unit */
             unit: string;
         };
+        /** AnalyticsConsentIn */
+        AnalyticsConsentIn: {
+            /** Granted */
+            granted: boolean;
+        };
+        /** AnalyticsConsentOut */
+        AnalyticsConsentOut: {
+            /** Decided At */
+            decided_at: string | null;
+            /** Granted */
+            granted: boolean | null;
+            /** Version */
+            version: number;
+        };
         /**
          * AnswerCardIn
          * @description Meaning cards are self-rated; article cards send the chosen article and are checked.
@@ -4314,6 +4414,15 @@ export interface components {
             request_id: string | null;
             /** Target Id */
             target_id: string | null;
+        };
+        /** BatchResult */
+        BatchResult: {
+            /** Consent */
+            consent: boolean;
+            /** Dropped */
+            dropped: number;
+            /** Stored */
+            stored: number;
         };
         /**
          * BlockKind
@@ -4828,6 +4937,22 @@ export interface components {
          * @enum {string}
          */
         Client: "web" | "android" | "ios";
+        /** CohortRow */
+        CohortRow: {
+            /** D1 */
+            d1: number | null;
+            /** D30 */
+            d30: number | null;
+            /** D7 */
+            d7: number | null;
+            /** Learners */
+            learners: number | null;
+            /**
+             * Week Start
+             * Format: date
+             */
+            week_start: string;
+        };
         /** CollectionDetail */
         CollectionDetail: {
             /**
@@ -5150,6 +5275,37 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** Dashboard */
+        Dashboard: {
+            /** Cohorts */
+            cohorts: components["schemas"]["CohortRow"][];
+            /** Consent */
+            consent: {
+                [key: string]: number | null;
+            };
+            /** Days */
+            days: number;
+            /** Events */
+            events: components["schemas"]["EventCount"][];
+            /** Features */
+            features: components["schemas"]["FeatureUse"][];
+            /** Funnel */
+            funnel: components["schemas"]["FunnelStep"][];
+            /** Metrics */
+            metrics: components["schemas"]["MetricValue"][];
+            /** Min Group */
+            min_group: number;
+            /**
+             * Period End
+             * Format: date
+             */
+            period_end: string;
+            /**
+             * Period Start
+             * Format: date
+             */
+            period_start: string;
+        };
         /** DayOut */
         DayOut: {
             /**
@@ -5222,6 +5378,20 @@ export interface components {
          * @enum {string}
          */
         ErrorCategory: "gender" | "case" | "adjective_ending" | "verb_position" | "conjugation" | "preposition" | "spelling" | "vocabulary" | "other";
+        /** EventBatch */
+        EventBatch: {
+            /** Events */
+            events: (components["schemas"]["OnboardingStepViewed"] | components["schemas"]["OnboardingStepCompleted"] | components["schemas"]["FeatureOpened"] | components["schemas"]["PaywallViewed"] | components["schemas"]["PlanChosen"] | components["schemas"]["NotificationOpened"] | components["schemas"]["QuotaMessageShown"] | components["schemas"]["WeeklySummaryOpened"])[];
+        };
+        /** EventCount */
+        EventCount: {
+            /** Events */
+            events: number | null;
+            /** Learners */
+            learners: number | null;
+            /** Name */
+            name: string;
+        };
         /** EventIn */
         EventIn: {
             /**
@@ -5980,6 +6150,42 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** FeatureOpened */
+        FeatureOpened: {
+            /** App Version */
+            app_version?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "feature_opened";
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "web" | "android" | "ios";
+            props: components["schemas"]["FeatureProps"];
+        };
+        /** FeatureProps */
+        FeatureProps: {
+            /**
+             * Feature
+             * @enum {string}
+             */
+            feature: "courses" | "grammar" | "vocabulary" | "review" | "tutor" | "writing" | "speaking" | "listening" | "exams" | "progress" | "plan";
+        };
+        /** FeatureUse */
+        FeatureUse: {
+            /** Feature */
+            feature: string;
+            /** Learners */
+            learners: number | null;
+        };
         /** FluencyOut */
         FluencyOut: {
             /** Longest Pause Seconds */
@@ -6033,6 +6239,13 @@ export interface components {
              * @enum {string}
              */
             type: "free_text";
+        };
+        /** FunnelStep */
+        FunnelStep: {
+            /** Label */
+            label: string;
+            /** Learners */
+            learners: number | null;
         };
         /** GapFillSpec */
         GapFillSpec: {
@@ -6819,6 +7032,58 @@ export interface components {
             /** Used */
             used: number;
         };
+        /** MetricDefinition */
+        MetricDefinition: {
+            /**
+             * Better
+             * @enum {string}
+             */
+            better: "higher" | "lower";
+            /** Definition */
+            definition: string;
+            /** From Product Data */
+            from_product_data: boolean;
+            /**
+             * Group
+             * @enum {string}
+             */
+            group: "leading" | "lagging" | "health";
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Source */
+            source: string;
+            /** Stretch */
+            stretch: number | null;
+            /** Success */
+            success: number | null;
+            /**
+             * Unit
+             * @enum {string}
+             */
+            unit: "percent" | "per_1000" | "rho" | "count" | "usd" | "months" | "score";
+        };
+        /** MetricValue */
+        MetricValue: {
+            /** Denominator */
+            denominator: number | null;
+            /** Key */
+            key: string;
+            /** Meets */
+            meets: ("stretch" | "success" | "below") | null;
+            /** Note */
+            note?: string | null;
+            /** Numerator */
+            numerator: number | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "no_data" | "too_few" | "outside";
+            /** Value */
+            value: number | null;
+        };
         /** MilestoneOut */
         MilestoneOut: {
             /** Code */
@@ -6865,10 +7130,29 @@ export interface components {
         /** MistakeSummaryItem */
         MistakeSummaryItem: {
             category: components["schemas"]["ErrorCategory"];
+            /**
+             * Last 14 Days
+             * @default 0
+             */
+            last_14_days: number;
+            /**
+             * Previous 14 Days
+             * @default 0
+             */
+            previous_14_days: number;
             /** Total */
             total: number;
             /** Unresolved */
             unresolved: number;
+        };
+        /** MistakeTrend */
+        MistakeTrend: {
+            /** Category */
+            category: string;
+            /** Count */
+            count: number;
+            /** Previous */
+            previous: number;
         };
         /** ModuleCreate */
         ModuleCreate: {
@@ -6999,11 +7283,34 @@ export interface components {
             source_id: string;
             status: components["schemas"]["ReportStatus"];
         };
+        /** NoProps */
+        NoProps: Record<string, never>;
         /**
          * NotificationCategory
          * @enum {string}
          */
         NotificationCategory: "learning" | "billing" | "achievement" | "system";
+        /** NotificationOpened */
+        NotificationOpened: {
+            /** App Version */
+            app_version?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "notification_opened";
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "web" | "android" | "ios";
+            props: components["schemas"]["NotificationProps"];
+        };
         /** NotificationOut */
         NotificationOut: {
             /** Body */
@@ -7028,6 +7335,11 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** NotificationProps */
+        NotificationProps: {
+            /** Kind */
+            kind: string;
+        };
         /** OfflineExercise */
         OfflineExercise: {
             exercise: components["schemas"]["ExercisePublic"];
@@ -7039,6 +7351,48 @@ export interface components {
             /** Exercises */
             exercises: components["schemas"]["OfflineExercise"][];
             lesson: components["schemas"]["LessonDetail"];
+        };
+        /** OnboardingStepCompleted */
+        OnboardingStepCompleted: {
+            /** App Version */
+            app_version?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "onboarding_step_completed";
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "web" | "android" | "ios";
+            props: components["schemas"]["StepProps"];
+        };
+        /** OnboardingStepViewed */
+        OnboardingStepViewed: {
+            /** App Version */
+            app_version?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "onboarding_step_viewed";
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "web" | "android" | "ios";
+            props: components["schemas"]["StepProps"];
         };
         /** Page[AchievementOut] */
         Page_AchievementOut_: {
@@ -7452,11 +7806,40 @@ export interface components {
          * @enum {string}
          */
         PaymentStatus: "pending" | "succeeded" | "failed" | "refunded";
+        /** PaywallProps */
+        PaywallProps: {
+            /**
+             * Surface
+             * @enum {string}
+             */
+            surface: "plans_page" | "plan_page" | "quota_message";
+        };
+        /** PaywallViewed */
+        PaywallViewed: {
+            /** App Version */
+            app_version?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "paywall_viewed";
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "web" | "android" | "ios";
+            props: components["schemas"]["PaywallProps"];
+        };
         /**
          * Permission
          * @enum {string}
          */
-        Permission: "content:read_all" | "content:write" | "content:publish" | "users:read" | "users:manage" | "roles:manage" | "billing:read" | "achievements:manage" | "ai:read_usage" | "ai:manage" | "insights:read_experiments" | "exams:checkpoints" | "exams:results" | "quality:review" | "users:export" | "config:manage" | "audit:read" | "billing:manage" | "plans:manage";
+        Permission: "content:read_all" | "content:write" | "content:publish" | "users:read" | "users:manage" | "roles:manage" | "billing:read" | "achievements:manage" | "ai:read_usage" | "ai:manage" | "insights:read_experiments" | "exams:checkpoints" | "exams:results" | "quality:review" | "users:export" | "config:manage" | "audit:read" | "billing:manage" | "plans:manage" | "analytics:read";
         /** PhraseOut */
         PhraseOut: {
             /** English */
@@ -7522,6 +7905,27 @@ export interface components {
             /** Summary */
             summary: string;
         };
+        /** PlanChosen */
+        PlanChosen: {
+            /** App Version */
+            app_version?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "plan_chosen";
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "web" | "android" | "ios";
+            props: components["schemas"]["PlanProps"];
+        };
         /**
          * PlanKind
          * @enum {string}
@@ -7566,6 +7970,11 @@ export interface components {
             refund_days: number;
             /** Summary */
             summary: string;
+        };
+        /** PlanProps */
+        PlanProps: {
+            /** Plan Code */
+            plan_code: string;
         };
         /** PlanSummary */
         PlanSummary: {
@@ -8051,6 +8460,32 @@ export interface components {
             /** New */
             new: number;
         };
+        /** QuotaMessageShown */
+        QuotaMessageShown: {
+            /** App Version */
+            app_version?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "quota_message_shown";
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "web" | "android" | "ios";
+            props: components["schemas"]["QuotaProps"];
+        };
+        /** QuotaProps */
+        QuotaProps: {
+            /** Kind */
+            kind: string;
+        };
         /**
          * Rating
          * @enum {string}
@@ -8243,6 +8678,11 @@ export interface components {
              * @description Local time, 24-hour HH:MM
              */
             remind_at: string;
+            /**
+             * Weekly Summary
+             * @default true
+             */
+            weekly_summary: boolean;
         };
         /** ReplyIn */
         ReplyIn: {
@@ -8478,7 +8918,7 @@ export interface components {
          * Role
          * @enum {string}
          */
-        Role: "content_editor" | "content_reviewer" | "support" | "examiner" | "ai_quality_reviewer" | "finance" | "admin";
+        Role: "content_editor" | "content_reviewer" | "support" | "examiner" | "ai_quality_reviewer" | "product_analyst" | "finance" | "admin";
         /**
          * Route
          * @description Why the learner needs German (PRD ONB-FR-01).
@@ -8903,6 +9343,14 @@ export interface components {
             /** Reason */
             reason: string;
             status: components["schemas"]["UserStatus"];
+        };
+        /** StepProps */
+        StepProps: {
+            /**
+             * Step
+             * @enum {string}
+             */
+            step: "route" | "level" | "exam" | "preferences";
         };
         /** StreakOut */
         StreakOut: {
@@ -9456,6 +9904,73 @@ export interface components {
             /** Words Per Minute Avg */
             words_per_minute_avg: number | null;
         };
+        /** WeeklySummaryOpened */
+        WeeklySummaryOpened: {
+            /** App Version */
+            app_version?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "weekly_summary_opened";
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /**
+             * Platform
+             * @enum {string}
+             */
+            platform: "web" | "android" | "ios";
+            props: components["schemas"]["NoProps"];
+        };
+        /** WeeklySummaryOut */
+        WeeklySummaryOut: {
+            /** Active Days */
+            active_days: number;
+            /** Cards Reviewed */
+            cards_reviewed: number;
+            /** Days Goal Met */
+            days_goal_met: number;
+            /** Exam Days Left */
+            exam_days_left: number | null;
+            /** Focus */
+            focus: string | null;
+            /** Lessons Completed */
+            lessons_completed: number;
+            /** Milestones */
+            milestones: string[];
+            /** Minutes */
+            minutes: number;
+            /** Mistakes */
+            mistakes: components["schemas"]["MistakeTrend"][];
+            /** Mocks Completed */
+            mocks_completed: number;
+            /** Planned Minutes */
+            planned_minutes: number;
+            /** Speaking Tasks */
+            speaking_tasks: number;
+            /** Streak */
+            streak: number;
+            /** Texts Written */
+            texts_written: number;
+            /**
+             * Week End
+             * Format: date
+             */
+            week_end: string;
+            /**
+             * Week Start
+             * Format: date
+             */
+            week_start: string;
+            /**
+             * Which
+             * @enum {string}
+             */
+            which: "last" | "current";
+        };
         /** WhoAmIResponse */
         WhoAmIResponse: {
             /** Aal */
@@ -9853,6 +10368,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    dashboard_v1_admin_analytics_dashboard_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Dashboard"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    metrics_v1_admin_analytics_metrics_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MetricDefinition"][];
                 };
             };
         };
@@ -14138,6 +14704,39 @@ export interface operations {
             };
         };
     };
+    post_events_v1_analytics_events_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventBatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     app_config_v1_app_config_get: {
         parameters: {
             query?: never;
@@ -16152,6 +16751,59 @@ export interface operations {
             };
         };
     };
+    get_consent_v1_me_analytics_consent_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsConsentOut"];
+                };
+            };
+        };
+    };
+    put_consent_v1_me_analytics_consent_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnalyticsConsentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsConsentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     my_motivation_v1_me_motivation_get: {
         parameters: {
             query?: never;
@@ -16358,6 +17010,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReminderSettingsIO"];
+                };
+            };
+        };
+    };
+    my_weekly_summary_v1_me_weekly_summary_get: {
+        parameters: {
+            query?: {
+                week?: "last" | "current";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeeklySummaryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

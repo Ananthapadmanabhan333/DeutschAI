@@ -15,6 +15,7 @@ class Role(StrEnum):
     SUPPORT = "support"
     EXAMINER = "examiner"  # runs mock orals and reports on them (docs/EXAMS.md)
     AI_QUALITY_REVIEWER = "ai_quality_reviewer"  # works the AI report queue (docs/OPERATIONS.md)
+    PRODUCT_ANALYST = "product_analyst"  # reads the product dashboards (docs/ANALYTICS.md)
     FINANCE = "finance"
     ADMIN = "admin"
 
@@ -39,6 +40,7 @@ class Permission(StrEnum):
     AUDIT_READ = "audit:read"  # read the audit log of staff actions
     BILLING_MANAGE = "billing:manage"  # give plans, refund payments, decide refund requests
     PLANS_MANAGE = "plans:manage"  # edit the plan catalogue; prices need a second person
+    ANALYTICS_READ = "analytics:read"  # product dashboards: aggregates only, views audited
 
 
 ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {
@@ -55,12 +57,14 @@ ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {
     ),
     Role.EXAMINER: frozenset({Permission.EXAMS_CHECKPOINTS}),
     Role.AI_QUALITY_REVIEWER: frozenset({Permission.QUALITY_REVIEW, Permission.AI_READ_USAGE}),
+    Role.PRODUCT_ANALYST: frozenset({Permission.ANALYTICS_READ, Permission.AI_READ_USAGE}),
     Role.FINANCE: frozenset(
         {
             Permission.BILLING_READ,
             Permission.BILLING_MANAGE,
             Permission.PLANS_MANAGE,
             Permission.AI_READ_USAGE,
+            Permission.ANALYTICS_READ,
         }
     ),
     Role.ADMIN: frozenset(Permission),

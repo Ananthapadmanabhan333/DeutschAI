@@ -14,7 +14,7 @@ from deutschai.modules.speech.api import read_upload
 from deutschai.modules.speech.catalog import catalog
 from deutschai.modules.speech.models import SpeechAttempt, SpeechConsent
 from deutschai.modules.speech.service import SpeechService, Upload
-from deutschai.platform.activity import DayCounts, add, local_day, since_clause
+from deutschai.platform.activity import DayCounts, UserDays, add, local_day, since_clause, user_days
 
 __all__ = [
     "ExamSpeakingScore",
@@ -22,6 +22,7 @@ __all__ = [
     "SpeechService",
     "SpeechServiceDep",
     "Upload",
+    "active_user_days",
     "ai_observed_error_categories",
     "consent_state",
     "daily_activity",
@@ -29,6 +30,7 @@ __all__ = [
     "read_upload",
     "report_context",
     "score_exam_speaking",
+    "speaking_task_days",
 ]
 
 # Points for a content point the AI heard covered, partly covered or missing.
@@ -175,3 +177,21 @@ async def consent_state(session: AsyncSession, user_id: uuid.UUID) -> ConsentSta
     if row is None:
         return None
     return ConsentState(row.processing, row.keep_recordings, row.version, row.updated_at)
+
+
+async def active_user_days(session: AsyncSession, tz: str, since: datetime) -> UserDays:
+    """Learners and the local days they recorded anything (product analytics)."""
+    return await user_days(session, SpeechAttempt.user_id, SpeechAttempt.created_at, tz, since)
+
+
+async def speaking_task_days(session: AsyncSession, tz: str, since: datetime) -> UserDays:
+    """Learners and the local days they answered a speaking task: production practice, as
+    opposed to repeating a model sentence."""
+    return await user_days(
+        session,
+        SpeechAttempt.user_id,
+        SpeechAttempt.created_at,
+        tz,
+        since,
+        SpeechAttempt.kind == "task",
+    )

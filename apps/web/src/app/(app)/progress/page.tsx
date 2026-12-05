@@ -16,6 +16,9 @@ import Link from "next/link";
 
 import { PageHeader } from "@/components/app-shell/page-header";
 import { Recommendations } from "@/components/insights/recommendations";
+import { ExamTrend } from "@/components/progress/exam-trend";
+import { MistakeTrends } from "@/components/progress/mistake-trends";
+import { WeekCard } from "@/components/progress/week-card";
 import {
   useInsights,
   useMotivation,
@@ -50,6 +53,9 @@ export default function ProgressPage() {
           </h2>
           <Recommendations />
         </section>
+        <WeekCard />
+        <MistakeTrends />
+        <ExamTrend />
         {insights.isPending ? (
           <Skeleton className="h-96 max-w-3xl" />
         ) : insights.isError ? (

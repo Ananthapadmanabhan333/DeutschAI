@@ -7,6 +7,7 @@ import { ThemeToggle } from "@deutschai/ui/theme-toggle";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   AudioLinesIcon,
+  BarChart3Icon,
   BookOpenIcon,
   ClipboardCheckIcon,
   CpuIcon,
@@ -49,6 +50,7 @@ const nav = [
   },
   { href: "/users", label: "Users and support", icon: UsersIcon, permission: "users:read" },
   { href: "/reports", label: "AI reports", icon: FlagIcon, permission: "quality:review" },
+  { href: "/analytics", label: "Analytics", icon: BarChart3Icon, permission: "analytics:read" },
   { href: "/ai-usage", label: "AI usage", icon: CpuIcon, permission: "ai:read_usage" },
   {
     href: "/billing/plans",

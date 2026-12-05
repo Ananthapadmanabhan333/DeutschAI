@@ -123,6 +123,9 @@ class MistakeSummaryItem(BaseModel):
     category: ErrorCategory
     unresolved: int
     total: int
+    # New mistakes in the last 14 days and the 14 days before, for the trend (ANL-FR-03).
+    last_14_days: int = 0
+    previous_14_days: int = 0
 
 
 # --- answering one question at a time -----------------------------------------------------

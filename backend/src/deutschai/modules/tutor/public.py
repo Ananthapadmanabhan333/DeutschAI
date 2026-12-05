@@ -10,9 +10,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from deutschai.modules.tutor.guard import touches_graded_question
 from deutschai.modules.tutor.models import AIMessage, MessageKind, MessageRole
-from deutschai.platform.activity import DayCounts, add, local_day, since_clause
+from deutschai.platform.activity import DayCounts, UserDays, add, local_day, since_clause, user_days
 
 __all__ = [
+    "active_user_days",
     "ai_observed_error_categories",
     "daily_activity",
     "report_context",
@@ -87,3 +88,15 @@ async def report_context(
         "conversation_id": str(message.conversation_id),
         "created_at": message.created_at.isoformat(),
     }
+
+
+async def active_user_days(session: AsyncSession, tz: str, since: datetime) -> UserDays:
+    """Learners and the local days they wrote to the tutor (product analytics)."""
+    return await user_days(
+        session,
+        AIMessage.user_id,
+        AIMessage.created_at,
+        tz,
+        since,
+        AIMessage.role == MessageRole.USER,
+    )

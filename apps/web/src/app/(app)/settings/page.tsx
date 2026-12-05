@@ -12,6 +12,7 @@ import { PageHeader } from "@/components/app-shell/page-header";
 import { SignOutButton, useSignOut } from "@/components/app-shell/sign-out-button";
 import { useAuthUser } from "@/components/app-shell/use-auth-user";
 import { NewPasswordForm } from "@/components/auth/new-password-form";
+import { ConsentSetting } from "@/components/analytics/consent";
 import { ReminderSettingsForm } from "@/components/motivation/reminder-settings";
 import { ChoiceCard } from "@/components/profile/choice-card";
 import {
@@ -92,6 +93,13 @@ export default function SettingsPage() {
         description="Dark mode follows your device unless you choose otherwise."
       >
         <AppearanceField />
+      </SettingsSection>
+      <SettingsSection
+        id="usage"
+        title="Help improve DeutschAI"
+        description="Whether DeutschAI may record which parts of the app you use."
+      >
+        <ConsentSetting />
       </SettingsSection>
       <SettingsSection id="account" title="Account">
         <AccountSection />

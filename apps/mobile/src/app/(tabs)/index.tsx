@@ -22,6 +22,7 @@ import {
   useMistakeSummary,
   useUnreadCount,
 } from "@/lib/queries";
+import { ConsentPrompt } from "@/components/analytics/consent";
 
 function greeting(hour = new Date().getHours()) {
   if (hour < 12) return "Guten Morgen";
@@ -82,6 +83,7 @@ export default function HomeScreen() {
       </View>
 
       <TodayCard />
+      <ConsentPrompt />
       <ExamCountdownCard />
       <GoalCard profile={profile} />
 

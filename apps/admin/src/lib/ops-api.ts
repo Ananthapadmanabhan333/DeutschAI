@@ -23,6 +23,7 @@ export const ROLE_NAMES: Record<Role, string> = {
   support: "Support",
   examiner: "Examiner",
   ai_quality_reviewer: "AI-quality reviewer",
+  product_analyst: "Product analyst",
   finance: "Finance",
   admin: "Administrator",
 };

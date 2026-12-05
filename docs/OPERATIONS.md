@@ -18,8 +18,9 @@ Code: `backend/src/deutschai/modules/ops` (audit, configuration, support console
 | Content reviewer | `content:read_all`, `content:publish` |
 | Support | `users:read`, `users:export`, `billing:read`, `billing:manage`, `exams:results` |
 | Examiner | `exams:checkpoints` |
-| AI-quality reviewer (new) | `quality:review`, `ai:read_usage` |
-| Finance | `billing:read`, `billing:manage`, `plans:manage`, `ai:read_usage` |
+| AI-quality reviewer | `quality:review`, `ai:read_usage` |
+| Product analyst (phase 18) | `analytics:read`, `ai:read_usage` |
+| Finance | `billing:read`, `billing:manage`, `plans:manage`, `ai:read_usage`, `analytics:read` |
 | Administrator | every permission, including `roles:manage`, `users:manage`, `config:manage`, `audit:read` |
 
 `backend/tests/unit/test_operations.py` checks that the code matches this table, that only

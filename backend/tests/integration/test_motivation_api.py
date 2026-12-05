@@ -160,6 +160,7 @@ def test_reminder_settings_and_fewer_reminders(world: World) -> None:
         "remind_at": "19:00",
         "quiet_from": "22:00",
         "quiet_until": "07:00",
+        "weekly_summary": True,
     }
     chosen = {
         "frequency": "daily",
@@ -167,7 +168,10 @@ def test_reminder_settings_and_fewer_reminders(world: World) -> None:
         "quiet_from": "23:00",
         "quiet_until": "06:00",
     }
-    assert ok(learner.put("/v1/me/reminder-settings", json=chosen)) == chosen
+    assert ok(learner.put("/v1/me/reminder-settings", json=chosen)) == {
+        **chosen,
+        "weekly_summary": True,
+    }
     assert (
         learner.put("/v1/me/reminder-settings", json={**chosen, "remind_at": "25:00"}).status_code
         == 400

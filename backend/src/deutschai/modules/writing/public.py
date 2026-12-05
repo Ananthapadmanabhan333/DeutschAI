@@ -14,12 +14,13 @@ from deutschai.modules.writing.assess import word_count
 from deutschai.modules.writing.catalog import catalog
 from deutschai.modules.writing.models import WritingSubmission
 from deutschai.modules.writing.service import WritingService
-from deutschai.platform.activity import DayCounts, add, local_day, since_clause
+from deutschai.platform.activity import DayCounts, UserDays, add, local_day, since_clause, user_days
 from deutschai.platform.errors import AppError
 
 __all__ = [
     "ExamWritingScore",
     "ExamWritingTask",
+    "active_user_days",
     "ai_observed_error_categories",
     "best_percent_by_level",
     "daily_activity",
@@ -172,3 +173,11 @@ async def report_context(
         "score": f"{row.points}/{row.max_points}",
         "created_at": row.created_at.isoformat(),
     }
+
+
+async def active_user_days(session: AsyncSession, tz: str, since: datetime) -> UserDays:
+    """Learners and the local days they submitted a text (product analytics). Every text is
+    production practice."""
+    return await user_days(
+        session, WritingSubmission.user_id, WritingSubmission.created_at, tz, since
+    )

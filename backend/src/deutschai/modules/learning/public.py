@@ -29,12 +29,13 @@ from deutschai.modules.learning.models import (
 )
 from deutschai.modules.learning.review import HistoryRepository, ReviewRepository
 from deutschai.modules.learning.schemas import ReviewStats
-from deutschai.platform.activity import DayCounts, add, local_day, since_clause
+from deutschai.platform.activity import DayCounts, UserDays, add, local_day, since_clause, user_days
 
 __all__ = [
     "AnswerEvidence",
     "CardEvidence",
     "ReviewStats",
+    "active_user_days",
     "answer_evidence",
     "card_evidence",
     "completed_lessons",
@@ -42,7 +43,9 @@ __all__ = [
     "due_card_counts",
     "graded_question_texts",
     "learner_totals",
+    "lesson_completions",
     "mastered_nouns",
+    "mistake_counts",
     "recently_active",
     "review_stats",
     "streak_days",
@@ -408,3 +411,50 @@ async def learner_totals(session: AsyncSession, user_id: uuid.UUID, now: datetim
     return LearnerTotals(
         int(lessons or 0), int(attempts or 0), int(cards or 0), int(due or 0), int(mistakes or 0)
     )
+
+
+# --- across learners (product analytics, docs/ANALYTICS.md) ------------------------------------
+
+
+async def active_user_days(session: AsyncSession, tz: str, since: datetime) -> UserDays:
+    """Learners and the local days they worked on lessons, exercises or reviews."""
+    return (
+        await user_days(session, LessonProgress.user_id, LessonProgress.completed_at, tz, since)
+        | await user_days(
+            session,
+            ExerciseAttempt.user_id,
+            ExerciseAttempt.submitted_at,
+            tz,
+            since,
+            ExerciseAttempt.status == AttemptStatus.SUBMITTED,
+        )
+        | await user_days(session, ReviewLog.user_id, ReviewLog.reviewed_at, tz, since)
+    )
+
+
+async def lesson_completions(
+    session: AsyncSession, since: datetime
+) -> list[tuple[uuid.UUID, datetime]]:
+    """Every lesson completion since a time: (learner, when)."""
+    rows = await session.execute(
+        select(LessonProgress.user_id, LessonProgress.completed_at).where(
+            LessonProgress.completed_at >= since
+        )
+    )
+    return [(r[0], r[1]) for r in rows.all() if r[1] is not None]
+
+
+async def mistake_counts(
+    session: AsyncSession, user_id: uuid.UUID, since: datetime, until: datetime
+) -> dict[str, int]:
+    """New mistakes per category in a period (weekly summary, error trends)."""
+    rows = await session.execute(
+        select(LearnerMistake.category, func.count())
+        .where(
+            LearnerMistake.user_id == user_id,
+            LearnerMistake.occurred_at >= since,
+            LearnerMistake.occurred_at < until,
+        )
+        .group_by(LearnerMistake.category)
+    )
+    return {str(c): int(n) for c, n in rows.all()}

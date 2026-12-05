@@ -6,20 +6,44 @@ the work (402 ``quota_exceeded`` only while ``billing_enforced`` is on) and
 """
 
 import uuid
-from dataclasses import dataclass
+from collections import defaultdict
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Annotated
 
 from fastapi import Depends
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from deutschai.modules.billing.entitlements import Entitlements
+from deutschai.modules.billing.catalog import load_plans
+from deutschai.modules.billing.entitlements import Entitlements, live
+from deutschai.modules.billing.gst import split_inclusive
+from deutschai.modules.billing.models import (
+    Checkout,
+    CheckoutStatus,
+    Payment,
+    PaymentStatus,
+    PlanKind,
+    Refund,
+    RefundStatus,
+    Subscription,
+    SubscriptionStatus,
+)
 from deutschai.modules.identity import CurrentUser
 from deutschai.platform.config import Settings, get_settings
 from deutschai.platform.db import DbSession
 from deutschai.platform.runtime import EffectiveSettings
 
-__all__ = ["Meter", "PlanSummary", "UsageMeter", "plan_summary", "record_usage"]
+__all__ = [
+    "BillingFacts",
+    "Meter",
+    "PlanSummary",
+    "UsageMeter",
+    "billing_facts",
+    "paying_user_ids",
+    "plan_summary",
+    "record_usage",
+]
 
 
 class UsageMeter:
@@ -75,3 +99,78 @@ async def plan_summary(
     return PlanSummary(
         ent.plan.code, ent.plan.name, ent.source, ent.ends_at, ent.renews, ent.past_due
     )
+
+
+# --- product analytics (docs/ANALYTICS.md) ----------------------------------------------------
+
+
+@dataclass
+class BillingFacts:
+    checkouts_started: int = 0
+    checkouts_paid: int = 0
+    purchases: int = 0  # payments taken (first purchases and renewals)
+    refunds: int = 0  # refunds completed
+    # Paise, GST taken out and refunds subtracted, per plan; and who paid for each plan.
+    net_revenue_by_plan: dict[str, int] = field(default_factory=dict)
+    payers_by_plan: dict[str, set[uuid.UUID]] = field(default_factory=dict)
+
+
+async def billing_facts(session: AsyncSession, since: datetime, until: datetime) -> BillingFacts:
+    """Checkouts, purchases, refunds and net revenue in a period."""
+    facts = BillingFacts()
+    rows = await session.execute(
+        select(Checkout.status, func.count())
+        .where(Checkout.created_at >= since, Checkout.created_at < until)
+        .group_by(Checkout.status)
+    )
+    for status, n in rows.all():
+        facts.checkouts_started += int(n)
+        if status is CheckoutStatus.PAID:
+            facts.checkouts_paid += int(n)
+    plans = {p.code: p for p in await load_plans(session)}
+    payments = await session.scalars(
+        select(Payment).where(
+            Payment.paid_at >= since,
+            Payment.paid_at < until,
+            Payment.status.in_([PaymentStatus.SUCCEEDED, PaymentStatus.REFUNDED]),
+        )
+    )
+    revenue: dict[str, int] = defaultdict(int)
+    payers: dict[str, set[uuid.UUID]] = defaultdict(set)
+    for p in payments:
+        facts.purchases += 1
+        code = p.plan_code or "unknown"
+        rate = plans[code].gst_rate_bp if code in plans else 1800
+        kept = p.amount_minor - p.refunded_minor
+        revenue[code] += split_inclusive(
+            kept, rate, buyer_state="00", seller_state=None
+        ).taxable_minor
+        payers[code].add(p.user_id)
+    facts.net_revenue_by_plan = dict(revenue)
+    facts.payers_by_plan = dict(payers)
+    facts.refunds = int(
+        await session.scalar(
+            select(func.count())
+            .select_from(Refund)
+            .where(
+                Refund.status == RefundStatus.REFUNDED,
+                Refund.updated_at >= since,
+                Refund.updated_at < until,
+            )
+        )
+        or 0
+    )
+    return facts
+
+
+async def paying_user_ids(session: AsyncSession, at: datetime) -> set[uuid.UUID]:
+    """Learners with a paid plan (subscription or pass, any channel) at a time. Plans given
+    by support are not paid."""
+    paid = {p.code for p in await load_plans(session) if p.kind is not PlanKind.FREE}
+    subs = await session.scalars(
+        select(Subscription).where(
+            Subscription.status.in_([SubscriptionStatus.ACTIVE, SubscriptionStatus.PAST_DUE]),
+            Subscription.current_period_start <= at,
+        )
+    )
+    return {s.user_id for s in subs if s.plan_code in paid and live(s, at)}

@@ -7,3 +7,4 @@ export * from "./tutor.ts";
 export * from "./offline.ts";
 export * from "./motivation.ts";
 export * from "./billing.ts";
+export * from "./progress.ts";

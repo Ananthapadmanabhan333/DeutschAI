@@ -696,3 +696,33 @@ export function useBillingAccount() {
     queryFn: () => unwrap(client().GET("/v1/billing/account")),
   });
 }
+
+// --- analytics consent and the weekly summary (docs/ANALYTICS.md) --------------------------
+
+export type WeeklySummary = Schemas["WeeklySummaryOut"];
+
+export function useAnalyticsConsent(enabled = true) {
+  return useQuery({
+    queryKey: ["analytics", "consent"],
+    queryFn: () => unwrap(client().GET("/v1/me/analytics-consent")),
+    staleTime: 10 * 60_000,
+    enabled,
+  });
+}
+
+export function useSetAnalyticsConsent() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (granted: boolean) =>
+      unwrap(client().PUT("/v1/me/analytics-consent", { body: { granted } })),
+    onSuccess: (consent) => queryClient.setQueryData(["analytics", "consent"], consent),
+  });
+}
+
+export function useWeeklySummary(which: "last" | "current") {
+  return useQuery({
+    queryKey: ["weekly-summary", which],
+    queryFn: () =>
+      unwrap(client().GET("/v1/me/weekly-summary", { params: { query: { week: which } } })),
+  });
+}

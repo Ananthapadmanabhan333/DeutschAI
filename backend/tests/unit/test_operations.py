@@ -47,7 +47,14 @@ MATRIX: dict[Role, set[str]] = {
     },
     Role.EXAMINER: {"exams:checkpoints"},
     Role.AI_QUALITY_REVIEWER: {"quality:review", "ai:read_usage"},
-    Role.FINANCE: {"billing:read", "billing:manage", "plans:manage", "ai:read_usage"},
+    Role.PRODUCT_ANALYST: {"analytics:read", "ai:read_usage"},
+    Role.FINANCE: {
+        "billing:read",
+        "billing:manage",
+        "plans:manage",
+        "ai:read_usage",
+        "analytics:read",
+    },
     Role.ADMIN: {p.value for p in Permission},
 }
 

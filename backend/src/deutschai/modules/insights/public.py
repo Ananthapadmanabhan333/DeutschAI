@@ -7,9 +7,12 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from deutschai.modules.insights.models import PracticeItem
-from deutschai.platform.activity import DayCounts, add, local_day, since_clause
+from deutschai.platform.activity import DayCounts, UserDays, add, local_day, since_clause, user_days
 
-__all__ = ["daily_activity"]
+__all__ = [
+    "active_user_days",
+    "daily_activity",
+]
 
 
 async def daily_activity(
@@ -28,3 +31,8 @@ async def daily_activity(
         "practice_answered",
     )
     return out
+
+
+async def active_user_days(session: AsyncSession, tz: str, since: datetime) -> UserDays:
+    """Learners and the local days they answered personal practice (product analytics)."""
+    return await user_days(session, PracticeItem.user_id, PracticeItem.answered_at, tz, since)

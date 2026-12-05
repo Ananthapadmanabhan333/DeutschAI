@@ -2,7 +2,7 @@
 a user ID, and no method accepts another user's ID."""
 
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import case, func, select, update
 from sqlalchemy.dialects.postgresql import insert
@@ -205,18 +205,26 @@ class LearningRepository:
             self.session, stmt, [LearnerMistake.occurred_at, LearnerMistake.id], params
         )
 
-    async def mistake_summary(self) -> list[tuple[ErrorCategory, int, int]]:
+    async def mistake_summary(self) -> list[tuple[ErrorCategory, int, int, int, int]]:
+        """Per category: unresolved, total, and new in the last 14 days and the 14 before."""
+        now = datetime.now(UTC)
+        recent = now - timedelta(days=14)
+        before = now - timedelta(days=28)
         rows = await self.session.execute(
             select(
                 LearnerMistake.category,
                 func.count().filter(LearnerMistake.resolved_at.is_(None)),
                 func.count(),
+                func.count().filter(LearnerMistake.occurred_at >= recent),
+                func.count().filter(
+                    LearnerMistake.occurred_at >= before, LearnerMistake.occurred_at < recent
+                ),
             )
             .where(LearnerMistake.user_id == self.user_id)
             .group_by(LearnerMistake.category)
             .order_by(func.count().filter(LearnerMistake.resolved_at.is_(None)).desc())
         )
-        return [(r[0], int(r[1]), int(r[2])) for r in rows.all()]
+        return [(r[0], int(r[1]), int(r[2]), int(r[3]), int(r[4])) for r in rows.all()]
 
     async def resolve_mistake(self, mistake_id: uuid.UUID) -> LearnerMistake | None:
         now = datetime.now(UTC)

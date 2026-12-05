@@ -129,6 +129,7 @@ async def reminder_settings(session: AsyncSession, user_id: uuid.UUID) -> Remind
         remind_at=time(19, 0),
         quiet_from=time(22, 0),
         quiet_until=time(7, 0),
+        weekly_summary=True,
     )
 
 

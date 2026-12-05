@@ -544,6 +544,57 @@
         "title": "AllowanceOut",
         "type": "object"
       },
+      "AnalyticsConsentIn": {
+        "properties": {
+          "granted": {
+            "title": "Granted",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "granted"
+        ],
+        "title": "AnalyticsConsentIn",
+        "type": "object"
+      },
+      "AnalyticsConsentOut": {
+        "properties": {
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "granted": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Granted"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "granted",
+          "version",
+          "decided_at"
+        ],
+        "title": "AnalyticsConsentOut",
+        "type": "object"
+      },
       "AnswerCardIn": {
         "additionalProperties": false,
         "description": "Meaning cards are self-rated; article cards send the chosen article and are checked.",
@@ -1847,6 +1898,29 @@
           "request_id"
         ],
         "title": "AuditEventOut",
+        "type": "object"
+      },
+      "BatchResult": {
+        "properties": {
+          "consent": {
+            "title": "Consent",
+            "type": "boolean"
+          },
+          "dropped": {
+            "title": "Dropped",
+            "type": "integer"
+          },
+          "stored": {
+            "title": "Stored",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "stored",
+          "dropped",
+          "consent"
+        ],
+        "title": "BatchResult",
         "type": "object"
       },
       "BlockKind": {
@@ -3222,6 +3296,68 @@
         "title": "Client",
         "type": "string"
       },
+      "CohortRow": {
+        "properties": {
+          "d1": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "D1"
+          },
+          "d30": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "D30"
+          },
+          "d7": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "D7"
+          },
+          "learners": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Learners"
+          },
+          "week_start": {
+            "format": "date",
+            "title": "Week Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "week_start",
+          "learners",
+          "d1",
+          "d7",
+          "d30"
+        ],
+        "title": "CohortRow",
+        "type": "object"
+      },
       "CollectionDetail": {
         "properties": {
           "created_at": {
@@ -4162,6 +4298,91 @@
         "title": "CriterionOut",
         "type": "object"
       },
+      "Dashboard": {
+        "properties": {
+          "cohorts": {
+            "items": {
+              "$ref": "#/components/schemas/CohortRow"
+            },
+            "title": "Cohorts",
+            "type": "array"
+          },
+          "consent": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Consent",
+            "type": "object"
+          },
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/EventCount"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/FeatureUse"
+            },
+            "title": "Features",
+            "type": "array"
+          },
+          "funnel": {
+            "items": {
+              "$ref": "#/components/schemas/FunnelStep"
+            },
+            "title": "Funnel",
+            "type": "array"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/MetricValue"
+            },
+            "title": "Metrics",
+            "type": "array"
+          },
+          "min_group": {
+            "title": "Min Group",
+            "type": "integer"
+          },
+          "period_end": {
+            "format": "date",
+            "title": "Period End",
+            "type": "string"
+          },
+          "period_start": {
+            "format": "date",
+            "title": "Period Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "days",
+          "period_start",
+          "period_end",
+          "min_group",
+          "metrics",
+          "funnel",
+          "cohorts",
+          "features",
+          "events",
+          "consent"
+        ],
+        "title": "Dashboard",
+        "type": "object"
+      },
       "DayOut": {
         "properties": {
           "date": {
@@ -4338,6 +4559,99 @@
         ],
         "title": "ErrorCategory",
         "type": "string"
+      },
+      "EventBatch": {
+        "properties": {
+          "events": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "feature_opened": "#/components/schemas/FeatureOpened",
+                  "notification_opened": "#/components/schemas/NotificationOpened",
+                  "onboarding_step_completed": "#/components/schemas/OnboardingStepCompleted",
+                  "onboarding_step_viewed": "#/components/schemas/OnboardingStepViewed",
+                  "paywall_viewed": "#/components/schemas/PaywallViewed",
+                  "plan_chosen": "#/components/schemas/PlanChosen",
+                  "quota_message_shown": "#/components/schemas/QuotaMessageShown",
+                  "weekly_summary_opened": "#/components/schemas/WeeklySummaryOpened"
+                },
+                "propertyName": "name"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/OnboardingStepViewed"
+                },
+                {
+                  "$ref": "#/components/schemas/OnboardingStepCompleted"
+                },
+                {
+                  "$ref": "#/components/schemas/FeatureOpened"
+                },
+                {
+                  "$ref": "#/components/schemas/PaywallViewed"
+                },
+                {
+                  "$ref": "#/components/schemas/PlanChosen"
+                },
+                {
+                  "$ref": "#/components/schemas/NotificationOpened"
+                },
+                {
+                  "$ref": "#/components/schemas/QuotaMessageShown"
+                },
+                {
+                  "$ref": "#/components/schemas/WeeklySummaryOpened"
+                }
+              ]
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Events",
+            "type": "array"
+          }
+        },
+        "required": [
+          "events"
+        ],
+        "title": "EventBatch",
+        "type": "object"
+      },
+      "EventCount": {
+        "properties": {
+          "events": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Events"
+          },
+          "learners": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Learners"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "events",
+          "learners"
+        ],
+        "title": "EventCount",
+        "type": "object"
       },
       "EventIn": {
         "additionalProperties": false,
@@ -6716,6 +7030,105 @@
         "title": "ExportIn",
         "type": "object"
       },
+      "FeatureOpened": {
+        "additionalProperties": false,
+        "properties": {
+          "app_version": {
+            "anyOf": [
+              {
+                "pattern": "^\\d+\\.\\d+\\.\\d+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App Version"
+          },
+          "name": {
+            "const": "feature_opened",
+            "title": "Name",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "platform": {
+            "enum": [
+              "web",
+              "android",
+              "ios"
+            ],
+            "title": "Platform",
+            "type": "string"
+          },
+          "props": {
+            "$ref": "#/components/schemas/FeatureProps"
+          }
+        },
+        "required": [
+          "occurred_at",
+          "platform",
+          "name",
+          "props"
+        ],
+        "title": "FeatureOpened",
+        "type": "object"
+      },
+      "FeatureProps": {
+        "additionalProperties": false,
+        "properties": {
+          "feature": {
+            "enum": [
+              "courses",
+              "grammar",
+              "vocabulary",
+              "review",
+              "tutor",
+              "writing",
+              "speaking",
+              "listening",
+              "exams",
+              "progress",
+              "plan"
+            ],
+            "title": "Feature",
+            "type": "string"
+          }
+        },
+        "required": [
+          "feature"
+        ],
+        "title": "FeatureProps",
+        "type": "object"
+      },
+      "FeatureUse": {
+        "properties": {
+          "feature": {
+            "title": "Feature",
+            "type": "string"
+          },
+          "learners": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Learners"
+          }
+        },
+        "required": [
+          "feature",
+          "learners"
+        ],
+        "title": "FeatureUse",
+        "type": "object"
+      },
       "FluencyOut": {
         "properties": {
           "longest_pause_seconds": {
@@ -6923,6 +7336,31 @@
           "type"
         ],
         "title": "FreeTextSpec",
+        "type": "object"
+      },
+      "FunnelStep": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "learners": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Learners"
+          }
+        },
+        "required": [
+          "label",
+          "learners"
+        ],
+        "title": "FunnelStep",
         "type": "object"
       },
       "GapFillSpec": {
@@ -9196,6 +9634,184 @@
         "title": "MeterOut",
         "type": "object"
       },
+      "MetricDefinition": {
+        "properties": {
+          "better": {
+            "enum": [
+              "higher",
+              "lower"
+            ],
+            "title": "Better",
+            "type": "string"
+          },
+          "definition": {
+            "title": "Definition",
+            "type": "string"
+          },
+          "from_product_data": {
+            "title": "From Product Data",
+            "type": "boolean"
+          },
+          "group": {
+            "enum": [
+              "leading",
+              "lagging",
+              "health"
+            ],
+            "title": "Group",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "stretch": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stretch"
+          },
+          "success": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Success"
+          },
+          "unit": {
+            "enum": [
+              "percent",
+              "per_1000",
+              "rho",
+              "count",
+              "usd",
+              "months",
+              "score"
+            ],
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "group",
+          "unit",
+          "definition",
+          "source",
+          "success",
+          "stretch",
+          "better",
+          "from_product_data"
+        ],
+        "title": "MetricDefinition",
+        "type": "object"
+      },
+      "MetricValue": {
+        "properties": {
+          "denominator": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Denominator"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "meets": {
+            "anyOf": [
+              {
+                "enum": [
+                  "stretch",
+                  "success",
+                  "below"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meets"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "numerator": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numerator"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "no_data",
+              "too_few",
+              "outside"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "key",
+          "value",
+          "numerator",
+          "denominator",
+          "status",
+          "meets"
+        ],
+        "title": "MetricValue",
+        "type": "object"
+      },
       "MilestoneOut": {
         "properties": {
           "code": {
@@ -9351,6 +9967,16 @@
           "category": {
             "$ref": "#/components/schemas/ErrorCategory"
           },
+          "last_14_days": {
+            "default": 0,
+            "title": "Last 14 Days",
+            "type": "integer"
+          },
+          "previous_14_days": {
+            "default": 0,
+            "title": "Previous 14 Days",
+            "type": "integer"
+          },
           "total": {
             "title": "Total",
             "type": "integer"
@@ -9366,6 +9992,29 @@
           "total"
         ],
         "title": "MistakeSummaryItem",
+        "type": "object"
+      },
+      "MistakeTrend": {
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "previous": {
+            "title": "Previous",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "category",
+          "count",
+          "previous"
+        ],
+        "title": "MistakeTrend",
         "type": "object"
       },
       "ModuleCreate": {
@@ -9765,6 +10414,12 @@
         "title": "MyReportOut",
         "type": "object"
       },
+      "NoProps": {
+        "additionalProperties": false,
+        "properties": {},
+        "title": "NoProps",
+        "type": "object"
+      },
       "NotificationCategory": {
         "enum": [
           "learning",
@@ -9774,6 +10429,53 @@
         ],
         "title": "NotificationCategory",
         "type": "string"
+      },
+      "NotificationOpened": {
+        "additionalProperties": false,
+        "properties": {
+          "app_version": {
+            "anyOf": [
+              {
+                "pattern": "^\\d+\\.\\d+\\.\\d+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App Version"
+          },
+          "name": {
+            "const": "notification_opened",
+            "title": "Name",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "platform": {
+            "enum": [
+              "web",
+              "android",
+              "ios"
+            ],
+            "title": "Platform",
+            "type": "string"
+          },
+          "props": {
+            "$ref": "#/components/schemas/NotificationProps"
+          }
+        },
+        "required": [
+          "occurred_at",
+          "platform",
+          "name",
+          "props"
+        ],
+        "title": "NotificationOpened",
+        "type": "object"
       },
       "NotificationOut": {
         "properties": {
@@ -9828,6 +10530,21 @@
         "title": "NotificationOut",
         "type": "object"
       },
+      "NotificationProps": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "pattern": "^[a-z0-9_]{2,40}$",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "NotificationProps",
+        "type": "object"
+      },
       "OfflineExercise": {
         "properties": {
           "exercise": {
@@ -9866,6 +10583,100 @@
           "exercises"
         ],
         "title": "OfflineLesson",
+        "type": "object"
+      },
+      "OnboardingStepCompleted": {
+        "additionalProperties": false,
+        "properties": {
+          "app_version": {
+            "anyOf": [
+              {
+                "pattern": "^\\d+\\.\\d+\\.\\d+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App Version"
+          },
+          "name": {
+            "const": "onboarding_step_completed",
+            "title": "Name",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "platform": {
+            "enum": [
+              "web",
+              "android",
+              "ios"
+            ],
+            "title": "Platform",
+            "type": "string"
+          },
+          "props": {
+            "$ref": "#/components/schemas/StepProps"
+          }
+        },
+        "required": [
+          "occurred_at",
+          "platform",
+          "name",
+          "props"
+        ],
+        "title": "OnboardingStepCompleted",
+        "type": "object"
+      },
+      "OnboardingStepViewed": {
+        "additionalProperties": false,
+        "properties": {
+          "app_version": {
+            "anyOf": [
+              {
+                "pattern": "^\\d+\\.\\d+\\.\\d+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App Version"
+          },
+          "name": {
+            "const": "onboarding_step_viewed",
+            "title": "Name",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "platform": {
+            "enum": [
+              "web",
+              "android",
+              "ios"
+            ],
+            "title": "Platform",
+            "type": "string"
+          },
+          "props": {
+            "$ref": "#/components/schemas/StepProps"
+          }
+        },
+        "required": [
+          "occurred_at",
+          "platform",
+          "name",
+          "props"
+        ],
+        "title": "OnboardingStepViewed",
         "type": "object"
       },
       "Page_AchievementOut_": {
@@ -11456,6 +12267,72 @@
         "title": "PaymentStatus",
         "type": "string"
       },
+      "PaywallProps": {
+        "additionalProperties": false,
+        "properties": {
+          "surface": {
+            "enum": [
+              "plans_page",
+              "plan_page",
+              "quota_message"
+            ],
+            "title": "Surface",
+            "type": "string"
+          }
+        },
+        "required": [
+          "surface"
+        ],
+        "title": "PaywallProps",
+        "type": "object"
+      },
+      "PaywallViewed": {
+        "additionalProperties": false,
+        "properties": {
+          "app_version": {
+            "anyOf": [
+              {
+                "pattern": "^\\d+\\.\\d+\\.\\d+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App Version"
+          },
+          "name": {
+            "const": "paywall_viewed",
+            "title": "Name",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "platform": {
+            "enum": [
+              "web",
+              "android",
+              "ios"
+            ],
+            "title": "Platform",
+            "type": "string"
+          },
+          "props": {
+            "$ref": "#/components/schemas/PaywallProps"
+          }
+        },
+        "required": [
+          "occurred_at",
+          "platform",
+          "name",
+          "props"
+        ],
+        "title": "PaywallViewed",
+        "type": "object"
+      },
       "Permission": {
         "enum": [
           "content:read_all",
@@ -11476,7 +12353,8 @@
           "config:manage",
           "audit:read",
           "billing:manage",
-          "plans:manage"
+          "plans:manage",
+          "analytics:read"
         ],
         "title": "Permission",
         "type": "string"
@@ -11644,6 +12522,53 @@
         "title": "PlanAdminOut",
         "type": "object"
       },
+      "PlanChosen": {
+        "additionalProperties": false,
+        "properties": {
+          "app_version": {
+            "anyOf": [
+              {
+                "pattern": "^\\d+\\.\\d+\\.\\d+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App Version"
+          },
+          "name": {
+            "const": "plan_chosen",
+            "title": "Name",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "platform": {
+            "enum": [
+              "web",
+              "android",
+              "ios"
+            ],
+            "title": "Platform",
+            "type": "string"
+          },
+          "props": {
+            "$ref": "#/components/schemas/PlanProps"
+          }
+        },
+        "required": [
+          "occurred_at",
+          "platform",
+          "name",
+          "props"
+        ],
+        "title": "PlanChosen",
+        "type": "object"
+      },
       "PlanKind": {
         "enum": [
           "free",
@@ -11757,6 +12682,21 @@
           "price_approved"
         ],
         "title": "PlanOut",
+        "type": "object"
+      },
+      "PlanProps": {
+        "additionalProperties": false,
+        "properties": {
+          "plan_code": {
+            "pattern": "^[a-z0-9_]{2,40}$",
+            "title": "Plan Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan_code"
+        ],
+        "title": "PlanProps",
         "type": "object"
       },
       "PlanSummary": {
@@ -13198,6 +14138,68 @@
         "title": "QueueCounts",
         "type": "object"
       },
+      "QuotaMessageShown": {
+        "additionalProperties": false,
+        "properties": {
+          "app_version": {
+            "anyOf": [
+              {
+                "pattern": "^\\d+\\.\\d+\\.\\d+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App Version"
+          },
+          "name": {
+            "const": "quota_message_shown",
+            "title": "Name",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "platform": {
+            "enum": [
+              "web",
+              "android",
+              "ios"
+            ],
+            "title": "Platform",
+            "type": "string"
+          },
+          "props": {
+            "$ref": "#/components/schemas/QuotaProps"
+          }
+        },
+        "required": [
+          "occurred_at",
+          "platform",
+          "name",
+          "props"
+        ],
+        "title": "QuotaMessageShown",
+        "type": "object"
+      },
+      "QuotaProps": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "pattern": "^[a-z0-9_]{2,40}$",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "QuotaProps",
+        "type": "object"
+      },
       "Rating": {
         "enum": [
           "again",
@@ -13611,6 +14613,11 @@
             "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
             "title": "Remind At",
             "type": "string"
+          },
+          "weekly_summary": {
+            "default": true,
+            "title": "Weekly Summary",
+            "type": "boolean"
           }
         },
         "required": [
@@ -14181,6 +15188,7 @@
           "support",
           "examiner",
           "ai_quality_reviewer",
+          "product_analyst",
           "finance",
           "admin"
         ],
@@ -15456,6 +16464,26 @@
           "reason"
         ],
         "title": "StatusChangeIn",
+        "type": "object"
+      },
+      "StepProps": {
+        "additionalProperties": false,
+        "properties": {
+          "step": {
+            "enum": [
+              "route",
+              "level",
+              "exam",
+              "preferences"
+            ],
+            "title": "Step",
+            "type": "string"
+          }
+        },
+        "required": [
+          "step"
+        ],
+        "title": "StepProps",
         "type": "object"
       },
       "StreakOut": {
@@ -17115,6 +18143,172 @@
         "title": "WeekOut",
         "type": "object"
       },
+      "WeeklySummaryOpened": {
+        "additionalProperties": false,
+        "properties": {
+          "app_version": {
+            "anyOf": [
+              {
+                "pattern": "^\\d+\\.\\d+\\.\\d+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App Version"
+          },
+          "name": {
+            "const": "weekly_summary_opened",
+            "title": "Name",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "platform": {
+            "enum": [
+              "web",
+              "android",
+              "ios"
+            ],
+            "title": "Platform",
+            "type": "string"
+          },
+          "props": {
+            "$ref": "#/components/schemas/NoProps"
+          }
+        },
+        "required": [
+          "occurred_at",
+          "platform",
+          "name",
+          "props"
+        ],
+        "title": "WeeklySummaryOpened",
+        "type": "object"
+      },
+      "WeeklySummaryOut": {
+        "properties": {
+          "active_days": {
+            "title": "Active Days",
+            "type": "integer"
+          },
+          "cards_reviewed": {
+            "title": "Cards Reviewed",
+            "type": "integer"
+          },
+          "days_goal_met": {
+            "title": "Days Goal Met",
+            "type": "integer"
+          },
+          "exam_days_left": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exam Days Left"
+          },
+          "focus": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Focus"
+          },
+          "lessons_completed": {
+            "title": "Lessons Completed",
+            "type": "integer"
+          },
+          "milestones": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Milestones",
+            "type": "array"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "mistakes": {
+            "items": {
+              "$ref": "#/components/schemas/MistakeTrend"
+            },
+            "title": "Mistakes",
+            "type": "array"
+          },
+          "mocks_completed": {
+            "title": "Mocks Completed",
+            "type": "integer"
+          },
+          "planned_minutes": {
+            "title": "Planned Minutes",
+            "type": "integer"
+          },
+          "speaking_tasks": {
+            "title": "Speaking Tasks",
+            "type": "integer"
+          },
+          "streak": {
+            "title": "Streak",
+            "type": "integer"
+          },
+          "texts_written": {
+            "title": "Texts Written",
+            "type": "integer"
+          },
+          "week_end": {
+            "format": "date",
+            "title": "Week End",
+            "type": "string"
+          },
+          "week_start": {
+            "format": "date",
+            "title": "Week Start",
+            "type": "string"
+          },
+          "which": {
+            "enum": [
+              "last",
+              "current"
+            ],
+            "title": "Which",
+            "type": "string"
+          }
+        },
+        "required": [
+          "week_start",
+          "week_end",
+          "which",
+          "minutes",
+          "planned_minutes",
+          "days_goal_met",
+          "active_days",
+          "lessons_completed",
+          "texts_written",
+          "speaking_tasks",
+          "cards_reviewed",
+          "mocks_completed",
+          "streak",
+          "milestones",
+          "mistakes",
+          "focus",
+          "exam_days_left"
+        ],
+        "title": "WeeklySummaryOut",
+        "type": "object"
+      },
       "WhoAmIResponse": {
         "properties": {
           "aal": {
@@ -17999,6 +19193,86 @@
         "summary": "AI calls, tokens and estimated cost",
         "tags": [
           "admin: ai"
+        ]
+      }
+    },
+    "/v1/admin/analytics/dashboard": {
+      "get": {
+        "operationId": "dashboard_v1_admin_analytics_dashboard_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 180,
+              "minimum": 7,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Launch KPIs, funnel, retention cohorts, feature use and product events",
+        "tags": [
+          "admin: analytics"
+        ]
+      }
+    },
+    "/v1/admin/analytics/metrics": {
+      "get": {
+        "operationId": "metrics_v1_admin_analytics_metrics_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MetricDefinition"
+                  },
+                  "title": "Response Metrics V1 Admin Analytics Metrics Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The metrics dictionary: every launch KPI's definition and targets",
+        "tags": [
+          "admin: analytics"
         ]
       }
     },
@@ -25781,6 +27055,52 @@
         ]
       }
     },
+    "/v1/analytics/events": {
+      "post": {
+        "operationId": "post_events_v1_analytics_events_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventBatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Product events from the apps (stored only with consent; no free text)",
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
     "/v1/app-config": {
       "get": {
         "operationId": "app_config_v1_app_config_get",
@@ -29022,6 +30342,76 @@
         ]
       }
     },
+    "/v1/me/analytics-consent": {
+      "get": {
+        "operationId": "get_consent_v1_me_analytics_consent_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyticsConsentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Whether you allow product events (null: not asked yet)",
+        "tags": [
+          "analytics"
+        ]
+      },
+      "put": {
+        "operationId": "put_consent_v1_me_analytics_consent_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalyticsConsentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyticsConsentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Allow or stop product events; stopping deletes the events already collected",
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
     "/v1/me/motivation": {
       "get": {
         "operationId": "my_motivation_v1_me_motivation_get",
@@ -29294,6 +30684,58 @@
           }
         ],
         "summary": "One tap: fewer learning reminders (every third day at most; off if already fewer)",
+        "tags": [
+          "engagement"
+        ]
+      }
+    },
+    "/v1/me/weekly-summary": {
+      "get": {
+        "operationId": "my_weekly_summary_v1_me_weekly_summary_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "week",
+            "required": false,
+            "schema": {
+              "default": "last",
+              "enum": [
+                "last",
+                "current"
+              ],
+              "title": "Week",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklySummaryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Last week's (or this week's) practice, wins, mistakes and next focus",
         "tags": [
           "engagement"
         ]

@@ -51,17 +51,17 @@ Phases 16 and 17 overlap: the admin dashboard's billing and AI-usage screens nee
 monetisation and AI phases first, so its user, role, content and audit parts can come
 earlier.
 
-## Next phase: 18, business intelligence and product analytics
+## Next phase: 19, production-readiness audit (security, performance, QA)
 
-Phase 17 (monetisation, [BILLING.md](BILLING.md)) is built: a plan catalogue with two-person
-price changes, one entitlement per account across web and Google Play, usage metering in every
-AI feature with limits ready to enforce behind a switch, a sandbox gateway plus Razorpay and
-RevenueCat adapters with verified, applied-once webhooks, renewals with grace, two-tap cancel,
-automatic and support refunds, GST invoices, and the paywall, plan and admin screens. Still
-needed from outside the codebase: Razorpay and RevenueCat accounts (test mode first), approved
-prices and paywall copy (finance and legal), seller GST details and the SAC code, the Play
-Billing purchase screen, and a scheduler for the billing jobs; then limits can be switched on.
+Phase 18 (analytics, [ANALYTICS.md](ANALYTICS.md)) is built: the launch KPIs of PRD section 18
+computed from the service's own records with a documented metrics dictionary, an activation
+funnel, D1/D7/D30 retention cohorts, feature use, opt-in product events with a schema that
+can't carry free text, pseudonymous storage that leaves with the learner, a Product analyst
+role with audited, small-group-suppressed dashboards, the Monday weekly summary, and mistake
+and mock-exam trends on Progress. Still needed from outside the codebase: legal review of the
+consent wording (DPDP), real learners to fill the dashboards, and re-based targets after
+Phase 0.
 
-Phase 18 adds consented product analytics and the business dashboards (activation, retention,
-conversion, revenue and AI cost per paying learner, X-NFR-16), built on the events and billing
-records that now exist. It needs consented analytics and real usage data.
+Phase 19 audits security (threat model, dependency and secret scanning, an external penetration
+test or review), performance against X-NFR-01/02 and X-NFR-20, accessibility and the QA test
+plan across web and Android before launch.

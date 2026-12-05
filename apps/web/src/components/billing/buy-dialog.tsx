@@ -26,6 +26,7 @@ import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { toast } from "sonner";
 
+import { track } from "@/lib/analytics";
 import { type Plan, useStartCheckout, useStates } from "@/lib/api/billing";
 
 import { openRazorpay } from "./razorpay";
@@ -57,6 +58,7 @@ export function BuyDialog({ plan, label }: { plan: Plan; label: string }) {
       open={open}
       onOpenChange={(next) => {
         if (next && !state) setState(savedState());
+        if (next) track("plan_chosen", { plan_code: plan.code });
         setOpen(next);
       }}
     >

@@ -10,6 +10,7 @@ import Link from "next/link";
 
 import { PageHeader } from "@/components/app-shell/page-header";
 import { BuyDialog } from "@/components/billing/buy-dialog";
+import { useTrackOnce } from "@/lib/analytics";
 import { type Account, type Plan, useAccount, usePlans } from "@/lib/api/billing";
 
 /**
@@ -17,6 +18,7 @@ import { type Account, type Plan, useAccount, usePlans } from "@/lib/api/billing
  * renews and how to cancel, in one view. Add-ons are bought separately.
  */
 export default function PlansPage() {
+  useTrackOnce("paywall_viewed", { surface: "plans_page" });
   const plans = usePlans();
   const account = useAccount();
   return (

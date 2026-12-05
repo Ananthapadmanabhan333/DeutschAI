@@ -2,10 +2,12 @@
 
 import uuid
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from deutschai.modules.identity.models import LearnerProfile, User, UserRole
 from deutschai.modules.identity.repository import IdentityRepository
 from deutschai.modules.identity.schemas import AdminUserOut, ProfileOut
 from deutschai.platform.types import CefrLevel, ExplanationLanguage
@@ -13,10 +15,13 @@ from deutschai.platform.types import CefrLevel, ExplanationLanguage
 __all__ = [
     "AdminUserOut",
     "LearningGoals",
+    "Signup",
     "TeachingPreferences",
     "account_view",
     "display_name",
+    "learner_signups",
     "learning_goals",
+    "staff_user_ids",
     "teaching_preferences",
 ]
 
@@ -87,3 +92,27 @@ async def account_view(session: AsyncSession, user_id: uuid.UUID) -> AdminUserOu
         created_at=row.created_at,
         last_seen_at=row.last_seen_at,
     )
+
+
+@dataclass(frozen=True)
+class Signup:
+    user_id: uuid.UUID
+    signed_up_at: datetime
+    onboarded_at: datetime | None  # when the learner profile was saved (onboarding finished)
+
+
+async def learner_signups(session: AsyncSession, since: datetime) -> list[Signup]:
+    """Learners who signed up since a time (product analytics). Staff accounts, anyone with a
+    role, are left out: they are not learners."""
+    staff = select(UserRole.user_id)
+    rows = await session.execute(
+        select(User.id, User.created_at, LearnerProfile.created_at)
+        .outerjoin(LearnerProfile, LearnerProfile.user_id == User.id)
+        .where(User.created_at >= since, User.id.not_in(staff))
+    )
+    return [Signup(r[0], r[1], r[2]) for r in rows.all()]
+
+
+async def staff_user_ids(session: AsyncSession) -> set[uuid.UUID]:
+    """Everyone with a staff role, to leave out of learner figures."""
+    return set((await session.scalars(select(UserRole.user_id).distinct())).all())

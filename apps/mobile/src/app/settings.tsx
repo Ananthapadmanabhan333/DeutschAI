@@ -11,6 +11,7 @@ import { APP_VERSION } from "@/lib/app-version";
 import { updateSettings, useAppSettings } from "@/lib/app-settings";
 import { disablePush, enablePush } from "@/lib/push";
 import { useAppTheme } from "@/lib/theme";
+import { ConsentSetting } from "@/components/analytics/consent";
 
 function Toggle({
   label,
@@ -105,6 +106,10 @@ export default function SettingsScreen() {
       </Card>
       <Card className="gap-4">
         <Text variant="subheading">When to remind me</Text>
+        <Card className="gap-3">
+          <Text variant="subheading">Help improve DeutschAI</Text>
+          <ConsentSetting />
+        </Card>
         <ReminderSettingsCard />
       </Card>
       <Card className="gap-4">

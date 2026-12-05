@@ -132,6 +132,13 @@ class Settings(BaseSettings):
     # Kept recordings are deleted after this many days (X-NFR-11).
     speech_recording_retention_days: int = Field(default=30, ge=1, le=365)
 
+    # --- Product analytics (modules/analytics, docs/ANALYTICS.md). Dashboard figures based on
+    # fewer learners than this are hidden, so no one can be singled out. At least 5 in staging
+    # and production.
+    analytics_min_group: int = Field(default=10, ge=1, le=1000)
+    # Converts estimated AI cost (USD) for the AI cost ratio; an assumption, not a live rate.
+    analytics_usd_inr: float = Field(default=85.0, gt=0)
+
     # --- Billing (modules/billing, docs/BILLING.md).
     # Free-tier limits and paid allowances are enforced only while this is on. It stays off
     # until prices and paywall copy are approved (PRD SUB-NFR-04); usage is metered either way.
@@ -196,6 +203,10 @@ class Settings(BaseSettings):
             if self.media_signing_key is None:
                 raise ValueError(
                     "DEUTSCHAI_MEDIA_SIGNING_KEY is required in staging and production"
+                )
+            if self.analytics_min_group < 5:
+                raise ValueError(
+                    "DEUTSCHAI_ANALYTICS_MIN_GROUP must be at least 5 in staging and production"
                 )
             if not self.staff_mfa_required:
                 raise ValueError(

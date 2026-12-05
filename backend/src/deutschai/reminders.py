@@ -1,4 +1,5 @@
-"""Sends the learning reminders due now and pushes them (docs/MOTIVATION.md).
+"""Sends the learning reminders due now and the Monday weekly summaries, and pushes them
+(docs/MOTIVATION.md, docs/ANALYTICS.md).
 
     uv run --env-file .env python -m deutschai.reminders
 
@@ -13,6 +14,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 import deutschai.modules.registry  # noqa: F401  (loads every model, for cross-schema keys)
 from deutschai.modules.engagement.push import push_sender, send_reminders
+from deutschai.modules.engagement.weekly import send_weekly_summaries
 from deutschai.modules.ops.config import config_loader
 from deutschai.platform.config import get_settings
 from deutschai.platform.db import engine_options
@@ -29,8 +31,13 @@ async def main() -> None:
             current = await RuntimeConfig(
                 settings, config_loader(async_sessionmaker(engine))
             ).settings()
-            sent = await send_reminders(session, current, push_sender(settings), datetime.now(UTC))
-        print(f"Created {sent} reminders (push delivery: {settings.push_provider}).")
+            now = datetime.now(UTC)
+            sent = await send_reminders(session, current, push_sender(settings), now)
+            weekly = await send_weekly_summaries(session, current, push_sender(settings), now)
+        print(
+            f"Created {sent} reminders and {weekly} weekly summaries "
+            f"(push delivery: {settings.push_provider})."
+        )
     finally:
         await engine.dispose()
 

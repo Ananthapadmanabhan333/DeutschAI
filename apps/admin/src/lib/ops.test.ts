@@ -59,6 +59,10 @@ describe("navigation by permission", () => {
   });
 
   it("names every role", () => {
-    expect(Object.keys(ROLE_NAMES)).toHaveLength(7);
+    expect(Object.keys(ROLE_NAMES)).toHaveLength(8);
+  });
+
+  it("shows product analysts the dashboards and AI usage", () => {
+    expect(labels(["analytics:read", "ai:read_usage"])).toEqual(["Analytics", "AI usage"]);
   });
 });

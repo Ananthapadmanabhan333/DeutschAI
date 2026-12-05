@@ -367,6 +367,17 @@ error codes: `mfa_required` (403), `feature_paused` (503), `config_key_unknown` 
 `config_value_invalid` (400), `already_reported`, `already_replied` (409),
 `resolution_note_required` (400). See [OPERATIONS.md](OPERATIONS.md).
 
+## Analytics endpoints
+
+Learners: `GET` and `PUT /v1/me/analytics-consent` (whether product events may be stored;
+`null` until asked; stopping deletes what was collected), `POST /v1/analytics/events` (up to 50
+events from the taxonomy; stored only with consent; `202` with `stored`, `dropped`, `consent`;
+anything outside the schema is `400`), `GET /v1/me/weekly-summary?week=last|current`.
+`/v1/mistakes/summary` adds `last_14_days` and `previous_14_days`; reminder settings add
+`weekly_summary`. Staff (`analytics:read`): `GET /v1/admin/analytics/dashboard?days=7..180`
+(recorded as `analytics.view`) and `GET /v1/admin/analytics/metrics` (the metrics dictionary).
+See [ANALYTICS.md](ANALYTICS.md).
+
 ## Billing endpoints
 
 Learners: `GET /v1/billing/plans` (public catalogue), `/states` (GST state codes), `/account`

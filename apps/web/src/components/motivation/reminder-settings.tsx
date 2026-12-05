@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@deutschai/ui/button";
+import { Checkbox } from "@deutschai/ui/checkbox";
 import { ErrorState, errorMessage } from "@deutschai/ui/error-state";
 import { Input } from "@deutschai/ui/input";
 import { Label } from "@deutschai/ui/label";
@@ -90,6 +91,20 @@ function Editor({ initial }: { initial: ReminderSettings }) {
           disabled={off}
           onChange={(quiet_until) => set({ quiet_until })}
         />
+      </div>
+      <div className="flex items-start gap-3">
+        <Checkbox
+          id="weekly-summary"
+          checked={values.weekly_summary ?? true}
+          onCheckedChange={(checked) => set({ weekly_summary: checked === true })}
+        />
+        <div className="space-y-0.5">
+          <Label htmlFor="weekly-summary">Weekly summary on Mondays</Label>
+          <p className="text-sm text-muted-foreground">
+            Last week&apos;s practice and next week&apos;s focus, once a week, even when daily
+            reminders are off.
+          </p>
+        </div>
       </div>
       <p className="text-sm text-muted-foreground">
         A reminder comes only when today&apos;s goal isn&apos;t met yet, never in quiet hours, and

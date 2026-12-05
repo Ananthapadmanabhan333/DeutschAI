@@ -19,6 +19,7 @@ from deutschai.modules.engagement.schemas import (
     NotificationOut,
     ReadAllOut,
 )
+from deutschai.modules.engagement.weekly import WeeklySummaryOut, weekly_summary
 from deutschai.modules.identity import AuthenticatedUser, CurrentUser, Permission, require
 from deutschai.platform.db import DbSession
 from deutschai.platform.errors import not_found
@@ -205,6 +206,22 @@ async def my_motivation(
     return await MotivationService(session, settings, user.user_id).summary()
 
 
+@router.get(
+    "/me/weekly-summary",
+    response_model=WeeklySummaryOut,
+    summary="Last week's (or this week's) practice, wins, mistakes and next focus",
+)
+async def my_weekly_summary(
+    settings: EffectiveSettings,
+    user: CurrentUser,
+    session: DbSession,
+    week: Literal["last", "current"] = "last",
+) -> WeeklySummaryOut:
+    result = await weekly_summary(session, settings, user.user_id, week)
+    await session.commit()  # the goal history, if this was its first use
+    return result
+
+
 HHMM = r"^([01]\d|2[0-3]):[0-5]\d$"
 
 
@@ -214,6 +231,8 @@ class ReminderSettingsIO(BaseModel):
     remind_at: str = Field(pattern=HHMM, description="Local time, 24-hour HH:MM")
     quiet_from: str = Field(pattern=HHMM)
     quiet_until: str = Field(pattern=HHMM)
+    # Last week's summary every Monday (PRD ANL-FR-05). Left out: unchanged.
+    weekly_summary: bool = True
 
 
 def _settings_out(row: ReminderSettings) -> ReminderSettingsIO:
@@ -222,6 +241,7 @@ def _settings_out(row: ReminderSettings) -> ReminderSettingsIO:
         remind_at=row.remind_at.strftime("%H:%M"),
         quiet_from=row.quiet_from.strftime("%H:%M"),
         quiet_until=row.quiet_until.strftime("%H:%M"),
+        weekly_summary=row.weekly_summary,
     )
 
 
@@ -253,6 +273,11 @@ async def put_reminder_settings(
     def hhmm(value: str) -> time:
         return time.fromisoformat(value)
 
+    weekly = (
+        body.weekly_summary
+        if "weekly_summary" in body.model_fields_set
+        else (await reminder_settings(session, user.user_id)).weekly_summary
+    )
     return await _save_settings(
         session,
         user.user_id,
@@ -261,6 +286,7 @@ async def put_reminder_settings(
             "remind_at": hhmm(body.remind_at),
             "quiet_from": hhmm(body.quiet_from),
             "quiet_until": hhmm(body.quiet_until),
+            "weekly_summary": weekly,
         },
     )
 
@@ -285,5 +311,6 @@ async def fewer_reminders(user: CurrentUser, session: DbSession) -> ReminderSett
             "remind_at": current.remind_at,
             "quiet_from": current.quiet_from,
             "quiet_until": current.quiet_until,
+            "weekly_summary": current.weekly_summary,
         },
     )

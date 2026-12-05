@@ -666,3 +666,19 @@ Migration `0013_operations` (deny-all RLS on all three tables):
 - The role check now includes `ai_quality_reviewer`.
 
 See [OPERATIONS.md](OPERATIONS.md).
+
+## Analytics
+
+Migration `0015_analytics` (deny-all RLS on all three tables):
+
+- `analytics.subjects`: each learner's random analytics ID (one per user; deleted with the user).
+- `analytics.consents`: whether the learner allows product events, the consent version and
+  when they decided. No row: not asked, nothing stored.
+- `analytics.events`: product events (name, platform, app version, JSON properties restricted
+  to the taxonomy, when it happened, when it arrived), keyed by the analytics ID, not the user
+  ID. Deleted with the subject: on account deletion and when consent is withdrawn.
+- `engagement.reminder_settings.weekly_summary` (on by default) and `product_analyst` in the
+  role check.
+
+The data export follows foreign keys one step from the learner's rows, so events are included.
+See [ANALYTICS.md](ANALYTICS.md).

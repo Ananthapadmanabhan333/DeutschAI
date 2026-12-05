@@ -5,7 +5,7 @@ import {
   type ProfileValues,
 } from "@deutschai/domain";
 import { useRouter } from "expo-router";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ScrollView, View, type ScrollViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -24,6 +24,10 @@ import { useToast } from "@/components/ui/toast";
 import { useAuth } from "@/lib/auth";
 import { takePendingRoute } from "@/lib/pending-route";
 import { useSaveProfile } from "@/lib/queries";
+import { track } from "@/lib/analytics";
+
+// The steps' names in the product event taxonomy (docs/ANALYTICS.md).
+const STEP_KEYS = ["route", "level", "exam", "preferences"] as const;
 
 const STEPS: {
   title: string;
@@ -74,6 +78,10 @@ export default function OnboardingScreen() {
   const current = STEPS[step]!;
   const last = step === STEPS.length - 1;
 
+  useEffect(() => {
+    track("onboarding_step_viewed", { step: STEP_KEYS[step]! });
+  }, [step]);
+
   function go(next: number) {
     setStep(next);
     scroll.current?.scrollTo({ y: 0, animated: false });
@@ -81,6 +89,7 @@ export default function OnboardingScreen() {
 
   async function next() {
     if (!form.validate(current.fields)) return;
+    track("onboarding_step_completed", { step: STEP_KEYS[step]! });
     if (!last) return go(step + 1);
     setError(null);
     try {
