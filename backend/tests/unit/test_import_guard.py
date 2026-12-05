@@ -6,7 +6,7 @@ import pytest
 
 from deutschai.content_import import ContentError, check_unreviewed_allowed
 from deutschai.platform.config import Environment, Settings
-from tests.conftest import make_settings
+from tests.conftest import PAYMENTS, make_settings
 
 LOCAL_DB = "postgresql+asyncpg://u:p@127.0.0.1:55432/deutschai"
 
@@ -41,6 +41,7 @@ def test_shared_environments_are_refused(environment: Environment) -> None:
                 ai_pseudonym_key="k" * 32,
                 s3_access_key_id="key",
                 media_signing_key="m" * 32,
+                **PAYMENTS,
             )
         )
 

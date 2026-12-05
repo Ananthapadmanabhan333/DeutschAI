@@ -86,6 +86,11 @@ export default function ProfileScreen() {
           description="Chapters on this phone, and offline answers"
           onPress={() => router.push("/downloads")}
         />
+        <ListRow
+          title="Plan"
+          description="Your plan and what you've used"
+          onPress={() => router.push("/plan")}
+        />
         <ListRow title="Reminders and data saver" onPress={() => router.push("/settings")} />
       </List>
 

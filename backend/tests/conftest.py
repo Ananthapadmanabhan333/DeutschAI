@@ -18,6 +18,16 @@ UNREACHABLE_DB = "postgresql+asyncpg://user:pw@127.0.0.1:1/none"
 UNREACHABLE_REDIS = "redis://127.0.0.1:1/0"
 
 
+# Production can't use the sandbox payment gateway (docs/BILLING.md), so settings for a
+# production-like environment add a payment provider.
+PAYMENTS: dict[str, Any] = {
+    "billing_web_provider": "razorpay",
+    "razorpay_key_id": "rzp_test_key",
+    "razorpay_key_secret": "rzp_key_secret",
+    "razorpay_webhook_secret": "rzp_webhook_secret",
+}
+
+
 def make_settings(**overrides: Any) -> Settings:
     values: dict[str, Any] = {
         "environment": Environment.TEST,

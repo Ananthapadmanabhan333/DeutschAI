@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from deutschai.modules.ai import AIGateway, CallContext, TaskResult
 from deutschai.modules.ai.outputs import WritingEvaluation
+from deutschai.modules.billing.public import UsageMeter
 from deutschai.modules.identity.public import teaching_preferences
 from deutschai.modules.learning.public import (
     graded_question_texts,
@@ -110,7 +111,9 @@ class WritingService:
         user_id: uuid.UUID,
         request_id: str | None = None,
         cat: Catalog | None = None,
+        meter: UsageMeter | None = None,
     ) -> None:
+        self.meter = meter  # plan allowances: each evaluated text is a correction
         self.session = session
         self.gateway = gateway
         self.user_id = user_id
@@ -261,6 +264,8 @@ class WritingService:
                 detail=f"Write at least {task.min_words} words for this task (you have {words}).",
             )
         await self._check_scaffolding(text)
+        if self.meter:
+            await self.meter.check("writing_correction")
         rubric = self.catalog.rubric(task.rubric)
         variables = await self._variables(task, rubric, text, prefs.explanation_language.value)
         evaluation, result = await self.evaluate_checked(rubric, variables)
@@ -285,6 +290,8 @@ class WritingService:
             parent_id=parent_id,
         )
         self.session.add(row)
+        if self.meter:
+            await self.meter.record("writing_correction")
         await self.session.flush()
         await self.session.refresh(row)
         await self.session.commit()

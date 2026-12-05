@@ -15,8 +15,6 @@ export type ReportStatus = Report["status"];
 export type ConfigItem = Schemas["ConfigItemOut"];
 export type AuditEvent = Schemas["AuditEventOut"];
 export type Usage = Schemas["UsageOut"];
-export type Subscription = Schemas["SubscriptionOut"];
-export type Payment = Schemas["PaymentOut"];
 export type Role = AdminUser["roles"][number];
 
 export const ROLE_NAMES: Record<Role, string> = {
@@ -64,20 +62,6 @@ export function useSupportOverview(id: string, enabled = true) {
     // Each load is a recorded view: load once, refresh only on request.
     staleTime: Infinity,
     refetchOnWindowFocus: false,
-  });
-}
-
-export function useBilling(id: string, enabled: boolean) {
-  return useQuery({
-    queryKey: ["ops", "billing", id],
-    queryFn: async () => ({
-      subscriptions: await request<Page<Subscription>>(
-        "GET",
-        `/v1/admin/users/${id}/subscriptions`,
-      ),
-      payments: await request<Page<Payment>>("GET", `/v1/admin/users/${id}/payments`),
-    }),
-    enabled,
   });
 }
 

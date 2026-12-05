@@ -77,12 +77,13 @@ async def notify(
     body: str,
     url: str,
     extra: dict[str, str] | None = None,
+    category: NotificationCategory = NotificationCategory.LEARNING,
 ) -> Notification:
     """An in-app notification, also pushed to the learner's registered devices."""
     data = {"kind": kind, "url": url} | (extra or {})
     row = Notification(
         user_id=user_id,
-        category=NotificationCategory.LEARNING,
+        category=category,
         title=title,
         body=body,
         data=data,

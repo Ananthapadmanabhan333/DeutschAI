@@ -7,6 +7,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, File, Request, Response, UploadFile, status
 
 from deutschai.modules.ai import AI, Recognizer
+from deutschai.modules.billing.public import Meter
 from deutschai.modules.identity import CurrentUser
 from deutschai.modules.speech.catalog import catalog
 from deutschai.modules.speech.schemas import (
@@ -49,6 +50,7 @@ def _service(
     ai: AI,
     recognizer: Recognizer,
     store: SpeechStore,
+    meter: Meter,
 ) -> SpeechService:
     return SpeechService(
         session,
@@ -58,6 +60,7 @@ def _service(
         settings,
         user.user_id,
         current_request_id(),
+        meter=meter,
     )
 
 

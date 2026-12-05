@@ -1,8 +1,8 @@
 # Operations: audit log, staff access, support, AI reports and runtime settings
 
 PRD module M14 (CMS-FR-10 to 14, CMS-NFR-02 and 04), built in phase 16. The content workflow
-(two-person review, recordings, exam papers, mock orals) came earlier; billing grants and refunds
-come with monetisation (phase 17).
+(two-person review, recordings, exam papers, mock orals) came earlier; plans, prices, grants and
+refunds came with monetisation in phase 17 ([BILLING.md](BILLING.md)).
 
 Code: `backend/src/deutschai/modules/ops` (audit, configuration, support console, data export),
 `modules/quality` (reports on AI answers), `platform/runtime.py` (runtime settings),
@@ -16,10 +16,10 @@ Code: `backend/src/deutschai/modules/ops` (audit, configuration, support console
 | --- | --- |
 | Content editor | `content:read_all`, `content:write` |
 | Content reviewer | `content:read_all`, `content:publish` |
-| Support | `users:read`, `users:export`, `billing:read`, `exams:results` |
+| Support | `users:read`, `users:export`, `billing:read`, `billing:manage`, `exams:results` |
 | Examiner | `exams:checkpoints` |
 | AI-quality reviewer (new) | `quality:review`, `ai:read_usage` |
-| Finance | `billing:read`, `ai:read_usage` |
+| Finance | `billing:read`, `billing:manage`, `plans:manage`, `ai:read_usage` |
 | Administrator | every permission, including `roles:manage`, `users:manage`, `config:manage`, `audit:read` |
 
 `backend/tests/unit/test_operations.py` checks that the code matches this table, that only
@@ -76,7 +76,8 @@ keys redacted, capped at 16,000 characters; uploads only as type and size) and t
   Without it, support finds people by ID or name.
 - Roles (`roles:manage`) and suspension (`users:manage`) need a reason. Admins can't remove their
   own admin role or suspend themselves.
-- Billing is shown read-only; grants and refunds come with monetisation.
+- Plan and billing: the learner's plan, usage and payments; with `billing:manage`, give or end a
+  plan and refund a web payment, each with a reason ([BILLING.md](BILLING.md)).
 
 ### Data export (DPDP access requests)
 
@@ -121,6 +122,7 @@ setting's own rules and recorded with a reason:
 | Speech recognised per learner per day (seconds) | 1800 |
 | Free streak freezes per month | 2 |
 | Oldest supported mobile app version | 0.1.0 |
+| Enforce plan limits (billing) | off until prices and paywall copy are approved |
 
 - Values live in `ops.config_values`; every API process reads them through
   `RuntimeConfig.settings()`, cached for 30 seconds, so a change applies everywhere within 30
@@ -129,8 +131,9 @@ setting's own rules and recorded with a reason:
   `503 feature_paused`: "AI tutor is paused for now and will be back soon…". Reading past
   conversations and feedback still works. `GET /v1/app-config` lists the switches, and the
   tutor, writing and speaking pages on web and Android say so before the learner starts.
-- Not configurable yet: plans and prices (phase 17, with a second approver for price changes),
-  notification copy, route requirements and hours-per-level assumptions.
+- Plans and prices are edited under Plans and prices, with a second person approving any price
+  change ([BILLING.md](BILLING.md)). Not configurable yet: notification copy, route requirements
+  and hours-per-level assumptions.
 
 ## AI usage
 

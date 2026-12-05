@@ -514,7 +514,7 @@ Sync **events, not records**: client-generated UUIDv7 events in a local outbox (
 
 ## ADR-015: Razorpay for web, RevenueCat for stores, one entitlement service
 
-**Status:** Proposed · **Date:** 2026-12-03 · **Deciders:** CTO, founders, finance
+**Status:** Accepted, built in phase 17 (2026-12-05); not yet run against live provider accounts · **Date:** 2026-12-03 · **Deciders:** CTO, founders, finance
 
 ### Context
 Learners pay on the web (UPI, UPI AutoPay, cards, net banking) and in the Android app (Google Play Billing; Apple in-app purchase from R1.1). Entitlements must work across channels (SUB-FR-06), with honest renewal, cancellation and refund flows.
@@ -536,9 +536,15 @@ Learners pay on the web (UPI, UPI AutoPay, cards, net banking) and in the Androi
 - Harder: reconciliation across two providers (daily job); compliance with RBI e-mandate rules handled via the gateway.
 - Revisit: replace RevenueCat with direct store APIs if fees become material at scale.
 
+### Implementation note (phase 17)
+A local **sandbox gateway** was added beside the two providers: it signs its webhooks like a
+gateway, so every flow (purchase, renewal, failed renewal, refund) runs end to end without
+provider accounts. Production settings refuse it. See [BILLING.md](BILLING.md).
+
 ### Action items
-1. [ ] Entitlement state machine and webhook processors with replay tests.
+1. [x] Entitlement state machine and webhook processors with replay tests (phase 17).
 2. [ ] Confirm Play Billing vs user-choice billing in India (OQ-T06).
+3. [ ] Run every flow in Razorpay test mode and through RevenueCat with Play test purchases.
 
 ---
 

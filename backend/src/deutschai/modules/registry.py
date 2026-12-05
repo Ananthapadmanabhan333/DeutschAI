@@ -70,6 +70,7 @@ ROUTERS: tuple[APIRouter, ...] = (
     engagement_api.router,
     identity_api.admin_router,
     billing_api.admin_router,
+    billing_api.admin_billing_router,
     content_admin_api.admin_router,
     content_audio_api.admin_router,
     engagement_api.admin_router,

@@ -11,6 +11,9 @@ const RENAMED: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^\/tutor(\/.*)?$/, () => "/tutor"],
   [/^\/settings$/, () => "/edit-profile"],
   [/^\/dashboard$/, () => "/"],
+  // Billing notifications: the plan screen (buying happens on the web for now).
+  [/^\/account\/billing$/, () => "/plan"],
+  [/^\/plans$/, () => "/plan"],
 ];
 
 export function appRoute(href: unknown): string | null {

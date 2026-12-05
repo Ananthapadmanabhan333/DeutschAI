@@ -24,8 +24,13 @@ def test_permissions_combine_across_roles() -> None:
     assert {Permission.CONTENT_WRITE, Permission.CONTENT_PUBLISH} <= combined
 
 
-def test_finance_reads_billing_and_ai_cost_only() -> None:
-    assert permissions_for([Role.FINANCE]) == {Permission.BILLING_READ, Permission.AI_READ_USAGE}
+def test_finance_handles_billing_and_reads_ai_cost() -> None:
+    assert permissions_for([Role.FINANCE]) == {
+        Permission.BILLING_READ,
+        Permission.BILLING_MANAGE,
+        Permission.PLANS_MANAGE,
+        Permission.AI_READ_USAGE,
+    }
 
 
 def test_every_role_is_mapped() -> None:

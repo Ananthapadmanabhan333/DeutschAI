@@ -1,7 +1,7 @@
 """Subscriptions and payments, scoped to one user.
 
-Rows are written by payment-provider webhooks, which are not built yet (PRD M13); the write
-methods exist for that integration and for tests.
+Provider events write these rows through ``lifecycle.Lifecycle`` (docs/BILLING.md); the write
+methods here are for tests and data fixes.
 """
 
 import uuid

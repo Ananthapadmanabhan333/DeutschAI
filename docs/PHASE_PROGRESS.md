@@ -1,7 +1,7 @@
 # Phase progress
 
 Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, with the evidence.
-"Done" means built, run and tested, not just written. Last updated 4 December 2026.
+"Done" means built, run and tested, not just written. Last updated 5 December 2026.
 
 | # | Phase | Status | Evidence |
 | --- | --- | --- | --- |
@@ -22,7 +22,8 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | 14 | Android and iOS completion, offline lessons | **Built; Android dev build runs on the emulator (startup only, feature checks on the device not done); iOS not built; push delivery off** | see below |
 | 15 | Gamification and full UX audit | **Done (P0 features) on web and Android; ethical-design checklist awaits product and design sign-off; English copy only** | see below |
 | 16 | Administration and operations dashboard | **Done (operations core); MFA built and tested but not yet enrolled end to end; email search needs the Supabase service key** | see below |
-| 17–20 | Monetisation, analytics, audit, launch | Not started | [roadmap](DEVELOPMENT_ROADMAP.md) |
+| 17 | Monetisation | **Done with a sandbox gateway; Razorpay and RevenueCat adapters tested with signed samples, not live; prices unapproved; limits built but switched off** | see below |
+| 18–20 | Analytics, audit, launch | Not started | [roadmap](DEVELOPMENT_ROADMAP.md) |
 
 Phases 3–5 are committed as `4b7b561` on `feature/core-platform-learning-engine`; phase 6 is on
 `feature/ai-service-layer`, branched from it, phase 7 on `feature/ai-tutor`, branched from
@@ -778,6 +779,107 @@ test; `alembic check` reports no drift.
 **Phase 13, exam preparation environment.** To finish phase 12's content: record the two
 dialogue scripts (two voices each, about 30 seconds), upload them at `/audio` in the admin
 app, check the drafted transcripts and submit them for review.
+
+## Phase 17: monetisation
+
+Full description: [BILLING.md](BILLING.md). Decisions by the owner: a sandbox gateway plus real
+Razorpay and RevenueCat adapters (live test mode when keys exist); limits built and enforced in
+code but switched off until prices and copy are approved; invoices from configuration, marked as
+specimens until the seller's GSTIN is set.
+
+### What was built
+
+- **Plan catalogue** in the database, edited in the admin app with a reason; a **two-person
+  price change** (the proposer can't approve, a database check backs it). Seeded with the PRD's
+  indicative plans: Free, Exam Prep Monthly ₹699, Annual ₹4,999, Level Pass ₹9,999 (183 days, no
+  renewal), mock oral ₹1,999 and 60 voice minutes ₹199. **No price is approved**; production
+  refuses to sell an unapproved price.
+- **One entitlement per account** from a live subscription or pass (web or Google Play), a
+  support grant, or the free plan.
+- **Usage metering** in the tutor (messages and tools), writing (corrections), speaking (tasks
+  with feedback and every second of recognised voice), mock exams (sections per exam) and mock
+  orals (add-on credits). Day, week and month windows in India time; add-on credits used after
+  the allowance; meters with 80% and 100% states on web, Android and admin. While the
+  `billing_enforced` switch is on, use beyond the allowance is refused with
+  `402 quota_exceeded` before any AI call; it is off, so nothing is refused yet.
+- **Payments**: the sandbox gateway (test checkout page; renewals by staff or the jobs; signed
+  webhooks); Razorpay (Orders, Subscriptions, Checkout confirmation, refunds, cancel, webhook
+  HMAC); RevenueCat for Google Play (Authorization check, product mapping). Every event is
+  applied once.
+- **Lifecycle**: renewals; failed renewals with 3 days of grace and a push; expiry; reminders 7
+  days before annual and 3 days before monthly renewals; **two-tap cancel** keeping access to
+  the period end; Google Play subscribers sent to the store.
+- **Refunds**: automatic within a plan's window for a first web purchase (annual, Level Pass: 7
+  days), otherwise a support queue with notes to the learner; staff refunds with a reason;
+  refunds end what was bought (plans, unused credits).
+- **GST invoices** per web payment: financial-year numbering, CGST and SGST within the seller's
+  state or IGST, seller details from settings, "Specimen - not a tax invoice" until a GSTIN is
+  set; a printable page from the Plan page.
+- **Screens**: web Plans (contents, price with GST, renewal and cancellation terms in one view),
+  test checkout, Plan and billing; Android Plan screen; admin Plans and prices, Refunds, and a
+  Plan and billing card on each learner (grants, refunds, test renewals). New permissions
+  `billing:manage` (support, finance, admin) and `plans:manage` (finance, admin).
+- **Jobs**: `python -m deutschai.billing_jobs` for sandbox renewals, expiry, reminders, stale
+  checkouts and a count of events that need attention.
+
+### Database changes
+
+Migration `0014` adds `billing.plans` (seeded), `price_changes`, `checkouts`,
+`webhook_events`, `usage_events`, `credits`, `grants`, `refunds`, `invoices` and
+`invoice_counters`, all with deny-all RLS; new columns on subscriptions and payments; `sandbox`
+in the provider checks. Upgrade, downgrade and re-upgrade were run on the local and test
+databases; `alembic check` reports no drift.
+
+### Tests run (5 December 2026)
+
+| Suite | Result |
+| --- | --- |
+| Backend lint, format and strict mypy (168 files) | clean |
+| Backend tests (37 new unit: GST, invoice numbers, India-time windows, meters, quota messages, entitlement choice, seed catalogue, settings guards, sandbox signing, Razorpay signatures, events and API calls, RevenueCat; 18 new integration: purchases, invoices, webhooks applied once, renewal, grace and expiry, cancel, reminders, refunds, credits, enforcement, mock orals, grants, two-person prices, production guard, Google Play, ownership) | 599 passed, 21 skipped (live AI tests without keys) |
+| Migration `0014` up, down, up (local and test databases); `alembic check` | clean |
+| Billing jobs CLI on the local database | ran, nothing due |
+| Domain (prices, terms, meters, account lines) | 84 passed |
+| Web typecheck, lint, tests | clean; 79 passed |
+| Admin typecheck, lint, tests (navigation for support and finance) | clean; 27 passed |
+| Mobile typecheck, lint, Jest (Plan screen, route mapping) | clean; 52 passed |
+| Browser (local API, sandbox gateway) | the paywall; buying the annual plan through the test checkout; Plan and billing with meters and invoice `DAI/2627/000001`; two-tap cancel; an automatic refund back to Free; admin Plans and prices with a price proposed and withdrawn; giving and ending a plan on the learner's page; the audit log showing each action with its reason |
+
+Found and fixed during the work:
+
+1. Monthly allowances showed "resets 31 Dec" for a reset at midnight India time on 1 January
+   (a UTC date); reset times now come in India time and the apps show the learner's local day.
+2. Withdrawing your own price proposal broke the database rule meant only for approvals; the
+   rule now applies to approvals, with a test.
+3. The shared reason dialog in the admin app kept the previous reason after a successful action,
+   so the next reason was appended to it in the audit log (this also affected the phase 16
+   screens). It now starts empty each time it opens. One local audit entry from before the fix
+   has the joined text.
+4. Add-ons that are only bought separately (mock orals) showed as "Used up"; they now read
+   "Bought separately".
+5. Production settings now need a real payment gateway; tests that build production settings
+   were updated.
+
+### Known issues and limits
+
+- **Not run against real providers**: Razorpay test mode and RevenueCat with Play test purchases
+  need accounts and keys. The Android purchase screen (Play Billing) is not built; the app shows
+  the plan and usage and links to Google Play for store subscriptions.
+- **Prices are hypotheses**: none is approved; finance and legal approval are needed before
+  launch (SUB-NFR-04).
+- **Limits are off**: switch on `billing_enforced` only after approval; usage is counted now.
+- **Not built**: plan changes between paid plans (support handles them), Level Pass limited to
+  one level, free-tier course gating, invoice email, SMS or email reminders and RBI pre-debit
+  notices, provider-side reconciliation, pause, promos and referrals.
+- In the browser pane the invoice opens as a download (it blocks script-opened tabs); in a normal
+  browser it opens in a new tab. Its content is checked by the integration tests.
+- Local only: the local billing tables were recreated after the constraint fix, so the
+  browser-test purchase and refund are no longer there; the audit log keeps those actions.
+
+### Next recommended task
+
+**Phase 18, business intelligence and product analytics.** For monetisation before launch:
+Razorpay and RevenueCat accounts in test mode, approved prices and copy, seller GST details, the
+Android purchase screen, a scheduler for the billing jobs, then switching on enforcement.
 
 ## Phase 16: administration and operations dashboard
 

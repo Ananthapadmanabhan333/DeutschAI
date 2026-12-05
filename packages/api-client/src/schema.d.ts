@@ -164,6 +164,142 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/billing/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Latest provider events */
+        get: operations["events_v1_admin_billing_events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/billing/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin Plans */
+        get: operations["admin_plans_v1_admin_billing_plans_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/billing/plans/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit a plan (not its price) */
+        patch: operations["update_plan_v1_admin_billing_plans__code__patch"];
+        trace?: never;
+    };
+    "/v1/admin/billing/plans/{code}/price-changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Propose a new price; another person must approve it */
+        post: operations["propose_price_v1_admin_billing_plans__code__price_changes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/billing/price-changes/{change_id}/{decision}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve (by someone other than the proposer) or reject a price change */
+        post: operations["decide_price_v1_admin_billing_price_changes__change_id___decision__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/billing/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Refund Queue */
+        get: operations["refund_queue_v1_admin_billing_refunds_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/billing/refunds/{refund_id}/decide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide Refund */
+        post: operations["decide_refund_v1_admin_billing_refunds__refund_id__decide_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/billing/sandbox/subscriptions/{subscription_id}/renew": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sandbox only: charge the next period now (paid or failed) */
+        post: operations["sandbox_renew_v1_admin_billing_sandbox_subscriptions__subscription_id__renew_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/config": {
         parameters: {
             query?: never;
@@ -1347,6 +1483,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/users/{user_id}/billing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Plan, usage, grants */
+        get: operations["user_billing_v1_admin_users__user_id__billing_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/users/{user_id}/grants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give a plan without payment, with a reason */
+        post: operations["grant_v1_admin_users__user_id__grants_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/users/{user_id}/grants/{grant_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke Grant */
+        delete: operations["revoke_grant_v1_admin_users__user_id__grants__grant_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/users/{user_id}/payments": {
         parameters: {
             query?: never;
@@ -1358,6 +1545,23 @@ export interface paths {
         get: operations["user_payments_v1_admin_users__user_id__payments_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/users/{user_id}/payments/{payment_id}/refund": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refund a web payment (in full unless an amount is given) */
+        post: operations["staff_refund_v1_admin_users__user_id__payments__payment_id__refund_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1759,6 +1963,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/billing/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your plan and usage */
+        get: operations["account_v1_billing_account_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing/checkouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start buying a plan or add-on on the web */
+        post: operations["start_checkout_v1_billing_checkouts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing/checkouts/{checkout_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Checkout */
+        get: operations["get_checkout_v1_billing_checkouts__checkout_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing/checkouts/{checkout_id}/razorpay-confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm a Razorpay Checkout payment (signature from the browser) */
+        post: operations["razorpay_confirm_v1_billing_checkouts__checkout_id__razorpay_confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing/invoices/{invoice_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** An invoice as a printable page */
+        get: operations["invoice_v1_billing_invoices__invoice_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/billing/payments": {
         parameters: {
             query?: never;
@@ -1776,6 +2065,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/billing/payments/{payment_id}/refund": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask for a refund: automatic within the plan's refund window, otherwise support */
+        post: operations["request_refund_v1_billing_payments__payment_id__refund_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Plans and add-ons on sale */
+        get: operations["plans_v1_billing_plans_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your refund requests */
+        get: operations["my_refunds_v1_billing_refunds_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing/sandbox/checkouts/{checkout_id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sandbox only: pay or fail a checkout (sent back as a signed webhook) */
+        post: operations["sandbox_complete_v1_billing_sandbox_checkouts__checkout_id__complete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing/states": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GST states for checkout */
+        get: operations["states_v1_billing_states_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing/subscription/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop renewal; access continues to the end of the paid period */
+        post: operations["cancel_v1_billing_subscription_cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/billing/subscriptions": {
         parameters: {
             query?: never;
@@ -1783,10 +2174,27 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Your subscriptions */
+        /** Your plans */
         get: operations["my_subscriptions_v1_billing_subscriptions_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing/webhooks/{source}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Payment provider notifications (sandbox, razorpay, revenuecat); signed */
+        post: operations["webhook_v1_billing_webhooks__source__post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3279,6 +3687,35 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AccountOut */
+        AccountOut: {
+            /** Ends At */
+            ends_at: string | null;
+            /** Enforced */
+            enforced: boolean;
+            /** Grace Until */
+            grace_until: string | null;
+            /**
+             * Managed In
+             * @enum {string}
+             */
+            managed_in: "web" | "store" | "support" | "none";
+            /** Meters */
+            meters: components["schemas"]["MeterOut"][];
+            /** Past Due */
+            past_due: boolean;
+            plan: components["schemas"]["PlanOut"];
+            /** Renews */
+            renews: boolean;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "free" | "subscription" | "pass" | "grant";
+            /** Store Manage Url */
+            store_manage_url: string | null;
+            subscription: components["schemas"]["SubscriptionOut"] | null;
+        };
         /** Accuracy */
         Accuracy: {
             /** Answers */
@@ -3412,6 +3849,41 @@ export interface components {
              * Format: date-time
              */
             since: string;
+        };
+        /** Allowance */
+        Allowance: {
+            /**
+             * By Scope
+             * @default false
+             */
+            by_scope: boolean;
+            /** Limit */
+            limit: number;
+            /**
+             * Per
+             * @enum {string}
+             */
+            per: "day" | "week" | "month" | "lifetime";
+        };
+        /** AllowanceOut */
+        AllowanceOut: {
+            /** Display Divisor */
+            display_divisor: number;
+            /** Kind */
+            kind: string;
+            /** Label */
+            label: string;
+            /** Limit */
+            limit: number;
+            /**
+             * Per
+             * @enum {string}
+             */
+            per: "day" | "week" | "month" | "lifetime";
+            /** Per Item */
+            per_item: boolean;
+            /** Unit */
+            unit: string;
         };
         /**
          * AnswerCardIn
@@ -4094,6 +4566,11 @@ export interface components {
          * @enum {string}
          */
         CefrLevel: "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
+        /**
+         * ChangeStatus
+         * @enum {string}
+         */
+        ChangeStatus: "pending" | "approved" | "rejected";
         /** ChapterPack */
         ChapterPack: {
             /** Audio */
@@ -4154,6 +4631,53 @@ export interface components {
             /** Provider */
             provider: string;
         };
+        /** CheckoutIn */
+        CheckoutIn: {
+            /**
+             * Buyer State
+             * @description GST state code, e.g. 29
+             */
+            buyer_state: string;
+            /** Plan Code */
+            plan_code: string;
+        };
+        /** CheckoutOut */
+        CheckoutOut: {
+            /** Amount Minor */
+            amount_minor: number;
+            /** Buyer State */
+            buyer_state: string;
+            /**
+             * Client
+             * @default {}
+             */
+            client: {
+                [key: string]: unknown;
+            };
+            /** Completed At */
+            completed_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Currency */
+            currency: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Plan Code */
+            plan_code: string;
+            provider: components["schemas"]["Provider"];
+            status: components["schemas"]["CheckoutStatus"];
+        };
+        /**
+         * CheckoutStatus
+         * @enum {string}
+         */
+        CheckoutStatus: "open" | "paid" | "failed" | "expired";
         /** CheckpointAdminOut */
         CheckpointAdminOut: {
             /** Availability */
@@ -4641,6 +5165,11 @@ export interface components {
             goal_minutes: number;
             /** Minutes */
             minutes: number;
+        };
+        /** DecisionIn */
+        DecisionIn: {
+            /** Reason */
+            reason: string;
         };
         /**
          * DictationSpec
@@ -5717,6 +6246,49 @@ export interface components {
             /** Title */
             title?: string | null;
         };
+        /** GrantIn */
+        GrantIn: {
+            /** Days */
+            days: number;
+            /** Plan Code */
+            plan_code: string;
+            /** Reason */
+            reason: string;
+        };
+        /** GrantOut */
+        GrantOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /**
+             * Granted By
+             * Format: uuid
+             */
+            granted_by: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Plan Code */
+            plan_code: string;
+            /** Reason */
+            reason: string;
+            /** Revoked At */
+            revoked_at: string | null;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -6217,6 +6789,36 @@ export interface components {
          * @enum {string}
          */
         MessageRole: "user" | "assistant" | "system";
+        /** MeterOut */
+        MeterOut: {
+            /** Credits */
+            credits: number;
+            /** Display Divisor */
+            display_divisor: number;
+            /** Kind */
+            kind: string;
+            /** Label */
+            label: string;
+            /** Limit */
+            limit: number | null;
+            /** Per */
+            per: ("day" | "week" | "month" | "lifetime") | null;
+            /** Per Item */
+            per_item: boolean;
+            /** Remaining */
+            remaining: number | null;
+            /** Resets At */
+            resets_at: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "ok" | "warning" | "exhausted" | "unlimited";
+            /** Unit */
+            unit: string;
+            /** Used */
+            used: number;
+        };
         /** MilestoneOut */
         MilestoneOut: {
             /** Code */
@@ -6824,9 +7426,23 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Invoice Id */
+            invoice_id?: string | null;
+            /** Invoice Number */
+            invoice_number?: string | null;
             /** Paid At */
             paid_at: string | null;
+            /** Plan Code */
+            plan_code: string | null;
             provider: components["schemas"]["Provider"];
+            /**
+             * Refund Automatic
+             * @default false
+             */
+            refund_automatic: boolean;
+            refund_status?: components["schemas"]["RefundStatus"] | null;
+            /** Refunded Minor */
+            refunded_minor: number;
             status: components["schemas"]["PaymentStatus"];
             /** Subscription Id */
             subscription_id: string | null;
@@ -6840,13 +7456,161 @@ export interface components {
          * Permission
          * @enum {string}
          */
-        Permission: "content:read_all" | "content:write" | "content:publish" | "users:read" | "users:manage" | "roles:manage" | "billing:read" | "achievements:manage" | "ai:read_usage" | "ai:manage" | "insights:read_experiments" | "exams:checkpoints" | "exams:results" | "quality:review" | "users:export" | "config:manage" | "audit:read";
+        Permission: "content:read_all" | "content:write" | "content:publish" | "users:read" | "users:manage" | "roles:manage" | "billing:read" | "achievements:manage" | "ai:read_usage" | "ai:manage" | "insights:read_experiments" | "exams:checkpoints" | "exams:results" | "quality:review" | "users:export" | "config:manage" | "audit:read" | "billing:manage" | "plans:manage";
         /** PhraseOut */
         PhraseOut: {
             /** English */
             english: string;
             /** German */
             german: string;
+        };
+        /** PlanAdminOut */
+        PlanAdminOut: {
+            /** Access Days */
+            access_days: number | null;
+            /** Active */
+            active: boolean;
+            /**
+             * Allowances
+             * @default []
+             */
+            allowances: components["schemas"]["AllowanceOut"][];
+            /** Code */
+            code: string;
+            /** Credits */
+            credits: {
+                [key: string]: number;
+            };
+            /** Currency */
+            currency: string;
+            /** Features */
+            features: string[];
+            /** Gst Rate Bp */
+            gst_rate_bp: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["PlanKind"];
+            /** Name */
+            name: string;
+            /**
+             * On Google Play
+             * @default false
+             */
+            on_google_play: boolean;
+            pending_price_change?: components["schemas"]["PriceChangeOut"] | null;
+            /** Period Months */
+            period_months: number | null;
+            /** Price Approved */
+            price_approved: boolean;
+            /** Price Minor */
+            price_minor: number;
+            /** Raw Allowances */
+            raw_allowances: {
+                [key: string]: unknown;
+            };
+            /** Refund Days */
+            refund_days: number;
+            /** Sort */
+            sort: number;
+            /** Store Product Ids */
+            store_product_ids: {
+                [key: string]: string;
+            };
+            /** Summary */
+            summary: string;
+        };
+        /**
+         * PlanKind
+         * @enum {string}
+         */
+        PlanKind: "free" | "subscription" | "pass" | "addon";
+        /** PlanOut */
+        PlanOut: {
+            /** Access Days */
+            access_days: number | null;
+            /**
+             * Allowances
+             * @default []
+             */
+            allowances: components["schemas"]["AllowanceOut"][];
+            /** Code */
+            code: string;
+            /** Credits */
+            credits: {
+                [key: string]: number;
+            };
+            /** Currency */
+            currency: string;
+            /** Features */
+            features: string[];
+            /** Gst Rate Bp */
+            gst_rate_bp: number;
+            kind: components["schemas"]["PlanKind"];
+            /** Name */
+            name: string;
+            /**
+             * On Google Play
+             * @default false
+             */
+            on_google_play: boolean;
+            /** Period Months */
+            period_months: number | null;
+            /** Price Approved */
+            price_approved: boolean;
+            /** Price Minor */
+            price_minor: number;
+            /** Refund Days */
+            refund_days: number;
+            /** Summary */
+            summary: string;
+        };
+        /** PlanSummary */
+        PlanSummary: {
+            /** Ends At */
+            ends_at: string | null;
+            /** Past Due */
+            past_due: boolean;
+            /** Plan Code */
+            plan_code: string;
+            /** Plan Name */
+            plan_name: string;
+            /** Renews */
+            renews: boolean;
+            /** Source */
+            source: string;
+        };
+        /**
+         * PlanUpdate
+         * @description Everything about a plan except its price, which needs a second person.
+         */
+        PlanUpdate: {
+            /** Active */
+            active?: boolean | null;
+            /** Allowances */
+            allowances?: {
+                [key: string]: components["schemas"]["Allowance"];
+            } | null;
+            /** Credits */
+            credits?: {
+                [key: string]: number;
+            } | null;
+            /** Features */
+            features?: string[] | null;
+            /** Name */
+            name?: string | null;
+            /** Reason */
+            reason: string;
+            /** Refund Days */
+            refund_days?: number | null;
+            /** Store Product Ids */
+            store_product_ids?: {
+                [key: string]: string;
+            } | null;
+            /** Summary */
+            summary?: string | null;
         };
         /** PracticeAnswerIn */
         PracticeAnswerIn: {
@@ -6950,6 +7714,45 @@ export interface components {
             id: string;
             /** Item Count */
             item_count: number;
+        };
+        /** PriceChangeIn */
+        PriceChangeIn: {
+            /** Price Minor */
+            price_minor: number;
+            /** Reason */
+            reason: string;
+        };
+        /** PriceChangeOut */
+        PriceChangeOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Decided At */
+            decided_at: string | null;
+            /** Decided By */
+            decided_by: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Plan Id
+             * Format: uuid
+             */
+            plan_id: string;
+            /** Price Minor */
+            price_minor: number;
+            /** Reason */
+            reason: string;
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            status: components["schemas"]["ChangeStatus"];
         };
         /** PriceOut */
         PriceOut: {
@@ -7063,7 +7866,7 @@ export interface components {
          * Provider
          * @enum {string}
          */
-        Provider: "razorpay" | "google_play" | "app_store" | "sponsor" | "manual";
+        Provider: "razorpay" | "google_play" | "app_store" | "sponsor" | "manual" | "sandbox";
         /**
          * PublicationStatus
          * @enum {string}
@@ -7253,6 +8056,13 @@ export interface components {
          * @enum {string}
          */
         Rating: "again" | "hard" | "good" | "easy";
+        /** RazorpayConfirmIn */
+        RazorpayConfirmIn: {
+            /** Payment Id */
+            payment_id: string;
+            /** Signature */
+            signature: string;
+        };
         /** ReadAllOut */
         ReadAllOut: {
             /** Marked Read */
@@ -7328,6 +8138,94 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** RefundAdminOut */
+        RefundAdminOut: {
+            /** Amount Minor */
+            amount_minor: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Note */
+            note: string | null;
+            payment: components["schemas"]["PaymentOut"];
+            /**
+             * Payment Id
+             * Format: uuid
+             */
+            payment_id: string;
+            /** Reason */
+            reason: string;
+            status: components["schemas"]["RefundStatus"];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+        };
+        /** RefundDecisionIn */
+        RefundDecisionIn: {
+            /** Approve */
+            approve: boolean;
+            /** Note */
+            note: string;
+        };
+        /** RefundOut */
+        RefundOut: {
+            /** Amount Minor */
+            amount_minor: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Note */
+            note: string | null;
+            /**
+             * Payment Id
+             * Format: uuid
+             */
+            payment_id: string;
+            /** Reason */
+            reason: string;
+            status: components["schemas"]["RefundStatus"];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+        };
+        /** RefundRequestIn */
+        RefundRequestIn: {
+            /** Reason */
+            reason: string;
+        };
+        /**
+         * RefundStatus
+         * @enum {string}
+         */
+        RefundStatus: "requested" | "processing" | "refunded" | "rejected";
         /**
          * ReminderFrequency
          * @enum {string}
@@ -7642,6 +8540,22 @@ export interface components {
             validated: boolean;
             /** Version */
             version: number;
+        };
+        /** SandboxCompleteIn */
+        SandboxCompleteIn: {
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "paid" | "failed";
+        };
+        /** SandboxRenewIn */
+        SandboxRenewIn: {
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "paid" | "failed";
         };
         /** ScenarioOut */
         ScenarioOut: {
@@ -7962,6 +8876,28 @@ export interface components {
             /** Words Per Minute Avg */
             words_per_minute_avg: number | null;
         };
+        /** StaffBillingOut */
+        StaffBillingOut: {
+            account: components["schemas"]["AccountOut"];
+            /** Grants */
+            grants: components["schemas"]["GrantOut"][];
+            /** Refunds */
+            refunds: components["schemas"]["RefundOut"][];
+        };
+        /** StaffRefundIn */
+        StaffRefundIn: {
+            /** Amount Minor */
+            amount_minor?: number | null;
+            /** Reason */
+            reason: string;
+        };
+        /** StateOut */
+        StateOut: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+        };
         /** StatusChangeIn */
         StatusChangeIn: {
             /** Reason */
@@ -8099,6 +9035,8 @@ export interface components {
              * Format: date-time
              */
             current_period_start: string;
+            /** Grace Until */
+            grace_until: string | null;
             /**
              * Id
              * Format: uuid
@@ -8137,6 +9075,7 @@ export interface components {
             engagement: components["schemas"]["EngagementSummary"];
             exam: components["schemas"]["SupportExamOut"] | null;
             learning: components["schemas"]["LearnerTotals"];
+            plan: components["schemas"]["PlanSummary"];
             /** Reports */
             reports: {
                 [key: string]: number;
@@ -8487,6 +9426,21 @@ export interface components {
              * Format: uuid
              */
             vocabulary_item_id: string;
+        };
+        /** WebhookEventOut */
+        WebhookEventOut: {
+            /** Event Id */
+            event_id: string;
+            /** Outcome */
+            outcome: string;
+            provider: components["schemas"]["Provider"];
+            /**
+             * Received At
+             * Format: date-time
+             */
+            received_at: string;
+            /** Type */
+            type: string;
         };
         /** WeekOut */
         WeekOut: {
@@ -8927,6 +9881,264 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Page_AuditEventOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    events_v1_admin_billing_events_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebhookEventOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_plans_v1_admin_billing_plans_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanAdminOut"][];
+                };
+            };
+        };
+    };
+    update_plan_v1_admin_billing_plans__code__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanAdminOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    propose_price_v1_admin_billing_plans__code__price_changes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PriceChangeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PriceChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_price_v1_admin_billing_price_changes__change_id___decision__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                change_id: string;
+                decision: "approve" | "reject";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PriceChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    refund_queue_v1_admin_billing_refunds_get: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["RefundStatus"] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefundAdminOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_refund_v1_admin_billing_refunds__refund_id__decide_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                refund_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefundDecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefundOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sandbox_renew_v1_admin_billing_sandbox_subscriptions__subscription_id__renew_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subscription_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SandboxRenewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubscriptionOut"];
                 };
             };
             /** @description Validation Error */
@@ -12176,6 +13388,106 @@ export interface operations {
             };
         };
     };
+    user_billing_v1_admin_users__user_id__billing_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffBillingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    grant_v1_admin_users__user_id__grants_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GrantIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GrantOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revoke_grant_v1_admin_users__user_id__grants__grant_id__delete: {
+        parameters: {
+            query: {
+                reason: string;
+            };
+            header?: never;
+            path: {
+                user_id: string;
+                grant_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GrantOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     user_payments_v1_admin_users__user_id__payments_get: {
         parameters: {
             query?: {
@@ -12199,6 +13511,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Page_PaymentOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    staff_refund_v1_admin_users__user_id__payments__payment_id__refund_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+                payment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffRefundIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefundOut"];
                 };
             };
             /** @description Validation Error */
@@ -13032,6 +14380,156 @@ export interface operations {
             };
         };
     };
+    account_v1_billing_account_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountOut"];
+                };
+            };
+        };
+    };
+    start_checkout_v1_billing_checkouts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckoutIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckoutOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_checkout_v1_billing_checkouts__checkout_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                checkout_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckoutOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    razorpay_confirm_v1_billing_checkouts__checkout_id__razorpay_confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                checkout_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RazorpayConfirmIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckoutOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    invoice_v1_billing_invoices__invoice_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     my_payments_v1_billing_payments_get: {
         parameters: {
             query?: {
@@ -13066,6 +14564,156 @@ export interface operations {
             };
         };
     };
+    request_refund_v1_billing_payments__payment_id__refund_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                payment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefundRequestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefundOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    plans_v1_billing_plans_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanOut"][];
+                };
+            };
+        };
+    };
+    my_refunds_v1_billing_refunds_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefundOut"][];
+                };
+            };
+        };
+    };
+    sandbox_complete_v1_billing_sandbox_checkouts__checkout_id__complete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                checkout_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SandboxCompleteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckoutOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    states_v1_billing_states_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StateOut"][];
+                };
+            };
+        };
+    };
+    cancel_v1_billing_subscription_cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountOut"];
+                };
+            };
+        };
+    };
     my_subscriptions_v1_billing_subscriptions_get: {
         parameters: {
             query?: {
@@ -13087,6 +14735,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Page_SubscriptionOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    webhook_v1_billing_webhooks__source__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source: "sandbox" | "razorpay" | "revenuecat";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string[];
+                    };
                 };
             };
             /** @description Validation Error */

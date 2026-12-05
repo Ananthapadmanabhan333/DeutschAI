@@ -2,7 +2,7 @@ import pytest
 from pydantic import ValidationError
 
 from deutschai.platform.config import Environment
-from tests.conftest import SUPABASE_URL, make_settings
+from tests.conftest import PAYMENTS, SUPABASE_URL, make_settings
 
 
 def test_requires_asyncpg_driver() -> None:
@@ -28,6 +28,7 @@ def test_production_requires_object_storage_for_recordings() -> None:
         "supabase_jwt_secret": None,
         "ai_pseudonym_key": "k" * 32,
         "media_signing_key": "m" * 32,
+        **PAYMENTS,
     }
     with pytest.raises(ValidationError, match="S3_ACCESS_KEY_ID is required in production"):
         make_settings(**prod)
@@ -41,6 +42,7 @@ def test_shared_environments_require_a_media_signing_key(environment: Environmen
         "supabase_jwt_secret": None,
         "ai_pseudonym_key": "k" * 32,
         "s3_access_key_id": "key",
+        **PAYMENTS,
     }
     with pytest.raises(ValidationError, match="MEDIA_SIGNING_KEY is required"):
         make_settings(**shared)

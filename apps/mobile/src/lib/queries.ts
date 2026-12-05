@@ -685,3 +685,14 @@ export type ReportIn = Schemas["ReportIn"];
 export function reportAnswer(body: ReportIn) {
   return unwrap(client().POST("/v1/reports", { body }));
 }
+
+// --- plan and usage (docs/BILLING.md) -----------------------------------------------------
+
+export type BillingAccount = Schemas["AccountOut"];
+
+export function useBillingAccount() {
+  return useQuery({
+    queryKey: ["billing", "account"],
+    queryFn: () => unwrap(client().GET("/v1/billing/account")),
+  });
+}

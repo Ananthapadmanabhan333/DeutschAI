@@ -367,6 +367,23 @@ error codes: `mfa_required` (403), `feature_paused` (503), `config_key_unknown` 
 `config_value_invalid` (400), `already_reported`, `already_replied` (409),
 `resolution_note_required` (400). See [OPERATIONS.md](OPERATIONS.md).
 
+## Billing endpoints
+
+Learners: `GET /v1/billing/plans` (public catalogue), `/states` (GST state codes), `/account`
+(plan, source, renewal, usage meters, whether limits are enforced), `POST /checkouts`,
+`GET /checkouts/{id}`, `POST /checkouts/{id}/razorpay-confirm`,
+`POST /sandbox/checkouts/{id}/complete` (sandbox only), `POST /subscription/cancel`,
+`GET /subscriptions`, `/payments` (with invoice and refund state), `POST /payments/{id}/refund`,
+`GET /refunds`, `GET /invoices/{id}` (an HTML page). Providers:
+`POST /v1/billing/webhooks/{sandbox|razorpay|revenuecat}` (signed). Staff:
+`GET /v1/admin/users/{id}/billing`, grants, staff refunds, and `/v1/admin/billing/plans`,
+`price-changes`, `refunds`, `sandbox/subscriptions/{id}/renew`, `events`. New error codes:
+`quota_exceeded` (402, only while limits are enforced; with `kind`, `limit`, `per`,
+`resets_at`), `plan_already_active`, `plan_not_for_sale`, `plan_not_on_web`, `checkout_closed`,
+`nothing_to_cancel`, `manage_in_store`, `not_refundable`, `refund_open`, `refund_in_store`,
+`refund_decided`, `price_change_pending`, `price_change_decided` (409),
+`webhook_signature_invalid` (401), `payment_provider_error` (502). See [BILLING.md](BILLING.md).
+
 ## Motivation endpoints
 
 Learners: `GET /v1/me/motivation` (today's minutes and goal, the streak with freezes, the last

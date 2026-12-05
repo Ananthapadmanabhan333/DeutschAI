@@ -40,6 +40,13 @@ export function ReasonDialog({
 }) {
   const id = useId();
   const [reason, setReason] = useState("");
+  // Start empty each time it opens, also after the caller closed it on success (which doesn't
+  // go through onOpenChange), so an earlier reason is never carried into the next action.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setReason("");
+  }
   const valid = reason.trim().length >= 3;
   return (
     <Dialog

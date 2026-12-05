@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, StringConstraints
 from sqlalchemy import delete, select
 from sqlalchemy.dialects.postgresql import insert
 
+from deutschai.modules.billing.public import PlanSummary, plan_summary
 from deutschai.modules.engagement.public import EngagementSummary, engagement_summary
 from deutschai.modules.exams.public import exam_status
 from deutschai.modules.identity import AuthenticatedUser, Permission, require
@@ -189,6 +190,7 @@ class SupportOverview(BaseModel):
     email_lookup: bool
     learning: LearnerTotals
     engagement: EngagementSummary
+    plan: PlanSummary
     exam: SupportExamOut | None
     speech_consent: ConsentState | None
     reports: dict[str, int]
@@ -240,6 +242,7 @@ async def support_overview(
         email_lookup=request.app.state.settings.supabase_service_role_key is not None,
         learning=await learner_totals(session, user_id, now),
         engagement=await engagement_summary(session, current, user_id),
+        plan=await plan_summary(session, user_id, current),
         exam=SupportExamOut(
             exam=status.short_name,
             phase=status.phase,

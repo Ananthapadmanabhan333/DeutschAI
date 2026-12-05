@@ -3,6 +3,7 @@
 import {
   BookOpenIcon,
   ChartNoAxesColumnIncreasingIcon,
+  CreditCardIcon,
   GraduationCapIcon,
   HeadphonesIcon,
   HistoryIcon,
@@ -36,6 +37,7 @@ export const navItems = [
   { href: "/progress", label: "Progress", icon: ChartNoAxesColumnIncreasingIcon },
   { href: "/mistakes", label: "Mistakes", icon: ListRestartIcon },
   { href: "/history", label: "History", icon: HistoryIcon },
+  { href: "/account/billing", label: "Plan", icon: CreditCardIcon },
   { href: "/settings", label: "Settings", icon: SettingsIcon },
 ] as const;
 

@@ -26,6 +26,7 @@ from deutschai.modules.ai.outputs import (
     WordExplanation,
 )
 from deutschai.modules.ai.types import Message
+from deutschai.modules.billing.public import UsageMeter
 from deutschai.modules.content.public import find_words
 from deutschai.modules.identity.public import TeachingPreferences, teaching_preferences
 from deutschai.modules.learning.public import graded_question_texts
@@ -166,11 +167,14 @@ class TutorService:
         user_id: uuid.UUID,
         request_id: str | None = None,
         now: datetime | None = None,
+        meter: UsageMeter | None = None,
     ) -> None:
         self.session = session
         self.gateway = gateway
         self.user_id = user_id
         self.request_id = request_id
+        # Plan allowances (docs/BILLING.md): each tool answer and role-play turn is a message.
+        self.meter = meter
         self.repo = TutorRepository(session, user_id)
         self._now = now
         self._preferences: TeachingPreferences | None = None
@@ -253,6 +257,8 @@ class TutorService:
             else None
         )
         await self.check_scaffolding(text)
+        if self.meter:
+            await self.meter.check("tutor_message")
         variables = {
             **await self._teaching_variables(),
             tool.variable: text,
@@ -285,6 +291,8 @@ class TutorService:
             input_tokens=result.usage.input_tokens,
             output_tokens=result.usage.output_tokens,
         )
+        if self.meter:
+            await self.meter.record("tutor_message")
         await self.session.commit()
         return conversation, request, answer
 
@@ -311,6 +319,8 @@ class TutorService:
         conversation = await self._conversation(conversation_id, ConversationMode.ROLE_PLAY)
         scenario = self._scenario(conversation)
         await self.check_scaffolding(text)
+        if self.meter:
+            await self.meter.check("tutor_message")
         history = [
             Message("user" if m.role is MessageRole.USER else "assistant", m.content)
             for m in await self.repo.recent_text_messages(conversation.id, HISTORY_TURNS)
@@ -336,6 +346,8 @@ class TutorService:
         except StopAsyncIteration:  # pragma: no cover - the gateway always yields a result
             raise AppError(status=503, code="ai_unavailable", title="No answer") from None
         message = await self.repo.add_message(conversation.id, MessageRole.USER, text)
+        if self.meter:
+            await self.meter.record("tutor_message")
         await self.session.commit()
         feedback = None
         if len(words(text)) >= FEEDBACK_MIN_WORDS:

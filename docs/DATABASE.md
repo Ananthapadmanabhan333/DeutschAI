@@ -369,7 +369,7 @@ erDiagram
         uuid user_id FK "CASCADE"
         varchar plan_code "snake_case"
         varchar status "active past_due cancelled expired"
-        varchar provider "razorpay google_play app_store sponsor manual"
+        varchar provider "razorpay google_play app_store sponsor manual sandbox"
         varchar provider_subscription_id "unique per provider"
         boolean auto_renews
         timestamptz current_period_start
@@ -394,6 +394,30 @@ erDiagram
 - A partial unique index allows one live (`active` or `past_due`) subscription per user.
 - `(provider, provider_*_id)` is unique so a replayed provider webhook cannot create a second
   row. A cancelled subscription must have `cancelled_at` and must not auto-renew.
+
+Migration `0014` (phase 17; deny-all RLS on every new table) adds `grace_until`,
+`reminded_for` and `buyer_state` to subscriptions, `plan_code` and `refunded_minor` to payments,
+`sandbox` to the provider checks, and:
+
+- `billing.plans`: the catalogue (kind, period or access days, price in paise including GST, GST
+  rate, allowances and credits as JSON, features, refund days, store product IDs, price
+  approved, on sale, order). Seeded with the indicative PRD catalogue, every price unapproved.
+- `billing.price_changes`: proposed prices; one pending per plan; approval must be by someone
+  other than the proposer (check constraint).
+- `billing.checkouts`: web purchase attempts (plan, provider reference, amount, buyer's GST
+  state code, status).
+- `billing.webhook_events`: every provider event by `(provider, event_id)`, with payload and
+  outcome, so each is applied once.
+- `billing.usage_events`: metered use (kind, amount, part paid from credits, optional scope such
+  as an exam format).
+- `billing.credits`: add-on credits (kind, amount, used, expiry, paying payment, revoked).
+- `billing.grants`: plans given by support (dates, reason, who, revoked).
+- `billing.refunds`: requests and refunds (amount, reason, status, provider refund ID, decision);
+  one open per payment.
+- `billing.invoices` and `billing.invoice_counters`: one invoice per web payment with the seller
+  details copied in and the GST split; numbers per financial year.
+
+See [BILLING.md](BILLING.md).
 
 ## Engagement
 
@@ -492,7 +516,7 @@ These tables or columns are deliberately absent until the feature that needs the
 - Speaking, pronunciation and writing submissions (the `learner_mistakes.source` values exist).
 - AI reply generation, embeddings and retrieval (the `vector` extension is installed, unused).
 - Streaks, XP and leaderboards; push or email notification delivery.
-- Payment provider webhooks, invoices, refunds workflow, coupons and plan catalogue tables.
+- Coupons, promo codes and referral credit (billing tables came in phase 17; see [BILLING.md](BILLING.md)).
 - Audit log of staff actions, and soft deletion or data export for GDPR/DPDP requests.
 
 ## Learning engine tables

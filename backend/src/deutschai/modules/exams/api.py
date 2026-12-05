@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, File, Query, Request, UploadFile, status
 from pydantic import BaseModel
 
 from deutschai.modules.ai import AI
+from deutschai.modules.billing.public import Meter
 from deutschai.modules.exams import schemas as s
 from deutschai.modules.exams.admin import ExamAdminService
 from deutschai.modules.exams.service import ExamService
@@ -21,13 +22,16 @@ router = APIRouter(prefix="/v1/exams", tags=["exams"])
 admin_router = APIRouter(prefix="/v1/admin/exams", tags=["admin: exams"])
 
 
-def _service(request: Request, user: CurrentUser, session: DbSession, ai: AI) -> ExamService:
+def _service(
+    request: Request, user: CurrentUser, session: DbSession, ai: AI, meter: Meter
+) -> ExamService:
     return ExamService(
         session,
         request.app.state.settings,
         user.user_id,
         gateway=ai,
         request_id=current_request_id(),
+        meter=meter,
     )
 
 

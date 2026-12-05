@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from deutschai.modules.ai import AI, TaskResult
 from deutschai.modules.ai.outputs import Correction
+from deutschai.modules.billing.public import Meter, UsageMeter
 from deutschai.modules.identity import CurrentUser
 from deutschai.modules.tutor.models import MessageKind, MessageRole
 from deutschai.modules.tutor.repository import TutorRepository
@@ -167,22 +168,30 @@ async def _tool(
     )
 
 
-def _service(session: AsyncSession, ai: Any, user: Any) -> TutorService:
-    return TutorService(session, ai, user.user_id, current_request_id())
+def _service(
+    session: AsyncSession, ai: Any, user: Any, meter: UsageMeter | None = None
+) -> TutorService:
+    return TutorService(session, ai, user.user_id, current_request_id(), meter=meter)
 
 
 @router.post("/tutor/correct", response_model=ToolResultOut, summary="Correct a German sentence")
-async def correct(body: CorrectIn, user: CurrentUser, session: DbSession, ai: AI) -> ToolResultOut:
-    return await _tool(_service(session, ai, user), "correct", body.text, body.conversation_id)
+async def correct(
+    body: CorrectIn, user: CurrentUser, session: DbSession, ai: AI, meter: Meter
+) -> ToolResultOut:
+    return await _tool(
+        _service(session, ai, user, meter), "correct", body.text, body.conversation_id
+    )
 
 
 @router.post(
     "/tutor/explain-grammar", response_model=ToolResultOut, summary="Explain a grammar point"
 )
 async def explain_grammar(
-    body: GrammarIn, user: CurrentUser, session: DbSession, ai: AI
+    body: GrammarIn, user: CurrentUser, session: DbSession, ai: AI, meter: Meter
 ) -> ToolResultOut:
-    return await _tool(_service(session, ai, user), "grammar", body.question, body.conversation_id)
+    return await _tool(
+        _service(session, ai, user, meter), "grammar", body.question, body.conversation_id
+    )
 
 
 @router.post(
@@ -191,9 +200,9 @@ async def explain_grammar(
     summary="Translate to or from German, with teaching notes",
 )
 async def translate(
-    body: TranslateIn, user: CurrentUser, session: DbSession, ai: AI
+    body: TranslateIn, user: CurrentUser, session: DbSession, ai: AI, meter: Meter
 ) -> ToolResultOut:
-    service = _service(session, ai, user)
+    service = _service(session, ai, user, meter)
     language = LANGUAGE_NAMES[(await service.preferences()).explanation_language]
     direction = (
         f"from {language} into German"
@@ -216,9 +225,9 @@ async def translate(
     summary="Explain a German word, beside reviewed DeutschAI vocabulary when it exists",
 )
 async def explain_word(
-    body: WordIn, user: CurrentUser, session: DbSession, ai: AI
+    body: WordIn, user: CurrentUser, session: DbSession, ai: AI, meter: Meter
 ) -> ToolResultOut:
-    return await _tool(_service(session, ai, user), "word", body.word, body.conversation_id)
+    return await _tool(_service(session, ai, user, meter), "word", body.word, body.conversation_id)
 
 
 @router.post(
@@ -227,9 +236,11 @@ async def explain_word(
     summary="Build German sentences from what you want to say",
 )
 async def build_sentence(
-    body: SentenceIn, user: CurrentUser, session: DbSession, ai: AI
+    body: SentenceIn, user: CurrentUser, session: DbSession, ai: AI, meter: Meter
 ) -> ToolResultOut:
-    return await _tool(_service(session, ai, user), "sentence", body.idea, body.conversation_id)
+    return await _tool(
+        _service(session, ai, user, meter), "sentence", body.idea, body.conversation_id
+    )
 
 
 @router.post(
@@ -238,9 +249,11 @@ async def build_sentence(
     summary="Practice exercises on a topic (ungraded, no points)",
 )
 async def exercises(
-    body: ExercisesIn, user: CurrentUser, session: DbSession, ai: AI
+    body: ExercisesIn, user: CurrentUser, session: DbSession, ai: AI, meter: Meter
 ) -> ToolResultOut:
-    return await _tool(_service(session, ai, user), "exercises", body.topic, body.conversation_id)
+    return await _tool(
+        _service(session, ai, user, meter), "exercises", body.topic, body.conversation_id
+    )
 
 
 # --- role play -------------------------------------------------------------------------------
@@ -273,8 +286,9 @@ async def send_message(
     user: CurrentUser,
     session: DbSession,
     ai: AI,
+    meter: Meter,
 ) -> StreamingResponse:
-    turn = await _service(session, ai, user).start_turn(conversation_id, body.text)
+    turn = await _service(session, ai, user, meter).start_turn(conversation_id, body.text)
     sessionmaker = request.app.state.database.sessionmaker
     return StreamingResponse(
         turn_events(turn, sessionmaker, user.user_id),

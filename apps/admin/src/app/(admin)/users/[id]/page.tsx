@@ -12,6 +12,7 @@ import { useParams } from "next/navigation";
 import { type ReactNode, useState } from "react";
 import { toast } from "sonner";
 
+import { BillingCard } from "@/components/billing-card";
 import { PageHeader } from "@/components/page-header";
 import { ReasonDialog } from "@/components/reason-dialog";
 import { can, useMe } from "@/lib/admin-api";
@@ -22,7 +23,6 @@ import {
   type SupportOverview,
   exportUserData,
   useAdminUser,
-  useBilling,
   useSetRole,
   useSetStatus,
   useSupportOverview,
@@ -37,7 +37,7 @@ const READINESS: Record<string, string> = {
 
 /**
  * One person in one place for support (PRD CMS-FR-11): account and roles, learning activity,
- * practice and reminders, exam plan, consents, AI reports and billing (read-only). Opening it
+ * practice and reminders, exam plan, consents, AI reports, plan and billing. Opening it
  * and every action on it are recorded in the audit log.
  */
 export default function UserPage() {
@@ -89,7 +89,9 @@ export default function UserPage() {
         ) : (
           <OverviewCards o={overview.data} />
         )}
-        {can(me.data, "billing:read") && <BillingCard id={id} />}
+        {can(me.data, "billing:read") && (
+          <BillingCard id={id} canManage={can(me.data, "billing:manage")} />
+        )}
       </div>
     </>
   );
@@ -204,38 +206,6 @@ function OverviewCards({ o }: { o: SupportOverview }) {
         )}
       </Card>
     </>
-  );
-}
-
-function BillingCard({ id }: { id: string }) {
-  const billing = useBilling(id, true);
-  return (
-    <Card title="Billing (read-only)">
-      {billing.isPending ? (
-        <Skeleton className="h-16" />
-      ) : billing.isError ? (
-        <ErrorState error={billing.error} onRetry={() => void billing.refetch()} />
-      ) : billing.data.subscriptions.items.length === 0 &&
-        billing.data.payments.items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No subscriptions or payments.</p>
-      ) : (
-        <Facts
-          rows={[
-            ...billing.data.subscriptions.items.map(
-              (s) => [`${s.plan_code} (${s.provider})`, s.status] as [string, string],
-            ),
-            ...billing.data.payments.items.map(
-              (p) =>
-                [
-                  `${formatDate(p.created_at)}: ${p.description ?? "payment"}`,
-                  `${(p.amount_minor / 100).toFixed(2)} ${p.currency} ${p.status}`,
-                ] as [string, string],
-            ),
-          ]}
-        />
-      )}
-      <p className="text-xs text-muted-foreground">Grants and refunds come with monetisation.</p>
-    </Card>
   );
 }
 

@@ -30,7 +30,7 @@ from deutschai.modules.ai.types import (
 )
 from deutschai.platform.config import Environment, Settings
 from deutschai.platform.errors import AppError
-from tests.conftest import make_settings
+from tests.conftest import PAYMENTS, make_settings
 
 GOOD = '{"article":"das","english":"house"}'
 USAGE = Usage(input_tokens=1000, output_tokens=500)
@@ -332,6 +332,7 @@ def test_production_never_allows_unapproved_routes() -> None:
         "ai_pseudonym_key": "k" * 32,
         "s3_access_key_id": "key",
         "media_signing_key": "m" * 32,
+        **PAYMENTS,
     }
     assert not make_settings(**prod).ai_unapproved_routes_allowed
     with pytest.raises(ValueError, match="UNAPPROVED"):

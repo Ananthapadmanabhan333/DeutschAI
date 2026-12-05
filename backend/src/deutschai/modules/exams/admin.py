@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from sqlalchemy import desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from deutschai.modules.billing.public import record_usage
 from deutschai.modules.content.public import blueprints
 from deutschai.modules.exams import schemas as s
 from deutschai.modules.exams import scoring
@@ -94,6 +95,7 @@ class ExamAdminService:
         row.report = body.report
         row.status = "completed"
         row.completed_at = datetime.now(UTC)
+        await record_usage(self.session, row.user_id, "mock_oral")
         row.examiner_id = row.examiner_id or self.actor_id
         await self.session.commit()
         return await self._admin_out(row)

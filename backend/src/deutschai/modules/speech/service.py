@@ -2,6 +2,7 @@
 feedback, storage of recordings, history and progress (docs/SPEAKING.md)."""
 
 import hashlib
+import math
 import uuid
 from collections import defaultdict
 from dataclasses import dataclass
@@ -20,6 +21,7 @@ from deutschai.modules.ai import (
     probe_audio,
 )
 from deutschai.modules.ai.outputs import SpeakingFeedback
+from deutschai.modules.billing.public import UsageMeter
 from deutschai.modules.content.public import published_audio_segment
 from deutschai.modules.identity.public import teaching_preferences
 from deutschai.modules.speech import assess
@@ -118,7 +120,11 @@ class SpeechService:
         request_id: str | None = None,
         cat: Catalog | None = None,
         now: datetime | None = None,
+        meter: UsageMeter | None = None,
     ) -> None:
+        # Plan allowances (docs/BILLING.md): recognised audio counts as voice seconds, and a
+        # speaking task with feedback as a speaking task.
+        self.meter = meter
         self.session = session
         self.gateway = gateway
         self.recognizer = recognizer
@@ -239,6 +245,8 @@ class SpeechService:
                 title="You've reached today's speaking limit",
                 detail="It resets at midnight UTC.",
             )
+        if self.meter:
+            await self.meter.check("voice_seconds", math.ceil(info.duration_s))
         self._duration = info.duration_s
         return info.rms
 
@@ -254,6 +262,8 @@ class SpeechService:
     async def _recognise(self, upload: Upload, purpose: str) -> Transcript:
         audio_ms = max(1, round(self._duration * 1000))
         self.session.add(SpeechUsage(user_id=self.user_id, purpose=purpose, audio_ms=audio_ms))
+        if self.meter:
+            await self.meter.record("voice_seconds", math.ceil(audio_ms / 1000))
         await self.session.flush()
         try:
             transcript = await self.recognizer.transcribe(upload.data, language="de")
@@ -368,6 +378,8 @@ class SpeechService:
         if task is None:
             raise not_found("Speaking task")
         consent = await self._require_consent()
+        if self.meter:
+            await self.meter.check("speaking_task")
         rms = await self._accept(upload, max_seconds=task.max_seconds)
         transcript = await self._recognise(upload, "task")
         speech = assess.assess_free_speech(transcript, rms)
@@ -398,6 +410,8 @@ class SpeechService:
         )
         await self._keep(consent, row, upload)
         self.session.add(row)
+        if self.meter and status == "ready":
+            await self.meter.record("speaking_task", scope=task.id)
         await self.session.commit()
         return self.out(row)
 

@@ -16,6 +16,7 @@ from sqlalchemy import desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from deutschai.modules.ai import AIGateway
+from deutschai.modules.billing.public import UsageMeter
 from deutschai.modules.content.public import (
     BlueprintFile,
     ExamAudio,
@@ -195,7 +196,10 @@ class ExamService:
         gateway: AIGateway | None = None,
         request_id: str | None = None,
         now: datetime | None = None,
+        meter: UsageMeter | None = None,
     ) -> None:
+        # Plan allowances (docs/BILLING.md): modules taken in mock exams, per exam.
+        self.meter = meter
         self.session = session
         self.settings = settings
         self.user_id = user_id
@@ -380,12 +384,16 @@ class ExamService:
                     "That exam has no such module",
                     ", ".join(sorted(unknown)),
                 )
+            sections = [k for k in keys if k in chosen]
+            if self.meter:
+                await self.meter.check("mock_section", len(sections), scope=bp.key)
+                await self.meter.record("mock_section", len(sections), scope=bp.key)
             attempt = ExamAttempt(
                 user_id=self.user_id,
                 paper_id=paper.id,
                 blueprint=bp.key,
                 mode="mock",
-                modules=[k for k in keys if k in chosen],
+                modules=sections,
                 status="in_progress",
             )
             self.session.add(attempt)
@@ -1130,6 +1138,9 @@ class ExamService:
                 "You already have a mock oral requested",
                 "Cancel it first if you want to change the exam or your times.",
             )
+        # A mock oral is bought as an add-on; its credit is used when the examiner reports.
+        if self.meter:
+            await self.meter.check("mock_oral")
         row = Checkpoint(
             user_id=self.user_id,
             blueprint_id=bp.id,

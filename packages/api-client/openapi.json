@@ -1,6 +1,112 @@
 {
   "components": {
     "schemas": {
+      "AccountOut": {
+        "properties": {
+          "ends_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends At"
+          },
+          "enforced": {
+            "title": "Enforced",
+            "type": "boolean"
+          },
+          "grace_until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grace Until"
+          },
+          "managed_in": {
+            "enum": [
+              "web",
+              "store",
+              "support",
+              "none"
+            ],
+            "title": "Managed In",
+            "type": "string"
+          },
+          "meters": {
+            "items": {
+              "$ref": "#/components/schemas/MeterOut"
+            },
+            "title": "Meters",
+            "type": "array"
+          },
+          "past_due": {
+            "title": "Past Due",
+            "type": "boolean"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/PlanOut"
+          },
+          "renews": {
+            "title": "Renews",
+            "type": "boolean"
+          },
+          "source": {
+            "enum": [
+              "free",
+              "subscription",
+              "pass",
+              "grant"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "store_manage_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Store Manage Url"
+          },
+          "subscription": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SubscriptionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "plan",
+          "source",
+          "subscription",
+          "ends_at",
+          "renews",
+          "past_due",
+          "grace_until",
+          "managed_in",
+          "store_manage_url",
+          "meters",
+          "enforced"
+        ],
+        "title": "AccountOut",
+        "type": "object"
+      },
       "Accuracy": {
         "properties": {
           "answers": {
@@ -356,6 +462,86 @@
           "note"
         ],
         "title": "AiObservations",
+        "type": "object"
+      },
+      "Allowance": {
+        "properties": {
+          "by_scope": {
+            "default": false,
+            "title": "By Scope",
+            "type": "boolean"
+          },
+          "limit": {
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "per": {
+            "enum": [
+              "day",
+              "week",
+              "month",
+              "lifetime"
+            ],
+            "title": "Per",
+            "type": "string"
+          }
+        },
+        "required": [
+          "limit",
+          "per"
+        ],
+        "title": "Allowance",
+        "type": "object"
+      },
+      "AllowanceOut": {
+        "properties": {
+          "display_divisor": {
+            "title": "Display Divisor",
+            "type": "integer"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "per": {
+            "enum": [
+              "day",
+              "week",
+              "month",
+              "lifetime"
+            ],
+            "title": "Per",
+            "type": "string"
+          },
+          "per_item": {
+            "title": "Per Item",
+            "type": "boolean"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "label",
+          "limit",
+          "per",
+          "per_item",
+          "unit",
+          "display_divisor"
+        ],
+        "title": "AllowanceOut",
         "type": "object"
       },
       "AnswerCardIn": {
@@ -2315,6 +2501,15 @@
         "title": "CefrLevel",
         "type": "string"
       },
+      "ChangeStatus": {
+        "enum": [
+          "pending",
+          "approved",
+          "rejected"
+        ],
+        "title": "ChangeStatus",
+        "type": "string"
+      },
       "ChapterPack": {
         "properties": {
           "audio": {
@@ -2482,6 +2677,105 @@
         ],
         "title": "CheckOut",
         "type": "object"
+      },
+      "CheckoutIn": {
+        "properties": {
+          "buyer_state": {
+            "description": "GST state code, e.g. 29",
+            "pattern": "^\\d{2}$",
+            "title": "Buyer State",
+            "type": "string"
+          },
+          "plan_code": {
+            "maxLength": 40,
+            "minLength": 2,
+            "title": "Plan Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan_code",
+          "buyer_state"
+        ],
+        "title": "CheckoutIn",
+        "type": "object"
+      },
+      "CheckoutOut": {
+        "properties": {
+          "amount_minor": {
+            "title": "Amount Minor",
+            "type": "integer"
+          },
+          "buyer_state": {
+            "title": "Buyer State",
+            "type": "string"
+          },
+          "client": {
+            "additionalProperties": true,
+            "default": {},
+            "title": "Client",
+            "type": "object"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "plan_code": {
+            "title": "Plan Code",
+            "type": "string"
+          },
+          "provider": {
+            "$ref": "#/components/schemas/Provider"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CheckoutStatus"
+          }
+        },
+        "required": [
+          "id",
+          "plan_code",
+          "provider",
+          "amount_minor",
+          "currency",
+          "buyer_state",
+          "status",
+          "created_at",
+          "completed_at"
+        ],
+        "title": "CheckoutOut",
+        "type": "object"
+      },
+      "CheckoutStatus": {
+        "enum": [
+          "open",
+          "paid",
+          "failed",
+          "expired"
+        ],
+        "title": "CheckoutStatus",
+        "type": "string"
       },
       "CheckpointAdminOut": {
         "properties": {
@@ -3900,6 +4194,21 @@
           "frozen"
         ],
         "title": "DayOut",
+        "type": "object"
+      },
+      "DecisionIn": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "DecisionIn",
         "type": "object"
       },
       "DictationSpec": {
@@ -7284,6 +7593,96 @@
         "title": "GrammarTopicUpdate",
         "type": "object"
       },
+      "GrantIn": {
+        "properties": {
+          "days": {
+            "maximum": 400.0,
+            "minimum": 1.0,
+            "title": "Days",
+            "type": "integer"
+          },
+          "plan_code": {
+            "maxLength": 40,
+            "minLength": 2,
+            "title": "Plan Code",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan_code",
+          "days",
+          "reason"
+        ],
+        "title": "GrantIn",
+        "type": "object"
+      },
+      "GrantOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "granted_by": {
+            "format": "uuid",
+            "title": "Granted By",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "plan_code": {
+            "title": "Plan Code",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "plan_code",
+          "starts_at",
+          "ends_at",
+          "reason",
+          "granted_by",
+          "revoked_at",
+          "created_at"
+        ],
+        "title": "GrantOut",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -8687,6 +9086,115 @@
         ],
         "title": "MessageRole",
         "type": "string"
+      },
+      "MeterOut": {
+        "properties": {
+          "credits": {
+            "title": "Credits",
+            "type": "integer"
+          },
+          "display_divisor": {
+            "title": "Display Divisor",
+            "type": "integer"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit"
+          },
+          "per": {
+            "anyOf": [
+              {
+                "enum": [
+                  "day",
+                  "week",
+                  "month",
+                  "lifetime"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Per"
+          },
+          "per_item": {
+            "title": "Per Item",
+            "type": "boolean"
+          },
+          "remaining": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remaining"
+          },
+          "resets_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resets At"
+          },
+          "state": {
+            "enum": [
+              "ok",
+              "warning",
+              "exhausted",
+              "unlimited"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "used": {
+            "title": "Used",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "label",
+          "limit",
+          "per",
+          "per_item",
+          "used",
+          "credits",
+          "remaining",
+          "resets_at",
+          "state",
+          "unit",
+          "display_divisor"
+        ],
+        "title": "MeterOut",
+        "type": "object"
       },
       "MilestoneOut": {
         "properties": {
@@ -10838,6 +11346,29 @@
             "title": "Id",
             "type": "string"
           },
+          "invoice_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invoice Id"
+          },
+          "invoice_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invoice Number"
+          },
           "paid_at": {
             "anyOf": [
               {
@@ -10850,8 +11381,38 @@
             ],
             "title": "Paid At"
           },
+          "plan_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Code"
+          },
           "provider": {
             "$ref": "#/components/schemas/Provider"
+          },
+          "refund_automatic": {
+            "default": false,
+            "title": "Refund Automatic",
+            "type": "boolean"
+          },
+          "refund_status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RefundStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "refunded_minor": {
+            "title": "Refunded Minor",
+            "type": "integer"
           },
           "status": {
             "$ref": "#/components/schemas/PaymentStatus"
@@ -10874,9 +11435,11 @@
           "subscription_id",
           "provider",
           "amount_minor",
+          "refunded_minor",
           "currency",
           "status",
           "description",
+          "plan_code",
           "paid_at",
           "created_at"
         ],
@@ -10911,7 +11474,9 @@
           "quality:review",
           "users:export",
           "config:manage",
-          "audit:read"
+          "audit:read",
+          "billing:manage",
+          "plans:manage"
         ],
         "title": "Permission",
         "type": "string"
@@ -10932,6 +11497,435 @@
           "english"
         ],
         "title": "PhraseOut",
+        "type": "object"
+      },
+      "PlanAdminOut": {
+        "properties": {
+          "access_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Access Days"
+          },
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "allowances": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/AllowanceOut"
+            },
+            "title": "Allowances",
+            "type": "array"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "credits": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Credits",
+            "type": "object"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "features": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Features",
+            "type": "array"
+          },
+          "gst_rate_bp": {
+            "title": "Gst Rate Bp",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/PlanKind"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "on_google_play": {
+            "default": false,
+            "title": "On Google Play",
+            "type": "boolean"
+          },
+          "pending_price_change": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PriceChangeOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "period_months": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Months"
+          },
+          "price_approved": {
+            "title": "Price Approved",
+            "type": "boolean"
+          },
+          "price_minor": {
+            "title": "Price Minor",
+            "type": "integer"
+          },
+          "raw_allowances": {
+            "additionalProperties": true,
+            "title": "Raw Allowances",
+            "type": "object"
+          },
+          "refund_days": {
+            "title": "Refund Days",
+            "type": "integer"
+          },
+          "sort": {
+            "title": "Sort",
+            "type": "integer"
+          },
+          "store_product_ids": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Store Product Ids",
+            "type": "object"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "summary",
+          "kind",
+          "period_months",
+          "access_days",
+          "price_minor",
+          "currency",
+          "gst_rate_bp",
+          "features",
+          "credits",
+          "refund_days",
+          "price_approved",
+          "id",
+          "active",
+          "sort",
+          "raw_allowances",
+          "store_product_ids"
+        ],
+        "title": "PlanAdminOut",
+        "type": "object"
+      },
+      "PlanKind": {
+        "enum": [
+          "free",
+          "subscription",
+          "pass",
+          "addon"
+        ],
+        "title": "PlanKind",
+        "type": "string"
+      },
+      "PlanOut": {
+        "properties": {
+          "access_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Access Days"
+          },
+          "allowances": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/AllowanceOut"
+            },
+            "title": "Allowances",
+            "type": "array"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "credits": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Credits",
+            "type": "object"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "features": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Features",
+            "type": "array"
+          },
+          "gst_rate_bp": {
+            "title": "Gst Rate Bp",
+            "type": "integer"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/PlanKind"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "on_google_play": {
+            "default": false,
+            "title": "On Google Play",
+            "type": "boolean"
+          },
+          "period_months": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Months"
+          },
+          "price_approved": {
+            "title": "Price Approved",
+            "type": "boolean"
+          },
+          "price_minor": {
+            "title": "Price Minor",
+            "type": "integer"
+          },
+          "refund_days": {
+            "title": "Refund Days",
+            "type": "integer"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "summary",
+          "kind",
+          "period_months",
+          "access_days",
+          "price_minor",
+          "currency",
+          "gst_rate_bp",
+          "features",
+          "credits",
+          "refund_days",
+          "price_approved"
+        ],
+        "title": "PlanOut",
+        "type": "object"
+      },
+      "PlanSummary": {
+        "properties": {
+          "ends_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends At"
+          },
+          "past_due": {
+            "title": "Past Due",
+            "type": "boolean"
+          },
+          "plan_code": {
+            "title": "Plan Code",
+            "type": "string"
+          },
+          "plan_name": {
+            "title": "Plan Name",
+            "type": "string"
+          },
+          "renews": {
+            "title": "Renews",
+            "type": "boolean"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan_code",
+          "plan_name",
+          "source",
+          "ends_at",
+          "renews",
+          "past_due"
+        ],
+        "title": "PlanSummary",
+        "type": "object"
+      },
+      "PlanUpdate": {
+        "description": "Everything about a plan except its price, which needs a second person.",
+        "properties": {
+          "active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active"
+          },
+          "allowances": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/Allowance"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allowances"
+          },
+          "credits": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credits"
+          },
+          "features": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 12,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Features"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          },
+          "refund_days": {
+            "anyOf": [
+              {
+                "maximum": 30.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refund Days"
+          },
+          "store_product_ids": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Store Product Ids"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "maxLength": 400,
+                "minLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "PlanUpdate",
         "type": "object"
       },
       "PracticeAnswerIn": {
@@ -11196,6 +12190,100 @@
           "correct_count"
         ],
         "title": "PracticeSummary",
+        "type": "object"
+      },
+      "PriceChangeIn": {
+        "properties": {
+          "price_minor": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 10000000.0,
+            "title": "Price Minor",
+            "type": "integer"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "price_minor",
+          "reason"
+        ],
+        "title": "PriceChangeIn",
+        "type": "object"
+      },
+      "PriceChangeOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decided_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided By"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "plan_id": {
+            "format": "uuid",
+            "title": "Plan Id",
+            "type": "string"
+          },
+          "price_minor": {
+            "title": "Price Minor",
+            "type": "integer"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "requested_by": {
+            "format": "uuid",
+            "title": "Requested By",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ChangeStatus"
+          }
+        },
+        "required": [
+          "id",
+          "plan_id",
+          "price_minor",
+          "reason",
+          "requested_by",
+          "status",
+          "decided_by",
+          "decided_at",
+          "created_at"
+        ],
+        "title": "PriceChangeOut",
         "type": "object"
       },
       "PriceOut": {
@@ -11507,7 +12595,8 @@
           "google_play",
           "app_store",
           "sponsor",
-          "manual"
+          "manual",
+          "sandbox"
         ],
         "title": "Provider",
         "type": "string"
@@ -12119,6 +13208,26 @@
         "title": "Rating",
         "type": "string"
       },
+      "RazorpayConfirmIn": {
+        "properties": {
+          "payment_id": {
+            "maxLength": 100,
+            "title": "Payment Id",
+            "type": "string"
+          },
+          "signature": {
+            "maxLength": 200,
+            "title": "Signature",
+            "type": "string"
+          }
+        },
+        "required": [
+          "payment_id",
+          "signature"
+        ],
+        "title": "RazorpayConfirmIn",
+        "type": "object"
+      },
       "ReadAllOut": {
         "properties": {
           "marked_read": {
@@ -12294,6 +13403,183 @@
         ],
         "title": "RecommendationOut",
         "type": "object"
+      },
+      "RefundAdminOut": {
+        "properties": {
+          "amount_minor": {
+            "title": "Amount Minor",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "payment": {
+            "$ref": "#/components/schemas/PaymentOut"
+          },
+          "payment_id": {
+            "format": "uuid",
+            "title": "Payment Id",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RefundStatus"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "payment_id",
+          "user_id",
+          "amount_minor",
+          "reason",
+          "status",
+          "note",
+          "created_at",
+          "updated_at",
+          "payment"
+        ],
+        "title": "RefundAdminOut",
+        "type": "object"
+      },
+      "RefundDecisionIn": {
+        "properties": {
+          "approve": {
+            "title": "Approve",
+            "type": "boolean"
+          },
+          "note": {
+            "maxLength": 1000,
+            "minLength": 3,
+            "title": "Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "approve",
+          "note"
+        ],
+        "title": "RefundDecisionIn",
+        "type": "object"
+      },
+      "RefundOut": {
+        "properties": {
+          "amount_minor": {
+            "title": "Amount Minor",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "payment_id": {
+            "format": "uuid",
+            "title": "Payment Id",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RefundStatus"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "payment_id",
+          "user_id",
+          "amount_minor",
+          "reason",
+          "status",
+          "note",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "RefundOut",
+        "type": "object"
+      },
+      "RefundRequestIn": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "RefundRequestIn",
+        "type": "object"
+      },
+      "RefundStatus": {
+        "enum": [
+          "requested",
+          "processing",
+          "refunded",
+          "rejected"
+        ],
+        "title": "RefundStatus",
+        "type": "string"
       },
       "ReminderFrequency": {
         "enum": [
@@ -13074,6 +14360,40 @@
           "max_points"
         ],
         "title": "RubricSummary",
+        "type": "object"
+      },
+      "SandboxCompleteIn": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "paid",
+              "failed"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome"
+        ],
+        "title": "SandboxCompleteIn",
+        "type": "object"
+      },
+      "SandboxRenewIn": {
+        "properties": {
+          "outcome": {
+            "enum": [
+              "paid",
+              "failed"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome"
+        ],
+        "title": "SandboxRenewIn",
         "type": "object"
       },
       "ScenarioOut": {
@@ -14045,6 +15365,79 @@
         "title": "SpeechProgressOut",
         "type": "object"
       },
+      "StaffBillingOut": {
+        "properties": {
+          "account": {
+            "$ref": "#/components/schemas/AccountOut"
+          },
+          "grants": {
+            "items": {
+              "$ref": "#/components/schemas/GrantOut"
+            },
+            "title": "Grants",
+            "type": "array"
+          },
+          "refunds": {
+            "items": {
+              "$ref": "#/components/schemas/RefundOut"
+            },
+            "title": "Refunds",
+            "type": "array"
+          }
+        },
+        "required": [
+          "account",
+          "grants",
+          "refunds"
+        ],
+        "title": "StaffBillingOut",
+        "type": "object"
+      },
+      "StaffRefundIn": {
+        "properties": {
+          "amount_minor": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Minor"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "StaffRefundIn",
+        "type": "object"
+      },
+      "StateOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ],
+        "title": "StateOut",
+        "type": "object"
+      },
       "StatusChangeIn": {
         "additionalProperties": false,
         "properties": {
@@ -14418,6 +15811,18 @@
             "title": "Current Period Start",
             "type": "string"
           },
+          "grace_until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grace Until"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -14443,6 +15848,7 @@
           "current_period_start",
           "current_period_end",
           "cancelled_at",
+          "grace_until",
           "created_at"
         ],
         "title": "SubscriptionOut",
@@ -14539,6 +15945,9 @@
           "learning": {
             "$ref": "#/components/schemas/LearnerTotals"
           },
+          "plan": {
+            "$ref": "#/components/schemas/PlanSummary"
+          },
           "reports": {
             "additionalProperties": {
               "type": "integer"
@@ -14563,6 +15972,7 @@
           "email_lookup",
           "learning",
           "engagement",
+          "plan",
           "exam",
           "speech_consent",
           "reports"
@@ -15629,6 +17039,39 @@
         "title": "WeakWordOut",
         "type": "object"
       },
+      "WebhookEventOut": {
+        "properties": {
+          "event_id": {
+            "title": "Event Id",
+            "type": "string"
+          },
+          "outcome": {
+            "title": "Outcome",
+            "type": "string"
+          },
+          "provider": {
+            "$ref": "#/components/schemas/Provider"
+          },
+          "received_at": {
+            "format": "date-time",
+            "title": "Received At",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "event_id",
+          "type",
+          "outcome",
+          "received_at"
+        ],
+        "title": "WebhookEventOut",
+        "type": "object"
+      },
       "WeekOut": {
         "properties": {
           "attempts": {
@@ -16678,6 +18121,450 @@
         "summary": "The audit log, newest first",
         "tags": [
           "admin: operations"
+        ]
+      }
+    },
+    "/v1/admin/billing/events": {
+      "get": {
+        "operationId": "events_v1_admin_billing_events_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WebhookEventOut"
+                  },
+                  "title": "Response Events V1 Admin Billing Events Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Latest provider events",
+        "tags": [
+          "admin: billing"
+        ]
+      }
+    },
+    "/v1/admin/billing/plans": {
+      "get": {
+        "operationId": "admin_plans_v1_admin_billing_plans_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PlanAdminOut"
+                  },
+                  "title": "Response Admin Plans V1 Admin Billing Plans Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Plans",
+        "tags": [
+          "admin: billing"
+        ]
+      }
+    },
+    "/v1/admin/billing/plans/{code}": {
+      "patch": {
+        "operationId": "update_plan_v1_admin_billing_plans__code__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanAdminOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Edit a plan (not its price)",
+        "tags": [
+          "admin: billing"
+        ]
+      }
+    },
+    "/v1/admin/billing/plans/{code}/price-changes": {
+      "post": {
+        "operationId": "propose_price_v1_admin_billing_plans__code__price_changes_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PriceChangeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriceChangeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Propose a new price; another person must approve it",
+        "tags": [
+          "admin: billing"
+        ]
+      }
+    },
+    "/v1/admin/billing/price-changes/{change_id}/{decision}": {
+      "post": {
+        "operationId": "decide_price_v1_admin_billing_price_changes__change_id___decision__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "change_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Change Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "decision",
+            "required": true,
+            "schema": {
+              "enum": [
+                "approve",
+                "reject"
+              ],
+              "title": "Decision",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriceChangeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Approve (by someone other than the proposer) or reject a price change",
+        "tags": [
+          "admin: billing"
+        ]
+      }
+    },
+    "/v1/admin/billing/refunds": {
+      "get": {
+        "operationId": "refund_queue_v1_admin_billing_refunds_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/RefundStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": "requested",
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RefundAdminOut"
+                  },
+                  "title": "Response Refund Queue V1 Admin Billing Refunds Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Refund Queue",
+        "tags": [
+          "admin: billing"
+        ]
+      }
+    },
+    "/v1/admin/billing/refunds/{refund_id}/decide": {
+      "post": {
+        "operationId": "decide_refund_v1_admin_billing_refunds__refund_id__decide_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "refund_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Refund Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefundDecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Decide Refund",
+        "tags": [
+          "admin: billing"
+        ]
+      }
+    },
+    "/v1/admin/billing/sandbox/subscriptions/{subscription_id}/renew": {
+      "post": {
+        "operationId": "sandbox_renew_v1_admin_billing_sandbox_subscriptions__subscription_id__renew_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "subscription_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Subscription Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SandboxRenewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Sandbox only: charge the next period now (paid or failed)",
+        "tags": [
+          "admin: billing"
         ]
       }
     },
@@ -22624,6 +24511,181 @@
         ]
       }
     },
+    "/v1/admin/users/{user_id}/billing": {
+      "get": {
+        "operationId": "user_billing_v1_admin_users__user_id__billing_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffBillingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Plan, usage, grants",
+        "tags": [
+          "admin: billing"
+        ]
+      }
+    },
+    "/v1/admin/users/{user_id}/grants": {
+      "post": {
+        "operationId": "grant_v1_admin_users__user_id__grants_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GrantIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GrantOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Give a plan without payment, with a reason",
+        "tags": [
+          "admin: billing"
+        ]
+      }
+    },
+    "/v1/admin/users/{user_id}/grants/{grant_id}": {
+      "delete": {
+        "operationId": "revoke_grant_v1_admin_users__user_id__grants__grant_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "grant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Grant Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "reason",
+            "required": true,
+            "schema": {
+              "maxLength": 500,
+              "minLength": 3,
+              "title": "Reason",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GrantOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Revoke Grant",
+        "tags": [
+          "admin: billing"
+        ]
+      }
+    },
     "/v1/admin/users/{user_id}/payments": {
       "get": {
         "operationId": "user_payments_v1_admin_users__user_id__payments_get",
@@ -22700,6 +24762,74 @@
           }
         ],
         "summary": "User Payments",
+        "tags": [
+          "admin: billing"
+        ]
+      }
+    },
+    "/v1/admin/users/{user_id}/payments/{payment_id}/refund": {
+      "post": {
+        "operationId": "staff_refund_v1_admin_users__user_id__payments__payment_id__refund_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "payment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Payment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffRefundIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Refund a web payment (in full unless an amount is given)",
         "tags": [
           "admin: billing"
         ]
@@ -24060,6 +26190,228 @@
         ]
       }
     },
+    "/v1/billing/account": {
+      "get": {
+        "operationId": "account_v1_billing_account_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Your plan and usage",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/v1/billing/checkouts": {
+      "post": {
+        "operationId": "start_checkout_v1_billing_checkouts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start buying a plan or add-on on the web",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/v1/billing/checkouts/{checkout_id}": {
+      "get": {
+        "operationId": "get_checkout_v1_billing_checkouts__checkout_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "checkout_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Checkout Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Checkout",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/v1/billing/checkouts/{checkout_id}/razorpay-confirm": {
+      "post": {
+        "operationId": "razorpay_confirm_v1_billing_checkouts__checkout_id__razorpay_confirm_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "checkout_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Checkout Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RazorpayConfirmIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Confirm a Razorpay Checkout payment (signature from the browser)",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/v1/billing/invoices/{invoice_id}": {
+      "get": {
+        "operationId": "invoice_v1_billing_invoices__invoice_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invoice_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Invoice Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "An invoice as a printable page",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
     "/v1/billing/payments": {
       "get": {
         "operationId": "my_payments_v1_billing_payments_get",
@@ -24131,6 +26483,228 @@
         ]
       }
     },
+    "/v1/billing/payments/{payment_id}/refund": {
+      "post": {
+        "operationId": "request_refund_v1_billing_payments__payment_id__refund_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "payment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Payment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefundRequestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ask for a refund: automatic within the plan's refund window, otherwise support",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/v1/billing/plans": {
+      "get": {
+        "operationId": "plans_v1_billing_plans_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PlanOut"
+                  },
+                  "title": "Response Plans V1 Billing Plans Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Plans and add-ons on sale",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/v1/billing/refunds": {
+      "get": {
+        "operationId": "my_refunds_v1_billing_refunds_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RefundOut"
+                  },
+                  "title": "Response My Refunds V1 Billing Refunds Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Your refund requests",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/v1/billing/sandbox/checkouts/{checkout_id}/complete": {
+      "post": {
+        "operationId": "sandbox_complete_v1_billing_sandbox_checkouts__checkout_id__complete_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "checkout_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Checkout Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SandboxCompleteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Sandbox only: pay or fail a checkout (sent back as a signed webhook)",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/v1/billing/states": {
+      "get": {
+        "operationId": "states_v1_billing_states_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/StateOut"
+                  },
+                  "title": "Response States V1 Billing States Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "GST states for checkout",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/v1/billing/subscription/cancel": {
+      "post": {
+        "operationId": "cancel_v1_billing_subscription_cancel_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stop renewal; access continues to the end of the paid period",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
     "/v1/billing/subscriptions": {
       "get": {
         "operationId": "my_subscriptions_v1_billing_subscriptions_get",
@@ -24196,7 +26770,61 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Your subscriptions",
+        "summary": "Your plans",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/v1/billing/webhooks/{source}": {
+      "post": {
+        "operationId": "webhook_v1_billing_webhooks__source__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source",
+            "required": true,
+            "schema": {
+              "enum": [
+                "sandbox",
+                "razorpay",
+                "revenuecat"
+              ],
+              "title": "Source",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "title": "Response Webhook V1 Billing Webhooks  Source  Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Payment provider notifications (sandbox, razorpay, revenuecat); signed",
         "tags": [
           "billing"
         ]

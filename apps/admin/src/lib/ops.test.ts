@@ -25,9 +25,16 @@ describe("navigation by permission", () => {
   const labels = (permissions: string[]) => navFor(me(permissions)).map((n) => n.label);
 
   it("shows support only their tools", () => {
-    expect(labels(["users:read", "users:export", "billing:read", "exams:results"])).toEqual([
-      "Exam results",
-      "Users and support",
+    expect(
+      labels(["users:read", "users:export", "billing:read", "billing:manage", "exams:results"]),
+    ).toEqual(["Exam results", "Users and support", "Plans and prices", "Refunds"]);
+  });
+
+  it("shows finance billing and AI cost", () => {
+    expect(labels(["billing:read", "billing:manage", "plans:manage", "ai:read_usage"])).toEqual([
+      "AI usage",
+      "Plans and prices",
+      "Refunds",
     ]);
   });
 

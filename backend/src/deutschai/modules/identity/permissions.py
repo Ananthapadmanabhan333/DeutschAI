@@ -37,6 +37,8 @@ class Permission(StrEnum):
     USERS_EXPORT = "users:export"  # export everything stored about a learner (with a reason)
     CONFIG_MANAGE = "config:manage"  # change runtime settings and feature switches
     AUDIT_READ = "audit:read"  # read the audit log of staff actions
+    BILLING_MANAGE = "billing:manage"  # give plans, refund payments, decide refund requests
+    PLANS_MANAGE = "plans:manage"  # edit the plan catalogue; prices need a second person
 
 
 ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {
@@ -47,12 +49,20 @@ ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {
             Permission.USERS_READ,
             Permission.USERS_EXPORT,
             Permission.BILLING_READ,
+            Permission.BILLING_MANAGE,
             Permission.EXAMS_RESULTS,
         }
     ),
     Role.EXAMINER: frozenset({Permission.EXAMS_CHECKPOINTS}),
     Role.AI_QUALITY_REVIEWER: frozenset({Permission.QUALITY_REVIEW, Permission.AI_READ_USAGE}),
-    Role.FINANCE: frozenset({Permission.BILLING_READ, Permission.AI_READ_USAGE}),
+    Role.FINANCE: frozenset(
+        {
+            Permission.BILLING_READ,
+            Permission.BILLING_MANAGE,
+            Permission.PLANS_MANAGE,
+            Permission.AI_READ_USAGE,
+        }
+    ),
     Role.ADMIN: frozenset(Permission),
 }
 

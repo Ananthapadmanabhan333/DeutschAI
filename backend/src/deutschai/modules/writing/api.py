@@ -5,6 +5,7 @@ import uuid
 from fastapi import APIRouter, Depends, status
 
 from deutschai.modules.ai import AI
+from deutschai.modules.billing.public import Meter
 from deutschai.modules.identity import CurrentUser
 from deutschai.modules.writing.catalog import catalog
 from deutschai.modules.writing.schemas import (
@@ -56,9 +57,9 @@ async def get_rubric(rubric_id: str, version: int, user: CurrentUser) -> RubricO
     summary="Submit a text: it is evaluated on the task's rubric (takes some seconds)",
 )
 async def submit(
-    body: SubmissionCreate, user: CurrentUser, session: DbSession, ai: AI
+    body: SubmissionCreate, user: CurrentUser, session: DbSession, ai: AI, meter: Meter
 ) -> SubmissionOut:
-    service = WritingService(session, ai, user.user_id, current_request_id())
+    service = WritingService(session, ai, user.user_id, current_request_id(), meter=meter)
     return await service.submit(body.task_id, body.text, body.text_type, body.parent_id)
 
 

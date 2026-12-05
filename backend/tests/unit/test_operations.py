@@ -38,10 +38,16 @@ def test_every_staff_route_requires_a_permission() -> None:
 MATRIX: dict[Role, set[str]] = {
     Role.CONTENT_EDITOR: {"content:read_all", "content:write"},
     Role.CONTENT_REVIEWER: {"content:read_all", "content:publish"},
-    Role.SUPPORT: {"users:read", "users:export", "billing:read", "exams:results"},
+    Role.SUPPORT: {
+        "users:read",
+        "users:export",
+        "billing:read",
+        "billing:manage",
+        "exams:results",
+    },
     Role.EXAMINER: {"exams:checkpoints"},
     Role.AI_QUALITY_REVIEWER: {"quality:review", "ai:read_usage"},
-    Role.FINANCE: {"billing:read", "ai:read_usage"},
+    Role.FINANCE: {"billing:read", "billing:manage", "plans:manage", "ai:read_usage"},
     Role.ADMIN: {p.value for p in Permission},
 }
 
@@ -52,6 +58,8 @@ def test_roles_have_exactly_the_documented_permissions() -> None:
     # Least privilege: only admins may manage roles, configuration or read the audit log.
     for permission in ("roles:manage", "config:manage", "audit:read"):
         assert [r for r, ps in MATRIX.items() if permission in ps] == [Role.ADMIN]
+    # Prices are finance's (with a second person); support can refund and give plans.
+    assert [r for r, ps in MATRIX.items() if "plans:manage" in ps] == [Role.FINANCE, Role.ADMIN]
 
 
 @pytest.mark.parametrize(

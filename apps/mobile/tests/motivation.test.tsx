@@ -81,6 +81,8 @@ describe("appRoute", () => {
     ["/exams#report", "/exams"],
     ["/tutor/ask?tool=exercises", "/tutor"],
     ["/settings", "/edit-profile"],
+    ["/account/billing", "/plan"],
+    ["/plans", "/plan"],
     ["/practice?topic=x", "/practice"],
     ["/review", "/review"],
     ["https://example.com/x", null],

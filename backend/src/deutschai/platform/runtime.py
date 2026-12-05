@@ -76,6 +76,13 @@ OVERRIDABLE: dict[str, Overridable] = {
             "Motivation",
         ),
         Overridable(
+            "billing_enforced",
+            "Enforce plan limits",
+            "Free-tier limits and paid allowances refuse use beyond them. Keep off until prices "
+            "and paywall copy are approved; usage is counted either way.",
+            "Billing",
+        ),
+        Overridable(
             "mobile_min_version",
             "Oldest supported mobile app version",
             "Older apps show an update screen. Raise it after a change old apps can't handle.",

@@ -14,10 +14,10 @@ from deutschai.modules.engagement.models import (
     UserAchievement,
 )
 from deutschai.modules.engagement.motivation import MotivationService
-from deutschai.modules.engagement.push import reminder_settings
+from deutschai.modules.engagement.push import notify, push_sender, reminder_settings
 from deutschai.platform.config import Settings
 
-__all__ = ["EngagementSummary", "engagement_summary", "notify_in_app"]
+__all__ = ["EngagementSummary", "engagement_summary", "notify_in_app", "notify_with_push"]
 
 
 async def notify_in_app(
@@ -41,6 +41,30 @@ async def notify_in_app(
             body=body[:1000],
             data=data,
         )
+    )
+
+
+async def notify_with_push(
+    session: AsyncSession,
+    settings: Settings,
+    user_id: uuid.UUID,
+    *,
+    title: str,
+    body: str,
+    kind: str,
+    url: str,
+) -> None:
+    """An account notification in the app, also pushed to the learner's devices (renewal
+    reminders, failed payments). The caller commits."""
+    await notify(
+        session,
+        push_sender(settings),
+        user_id,
+        kind=kind,
+        title=title[:120],
+        body=body[:1000],
+        url=url,
+        category=NotificationCategory.SYSTEM,
     )
 
 

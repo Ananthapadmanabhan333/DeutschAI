@@ -244,6 +244,7 @@ function RootNavigator() {
           <Stack.Screen name="practice-session" options={{ ...header, title: "Practice" }} />
           <Stack.Screen name="settings" options={{ ...header, title: "Settings" }} />
           <Stack.Screen name="achievements" options={{ ...header, title: "Milestones" }} />
+          <Stack.Screen name="plan" options={{ ...header, title: "Plan" }} />
           <Stack.Screen name="tutor/index" options={{ ...header, title: "AI tutor" }} />
           <Stack.Screen name="tutor/[id]" options={{ ...header, title: "Role play" }} />
           <Stack.Screen name="writing/index" options={{ ...header, title: "Writing" }} />

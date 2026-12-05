@@ -132,6 +132,39 @@ class Settings(BaseSettings):
     # Kept recordings are deleted after this many days (X-NFR-11).
     speech_recording_retention_days: int = Field(default=30, ge=1, le=365)
 
+    # --- Billing (modules/billing, docs/BILLING.md).
+    # Free-tier limits and paid allowances are enforced only while this is on. It stays off
+    # until prices and paywall copy are approved (PRD SUB-NFR-04); usage is metered either way.
+    billing_enforced: bool = False
+    # Web checkout: the local sandbox gateway, or Razorpay. Production cannot use the sandbox.
+    billing_web_provider: Literal["sandbox", "razorpay"] = "sandbox"
+    # Signs the sandbox gateway's webhooks, exactly as a real gateway would.
+    billing_sandbox_secret: SecretStr = SecretStr("local-sandbox-webhook-secret")
+    razorpay_key_id: str | None = None
+    razorpay_key_secret: SecretStr | None = None
+    razorpay_webhook_secret: SecretStr | None = None
+    razorpay_api_url: str = "https://api.razorpay.com/v1"
+    # RevenueCat (Google Play purchases): the exact Authorization header its webhooks send.
+    revenuecat_webhook_auth: SecretStr | None = None
+    android_package_name: str = "app.deutschai"
+    # Days a learner keeps access after a failed renewal (PRD SUB-FR-12).
+    billing_grace_days: int = Field(default=3, ge=0, le=14)
+    # Day, week and month allowances reset at midnight in this time zone (the launch market).
+    billing_timezone: str = "Asia/Kolkata"
+    # Where learners return after checkout and where emails link to.
+    web_app_url: str = "http://localhost:3000"
+    # Seller details printed on invoices (PRD SUB-FR-11). Until a GSTIN is set, invoices are
+    # marked "Specimen - not a tax invoice". The state is the 2-digit GST state code.
+    seller_legal_name: str | None = None
+    seller_address: str | None = None
+    seller_state_code: str | None = Field(default=None, pattern=r"^\d{2}$")
+    # The services accounting code printed on invoices; confirm it with the accountant (online
+    # courses may be classed as OIDAR services).
+    invoice_sac_code: str | None = Field(default=None, pattern=r"^\d{6}$")
+    seller_gstin: str | None = Field(
+        default=None, pattern=r"^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$"
+    )
+
     # Either a JSON array or a comma-separated list: different .env parsers treat quotes
     # differently, so the plain form is the most portable.
     cors_allowed_origins: Annotated[list[str], NoDecode] = Field(default_factory=list)
@@ -173,6 +206,24 @@ class Settings(BaseSettings):
                 "DEUTSCHAI_S3_ACCESS_KEY_ID is required in production: recordings must be kept "
                 "in object storage, not in memory"
             )
+        if self.environment is Environment.PRODUCTION and self.billing_web_provider == "sandbox":
+            raise ValueError(
+                "DEUTSCHAI_BILLING_WEB_PROVIDER cannot be 'sandbox' in production: the sandbox "
+                "gateway takes no money"
+            )
+        if self.billing_web_provider == "razorpay" and not (
+            self.razorpay_key_id and self.razorpay_key_secret and self.razorpay_webhook_secret
+        ):
+            raise ValueError(
+                "Razorpay needs DEUTSCHAI_RAZORPAY_KEY_ID, DEUTSCHAI_RAZORPAY_KEY_SECRET and "
+                "DEUTSCHAI_RAZORPAY_WEBHOOK_SECRET"
+            )
+        if (
+            self.seller_gstin
+            and self.seller_state_code
+            and not self.seller_gstin.startswith(self.seller_state_code)
+        ):
+            raise ValueError("DEUTSCHAI_SELLER_GSTIN must start with DEUTSCHAI_SELLER_STATE_CODE")
         if self.environment is Environment.PRODUCTION and self.ai_allow_unapproved_routes:
             raise ValueError(
                 "DEUTSCHAI_AI_ALLOW_UNAPPROVED_ROUTES must be false in production: only routes "

@@ -51,19 +51,17 @@ Phases 16 and 17 overlap: the admin dashboard's billing and AI-usage screens nee
 monetisation and AI phases first, so its user, role, content and audit parts can come
 earlier.
 
-## Next phase: 17, monetisation (plans, subscriptions, quotas, webhooks)
+## Next phase: 18, business intelligence and product analytics
 
-Phase 16 (operations, [OPERATIONS.md](OPERATIONS.md)) is built: an append-only audit log written
-in the same transaction as every staff change, MFA required for staff APIs, a support console with
-a learner data export, user search and role management with reasons, learners' reports on AI
-answers with a review queue and replies, runtime settings and feature switches without a release,
-an AI usage screen, and a new AI-quality reviewer role. Still needed from outside the codebase:
-TOTP enabled on the hosted Supabase projects, staff enrolling authenticator apps, the Supabase
-service key for email search in production, a production database role that does not own the
-audit table, and legal review of the data-export format for DPDP requests.
+Phase 17 (monetisation, [BILLING.md](BILLING.md)) is built: a plan catalogue with two-person
+price changes, one entitlement per account across web and Google Play, usage metering in every
+AI feature with limits ready to enforce behind a switch, a sandbox gateway plus Razorpay and
+RevenueCat adapters with verified, applied-once webhooks, renewals with grace, two-tap cancel,
+automatic and support refunds, GST invoices, and the paywall, plan and admin screens. Still
+needed from outside the codebase: Razorpay and RevenueCat accounts (test mode first), approved
+prices and paywall copy (finance and legal), seller GST details and the SAC code, the Play
+Billing purchase screen, and a scheduler for the billing jobs; then limits can be switched on.
 
-Phase 17 adds plans and prices (configurable, with a second approver for price changes),
-subscriptions through Razorpay on the web and Google Play billing through RevenueCat
-(ADR-015), entitlements and AI allowances enforced on every platform, verified webhooks, and the
-support console's grants and refunds with reason codes. It needs payment provider accounts
-(India and international) and tax advice.
+Phase 18 adds consented product analytics and the business dashboards (activation, retention,
+conversion, revenue and AI cost per paying learner, X-NFR-16), built on the events and billing
+records that now exist. It needs consented analytics and real usage data.
