@@ -32,6 +32,7 @@ import {
 } from "@deutschai/ui/select";
 import { Spinner } from "@deutschai/ui/spinner";
 import { CheckIcon, FolderPlusIcon, LanguagesIcon, PlusIcon } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { useDeferredValue, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -65,6 +66,7 @@ const KINDS = [
 
 export default function VocabularyPage() {
   const [tab, setTab] = useState<"search" | "collections">("search");
+  const initialQuery = useSearchParams().get("q") ?? "";
   return (
     <>
       <PageHeader
@@ -92,13 +94,20 @@ export default function VocabularyPage() {
           </button>
         ))}
       </div>
-      <div role="tabpanel">{tab === "search" ? <WordSearch /> : <Collections />}</div>
+      <div role="tabpanel">
+        {tab === "search" ? (
+          <WordSearch key={initialQuery} initialQuery={initialQuery} />
+        ) : (
+          <Collections />
+        )}
+      </div>
     </>
   );
 }
 
-function WordSearch() {
-  const [q, setQ] = useState("");
+function WordSearch({ initialQuery }: { initialQuery: string }) {
+  // Opened from the app search with a word: start with it in the box.
+  const [q, setQ] = useState(initialQuery);
   const [level, setLevel] = useState<string>(ALL);
   const [kind, setKind] = useState<string>(ALL);
   const query = useDeferredValue(q.trim());

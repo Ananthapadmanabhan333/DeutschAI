@@ -37,7 +37,8 @@ export function initials(name: string | null | undefined, email: string | null |
   return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase() || "?";
 }
 
-export function UserMenu({ me }: { me: Me }) {
+/** The account menu. In the top bar it is just the avatar (`compact`). */
+export function UserMenu({ me, compact = false }: { me: Me; compact?: boolean }) {
   const { data: user } = useAuthUser();
   const { signOut } = useSignOut();
   const { theme, setTheme } = useTheme();
@@ -48,22 +49,37 @@ export function UserMenu({ me }: { me: Me }) {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={`Account menu for ${name || email || "your account"}`}
-        className="flex w-full items-center gap-3 rounded-md px-2 py-2 text-left hover:bg-accent"
+        className={
+          compact
+            ? "rounded-full ring-offset-2 ring-offset-background hover:ring-2 hover:ring-secondary"
+            : "flex w-full items-center gap-3 rounded-md px-2 py-2 text-left hover:bg-accent"
+        }
       >
-        <Avatar>
+        <Avatar className={compact ? "size-9" : undefined}>
           <AvatarFallback className="bg-secondary font-semibold text-secondary-foreground">
             {initials(name, email)}
           </AvatarFallback>
         </Avatar>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-medium">{name || "Your account"}</span>
-          {email && <span className="block truncate text-xs text-muted-foreground">{email}</span>}
-        </span>
-        <ChevronsUpDownIcon className="size-4 text-muted-foreground" aria-hidden />
+        {!compact && (
+          <>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-medium">{name || "Your account"}</span>
+              {email && (
+                <span className="block truncate text-xs text-muted-foreground">{email}</span>
+              )}
+            </span>
+            <ChevronsUpDownIcon className="size-4 text-muted-foreground" aria-hidden />
+          </>
+        )}
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" side="top" className="w-60">
-        <DropdownMenuLabel className="truncate font-normal text-muted-foreground">
-          {email}
+      <DropdownMenuContent
+        align={compact ? "end" : "start"}
+        side={compact ? "bottom" : "top"}
+        className="w-60"
+      >
+        <DropdownMenuLabel className="font-normal">
+          <span className="block truncate font-medium">{name || "Your account"}</span>
+          {email && <span className="block truncate text-muted-foreground">{email}</span>}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>

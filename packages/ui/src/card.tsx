@@ -1,14 +1,35 @@
 import * as React from "react";
+import { cva, type VariantProps } from "class-variance-authority";
+
 import { cn } from "./utils";
 
-function Card({ className, ...props }: React.ComponentProps<"div">) {
+/**
+ * Surfaces. `default` is the white card on ivory; `muted` sits flush with the page (for
+ * grouped lists and secondary panels); `emerald` is the feature panel ("Continue learning",
+ * upgrade), used once or twice per screen at most.
+ */
+const cardVariants = cva("flex flex-col gap-6 rounded-lg py-6", {
+  variants: {
+    variant: {
+      default: "border bg-card text-card-foreground shadow-card",
+      muted: "border bg-muted/60 text-foreground",
+      emerald:
+        "bg-sidebar text-sidebar-foreground shadow-raised [&_[data-slot=card-description]]:text-sidebar-muted-foreground",
+    },
+  },
+  defaultVariants: { variant: "default" },
+});
+
+function Card({
+  className,
+  variant = "default",
+  ...props
+}: React.ComponentProps<"div"> & VariantProps<typeof cardVariants>) {
   return (
     <div
       data-slot="card"
-      className={cn(
-        "flex flex-col gap-6 rounded-lg border bg-card py-6 text-card-foreground",
-        className,
-      )}
+      data-variant={variant}
+      className={cn(cardVariants({ variant }), className)}
       {...props}
     />
   );
@@ -31,7 +52,7 @@ function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-title"
-      className={cn("leading-none font-semibold", className)}
+      className={cn("leading-snug font-semibold", className)}
       {...props}
     />
   );
@@ -71,4 +92,13 @@ function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-export { Card, CardHeader, CardFooter, CardTitle, CardAction, CardDescription, CardContent };
+export {
+  Card,
+  CardHeader,
+  CardFooter,
+  CardTitle,
+  CardAction,
+  CardDescription,
+  CardContent,
+  cardVariants,
+};

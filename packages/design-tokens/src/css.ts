@@ -1,5 +1,5 @@
 import { hexToRgb } from "./contrast.ts";
-import { fonts, motion, radius, themes, typeScale, type ThemeColors } from "./tokens.ts";
+import { fonts, motion, radius, shadows, themes, typeScale, type ThemeColors } from "./tokens.ts";
 
 const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 const HEADER =
@@ -17,12 +17,15 @@ export function webCss(): string {
   const radii = Object.entries(radius)
     .map(([k, v]) => `  --radius-${k}: ${v === 9999 ? "9999px" : `${v / 16}rem`};`)
     .join("\n");
+  const shadow = Object.entries(shadows)
+    .map(([k, v]) => `  --shadow-${k}: ${v};`)
+    .join("\n");
   return [
     HEADER,
     // Lowercase hex, as Prettier writes it, so formatting never makes the file look stale.
     block(":root", themes.light, (v) => v.toLowerCase()),
     block(".dark", themes.dark, (v) => v.toLowerCase()),
-    `@theme inline {\n${theme}\n${radii}\n  --ease-standard: ${motion.easing};\n}`,
+    `@theme inline {\n${theme}\n${radii}\n${shadow}\n  --ease-standard: ${motion.easing};\n}`,
     "",
   ].join("\n\n");
 }

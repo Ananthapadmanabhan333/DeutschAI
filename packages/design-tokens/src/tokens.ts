@@ -1,36 +1,46 @@
 /**
- * DeutschAI design tokens: the single source for colour, type, radius and motion.
+ * DeutschAI design tokens: the single source for colour, type, radius, shadow and motion.
  *
- * Direction: "exam form, not app candy". Cool paper and ink, one petrol action colour, and a
- * stamp yellow that is reserved for marking a learner's target level and passes. Never use
- * stamp yellow for decoration or as a second brand colour.
+ * Direction: a premium European editorial learning experience. Warm ivory paper, deep emerald
+ * for structure and actions (the sidebar, primary buttons, feature panels), champagne gold
+ * for achievement (target level, streaks, XP, passes), terracotta as a warm counterpoint used
+ * sparingly, and muted sage for selected and soft surfaces.
  */
 
 /** Raw palette. Components use the semantic roles in `themes`, never these directly. */
 export const palette = {
-  paper: "#F5F6F3",
+  // Brand (from the approved UI reference)
+  emerald: "#173C30",
+  emeraldDeep: "#102B23",
+  ivory: "#F7F2E9",
   white: "#FFFFFF",
-  ink: "#18211F",
-  slate: "#5B6763",
-  line: "#DDE1DC",
-  petrol: "#0B5D57",
-  petrolDeep: "#08433F",
-  petrolTint: "#E3ECE9",
-  stamp: "#E3B23C",
-  stampInk: "#2B2105",
+  terracotta: "#B85C38",
+  gold: "#D7B56D",
+  sage: "#DCE7DB",
+  ink: "#202820",
+  stone: "#77766F", // brand secondary text; fails AA on ivory, so text uses `stoneText`
+  line: "#E9E2D7",
+  // Derived for accessibility and states
+  stoneText: "#66655E", // 5.2:1 on ivory, 4.6:1 on sage
+  sandMuted: "#F0E9DD",
+  inputLine: "#8E8778",
+  emeraldRaised: "#22503F",
+  emeraldMist: "#B7C4B9",
+  goldInk: "#102B23",
   red: "#B42318",
-  green: "#1D7348",
+  green: "#1D6B44",
   amber: "#8A5A00",
-  night: "#0F1513",
-  nightSurface: "#161E1C",
-  nightRaised: "#1C2623",
-  nightLine: "#2A3431",
-  mist: "#E8ECE9",
-  fog: "#9DA9A4",
-  petrolBright: "#5CC2B6",
-  stampBright: "#E8BE55",
+  // Dark theme
+  forest: "#0F2620",
+  forestSurface: "#163329",
+  forestRaised: "#1B3A2F",
+  forestNight: "#0A1D17",
+  forestLine: "#2A4A3E",
+  parchment: "#F2ECE0",
+  lichen: "#AEB8AC",
+  terracottaBright: "#E08A66",
   redBright: "#F2796A",
-  greenBright: "#62C793",
+  greenBright: "#7FCB9C",
   amberBright: "#E6B65C",
 } as const;
 
@@ -56,8 +66,21 @@ export interface ThemeColors {
   successForeground: string;
   warning: string;
   warningForeground: string;
+  /** Champagne gold: the target level, streaks, XP and passes. */
   stamp: string;
   stampForeground: string;
+  /** Terracotta: a warm counterpoint (highlights, "new", spoken-word accents). Fills and
+   * text on cards; on ivory only for large text and icons. */
+  terracotta: string;
+  terracottaForeground: string;
+  /** The emerald navigation column and other emerald feature panels. */
+  sidebar: string;
+  sidebarForeground: string;
+  sidebarMutedForeground: string;
+  sidebarAccent: string;
+  sidebarAccentForeground: string;
+  sidebarBorder: string;
+  sidebarRing: string;
   /** Hairlines between content. Decorative, so no contrast requirement. */
   border: string;
   /** Outlines of form controls: at least 3:1 against the card (WCAG 1.4.11). */
@@ -67,72 +90,89 @@ export interface ThemeColors {
 
 export const themes: Record<"light" | "dark", ThemeColors> = {
   light: {
-    background: palette.paper,
+    background: palette.ivory,
     foreground: palette.ink,
     card: palette.white,
     cardForeground: palette.ink,
     popover: palette.white,
     popoverForeground: palette.ink,
-    primary: palette.petrol,
+    primary: palette.emerald,
     primaryForeground: palette.white,
-    secondary: palette.petrolTint,
-    secondaryForeground: palette.petrolDeep,
-    muted: "#ECEEEA",
-    mutedForeground: palette.slate,
-    accent: palette.petrolTint,
-    accentForeground: palette.ink,
+    secondary: palette.sage,
+    secondaryForeground: palette.emerald,
+    muted: palette.sandMuted,
+    mutedForeground: palette.stoneText,
+    accent: palette.sage,
+    accentForeground: palette.emerald,
     destructive: palette.red,
     destructiveForeground: palette.white,
     success: palette.green,
     successForeground: palette.white,
     warning: palette.amber,
     warningForeground: palette.white,
-    stamp: palette.stamp,
-    stampForeground: palette.stampInk,
+    stamp: palette.gold,
+    stampForeground: palette.goldInk,
+    terracotta: palette.terracotta,
+    terracottaForeground: palette.white,
+    sidebar: palette.emerald,
+    sidebarForeground: "#F1ECE2",
+    sidebarMutedForeground: palette.emeraldMist,
+    sidebarAccent: palette.emeraldRaised,
+    sidebarAccentForeground: palette.white,
+    sidebarBorder: "#2A5446",
+    sidebarRing: palette.gold,
     border: palette.line,
-    input: "#858F8A",
-    ring: palette.petrol,
+    input: palette.inputLine,
+    ring: palette.emerald,
   },
   dark: {
-    background: palette.night,
-    foreground: palette.mist,
-    card: palette.nightSurface,
-    cardForeground: palette.mist,
-    popover: palette.nightRaised,
-    popoverForeground: palette.mist,
-    primary: palette.petrolBright,
-    primaryForeground: "#06201D",
-    secondary: "#1D2D2A",
-    secondaryForeground: "#CDE5E0",
-    muted: "#1A2320",
-    mutedForeground: palette.fog,
-    accent: "#1D2D2A",
-    accentForeground: palette.mist,
+    background: palette.forest,
+    foreground: palette.parchment,
+    card: palette.forestSurface,
+    cardForeground: palette.parchment,
+    popover: palette.forestRaised,
+    popoverForeground: palette.parchment,
+    primary: palette.sage,
+    primaryForeground: palette.emeraldDeep,
+    secondary: "#1F4236",
+    secondaryForeground: "#D6E4D5",
+    muted: palette.forestRaised,
+    mutedForeground: palette.lichen,
+    accent: "#1F4236",
+    accentForeground: palette.parchment,
     destructive: palette.redBright,
     destructiveForeground: "#2A0703",
     success: palette.greenBright,
     successForeground: "#06200F",
     warning: palette.amberBright,
     warningForeground: "#241700",
-    stamp: palette.stampBright,
-    stampForeground: palette.stampInk,
-    border: palette.nightLine,
-    input: "#68756F",
-    ring: palette.petrolBright,
+    stamp: palette.gold,
+    stampForeground: palette.goldInk,
+    terracotta: palette.terracottaBright,
+    terracottaForeground: "#1F0C04",
+    sidebar: palette.forestNight,
+    sidebarForeground: palette.parchment,
+    sidebarMutedForeground: "#A7B5A9",
+    sidebarAccent: "#183A2F",
+    sidebarAccentForeground: palette.white,
+    sidebarBorder: "#1C3A30",
+    sidebarRing: palette.gold,
+    border: palette.forestLine,
+    input: "#6F8A7E",
+    ring: palette.sage,
   },
 };
 
 /**
- * One family, Archivo, using its width axis: semi-condensed for headings (the voice of German
- * signage and official forms), normal width for reading.
+ * Two families. Playfair Display (a high-contrast transitional serif) for page titles and the
+ * few display moments; Inter for everything people read and operate.
  */
 export const fonts = {
-  family: "Archivo",
-  headingWidth: 82,
-  bodyWidth: 100,
+  display: "Playfair Display",
+  body: "Inter",
   /**
-   * Static font files used on mobile, where variable axes are not available. Headings use
-   * Archivo Narrow, the family's own narrow companion, in place of the semi-condensed width.
+   * Static font files used on mobile. Still Archivo until the mobile redesign (UI phase 8)
+   * adds the Playfair Display and Inter packages.
    */
   native: {
     regular: "Archivo_400Regular",
@@ -162,8 +202,14 @@ export const radius = {
   sm: 6,
   md: 8,
   lg: 12,
-  xl: 20,
+  xl: 18,
   full: 9999,
+} as const;
+
+/** Soft, emerald-tinted elevation. Surfaces lift by shadow plus a hairline, never shadow alone. */
+export const shadows = {
+  card: "0 1px 2px rgb(16 43 35 / 0.04), 0 6px 20px -12px rgb(16 43 35 / 0.18)",
+  raised: "0 2px 4px rgb(16 43 35 / 0.05), 0 16px 40px -20px rgb(16 43 35 / 0.28)",
 } as const;
 
 export const motion = {

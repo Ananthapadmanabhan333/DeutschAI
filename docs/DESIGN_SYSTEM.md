@@ -6,18 +6,25 @@ sign-in works.
 
 ## Direction
 
-**Exam form, not app candy.** DeutschAI's learners are adults preparing for a certificate
-their visa, job or university depends on. The interface should feel like a calm, exact
-document: cool paper and ink, one petrol colour for actions, and generous space.
+**A premium European editorial learning experience.** The approved UI reference (December
+2026, the "Complete Application UI Design" board) sets the identity: warm ivory paper, a deep
+emerald navigation column, white cards with soft emerald-tinted shadows, Playfair Display
+titles, German photography, and champagne gold for achievement. DeutschAI's learners are
+adults preparing for a certificate their visa, job or university depends on, so the
+interface stays calm and exact: generous space, one clear action per area, plain words.
 
-- **One bold element: the level ladder.** The six CEFR levels drawn as rising steps. The
-  learner's target is stamped in yellow and the levels already reached are filled in petrol.
-  It appears on the landing page (route chooser), in onboarding, on the dashboard and on
-  the auth screens. Nothing else uses the stamp colour.
-- **Left-aligned and quiet everywhere else.** No gradients, no card grids for their own sake,
-  no decorative numbering (the only numbered list is "How it works", which is a sequence).
-- **Plain, specific words.** Buttons say what happens ("Save and go to dashboard", "Mark as
-  reviewed"). Errors say what went wrong and what to do. Empty states say what will appear.
+- **Emerald for structure and action.** The navigation column, primary buttons and at most one
+  or two feature panels per screen ("Continue learning", the upgrade panel).
+- **Gold for achievement only.** The target level on the level ladder, streaks, XP, passes and
+  the upgrade call to action. Never decoration.
+- **Terracotta sparingly.** A warm counterpoint for highlights; never a second action colour.
+- **Sage for selection.** Selected options, the current tab, progress tracks, icon tiles.
+- **Plain, specific words.** Buttons say what happens ("Compare plans", "Mark as reviewed").
+  Errors say what went wrong and what to do. Empty states say what will appear.
+
+The UI redesign that brings every screen to this identity runs in nine phases
+([DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md#ui-redesign)); screens not yet redesigned
+already use the new tokens and fonts.
 
 ## Tokens
 
@@ -27,47 +34,80 @@ The source is `packages/design-tokens/src/tokens.ts`. Apps never hard-code colou
 pnpm tokens:generate
 ```
 
-That command writes `apps/web/src/app/tokens.css` (CSS variables and a Tailwind 4 `@theme`),
-`apps/mobile/src/global.css` (NativeWind variables) and `apps/mobile/tailwind.tokens.json`. A
-test fails if any generated file is out of date.
+That command writes `apps/web/src/app/tokens.css` and `apps/admin/src/app/tokens.css` (CSS
+variables and a Tailwind 4 `@theme`, with radii and shadows), `apps/mobile/src/global.css`
+(NativeWind variables) and `apps/mobile/tailwind.tokens.json`. A test fails if any generated
+file is out of date.
 
 ### Colour
 
+Brand palette (from the reference): emerald `#173C30`, dark emerald `#102B23`, warm ivory
+`#F7F2E9`, white, terracotta `#B85C38`, champagne gold `#D7B56D`, muted sage `#DCE7DB`, text
+`#202820`, secondary text `#77766F`, borders `#E9E2D7`.
+
 | Role | Light | Dark | Use |
 | --- | --- | --- | --- |
-| `background` | `#F5F6F3` paper | `#0F1513` | page |
-| `foreground` | `#18211F` ink | `#E8ECE9` | text |
-| `card` | `#FFFFFF` | `#161E1C` | surfaces |
-| `primary` | `#0B5D57` petrol | `#5CC2B6` | actions, links, current item |
-| `secondary` | `#E3ECE9` | `#1D2D2A` | selected options, tints |
-| `muted-foreground` | `#5B6763` | `#9DA9A4` | secondary text |
-| `stamp` | `#E3B23C` | `#E8BE55` | the target level and passes only |
+| `background` | `#F7F2E9` ivory | `#0F2620` forest | page |
+| `foreground` | `#202820` | `#F2ECE0` parchment | text |
+| `card` | `#FFFFFF` | `#163329` | surfaces |
+| `primary` | `#173C30` emerald | `#DCE7DB` sage | actions, links, current item |
+| `secondary`, `accent` | `#DCE7DB` sage | `#1F4236` | selected options, tints, progress tracks |
+| `muted` | `#F0E9DD` | `#1B3A2F` | quiet panels |
+| `muted-foreground` | `#66655E` | `#AEB8AC` | secondary text |
+| `stamp` | `#D7B56D` gold | `#D7B56D` | target level, streaks, XP, passes, upgrade |
+| `terracotta` | `#B85C38` | `#E08A66` | warm highlights |
+| `sidebar` (+ `-foreground`, `-muted-foreground`, `-accent`, `-border`, `-ring`) | `#173C30` column, `#22503F` current row, gold ring | `#0A1D17` | the navigation column and emerald panels |
 | `destructive` | `#B42318` | `#F2796A` | errors, irreversible actions |
-| `success` / `warning` | `#1D7348` / `#8A5A00` | `#62C793` / `#E6B65C` | status text |
-| `border` | `#DDE1DC` | `#2A3431` | hairlines (decorative) |
-| `input` | `#858F8A` | `#68756F` | form control outlines |
+| `success` / `warning` | `#1D6B44` / `#8A5A00` | `#7FCB9C` / `#E6B65C` | status text |
+| `border` | `#E9E2D7` | `#2A4A3E` | hairlines (decorative) |
+| `input` | `#8E8778` | `#6F8A7E` | form control outlines |
 
-Every text/background pair is checked in both themes against WCAG 2.2 AA (4.5:1 for text, 3:1
-for control outlines and the focus ring) in `packages/design-tokens/src/tokens.test.ts`.
+**Two deliberate departures from the reference, for accessibility.** The brand secondary text
+`#77766F` reaches only 4.1:1 on ivory, so secondary text uses `#66655E` (5.2:1 on ivory, 4.6:1
+on sage). Terracotta `#B85C38` reaches 4.07:1 on ivory: it is used as a fill (white text,
+4.5:1), as text on white cards (4.5:1), and on ivory only for large text and icons. Every
+text/background pair is checked in both themes against WCAG 2.2 AA (4.5:1 for text, 3:1 for
+control outlines and focus rings) in `packages/design-tokens/src/tokens.test.ts`.
 
 ### Typography
 
-One family, **Archivo**.
+Two families, loaded with `next/font` (Latin and Latin Extended, so umlauts and ß are in the
+first file):
 
-- Web: the variable font with its width axis. Headings use width 82 (semi-condensed, like
-  German signage and official forms); body text uses width 100.
-- Mobile: static files. Headings use **Archivo Narrow**, the family's narrow companion,
-  because static fonts cannot vary width.
+- **Playfair Display** for page titles (`h1`, `h2`), the wordmark and display moments
+  (`font-heading`): level codes, big figures. Its default figures are old-style; DeutschAI
+  sets lining figures so "A1" and "0 of 15 minutes" read cleanly.
+- **Inter** for everything people read and operate, including `h3` and below.
+- Mobile still uses Archivo until the mobile redesign (UI phase 8) adds the two families.
 
-Scale (major third, 16px body): 12, 14, 16, 20, 25, 31, 39, 49, 61. Mobile text scales with
-the system font size, capped at 1.8×.
+Scale (major third, 16px body): 12, 14, 16, 20, 25, 31, 39, 49, 61. Page titles are 40px on
+larger screens. Mobile text scales with the system font size, capped at 1.8×.
 
-### Radius and motion
+### Radius, shadow and motion
 
-Radius follows hierarchy: 6 (small), 8 (controls), 12 (cards), 20 (sheets and dialogs).
-Motion is short (120–320 ms) and only answers an action: opening, closing, confirming.
-Web disables animation under `prefers-reduced-motion`; mobile skeletons hold still when the
-device asks for reduced motion.
+Radius follows hierarchy: 6 (small), 8 (controls), 12 (cards), 18 (sheets and dialogs).
+Shadows are soft and emerald-tinted (`shadow-card`, `shadow-raised`), always with a hairline
+border, never alone. Motion is short (120–320 ms; 500–700 ms for progress fills) and only
+answers an action or shows a change. Web disables animation under `prefers-reduced-motion`;
+mobile skeletons hold still when the device asks for reduced motion.
+
+## App shell
+
+`apps/web/src/components/app-shell/`, built in UI phase 1.
+
+- **Large screens:** an emerald column (16.5rem) with the wordmark, the twelve destinations of
+  the reference (Home, Courses, Grammar, Vocabulary, AI Tutor, Speaking, Listening, Writing,
+  Exams, Progress, Achievements, Settings), a quieter "Your practice record" group (Review,
+  Mistakes, History, Plan and billing), the upgrade panel for learners on the free plan
+  (hidden on screens under 960px tall) and Send feedback. The current page gets a raised
+  emerald row, a gold edge and `aria-current`.
+- **Top bar:** search, notifications and the account menu (avatar).
+- **Phones and tablets:** a top bar with the wordmark, a bottom bar with Home, Courses, AI
+  Tutor, Progress and Menu (56px targets), and the full navigation in an emerald sheet.
+- **Search** (`app-search.tsx`): Ctrl+K, ⌘K or "/" opens it. It finds pages, courses and
+  grammar topics (matching ignores case, umlauts and ß) and words through
+  `GET /v1/vocabulary?q=`; a word opens the Vocabulary page with the search filled in. Arrow
+  keys and Enter work; it follows the ARIA combobox pattern.
 
 ## Shared code
 
@@ -92,7 +132,7 @@ The route requirements come from the verified research in
 | Select, checkbox | `ui/select.tsx`, `ui/checkbox.tsx` | `Switch` (React Native) |
 | Card, list | `ui/card.tsx`, lists in pages | `ui/card.tsx`, `ui/list.tsx` |
 | Level ladder | `level-ladder.tsx` | `ui/level-ladder.tsx` |
-| Navigation | `app-shell/` (sidebar, menu sheet, account menu) | Expo Router tabs and stack |
+| Navigation | `app-shell/` (emerald column, top bar, search, bottom bar, menu sheet) | Expo Router tabs and stack |
 | Modal | `ui/dialog.tsx`, `ui/sheet.tsx` | `ui/dialog.tsx` (`ConfirmDialog`) |
 | Notifications | `ui/sonner.tsx` toasts, `app-shell/notification-bell.tsx` | `ui/toast.tsx`, notifications screen |
 | Loading | `states/spinner.tsx`, `ui/skeleton.tsx` | `ui/states.tsx` (`LoadingView`, `Skeleton`) |
@@ -100,8 +140,8 @@ The route requirements come from the verified research in
 | Empty | `states/empty-state.tsx` | `ui/states.tsx` (`EmptyView`) |
 | Theme | `theme-toggle.tsx` (next-themes) | `lib/theme.tsx` (NativeWind, saved choice) |
 
-The web primitives come from shadcn/ui. They were restyled to the tokens, given larger touch
-targets, and taken off the stray `cn` npm package that the CLI installed.
+The web primitives come from shadcn/ui, restyled to the tokens. The full list, with variants
+and when to use each, is in [UI_COMPONENTS.md](UI_COMPONENTS.md).
 
 ### States
 

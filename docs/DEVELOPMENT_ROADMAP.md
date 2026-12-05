@@ -73,3 +73,61 @@ roughly this order:
    external penetration test, support playbooks and staffing.
 5. **Closed beta** of at least 500 learners for two weeks, then the go/no-go against all
    eight gates.
+
+## UI redesign
+
+Started 6 December 2026 on `feature/ui-redesign`, from the approved UI reference ("Complete
+Application UI Design" board): a premium European editorial look with an emerald navigation
+column, warm ivory pages, Playfair Display titles, champagne gold for achievement and German
+photography. The visual rules are in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) and the components
+in [UI_COMPONENTS.md](UI_COMPONENTS.md). The backend, APIs, data and business logic stay as
+they are; each phase restyles and recomposes screens on the existing endpoints.
+
+### Audit (before phase 1)
+
+- **Architecture:** a pnpm and Turborepo monorepo. `apps/web` (Next.js 16, App Router, Cache
+  Components, Tailwind 4, TanStack Query, shadcn/ui), `apps/admin` (the same stack),
+  `apps/mobile` (Expo Router, NativeWind), shared `packages/design-tokens` (one token source
+  generating CSS for all three apps, with WCAG contrast tests), `packages/ui` (shadcn
+  primitives), `packages/domain`, `packages/api-client` (typed from the OpenAPI document).
+- **Routes:** web 41 pages (landing, four auth, onboarding, four legal, 31 signed-in), admin
+  26, mobile 42 screens. All work against the real API; none are stubs.
+- **Auth:** Supabase Auth (email and password, magic links), route protection in `proxy.ts`,
+  the closed-beta invite gate, staff MFA in admin.
+- **Gaps against the reference:**
+  - **No photography:** the reference relies on photos of German places, and the repository
+    has no image assets.
+  - **Screens the reference shows that don't exist yet:** a placement test; public features,
+    courses, pricing, about, contact and FAQ pages; Google sign-in (Supabase supports it, not
+    configured); TestDaF and ÖSD formats; a lesson builder and revenue analytics in admin.
+  - **Navigation:** the old one had 15 flat items. The reference has 12; the other four
+    (Review, Mistakes, History, Plan) moved to a quieter group so no route was lost.
+  - **Search:** no global search existed. There is no search endpoint, but the vocabulary list
+    takes `q`, and courses and grammar topics are small enough to filter in the browser.
+- **Broken or unfinished:** nothing found in the shell. Known from earlier phases: Android
+  checked on a device only up to the welcome screen; iOS not built.
+
+### Phases
+
+| # | Scope | Status |
+| --- | --- | --- |
+| 1 | Audit, design tokens, typography, app shell and navigation, search, component library | **Done** (see PHASE_PROGRESS.md) |
+| 2 | Landing and public pages, authentication, onboarding (with a placement test) | Next |
+| 3 | Dashboard, course catalogue and roadmap, course details, lesson workspace and completion | |
+| 4 | Grammar Academy, Vocabulary Studio, flashcards and spaced repetition | |
+| 5 | AI Tutor, Speaking Lab, Listening Lab, Writing Studio | |
+| 6 | Examination Centre (timed tests, results), progress analytics, achievements | |
+| 7 | Plans and billing, account and settings, the admin app | |
+| 8 | Mobile app (Android, then iOS): fonts, tab bar, every screen | |
+| 9 | Integration, responsive and accessibility passes, QA against the reference | |
+
+### Decisions needed
+
+1. **Photography.** The reference's look depends on photos of German places. Options: licensed
+   photos the team supplies; free-licence photos (Unsplash or Wikimedia Commons, credited where
+   required) chosen and downloaded with your approval; or no photos, with illustrated panels.
+   Needed before phase 2 (landing page) and phase 3 (dashboard hero, course cards).
+2. **Pages that need new backend work**, to schedule or drop: Google sign-in (a Google Cloud
+   OAuth client and a Supabase setting), a placement test (questions and scoring), TestDaF and
+   ÖSD formats (blueprints and papers), a lesson builder and revenue analytics in admin, and a
+   contact form (where messages go).

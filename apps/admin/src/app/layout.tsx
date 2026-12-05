@@ -1,15 +1,21 @@
 import type { Metadata } from "next";
-import { Archivo } from "next/font/google";
+import { Inter, Playfair_Display } from "next/font/google";
 
 import { ErrorTracking } from "@/components/error-tracking";
 import { Providers } from "@/components/providers";
 
 import "./globals.css";
 
-const archivo = Archivo({
+// Inter for everything people read and operate; Playfair Display for titles and display
+// moments (docs/DESIGN_SYSTEM.md). Both variable, with the umlauts and ß in latin.
+const inter = Inter({
   subsets: ["latin", "latin-ext"],
-  axes: ["wdth"],
-  variable: "--font-archivo",
+  variable: "--font-inter",
+  display: "swap",
+});
+const playfair = Playfair_Display({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-playfair",
   display: "swap",
 });
 
@@ -21,7 +27,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={archivo.variable} suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${playfair.variable}`} suppressHydrationWarning>
       <body className="min-h-dvh">
         <a
           href="#main"

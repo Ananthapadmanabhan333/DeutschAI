@@ -8,11 +8,17 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
+        default:
+          "bg-primary text-primary-foreground shadow-[0_1px_2px_rgb(16_43_35/0.18)] hover:bg-primary/92 active:translate-y-px",
         destructive:
           "bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:ring-destructive/20",
-        outline: "border border-input bg-card hover:bg-accent hover:text-accent-foreground",
+        outline:
+          "border border-border bg-card shadow-[0_1px_2px_rgb(16_43_35/0.05)] hover:border-input/60 hover:bg-accent hover:text-accent-foreground",
         secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+        /** Champagne gold: upgrades and celebrating a result. One per screen at most. */
+        stamp: "bg-stamp text-stamp-foreground hover:bg-stamp/90 active:translate-y-px",
+        terracotta:
+          "bg-terracotta text-terracotta-foreground hover:bg-terracotta/90 active:translate-y-px",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
       },

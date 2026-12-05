@@ -85,3 +85,18 @@ describe("PasswordInput", () => {
     );
   });
 });
+
+describe("ProgressRing", () => {
+  it("is a labelled progress bar with its value", async () => {
+    const { ProgressRing } = await import("@deutschai/ui/progress-ring");
+    const { container } = render(
+      <ProgressRing value={3} max={5} label="3 of 5 lessons done today">
+        3/5
+      </ProgressRing>,
+    );
+    const bar = screen.getByRole("progressbar", { name: "3 of 5 lessons done today" });
+    expect(bar).toHaveAttribute("aria-valuenow", "3");
+    expect(bar).toHaveAttribute("aria-valuemax", "5");
+    expect(await axeViolations(container)).toEqual([]);
+  });
+});

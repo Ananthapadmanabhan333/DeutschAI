@@ -1,15 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo } from "next/font/google";
+import { Inter, Playfair_Display } from "next/font/google";
 
 import { ErrorTracking } from "@/components/error-tracking";
 import { Providers } from "@/components/providers";
 
 import "./globals.css";
 
-const archivo = Archivo({
+// Inter for everything people read and operate; Playfair Display for titles and display
+// moments (docs/DESIGN_SYSTEM.md). Both variable, with the umlauts and ß in latin.
+const inter = Inter({
   subsets: ["latin", "latin-ext"],
-  axes: ["wdth"],
-  variable: "--font-archivo",
+  variable: "--font-inter",
+  display: "swap",
+});
+const playfair = Playfair_Display({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-playfair",
   display: "swap",
 });
 
@@ -21,14 +27,14 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F5F6F3" },
-    { media: "(prefers-color-scheme: dark)", color: "#0F1513" },
+    { media: "(prefers-color-scheme: light)", color: "#F7F2E9" },
+    { media: "(prefers-color-scheme: dark)", color: "#0F2620" },
   ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={archivo.variable} suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${playfair.variable}`} suppressHydrationWarning>
       <body className="min-h-dvh">
         <a
           href="#main"

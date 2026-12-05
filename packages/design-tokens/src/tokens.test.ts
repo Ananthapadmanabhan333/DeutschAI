@@ -27,6 +27,13 @@ describe.each(Object.entries(themes))("%s theme", (_, t) => {
     ["warning as text on card", t.warning, t.card],
     ["stamp label", t.stampForeground, t.stamp],
     ["popover text", t.popoverForeground, t.popover],
+    ["terracotta button text", t.terracottaForeground, t.terracotta],
+    ["terracotta as text on card", t.terracotta, t.card],
+    ["muted text on secondary", t.mutedForeground, t.secondary],
+    ["sidebar text", t.sidebarForeground, t.sidebar],
+    ["sidebar muted text", t.sidebarMutedForeground, t.sidebar],
+    ["sidebar current item", t.sidebarAccentForeground, t.sidebarAccent],
+    ["sidebar text on current item", t.sidebarForeground, t.sidebarAccent],
   ];
   it.each(textPairs)("%s meets 4.5:1", (_, fg, bg) => {
     expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(AA_TEXT);
@@ -37,6 +44,7 @@ describe.each(Object.entries(themes))("%s theme", (_, t) => {
     ["input outline on background", t.input, t.background],
     ["focus ring on background", t.ring, t.background],
     ["focus ring on card", t.ring, t.card],
+    ["sidebar focus ring", t.sidebarRing, t.sidebar],
   ])("%s meets 3:1", (_, fg, bg) => {
     expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(AA_UI);
   });

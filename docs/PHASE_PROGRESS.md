@@ -27,6 +27,7 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | 19 | Production-readiness audit | **Done (internal ASVS L2 review, fixes, scanners in CI, load script, QA plan); external penetration test and staging measurements pending** | see below |
 | 20 | Commercial launch preparation | **Built: closed-beta tools, scheduler, error reporting (off until a DSN is set), draft legal pages, Terraform and deploy pipeline (validated, never applied); no launch gate met yet** | see below |
 | after 20 | Account deletion and source maps | **Built: in-app and support account deletion (with the sign-in user); web and admin source-map upload (not yet run against Sentry); Android source maps not done** | see below |
+| UI 1 | UI redesign: tokens, fonts, app shell, search, components | **Done on web (tokens and fonts also in admin); pages keep their layouts until their phase** | see below |
 
 Phases 3–5 are committed as `4b7b561` on `feature/core-platform-learning-engine`; phase 6 is on
 `feature/ai-service-layer`, branched from it, phase 7 on `feature/ai-tutor`, branched from
@@ -783,6 +784,54 @@ test; `alembic check` reports no drift.
 **Phase 13, exam preparation environment.** To finish phase 12's content: record the two
 dialogue scripts (two voices each, about 30 seconds), upload them at `/audio` in the admin
 app, check the drafted transcripts and submit them for review.
+
+## UI phase 1: design system and app shell
+
+The first of nine UI redesign phases
+([DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md#ui-redesign)), on `feature/ui-redesign`, from
+the approved UI reference.
+
+### What was built
+
+- **Tokens:** the reference palette (emerald, dark emerald, ivory, terracotta, champagne gold,
+  sage) in `packages/design-tokens`, with new roles for the emerald column (`sidebar-*`) and
+  terracotta, soft emerald-tinted shadows, and a matching dark theme. Two text colours were
+  deepened slightly to pass WCAG AA (secondary text and small terracotta text). Generated into
+  web, admin and mobile.
+- **Fonts:** Playfair Display for titles and display figures (with lining figures), Inter for
+  the interface, in web and admin. Mobile keeps Archivo until phase 8.
+- **Components:** Button (new `stamp` and `terracotta` variants), Card (`muted` and `emerald`
+  variants), Badge, Progress (tones); new ProgressRing, IconTile, Stat and Kbd
+  ([UI_COMPONENTS.md](UI_COMPONENTS.md)).
+- **App shell:** the emerald navigation column with the reference's twelve destinations and a
+  practice-record group, the upgrade panel for free-plan learners, a top bar with search,
+  notifications and the account menu, a bottom bar and an emerald menu sheet on phones, and a
+  new logo (flag coin and Playfair wordmark).
+- **Search:** pages, courses, grammar topics and words (`/v1/vocabulary?q=`), with Ctrl+K, ⌘K
+  or "/"; a word opens the Vocabulary page with the search filled in.
+
+### Tests run (6 December 2026)
+
+| Suite | Result |
+| --- | --- |
+| Design tokens (contrast in both themes, generated files) | 59 passed (16 new contrast pairs) |
+| Web tests (6 new), lint, types | 106 passed; clean |
+| Web production build and bundle budgets | builds; all pages within budget (dashboard 394 of 410 KB) |
+| Admin, mobile, domain tests | 28, 61 and 87 passed |
+| Browser (1440×900 and 375×812, light and dark) | shell, navigation, search with grammar and word results, Enter opening the Vocabulary page with the word, menu sheet, bottom bar, admin pages; no console errors |
+
+Found and fixed while checking: Playfair's old-style figures (now lining); the flag coin
+rendered square because of a duplicated SVG clip path id (now rounded with CSS); long search
+results overflowed the dialog; the bottom bar read the path outside Suspense, which broke the
+production build.
+
+### Known issues and limits
+
+- **Pages keep their old layouts** inside the new shell until their phase; they already use the
+  new colours and fonts.
+- **No photography** yet: a decision is needed (DEVELOPMENT_ROADMAP.md, "Decisions needed").
+- **Mobile** has the new colours but still Archivo and the old layouts (phase 8).
+- **Admin** has the new colours and fonts but its old shell (phase 7).
 
 ## After phase 20: account deletion and source maps
 

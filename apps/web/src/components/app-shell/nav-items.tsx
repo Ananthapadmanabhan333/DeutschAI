@@ -7,15 +7,17 @@ import {
   GraduationCapIcon,
   HeadphonesIcon,
   HistoryIcon,
+  HouseIcon,
   LanguagesIcon,
   LayersIcon,
-  LayoutDashboardIcon,
   ListRestartIcon,
   MessagesSquareIcon,
   MicIcon,
   PenLineIcon,
   ScrollTextIcon,
   SettingsIcon,
+  TrophyIcon,
+  type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -23,31 +25,88 @@ import { Suspense } from "react";
 
 import { cn } from "@/lib/utils";
 
-export const navItems = [
-  { href: "/dashboard", label: "Overview", icon: LayoutDashboardIcon },
-  { href: "/courses", label: "Courses", icon: BookOpenIcon },
-  { href: "/grammar", label: "Grammar", icon: ScrollTextIcon },
-  { href: "/vocabulary", label: "Vocabulary", icon: LanguagesIcon },
-  { href: "/review", label: "Review", icon: LayersIcon },
-  { href: "/tutor", label: "Tutor", icon: MessagesSquareIcon },
-  { href: "/writing", label: "Writing", icon: PenLineIcon },
-  { href: "/speaking", label: "Speaking", icon: MicIcon },
-  { href: "/listening", label: "Listening", icon: HeadphonesIcon },
-  { href: "/exams", label: "Exams", icon: GraduationCapIcon },
-  { href: "/progress", label: "Progress", icon: ChartNoAxesColumnIncreasingIcon },
-  { href: "/mistakes", label: "Mistakes", icon: ListRestartIcon },
-  { href: "/history", label: "History", icon: HistoryIcon },
-  { href: "/account/billing", label: "Plan", icon: CreditCardIcon },
-  { href: "/settings", label: "Settings", icon: SettingsIcon },
-] as const;
+export interface NavItem {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  /** Other paths that belong to this destination (a lesson belongs to Courses). */
+  also?: readonly string[];
+  /** Extra words people may search for. */
+  keywords?: string;
+}
 
-export function isActive(pathname: string, href: string) {
-  return pathname === href || pathname.startsWith(`${href}/`);
+/** The twelve places a learner goes, in the order of the reference design. */
+export const navItems: readonly NavItem[] = [
+  { href: "/dashboard", label: "Home", icon: HouseIcon, keywords: "overview dashboard today" },
+  {
+    href: "/courses",
+    label: "Courses",
+    icon: BookOpenIcon,
+    also: ["/lessons"],
+    keywords: "lessons levels",
+  },
+  { href: "/grammar", label: "Grammar", icon: ScrollTextIcon, keywords: "rules cases articles" },
+  { href: "/vocabulary", label: "Vocabulary", icon: LanguagesIcon, keywords: "words collections" },
+  {
+    href: "/tutor",
+    label: "AI Tutor",
+    icon: MessagesSquareIcon,
+    keywords: "chat ask conversation",
+  },
+  { href: "/speaking", label: "Speaking", icon: MicIcon, keywords: "pronunciation record" },
+  { href: "/listening", label: "Listening", icon: HeadphonesIcon, keywords: "audio dialogues" },
+  { href: "/writing", label: "Writing", icon: PenLineIcon, keywords: "letters emails essays" },
+  { href: "/exams", label: "Exams", icon: GraduationCapIcon, keywords: "goethe telc mock" },
+  {
+    href: "/progress",
+    label: "Progress",
+    icon: ChartNoAxesColumnIncreasingIcon,
+    keywords: "stats skills",
+  },
+  {
+    href: "/achievements",
+    label: "Achievements",
+    icon: TrophyIcon,
+    keywords: "milestones streak xp",
+  },
+  {
+    href: "/settings",
+    label: "Settings",
+    icon: SettingsIcon,
+    keywords: "profile account goal reminders",
+  },
+];
+
+/** Your own record of practice, kept one step down from the main list. */
+export const moreNavItems: readonly NavItem[] = [
+  {
+    href: "/review",
+    label: "Review",
+    icon: LayersIcon,
+    also: ["/practice"],
+    keywords: "flashcards due cards",
+  },
+  { href: "/mistakes", label: "Mistakes", icon: ListRestartIcon, keywords: "errors corrections" },
+  { href: "/history", label: "History", icon: HistoryIcon, keywords: "past sessions activity" },
+  {
+    href: "/account/billing",
+    label: "Plan and billing",
+    icon: CreditCardIcon,
+    also: ["/plans", "/checkout"],
+    keywords: "subscription payments invoices upgrade",
+  },
+];
+
+export function isActive(pathname: string, item: Pick<NavItem, "href" | "also">) {
+  return [item.href, ...(item.also ?? [])].some(
+    (href) => pathname === href || pathname.startsWith(`${href}/`),
+  );
 }
 
 /**
- * Primary navigation. The current page is marked with aria-current and a petrol bar.
- * The links render statically first; the active state streams in once the path is known.
+ * The navigation on the emerald column. The current page is marked with aria-current, a
+ * raised emerald row and a gold edge. Links render statically first; the active state streams
+ * in once the path is known.
  */
 export function NavList({ onNavigate }: { onNavigate?: () => void }) {
   return (
@@ -63,32 +122,60 @@ function CurrentNavLinks({ onNavigate }: { onNavigate?: () => void }) {
 
 function NavLinks({ pathname, onNavigate }: { pathname: string | null; onNavigate?: () => void }) {
   return (
-    <ul className="space-y-0.5">
-      {navItems.map(({ href, label, icon: Icon }) => {
-        const active = pathname !== null && isActive(pathname, href);
-        return (
-          <li key={href}>
-            <Link
-              href={href}
-              onClick={onNavigate}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "relative flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground",
-                active && "bg-secondary text-secondary-foreground hover:bg-secondary",
-              )}
-            >
-              {active && (
-                <span
-                  className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-primary"
-                  aria-hidden
-                />
-              )}
-              <Icon className="size-4" aria-hidden />
-              {label}
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
+    <>
+      <ul className="space-y-0.5">
+        {navItems.map((item) => (
+          <NavLink key={item.href} item={item} pathname={pathname} onNavigate={onNavigate} />
+        ))}
+      </ul>
+      <h2 className="mt-6 mb-1.5 px-3 font-sans text-xs font-medium text-sidebar-muted-foreground">
+        Your practice record
+      </h2>
+      <ul className="space-y-0.5">
+        {moreNavItems.map((item) => (
+          <NavLink key={item.href} item={item} pathname={pathname} onNavigate={onNavigate} quiet />
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function NavLink({
+  item: { href, label, icon: Icon, also },
+  pathname,
+  onNavigate,
+  quiet,
+}: {
+  item: NavItem;
+  pathname: string | null;
+  onNavigate?: () => void;
+  quiet?: boolean;
+}) {
+  const active = pathname !== null && isActive(pathname, { href, also });
+  return (
+    <li>
+      <Link
+        href={href}
+        onClick={onNavigate}
+        aria-current={active ? "page" : undefined}
+        className={cn(
+          "relative flex items-center gap-3 rounded-md px-3 text-sm transition-colors duration-150 focus-visible:outline-sidebar-ring",
+          quiet
+            ? "py-1.5 text-sidebar-muted-foreground"
+            : "py-2 font-medium text-sidebar-foreground/85",
+          "hover:bg-sidebar-accent/60 hover:text-sidebar-foreground",
+          active && "bg-sidebar-accent text-sidebar-accent-foreground hover:bg-sidebar-accent",
+        )}
+      >
+        {active && (
+          <span
+            className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-sidebar-ring"
+            aria-hidden
+          />
+        )}
+        <Icon className={cn("size-[1.125rem]", quiet && "size-4")} strokeWidth={1.75} aria-hidden />
+        {label}
+      </Link>
+    </li>
   );
 }

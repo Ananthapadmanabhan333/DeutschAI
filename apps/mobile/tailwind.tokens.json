@@ -22,6 +22,15 @@
     "warning-foreground": "rgb(var(--warning-foreground) / <alpha-value>)",
     "stamp": "rgb(var(--stamp) / <alpha-value>)",
     "stamp-foreground": "rgb(var(--stamp-foreground) / <alpha-value>)",
+    "terracotta": "rgb(var(--terracotta) / <alpha-value>)",
+    "terracotta-foreground": "rgb(var(--terracotta-foreground) / <alpha-value>)",
+    "sidebar": "rgb(var(--sidebar) / <alpha-value>)",
+    "sidebar-foreground": "rgb(var(--sidebar-foreground) / <alpha-value>)",
+    "sidebar-muted-foreground": "rgb(var(--sidebar-muted-foreground) / <alpha-value>)",
+    "sidebar-accent": "rgb(var(--sidebar-accent) / <alpha-value>)",
+    "sidebar-accent-foreground": "rgb(var(--sidebar-accent-foreground) / <alpha-value>)",
+    "sidebar-border": "rgb(var(--sidebar-border) / <alpha-value>)",
+    "sidebar-ring": "rgb(var(--sidebar-ring) / <alpha-value>)",
     "border": "rgb(var(--border) / <alpha-value>)",
     "input": "rgb(var(--input) / <alpha-value>)",
     "ring": "rgb(var(--ring) / <alpha-value>)"
@@ -68,7 +77,7 @@
     "sm": "6px",
     "md": "8px",
     "lg": "12px",
-    "xl": "20px",
+    "xl": "18px",
     "full": "9999px"
   },
   "fontFamily": {
