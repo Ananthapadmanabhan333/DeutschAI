@@ -1221,3 +1221,13 @@ export function useEarnedAchievements() {
     queryFn: () => unwrap(browserApi().GET("/v1/me/achievements")),
   });
 }
+
+// --- reports on AI answers (docs/OPERATIONS.md) ------------------------------------------------
+
+export type ReportIn = Schemas["ReportIn"];
+
+export function useReportAnswer() {
+  return useMutation({
+    mutationFn: (body: ReportIn) => unwrap(browserApi().POST("/v1/reports", { body })),
+  });
+}

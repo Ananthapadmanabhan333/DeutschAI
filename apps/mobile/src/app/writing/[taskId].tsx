@@ -4,6 +4,7 @@ import { useState } from "react";
 import { View } from "react-native";
 
 import { Button } from "@/components/ui/button";
+import { FeaturePaused } from "@/components/feature-paused";
 import { Card } from "@/components/ui/card";
 import { Screen } from "@/components/ui/screen";
 import { ErrorView, LoadingView, errorMessage } from "@/components/ui/states";
@@ -31,6 +32,7 @@ export default function WritingTaskScreen() {
   const words = countWords(text);
   return (
     <Screen>
+      <FeaturePaused feature="writing" />
       <Stack.Screen options={{ title: task.title }} />
       <Card className="gap-2">
         <Text variant="body" accessibilityLanguage="de-DE" className="font-medium">

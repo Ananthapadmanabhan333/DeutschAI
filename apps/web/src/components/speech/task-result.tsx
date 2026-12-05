@@ -2,6 +2,7 @@
 
 import type { SpeechAttempt } from "@/lib/api/queries";
 import { cn } from "@/lib/utils";
+import { ReportButton } from "@/components/tutor/report-button";
 
 const POINT_LABEL = { covered: "Covered", partly: "Partly", missing: "Missing" } as const;
 
@@ -169,9 +170,13 @@ export function TaskResult({ attempt }: { attempt: SpeechAttempt }) {
               {f.better_version}
             </p>
           </section>
-          <p className="text-xs text-muted-foreground">
-            Feedback written by AI ({attempt.feedback_model}) from the transcript. It can be wrong.
-          </p>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <p className="text-xs text-muted-foreground">
+              Feedback written by AI ({attempt.feedback_model}) from the transcript. It can be
+              wrong.
+            </p>
+            <ReportButton feature="speaking" sourceId={attempt.id} />
+          </div>
         </>
       )}
     </div>

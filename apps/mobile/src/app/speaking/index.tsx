@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Switch, View } from "react-native";
 
 import { Button } from "@/components/ui/button";
+import { FeaturePaused } from "@/components/feature-paused";
 import { Card } from "@/components/ui/card";
 import { List, ListRow } from "@/components/ui/list";
 import { Screen } from "@/components/ui/screen";
@@ -36,6 +37,7 @@ export default function SpeakingScreen() {
   if (!consent.data.processing) return <ConsentCard consent={consent.data} />;
   return (
     <Screen>
+      <FeaturePaused feature="speaking" />
       <View className="gap-3">
         <Text variant="heading" className="text-lg">
           Sounds and sentences

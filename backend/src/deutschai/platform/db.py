@@ -56,9 +56,12 @@ class Database:
 
 
 async def get_db_session(request: Request) -> AsyncIterator[AsyncSession]:
-    """FastAPI dependency: one session per request, rolled back if the handler fails."""
+    """FastAPI dependency: one session per request, rolled back if the handler fails. Hooks in
+    ``app.state.session_hooks`` (such as the audit log) are attached to it first."""
     database: Database = request.app.state.database
     async with database.sessionmaker() as session:
+        for hook in getattr(request.app.state, "session_hooks", ()):
+            await hook(session, request)
         try:
             yield session
         except Exception:

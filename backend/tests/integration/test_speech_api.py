@@ -16,6 +16,7 @@ import pytest
 
 from deutschai.modules.ai import SpeechError, Transcript
 from deutschai.modules.ai.types import Provider
+from deutschai.modules.identity.permissions import Role
 from deutschai.platform.storage import MemoryObjectStore
 from tests.integration.conftest import Actor, World
 from tests.integration.content_fixtures import ok
@@ -222,14 +223,17 @@ def test_the_daily_limit_counts_every_recognised_second(world: World, speech: An
     recognizer, *_ = speech
     learner = world.user()
     consent(learner)
-    world.client.app.state.settings.speech_daily_seconds_per_user = 5
+    # The limit is changed the way staff change it: in the configuration console.
+    admin = world.user(Role.ADMIN)
+    key = "/v1/admin/config/speech_daily_seconds_per_user"
+    ok(admin.put(key, json={"value": 5, "reason": "Test a low limit"}))
     try:
         recognizer.script.append(heard(("Hallo", 0.9)))
         ok(learner.post(f"{S}/transcriptions", **upload(3)))
         over = learner.post(f"{S}/transcriptions", **upload(3))
         assert (over.status_code, over.json()["code"]) == (429, "speech_daily_limit")
     finally:
-        world.client.app.state.settings.speech_daily_seconds_per_user = 1800
+        ok(admin.delete(key, params={"reason": "Back to the default"}))
 
 
 def test_withdrawing_consent_deletes_kept_recordings(world: World, speech: Any) -> None:

@@ -14,6 +14,7 @@ class Role(StrEnum):
     CONTENT_REVIEWER = "content_reviewer"
     SUPPORT = "support"
     EXAMINER = "examiner"  # runs mock orals and reports on them (docs/EXAMS.md)
+    AI_QUALITY_REVIEWER = "ai_quality_reviewer"  # works the AI report queue (docs/OPERATIONS.md)
     FINANCE = "finance"
     ADMIN = "admin"
 
@@ -32,15 +33,25 @@ class Permission(StrEnum):
     INSIGHTS_READ_EXPERIMENTS = "insights:read_experiments"  # aggregate experiment results
     EXAMS_CHECKPOINTS = "exams:checkpoints"  # schedule mock orals and enter examiner reports
     EXAMS_RESULTS = "exams:results"  # verify reported exam results, run calibration
+    QUALITY_REVIEW = "quality:review"  # learners' reports on AI answers: triage and reply
+    USERS_EXPORT = "users:export"  # export everything stored about a learner (with a reason)
+    CONFIG_MANAGE = "config:manage"  # change runtime settings and feature switches
+    AUDIT_READ = "audit:read"  # read the audit log of staff actions
 
 
 ROLE_PERMISSIONS: dict[Role, frozenset[Permission]] = {
     Role.CONTENT_EDITOR: frozenset({Permission.CONTENT_READ_ALL, Permission.CONTENT_WRITE}),
     Role.CONTENT_REVIEWER: frozenset({Permission.CONTENT_READ_ALL, Permission.CONTENT_PUBLISH}),
     Role.SUPPORT: frozenset(
-        {Permission.USERS_READ, Permission.BILLING_READ, Permission.EXAMS_RESULTS}
+        {
+            Permission.USERS_READ,
+            Permission.USERS_EXPORT,
+            Permission.BILLING_READ,
+            Permission.EXAMS_RESULTS,
+        }
     ),
     Role.EXAMINER: frozenset({Permission.EXAMS_CHECKPOINTS}),
+    Role.AI_QUALITY_REVIEWER: frozenset({Permission.QUALITY_REVIEW, Permission.AI_READ_USAGE}),
     Role.FINANCE: frozenset({Permission.BILLING_READ, Permission.AI_READ_USAGE}),
     Role.ADMIN: frozenset(Permission),
 }

@@ -147,6 +147,64 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The audit log, newest first */
+        get: operations["audit_log_v1_admin_audit_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Settings changeable at runtime */
+        get: operations["list_config_v1_admin_config_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/config/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Config
+         * @description Change a setting for every API process (within 30 seconds). Recorded with its reason.
+         */
+        put: operations["set_config_v1_admin_config__key__put"];
+        post?: never;
+        /**
+         * Reset Config
+         * @description Go back to the deployment's default for a setting.
+         */
+        delete: operations["reset_config_v1_admin_config__key__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/content/audio": {
         parameters: {
             query?: never;
@@ -1138,6 +1196,132 @@ export interface paths {
         };
         /** Results of the personalised-practice experiment (aggregates only) */
         get: operations["experiment_report_v1_admin_insights_experiments_practice_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/quality/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Queue */
+        get: operations["queue_v1_admin_quality_reports_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/quality/reports/counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Queue Counts */
+        get: operations["queue_counts_v1_admin_quality_reports_counts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/quality/reports/{report_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Report */
+        get: operations["get_report_v1_admin_quality_reports__report_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Triage
+         * @description Move a report through the queue. Closing it needs a note on what was done.
+         */
+        patch: operations["triage_v1_admin_quality_reports__report_id__patch"];
+        trace?: never;
+    };
+    "/v1/admin/quality/reports/{report_id}/reply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reply
+         * @description Reply to the learner once; they get it as a notification.
+         */
+        post: operations["reply_v1_admin_quality_reports__report_id__reply_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/support/users/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One learner for support: account, activity, consents and reports (recorded) */
+        get: operations["support_overview_v1_admin_support_users__user_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/support/users/{user_id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Everything stored about a learner, as JSON (recorded with the reason) */
+        post: operations["support_export_v1_admin_support_users__user_id__export_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Find users by ID or display name, or by role */
+        get: operations["admin_find_users_v1_admin_users_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2623,6 +2807,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your reports and any replies */
+        get: operations["my_reports_v1_reports_get"];
+        put?: never;
+        /**
+         * Report
+         * @description Report an AI answer that looks wrong. One report per answer.
+         */
+        post: operations["report_v1_reports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/review/cards": {
         parameters: {
             query?: never;
@@ -3170,6 +3375,26 @@ export interface components {
              */
             user_id: string;
         };
+        /** AdminUserRow */
+        AdminUserRow: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Display Name */
+            display_name: string | null;
+            /** Last Seen At */
+            last_seen_at: string | null;
+            /** Roles */
+            roles: components["schemas"]["Role"][];
+            status: components["schemas"]["UserStatus"];
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+        };
         /**
          * AiObservations
          * @description Error categories the AI tutor noticed. Not checked by anyone, so they never change the
@@ -3225,6 +3450,10 @@ export interface components {
         };
         /** AppConfigOut */
         AppConfigOut: {
+            /** Features */
+            features: {
+                [key: string]: boolean;
+            };
             /** Min Supported Version */
             min_supported_version: string;
             /**
@@ -3232,6 +3461,8 @@ export interface components {
              * @enum {string}
              */
             push_delivery: "off" | "log";
+            /** Staff Mfa Required */
+            staff_mfa_required: boolean;
         };
         /**
          * Arm
@@ -3574,6 +3805,44 @@ export interface components {
          * @enum {string}
          */
         AudioPurpose: "lesson" | "exam";
+        /** AuditEventOut */
+        AuditEventOut: {
+            /** Action */
+            action: string;
+            /**
+             * Actor Id
+             * Format: uuid
+             */
+            actor_id: string;
+            /** Actor Roles */
+            actor_roles: string[];
+            /** Body */
+            body: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Occurred At
+             * Format: date-time
+             */
+            occurred_at: string;
+            /** Params */
+            params: {
+                [key: string]: unknown;
+            };
+            /** Path */
+            path: string;
+            /** Reason */
+            reason: string | null;
+            /** Request Id */
+            request_id: string | null;
+            /** Target Id */
+            target_id: string | null;
+        };
         /**
          * BlockKind
          * @enum {string}
@@ -4091,6 +4360,36 @@ export interface components {
             /** Vocabulary Item Ids */
             vocabulary_item_ids: string[];
         };
+        /** ConfigIn */
+        ConfigIn: {
+            /** Reason */
+            reason: string;
+            /** Value */
+            value: unknown;
+        };
+        /** ConfigItemOut */
+        ConfigItemOut: {
+            /** Default */
+            default: unknown;
+            /** Effective */
+            effective: unknown;
+            /** Group */
+            group: string;
+            /** Help */
+            help: string;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Type */
+            type: string;
+            /** Updated At */
+            updated_at: string | null;
+            /** Updated By */
+            updated_by: string | null;
+            /** Value */
+            value: unknown;
+        };
         /** ConsentIn */
         ConsentIn: {
             /**
@@ -4117,6 +4416,20 @@ export interface components {
             updated_at: string | null;
             /** Version */
             version: number | null;
+        };
+        /** ConsentState */
+        ConsentState: {
+            /** Keep Recordings */
+            keep_recordings: boolean;
+            /** Processing */
+            processing: boolean;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Version */
+            version: number;
         };
         /** ContentPoint */
         ContentPoint: {
@@ -4350,6 +4663,29 @@ export interface components {
              * Format: date-time
              */
             awarded_at: string;
+        };
+        /** EngagementSummary */
+        EngagementSummary: {
+            /** Active Days 30 */
+            active_days_30: number;
+            /** Goal Minutes */
+            goal_minutes: number;
+            /** Last Active */
+            last_active: string | null;
+            /** Milestones */
+            milestones: number;
+            /** Push Devices */
+            push_devices: number;
+            /** Reminder Frequency */
+            reminder_frequency: string;
+            /** Streak Current */
+            streak_current: number;
+            /** Streak Longest */
+            streak_longest: number;
+            /** Today Minutes */
+            today_minutes: number;
+            /** Xp Total */
+            xp_total: number;
         };
         /**
          * ErrorCategory
@@ -5110,6 +5446,11 @@ export interface components {
          * @enum {string}
          */
         ExplanationLanguage: "en" | "hi" | "ml" | "ta" | "te";
+        /** ExportIn */
+        ExportIn: {
+            /** Reason */
+            reason: string;
+        };
         /** FluencyOut */
         FluencyOut: {
             /** Longest Pause Seconds */
@@ -5472,6 +5813,19 @@ export interface components {
                 [key: string]: number;
             };
             words: components["schemas"]["WordSummary"];
+        };
+        /** LearnerTotals */
+        LearnerTotals: {
+            /** Cards Due */
+            cards_due: number;
+            /** Cards Total */
+            cards_total: number;
+            /** Exercises Submitted */
+            exercises_submitted: number;
+            /** Lessons Completed */
+            lessons_completed: number;
+            /** Open Mistakes */
+            open_mistakes: number;
         };
         /** Length */
         Length: {
@@ -6016,6 +6370,33 @@ export interface components {
              */
             type: "multiple_choice";
         };
+        /** MyReportOut */
+        MyReportOut: {
+            category: components["schemas"]["ReportCategory"];
+            /** Comment */
+            comment: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            feature: components["schemas"]["ReportFeature"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Replied At */
+            replied_at: string | null;
+            /** Reply */
+            reply: string | null;
+            /**
+             * Source Id
+             * Format: uuid
+             */
+            source_id: string;
+            status: components["schemas"]["ReportStatus"];
+        };
         /**
          * NotificationCategory
          * @enum {string}
@@ -6064,6 +6445,13 @@ export interface components {
             /** Next Cursor */
             next_cursor: string | null;
         };
+        /** Page[AdminUserRow] */
+        Page_AdminUserRow_: {
+            /** Items */
+            items: components["schemas"]["AdminUserRow"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
         /** Page[AttemptOut] */
         Page_AttemptOut_: {
             /** Items */
@@ -6075,6 +6463,13 @@ export interface components {
         Page_AudioAssetOut_: {
             /** Items */
             items: components["schemas"]["AudioAssetOut"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** Page[AuditEventOut] */
+        Page_AuditEventOut_: {
+            /** Items */
+            items: components["schemas"]["AuditEventOut"][];
             /** Next Cursor */
             next_cursor: string | null;
         };
@@ -6162,6 +6557,13 @@ export interface components {
             /** Next Cursor */
             next_cursor: string | null;
         };
+        /** Page[MyReportOut] */
+        Page_MyReportOut_: {
+            /** Items */
+            items: components["schemas"]["MyReportOut"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
         /** Page[NotificationOut] */
         Page_NotificationOut_: {
             /** Items */
@@ -6187,6 +6589,13 @@ export interface components {
         Page_QuestionOut_: {
             /** Items */
             items: components["schemas"]["QuestionOut"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** Page[ReportOut] */
+        Page_ReportOut_: {
+            /** Items */
+            items: components["schemas"]["ReportOut"][];
             /** Next Cursor */
             next_cursor: string | null;
         };
@@ -6431,7 +6840,7 @@ export interface components {
          * Permission
          * @enum {string}
          */
-        Permission: "content:read_all" | "content:write" | "content:publish" | "users:read" | "users:manage" | "roles:manage" | "billing:read" | "achievements:manage" | "ai:read_usage" | "ai:manage" | "insights:read_experiments" | "exams:checkpoints" | "exams:results";
+        Permission: "content:read_all" | "content:write" | "content:publish" | "users:read" | "users:manage" | "roles:manage" | "billing:read" | "achievements:manage" | "ai:read_usage" | "ai:manage" | "insights:read_experiments" | "exams:checkpoints" | "exams:results" | "quality:review" | "users:export" | "config:manage" | "audit:read";
         /** PhraseOut */
         PhraseOut: {
             /** English */
@@ -6832,6 +7241,13 @@ export interface components {
             /** Vocabulary Item Id */
             vocabulary_item_id?: string | null;
         };
+        /** QueueCounts */
+        QueueCounts: {
+            /** In Review */
+            in_review: number;
+            /** New */
+            new: number;
+        };
         /**
          * Rating
          * @enum {string}
@@ -6930,6 +7346,86 @@ export interface components {
              */
             remind_at: string;
         };
+        /** ReplyIn */
+        ReplyIn: {
+            /** Text */
+            text: string;
+        };
+        /**
+         * ReportCategory
+         * @enum {string}
+         */
+        ReportCategory: "wrong_german" | "wrong_explanation" | "wrong_score" | "misheard" | "unclear" | "inappropriate" | "other";
+        /**
+         * ReportFeature
+         * @enum {string}
+         */
+        ReportFeature: "tutor" | "writing" | "speaking";
+        /** ReportIn */
+        ReportIn: {
+            category: components["schemas"]["ReportCategory"];
+            /** Comment */
+            comment?: string | null;
+            feature: components["schemas"]["ReportFeature"];
+            /**
+             * Source Id
+             * Format: uuid
+             * @description The tutor message, writing submission or attempt
+             */
+            source_id: string;
+        };
+        /** ReportOut */
+        ReportOut: {
+            category: components["schemas"]["ReportCategory"];
+            /** Comment */
+            comment: string | null;
+            /** Context */
+            context: {
+                [key: string]: unknown;
+            };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            feature: components["schemas"]["ReportFeature"];
+            /** Fix Link */
+            fix_link: string | null;
+            /** Handled By */
+            handled_by: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Replied At */
+            replied_at: string | null;
+            /** Reply */
+            reply: string | null;
+            /** Resolution Note */
+            resolution_note: string | null;
+            /**
+             * Source Id
+             * Format: uuid
+             */
+            source_id: string;
+            status: components["schemas"]["ReportStatus"];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+        };
+        /**
+         * ReportStatus
+         * @enum {string}
+         */
+        ReportStatus: "new" | "in_review" | "fixed" | "not_a_problem" | "duplicate";
         /** ReportedModuleIn */
         ReportedModuleIn: {
             /** Max */
@@ -7084,7 +7580,7 @@ export interface components {
          * Role
          * @enum {string}
          */
-        Role: "content_editor" | "content_reviewer" | "support" | "examiner" | "finance" | "admin";
+        Role: "content_editor" | "content_reviewer" | "support" | "examiner" | "ai_quality_reviewer" | "finance" | "admin";
         /**
          * Route
          * @description Why the learner needs German (PRD ONB-FR-01).
@@ -7468,6 +7964,8 @@ export interface components {
         };
         /** StatusChangeIn */
         StatusChangeIn: {
+            /** Reason */
+            reason: string;
             status: components["schemas"]["UserStatus"];
         };
         /** StreakOut */
@@ -7616,6 +8114,35 @@ export interface components {
          * @enum {string}
          */
         SubscriptionStatus: "active" | "past_due" | "cancelled" | "expired";
+        /** SupportExamOut */
+        SupportExamOut: {
+            /** Days Left */
+            days_left: number | null;
+            /** Exam */
+            exam: string;
+            /** Modules */
+            modules: {
+                [key: string]: string;
+            };
+            /** Phase */
+            phase: string | null;
+        };
+        /** SupportOverview */
+        SupportOverview: {
+            account: components["schemas"]["AdminUserOut"];
+            /** Email */
+            email: string | null;
+            /** Email Lookup */
+            email_lookup: boolean;
+            engagement: components["schemas"]["EngagementSummary"];
+            exam: components["schemas"]["SupportExamOut"] | null;
+            learning: components["schemas"]["LearnerTotals"];
+            /** Reports */
+            reports: {
+                [key: string]: number;
+            };
+            speech_consent: components["schemas"]["ConsentState"] | null;
+        };
         /** TaskOut */
         TaskOut: {
             /** Description */
@@ -7725,6 +8252,14 @@ export interface components {
             notes: string[];
             /** Translation */
             translation: string;
+        };
+        /** TriageIn */
+        TriageIn: {
+            /** Fix Link */
+            fix_link?: string | null;
+            /** Resolution Note */
+            resolution_note?: string | null;
+            status: components["schemas"]["ReportStatus"];
         };
         /**
          * UiLanguage
@@ -8355,6 +8890,131 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UsageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    audit_log_v1_admin_audit_get: {
+        parameters: {
+            query?: {
+                actor?: string | null;
+                target?: string | null;
+                action?: string | null;
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque cursor from `next_cursor` */
+                cursor?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_AuditEventOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_config_v1_admin_config_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfigItemOut"][];
+                };
+            };
+        };
+    };
+    set_config_v1_admin_config__key__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfigIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfigItemOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reset_config_v1_admin_config__key__delete: {
+        parameters: {
+            query: {
+                reason: string;
+            };
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfigItemOut"][];
                 };
             };
             /** @description Validation Error */
@@ -11224,6 +11884,266 @@ export interface operations {
             };
         };
     };
+    queue_v1_admin_quality_reports_get: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["ReportStatus"] | null;
+                feature?: components["schemas"]["ReportFeature"] | null;
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque cursor from `next_cursor` */
+                cursor?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_ReportOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    queue_counts_v1_admin_quality_reports_counts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QueueCounts"];
+                };
+            };
+        };
+    };
+    get_report_v1_admin_quality_reports__report_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    triage_v1_admin_quality_reports__report_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TriageIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reply_v1_admin_quality_reports__report_id__reply_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    support_overview_v1_admin_support_users__user_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportOverview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    support_export_v1_admin_support_users__user_id__export_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExportIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_find_users_v1_admin_users_get: {
+        parameters: {
+            query?: {
+                /** @description User ID or part of a name */
+                q?: string | null;
+                role?: components["schemas"]["Role"] | null;
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque cursor from `next_cursor` */
+                cursor?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_AdminUserRow_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     admin_get_user_v1_admin_users__user_id__get: {
         parameters: {
             query?: never;
@@ -11294,7 +12214,10 @@ export interface operations {
     };
     admin_grant_role_v1_admin_users__user_id__roles__role__put: {
         parameters: {
-            query?: never;
+            query: {
+                /** @description Why: recorded in the audit log */
+                reason: string;
+            };
             header?: never;
             path: {
                 /** @description User ID (Supabase Auth user ID) */
@@ -11327,7 +12250,10 @@ export interface operations {
     };
     admin_revoke_role_v1_admin_users__user_id__roles__role__delete: {
         parameters: {
-            query?: never;
+            query: {
+                /** @description Why: recorded in the audit log */
+                reason: string;
+            };
             header?: never;
             path: {
                 /** @description User ID (Supabase Auth user ID) */
@@ -14209,6 +15135,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProgressOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_reports_v1_reports_get: {
+        parameters: {
+            query?: {
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque cursor from `next_cursor` */
+                cursor?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_MyReportOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    report_v1_reports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyReportOut"];
                 };
             };
             /** @description Validation Error */

@@ -4,7 +4,7 @@ import uuid
 from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from deutschai.modules.speech.api import Service as SpeechServiceDep
 from deutschai.modules.speech.api import read_upload
 from deutschai.modules.speech.catalog import catalog
-from deutschai.modules.speech.models import SpeechAttempt
+from deutschai.modules.speech.models import SpeechAttempt, SpeechConsent
 from deutschai.modules.speech.service import SpeechService, Upload
 from deutschai.platform.activity import DayCounts, add, local_day, since_clause
 
@@ -23,9 +23,11 @@ __all__ = [
     "SpeechServiceDep",
     "Upload",
     "ai_observed_error_categories",
+    "consent_state",
     "daily_activity",
     "exam_speaking_task",
     "read_upload",
+    "report_context",
     "score_exam_speaking",
 ]
 
@@ -133,3 +135,43 @@ async def daily_activity(
         "speaking_tasks",
     )
     return out
+
+
+async def report_context(
+    session: AsyncSession, user_id: uuid.UUID, attempt_id: uuid.UUID
+) -> dict[str, Any] | None:
+    """What a report on speaking feedback needs: what was expected, what the recogniser heard,
+    the scores and feedback, and the models. No audio. None if the attempt isn't the
+    learner's."""
+    row = await session.get(SpeechAttempt, attempt_id)
+    if row is None or row.user_id != user_id:
+        return None
+    return {
+        "provider": None,
+        "model": row.feedback_model,
+        "prompt_version": row.feedback_prompt_version,
+        "stt_model": row.stt_model,
+        # Sentences have a target text; spoken tasks are named by their catalogue item.
+        "input": row.target_text or f"Speaking task {row.item_id}",
+        "transcript": row.transcript,
+        "output": {"result": row.result, "feedback": row.feedback},
+        "kind": row.kind,
+        "item_id": row.item_id,
+        "created_at": row.created_at.isoformat(),
+    }
+
+
+@dataclass(frozen=True)
+class ConsentState:
+    processing: bool
+    keep_recordings: bool
+    version: int
+    updated_at: datetime
+
+
+async def consent_state(session: AsyncSession, user_id: uuid.UUID) -> ConsentState | None:
+    """The learner's voice-processing consent, if they ever answered (support console)."""
+    row = await session.get(SpeechConsent, user_id)
+    if row is None:
+        return None
+    return ConsentState(row.processing, row.keep_recordings, row.version, row.updated_at)

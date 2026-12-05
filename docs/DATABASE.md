@@ -627,3 +627,18 @@ Migration `0012_motivation` (deny-all RLS on both tables):
 
 Minutes, XP and streaks are not stored: they are worked out from the learning tables. See
 [MOTIVATION.md](MOTIVATION.md).
+
+## Operations and AI reports
+
+Migration `0013_operations` (deny-all RLS on all three tables):
+
+- `ops.audit_events`: append-only record of staff actions (who, roles, action, path, parameters,
+  target, reason, redacted body, request ID). Triggers refuse UPDATE, DELETE and TRUNCATE. No
+  foreign keys, so entries outlive the accounts they mention. Excluded from data exports.
+- `ops.config_values`: runtime settings changed in the console (key, JSON value, who, when).
+- `quality.reports`: learners' reports on AI answers, with a JSON snapshot of the answer and how
+  it was made, the triage status, the resolution note and link, and the reply. One per learner
+  and answer; deleted with the learner.
+- The role check now includes `ai_quality_reviewer`.
+
+See [OPERATIONS.md](OPERATIONS.md).

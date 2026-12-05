@@ -154,6 +154,8 @@ class AIGateway:
         timeout_margin_s: float = 2.0,
     ) -> None:
         self.settings = settings
+        # Set by the app to read spending limits changed in the console (platform/runtime.py).
+        self.current_settings: Callable[[], Awaitable[Settings]] | None = None
         self.catalog = catalog
         self.prompts = prompts
         self.providers = dict(providers)
@@ -294,9 +296,10 @@ class AIGateway:
 
     async def _check_limits(self, ctx: CallContext) -> None:
         today = start_of_utc_day(self._now())
-        if self.settings.ai_global_daily_budget_usd <= 0 or await self.ledger.spent_since(
+        settings = await self.current_settings() if self.current_settings else self.settings
+        if settings.ai_global_daily_budget_usd <= 0 or await self.ledger.spent_since(
             today
-        ) >= Decimal(str(self.settings.ai_global_daily_budget_usd)):
+        ) >= Decimal(str(settings.ai_global_daily_budget_usd)):
             raise AppError(
                 status=503,
                 code="ai_paused",
@@ -317,7 +320,7 @@ class AIGateway:
                 extra={"retry_after_seconds": int(wait) + 1},
             )
         spent = await self.ledger.spent_since(today, ctx.user_id)
-        if spent >= Decimal(str(self.settings.ai_user_daily_budget_usd)):
+        if spent >= Decimal(str(settings.ai_user_daily_budget_usd)):
             raise AppError(
                 status=429,
                 code="ai_daily_limit_reached",

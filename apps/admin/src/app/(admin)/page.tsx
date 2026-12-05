@@ -7,6 +7,7 @@ import { formatRelative } from "@deutschai/domain";
 import { ClipboardCheckIcon } from "lucide-react";
 import Link from "next/link";
 
+import { navFor } from "@/components/admin-shell";
 import { LifecycleActions } from "@/components/lifecycle-actions";
 import { PageHeader } from "@/components/page-header";
 import { can, useList, useMe, type ContentType } from "@/lib/admin-api";
@@ -62,23 +63,15 @@ export default function ReviewQueuePage() {
       <>
         <PageHeader title="DeutschAI Admin" description="Your sections are in the menu." />
         <ul className="space-y-2">
-          {can(me, "exams:checkpoints") && (
-            <li>
-              <Link href="/mock-orals" className="text-primary underline-offset-4 hover:underline">
-                Mock orals
-              </Link>
-            </li>
-          )}
-          {can(me, "exams:results") && (
-            <li>
-              <Link
-                href="/exam-results"
-                className="text-primary underline-offset-4 hover:underline"
-              >
-                Exam results
-              </Link>
-            </li>
-          )}
+          {navFor(me)
+            .filter((item) => item.href !== "/")
+            .map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} className="text-primary underline-offset-4 hover:underline">
+                  {item.label}
+                </Link>
+              </li>
+            ))}
         </ul>
       </>
     );

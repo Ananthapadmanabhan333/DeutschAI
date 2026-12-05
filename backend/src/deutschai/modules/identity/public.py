@@ -7,11 +7,14 @@ from datetime import date
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from deutschai.modules.identity.repository import IdentityRepository
+from deutschai.modules.identity.schemas import AdminUserOut, ProfileOut
 from deutschai.platform.types import CefrLevel, ExplanationLanguage
 
 __all__ = [
+    "AdminUserOut",
     "LearningGoals",
     "TeachingPreferences",
+    "account_view",
     "display_name",
     "learning_goals",
     "teaching_preferences",
@@ -67,3 +70,20 @@ async def display_name(session: AsyncSession, user_id: uuid.UUID) -> str | None:
     """The name the learner chose, for staff screens (contact details stay in Supabase Auth)."""
     profile = await IdentityRepository(session).get_profile(user_id)
     return profile.display_name if profile else None
+
+
+async def account_view(session: AsyncSession, user_id: uuid.UUID) -> AdminUserOut | None:
+    """The staff view of an account: status, roles, profile and dates (docs/OPERATIONS.md)."""
+    repo = IdentityRepository(session)
+    row = await repo.get_user(user_id)
+    if row is None:
+        return None
+    profile = await repo.get_profile(user_id)
+    return AdminUserOut(
+        user_id=row.id,
+        status=row.status,
+        roles=await repo.roles_of(user_id),
+        profile=ProfileOut.model_validate(profile) if profile else None,
+        created_at=row.created_at,
+        last_seen_at=row.last_seen_at,
+    )

@@ -6,6 +6,8 @@ import { useRef, useState } from "react";
 import { View } from "react-native";
 
 import { Button } from "@/components/ui/button";
+import { ReportButton } from "@/components/report-button";
+import { FeaturePaused } from "@/components/feature-paused";
 import { Card } from "@/components/ui/card";
 import { Screen } from "@/components/ui/screen";
 import { ErrorView, LoadingView } from "@/components/ui/states";
@@ -97,6 +99,7 @@ export default function RolePlayScreen() {
     );
   return (
     <Screen>
+      <FeaturePaused feature="tutor" />
       <Stack.Screen options={{ title: title ?? "Role play" }} />
       <Text variant="caption">The tutor is an AI. Its replies can contain mistakes.</Text>
       {messages.data.items.map((m) =>
@@ -110,6 +113,7 @@ export default function RolePlayScreen() {
                 {e.wrong} → {e.right}
               </Text>
             ))}
+            <ReportButton feature="tutor" sourceId={m.id} />
           </Card>
         ) : (
           <View
@@ -126,6 +130,7 @@ export default function RolePlayScreen() {
             >
               {m.content}
             </Text>
+            {m.role === "assistant" && <ReportButton feature="tutor" sourceId={m.id} />}
           </View>
         ),
       )}

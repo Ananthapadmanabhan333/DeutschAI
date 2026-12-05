@@ -41,6 +41,7 @@ __all__ = [
     "daily_activity",
     "due_card_counts",
     "graded_question_texts",
+    "learner_totals",
     "mastered_nouns",
     "recently_active",
     "review_stats",
@@ -366,3 +367,44 @@ async def recently_active(session: AsyncSession, since: datetime) -> set[uuid.UU
         )
     )
     return {r[0] for r in rows.all()}
+
+
+@dataclass(frozen=True)
+class LearnerTotals:
+    lessons_completed: int
+    exercises_submitted: int
+    cards_total: int
+    cards_due: int
+    open_mistakes: int
+
+
+async def learner_totals(session: AsyncSession, user_id: uuid.UUID, now: datetime) -> LearnerTotals:
+    """Lifetime totals for the support console."""
+    lessons = await session.scalar(
+        select(func.count())
+        .select_from(LessonProgress)
+        .where(LessonProgress.user_id == user_id, LessonProgress.status == ProgressStatus.COMPLETED)
+    )
+    attempts = await session.scalar(
+        select(func.count())
+        .select_from(ExerciseAttempt)
+        .where(
+            ExerciseAttempt.user_id == user_id, ExerciseAttempt.status == AttemptStatus.SUBMITTED
+        )
+    )
+    cards = await session.scalar(
+        select(func.count()).select_from(ReviewCard).where(ReviewCard.user_id == user_id)
+    )
+    due = await session.scalar(
+        select(func.count())
+        .select_from(ReviewCard)
+        .where(ReviewCard.user_id == user_id, ReviewCard.due_at <= now)
+    )
+    mistakes = await session.scalar(
+        select(func.count())
+        .select_from(LearnerMistake)
+        .where(LearnerMistake.user_id == user_id, LearnerMistake.resolved_at.is_(None))
+    )
+    return LearnerTotals(
+        int(lessons or 0), int(attempts or 0), int(cards or 0), int(due or 0), int(mistakes or 0)
+    )

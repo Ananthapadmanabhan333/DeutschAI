@@ -171,7 +171,12 @@ def test_invalid_events_are_rejected_and_ids_belong_to_one_learner(world: World)
 
 def test_push_devices_and_the_minimum_app_version(world: World) -> None:
     config = world.client.get("/v1/app-config").json()  # no sign-in needed
-    assert config == {"min_supported_version": "0.1.0", "push_delivery": "off"}
+    assert config == {
+        "min_supported_version": "0.1.0",
+        "push_delivery": "off",
+        "staff_mfa_required": True,
+        "features": {"tutor": True, "writing": True, "speaking": True},
+    }
     learner, other = world.user(), world.user()
     body = {"token": "fcm-token-abcdef", "platform": "android", "app_version": "0.2.0"}
     assert ok(learner.put("/v1/me/push-devices", json=body))["registered"] is True

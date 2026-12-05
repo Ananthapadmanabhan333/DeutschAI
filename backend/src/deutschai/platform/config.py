@@ -112,6 +112,17 @@ class Settings(BaseSettings):
     # The oldest mobile app version the API still supports; older apps are asked to update
     # (PRD PLT-FR-10). Raise it after a change older apps can't handle.
     mobile_min_version: str = Field(default="0.1.0", pattern=r"^\d+\.\d+\.\d+$")
+    # Feature switches staff can flip in the console when a provider has trouble or costs run
+    # high (docs/OPERATIONS.md). Off: the feature's learner routes answer 503 feature_paused.
+    feature_tutor: bool = True
+    feature_writing: bool = True
+    feature_speaking: bool = True
+    # Staff APIs need an MFA-verified session (PRD CMS-NFR-02). Turn off only for local
+    # development and tests; it cannot be off in staging or production.
+    staff_mfa_required: bool = True
+    # Supabase service key, used only server-side to find learners by email in the support
+    # console. Optional: without it, support finds learners by ID or display name.
+    supabase_service_role_key: SecretStr | None = None
     # Free streak freezes per calendar month (PRD GAM-FR-02); never sold.
     streak_freezes_per_month: int = Field(default=2, ge=0, le=10)
     # Push delivery: "off" until FCM and APNs credentials exist (docs/OFFLINE.md).
@@ -152,6 +163,10 @@ class Settings(BaseSettings):
             if self.media_signing_key is None:
                 raise ValueError(
                     "DEUTSCHAI_MEDIA_SIGNING_KEY is required in staging and production"
+                )
+            if not self.staff_mfa_required:
+                raise ValueError(
+                    "DEUTSCHAI_STAFF_MFA_REQUIRED cannot be false in staging and production"
                 )
         if self.environment is Environment.PRODUCTION and not self.s3_access_key_id:
             raise ValueError(

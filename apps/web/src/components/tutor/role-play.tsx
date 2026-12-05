@@ -260,7 +260,9 @@ function TutorTurn({ message }: { message: TutorMessage }) {
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <ListenButton text={message.content.slice(0, 400)} />
-        {message.ai_generated && <AiNote model={message.model} />}
+        {message.ai_generated && (
+          <AiNote model={message.model} report={{ feature: "tutor", sourceId: message.id }} />
+        )}
       </div>
     </li>
   );
@@ -316,7 +318,10 @@ function LearnerTurn({
                   correction={correction}
                   showSentence={false}
                 />
-                <AiNote model={feedback.model} />
+                <AiNote
+                  model={feedback.model}
+                  report={{ feature: "tutor", sourceId: feedback.id }}
+                />
               </div>
             )}
           </div>

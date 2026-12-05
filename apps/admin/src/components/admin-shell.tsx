@@ -9,17 +9,23 @@ import {
   AudioLinesIcon,
   BookOpenIcon,
   ClipboardCheckIcon,
+  CpuIcon,
   FileCheck2Icon,
+  FlagIcon,
   GraduationCapIcon,
   LanguagesIcon,
   LogOutIcon,
+  ScrollTextIcon,
+  SlidersHorizontalIcon,
   SpellCheckIcon,
+  UsersIcon,
   VideoIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 
+import { MfaGate } from "@/components/mfa-gate";
 import { can, useMe, type Me } from "@/lib/admin-api";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
@@ -39,12 +45,22 @@ const nav = [
     icon: FileCheck2Icon,
     permission: "exams:results",
   },
+  { href: "/users", label: "Users and support", icon: UsersIcon, permission: "users:read" },
+  { href: "/reports", label: "AI reports", icon: FlagIcon, permission: "quality:review" },
+  { href: "/ai-usage", label: "AI usage", icon: CpuIcon, permission: "ai:read_usage" },
+  {
+    href: "/settings",
+    label: "Settings",
+    icon: SlidersHorizontalIcon,
+    permission: "config:manage",
+  },
+  { href: "/audit", label: "Audit log", icon: ScrollTextIcon, permission: "audit:read" },
 ];
 
 /** Staff with any of these may use the admin app; each sees only the sections they can use. */
-const STAFF = [CONTENT, "exams:checkpoints", "exams:results"];
+const STAFF = [...new Set(nav.map((item) => item.permission))];
 
-function navFor(me: Me | undefined) {
+export function navFor(me: Me | undefined) {
   return nav.filter((item) => can(me, item.permission));
 }
 
@@ -116,17 +132,19 @@ export function AdminShell({ children }: { children: ReactNode }) {
           <div className="max-w-lg space-y-4">
             <h1 className="text-2xl font-semibold">This account has no staff access</h1>
             <p className="text-muted-foreground">
-              Ask an administrator for a staff role (content editor or reviewer, examiner or
-              support), then sign in again.
+              Ask an administrator for a staff role (content editor or reviewer, examiner, support,
+              AI-quality reviewer or finance), then sign in again.
             </p>
             <Button variant="outline" onClick={() => void signOut()}>
               Sign out
             </Button>
           </div>
         ) : null}
-        <div hidden={!allowed}>
-          <Suspense fallback={<Skeleton className="h-64 w-full" />}>{children}</Suspense>
-        </div>
+        {allowed && (
+          <MfaGate>
+            <Suspense fallback={<Skeleton className="h-64 w-full" />}>{children}</Suspense>
+          </MfaGate>
+        )}
       </main>
     </div>
   );

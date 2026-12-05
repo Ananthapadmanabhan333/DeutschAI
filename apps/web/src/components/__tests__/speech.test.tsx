@@ -214,7 +214,7 @@ describe("TaskResult", () => {
         better_version: "Ich heiße Ravi.",
       },
     };
-    const { container } = render(<TaskResult attempt={attempt} />);
+    const { container } = withQuery(<TaskResult attempt={attempt} />);
     expect(screen.getByTitle("The recogniser wasn't sure of this word")).toHaveTextContent(
       "Bangalore",
     );

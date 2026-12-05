@@ -64,6 +64,13 @@ The main scaling difference (AI work) is handled by running workers as separate 
 - Harder: preventing coupling (needs CI rules); release coordination as the team grows.
 - Revisit: when a module meets an extraction trigger (section 12.5) or the team exceeds about 3 squads.
 
+### Exceptions (phase 16)
+Two cross-cutting operations read every module's tables from the shared metadata instead of
+through `public.py`: deleting a user (database cascade) and the learner data export
+(`ops/export.py`). Both must cover every table, including ones added later, so they can't rely on
+each module remembering to expose them. The audit log hooks into the request's database session
+for the same reason ([OPERATIONS.md](OPERATIONS.md)).
+
 ### Action items
 1. [ ] Create the module skeletons and `import-linter` contracts in the first sprint.
 2. [ ] Add the schema-ownership test to CI.

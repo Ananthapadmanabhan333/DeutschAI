@@ -8,16 +8,27 @@ import { BadgeCheckIcon, SparklesIcon } from "lucide-react";
 import type { TutorMessage } from "@/lib/api/queries";
 
 import { CorrectionView } from "./correction-view";
+import { ReportButton } from "./report-button";
 import { ExampleList, ExerciseSetView, PracticeList } from "./practice";
 
-/** Says plainly that a message was written by AI and can be wrong. */
-export function AiNote({ model }: { model?: string | null }) {
+/** Says plainly that a message was written by AI and can be wrong, and lets the learner
+ * report it when ``report`` says what it is. */
+export function AiNote({
+  model,
+  report,
+}: {
+  model?: string | null;
+  report?: { feature: "tutor" | "writing" | "speaking"; sourceId: string };
+}) {
   return (
-    <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-      <SparklesIcon className="size-3" aria-hidden />
-      AI-generated, can contain mistakes
-      {model ? <span className="sr-only">, by {model}</span> : null}
-    </p>
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+        <SparklesIcon className="size-3" aria-hidden />
+        AI-generated, can contain mistakes
+        {model ? <span className="sr-only">, by {model}</span> : null}
+      </p>
+      {report && <ReportButton feature={report.feature} sourceId={report.sourceId} />}
+    </div>
   );
 }
 

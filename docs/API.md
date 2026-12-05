@@ -355,6 +355,18 @@ calibration (`/v1/admin/exams/results`, `/calibration`, permission `exams:result
 under `/v1/admin/content/exam-papers` with `publish_blockers`. The full list and the error codes
 are in [EXAMS.md](EXAMS.md#api).
 
+## Operations endpoints
+
+Learners: `POST /v1/reports` (report an AI answer: feature, source ID, reason, optional
+comment; one per answer) and `GET /v1/reports` (their reports and any replies). Staff (all need an
+MFA-verified session): `GET /v1/admin/users?q=&role=`; role and status changes now need a
+`reason`; `GET /v1/admin/support/users/{id}` and `POST .../export`; `GET /v1/admin/audit`;
+`GET`, `PUT` and `DELETE /v1/admin/config/{key}`; the report queue under
+`/v1/admin/quality/reports`. `GET /v1/app-config` adds `staff_mfa_required` and `features`. New
+error codes: `mfa_required` (403), `feature_paused` (503), `config_key_unknown` and
+`config_value_invalid` (400), `already_reported`, `already_replied` (409),
+`resolution_note_required` (400). See [OPERATIONS.md](OPERATIONS.md).
+
 ## Motivation endpoints
 
 Learners: `GET /v1/me/motivation` (today's minutes and goal, the streak with freezes, the last

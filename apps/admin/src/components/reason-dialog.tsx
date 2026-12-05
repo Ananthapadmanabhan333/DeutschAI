@@ -1,0 +1,95 @@
+"use client";
+
+import { Button } from "@deutschai/ui/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@deutschai/ui/dialog";
+import { Label } from "@deutschai/ui/label";
+import { Spinner } from "@deutschai/ui/spinner";
+import { Textarea } from "@deutschai/ui/textarea";
+import { useId, useState } from "react";
+
+/**
+ * Asks why before a sensitive action (role changes, suspensions, exports, settings). The
+ * reason is stored with the action in the audit log (PRD CMS-NFR-02).
+ */
+export function ReasonDialog({
+  open,
+  onOpenChange,
+  title,
+  description,
+  confirmLabel,
+  destructive = false,
+  busy = false,
+  onConfirm,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  description: string;
+  confirmLabel: string;
+  destructive?: boolean;
+  busy?: boolean;
+  onConfirm: (reason: string) => void;
+}) {
+  const id = useId();
+  const [reason, setReason] = useState("");
+  const valid = reason.trim().length >= 3;
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) setReason("");
+        onOpenChange(next);
+      }}
+    >
+      <DialogContent>
+        <form
+          className="space-y-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (valid) onConfirm(reason.trim());
+          }}
+        >
+          <DialogHeader>
+            <DialogTitle>{title}</DialogTitle>
+            <DialogDescription>{description}</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-1.5">
+            <Label htmlFor={id}>Reason (kept in the audit log)</Label>
+            <Textarea
+              id={id}
+              rows={3}
+              maxLength={500}
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              placeholder="For example: ticket 4411, approved by the team lead"
+              required
+            />
+          </div>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button type="button" variant="ghost">
+                Cancel
+              </Button>
+            </DialogClose>
+            <Button
+              type="submit"
+              variant={destructive ? "destructive" : "default"}
+              disabled={!valid || busy}
+            >
+              {busy && <Spinner label="Working" />}
+              {confirmLabel}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

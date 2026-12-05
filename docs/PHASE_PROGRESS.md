@@ -21,7 +21,8 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | 13 | Exam preparation environment | **Done; four formats, two A1 papers; formats not signed off, papers not reviewed, no calibration data** | see below |
 | 14 | Android and iOS completion, offline lessons | **Built; Android dev build runs on the emulator (startup only, feature checks on the device not done); iOS not built; push delivery off** | see below |
 | 15 | Gamification and full UX audit | **Done (P0 features) on web and Android; ethical-design checklist awaits product and design sign-off; English copy only** | see below |
-| 16–20 | Admin, monetisation, analytics, audit, launch | Not started | [roadmap](DEVELOPMENT_ROADMAP.md) |
+| 16 | Administration and operations dashboard | **Done (operations core); MFA built and tested but not yet enrolled end to end; email search needs the Supabase service key** | see below |
+| 17–20 | Monetisation, analytics, audit, launch | Not started | [roadmap](DEVELOPMENT_ROADMAP.md) |
 
 Phases 3–5 are committed as `4b7b561` on `feature/core-platform-learning-engine`; phase 6 is on
 `feature/ai-service-layer`, branched from it, phase 7 on `feature/ai-tutor`, branched from
@@ -29,8 +30,9 @@ phase 6, phase 8 on `feature/learner-intelligence`, branched from phase 7, phase
 `feature/writing-evaluation`, branched from phase 8, phase 10 on `feature/ai-benchmark`,
 branched from phase 9, phase 11 on `feature/speaking`, branched from phase 10, phase 12 on
 `feature/listening`, branched from phase 11, phase 13 on `feature/exams`, branched from
-phase 12, phase 14 on `feature/mobile`, branched from phase 13, and phase 15 on
-`feature/gamification`, branched from phase 14. `main` still holds only the foundation
+phase 12, phase 14 on `feature/mobile`, branched from phase 13, phase 15 on
+`feature/gamification`, branched from phase 14, and phase 16 on `feature/operations`, branched
+from phase 15. `main` still holds only the foundation
 (`78939cd`).
 
 ## Phase 5: core learning engine
@@ -776,6 +778,92 @@ test; `alembic check` reports no drift.
 **Phase 13, exam preparation environment.** To finish phase 12's content: record the two
 dialogue scripts (two voices each, about 30 seconds), upload them at `/audio` in the admin
 app, check the drafted transcripts and submit them for review.
+
+## Phase 16: administration and operations dashboard
+
+Full description: [OPERATIONS.md](OPERATIONS.md). Decisions by the owner: the operations core
+(not content versioning or CSV import yet), staff MFA enforced everywhere except local
+development, and one new role (AI-quality reviewer).
+
+### What was built
+
+- **Audit log**, append-only: every staff change, written in the same transaction as the change
+  (none for failed changes), and every opening of a learner's support view. Database triggers
+  refuse UPDATE, DELETE and TRUNCATE. Reasons are required for role changes, suspensions, data
+  exports and setting changes.
+- **MFA for staff**: staff APIs need an `aal2` session (`403 mfa_required` otherwise); the admin
+  app enrols an authenticator app or asks for its code before any tool. On by default; it can be
+  off only in local development.
+- **Users and support**: search by ID, name or role; roles and suspension with reasons; a
+  support console that gathers each module's view of a learner (account, learning totals,
+  practice and reminders, exam plan, consents, AI reports, billing read-only); a full data export
+  for DPDP access requests.
+- **Reports on AI answers**: "Report a problem" on tutor answers, writing feedback and
+  spoken-answer feedback (web and Android), stored with a snapshot of model, prompt version,
+  input and output; a review queue with triage, required resolution notes, fix links and one
+  reply that reaches the learner as a notification.
+- **Runtime settings** without a release: AI feature switches, AI spend limits, the speech limit,
+  streak freezes and the minimum app version; validated by the deployment's rules, reaching every
+  server within 30 seconds. Paused features answer with a full sentence, and the learner apps say
+  so up front.
+- **AI usage** screen; a new **AI-quality reviewer** role; admin navigation by permission; page
+  titles for every admin section.
+
+### Database changes
+
+Migration `0013` adds `ops.audit_events` (with its triggers), `ops.config_values` and
+`quality.reports`, all with deny-all RLS, and adds `ai_quality_reviewer` to the role check.
+Upgrade, downgrade and re-upgrade were run; `alembic check` reports no drift.
+
+### Tests run (5 December 2026)
+
+| Suite | Result |
+| --- | --- |
+| Backend lint, format and strict mypy (166 files) | clean |
+| Backend tests (13 new unit: permission on every staff route, role matrix, runtime validation, audit redaction; 8 new integration: audit, immutability, MFA, user search, settings, support and export, report queue) | 544 passed, 21 skipped (live AI tests without keys) |
+| Migration `0013` up, down, up; `alembic check`; UPDATE, DELETE and TRUNCATE on the audit table refused | clean |
+| Admin typecheck, lint, tests (MFA step, navigation by permission) | clean; 26 passed |
+| Web typecheck, lint, tests (report dialog with axe) | clean; 79 passed |
+| Mobile typecheck, lint, Jest (report button) | clean; 48 passed |
+| Domain | 78 passed |
+| Browser (local API, test account as admin) | user search and the support console with real data; a report sent from a spoken answer on the web, triaged and answered in the admin app; the audit log showing those actions; the AI tutor paused in Settings, the learner's request refused with the full message and the tutor pages warning up front, then reset; reminder settings saved and reloaded both ways |
+
+Found and fixed during the work:
+
+1. A saved report was returned before its server-set timestamp was reloaded (500 on triage);
+   rows are now refreshed after commit.
+2. Test settings inherited the new local-development MFA switch from `.env`, which would have
+   hidden a missing MFA check; tests now pin MFA on.
+3. The speech daily-limit test changed the settings object directly; it now uses the
+   configuration console, as staff would.
+4. The paused-feature message showed only "It will be back soon"; the message now names the
+   feature in one sentence, and pages warn before the learner starts.
+5. Every admin page was titled "DeutschAI Admin" (a screen-reader problem); each section has its
+   own title now.
+6. A new schema name clashed with an existing one in the API description (caught by its test).
+7. **A correction to the phase 15 report**: it said the test account's reminders were set back
+   to Daily, but that save never reached the server (a mis-aimed click in my check, not a product
+   bug; the form was re-tested both ways and works). The setting is Daily again.
+
+### Known issues and limits
+
+- **MFA not run end to end** in the browser: enforcement is off locally, and the local Supabase
+  stack needs a restart to allow TOTP. The decision logic and the API check are tested.
+- **Email search** needs `DEUTSCHAI_SUPABASE_SERVICE_ROLE_KEY`; without it support finds people by
+  ID or name.
+- **Low-confidence AI outputs** are not added to the report queue automatically.
+- **Not built** (PRD M14): content versioning, scheduled publishing and rollback; CSV import and
+  export; translation management; exam reviewer and localisation editor roles; notification copy,
+  plans and prices in the configuration console; sponsor administration.
+- **Production set-up**: run the API as a database role that does not own `ops.audit_events`.
+- Local only: the test account was given the admin role directly in the local database (outside
+  the audit log, on purpose, to test the staff screens); one row labelled "test" from the
+  immutability check stays in the local audit log.
+
+### Next recommended task
+
+**Phase 17, monetisation.** Before launch: enable TOTP on the hosted Supabase projects and enrol
+every staff member, and configure the service key for email search.
 
 ## Phase 15: gamification and full UX audit
 

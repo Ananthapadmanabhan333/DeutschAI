@@ -27,6 +27,8 @@ def make_settings(**overrides: Any) -> Settings:
         "supabase_jwt_secret": TEST_SECRET,
         "supabase_internal_url": None,  # never inherit a local .env value
         "s3_access_key_id": None,  # objects in memory unless a test asks for storage
+        "staff_mfa_required": True,  # never inherit the local development switch
+        "supabase_service_role_key": None,
         "log_level": "INFO",
         "log_format": "json",
     }
@@ -51,7 +53,8 @@ def make_token(
         "iat": now,
         "exp": now + expires_in,
         "role": "authenticated",
-        "aal": "aal1",
+        # Staff APIs need an MFA-verified session; pass aal="aal1" for one without MFA.
+        "aal": "aal2",
         **claims,
     }
     return jwt.encode(payload, secret, algorithm="HS256")

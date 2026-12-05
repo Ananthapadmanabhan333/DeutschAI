@@ -273,6 +273,63 @@
         "title": "AdminUserOut",
         "type": "object"
       },
+      "AdminUserRow": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "last_seen_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Seen At"
+          },
+          "roles": {
+            "items": {
+              "$ref": "#/components/schemas/Role"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "status": {
+            "$ref": "#/components/schemas/UserStatus"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "display_name",
+          "status",
+          "roles",
+          "created_at",
+          "last_seen_at"
+        ],
+        "title": "AdminUserRow",
+        "type": "object"
+      },
       "AiObservations": {
         "description": "Error categories the AI tutor noticed. Not checked by anyone, so they never change the\nlearner model; shown so the learner can decide whether to practise them.",
         "properties": {
@@ -397,6 +454,13 @@
       },
       "AppConfigOut": {
         "properties": {
+          "features": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "title": "Features",
+            "type": "object"
+          },
           "min_supported_version": {
             "title": "Min Supported Version",
             "type": "string"
@@ -408,11 +472,17 @@
             ],
             "title": "Push Delivery",
             "type": "string"
+          },
+          "staff_mfa_required": {
+            "title": "Staff Mfa Required",
+            "type": "boolean"
           }
         },
         "required": [
           "min_supported_version",
-          "push_delivery"
+          "push_delivery",
+          "staff_mfa_required",
+          "features"
         ],
         "title": "AppConfigOut",
         "type": "object"
@@ -1492,6 +1562,106 @@
         ],
         "title": "AudioPurpose",
         "type": "string"
+      },
+      "AuditEventOut": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "actor_id": {
+            "format": "uuid",
+            "title": "Actor Id",
+            "type": "string"
+          },
+          "actor_roles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Actor Roles",
+            "type": "array"
+          },
+          "body": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "params": {
+            "additionalProperties": true,
+            "title": "Params",
+            "type": "object"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          },
+          "target_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Id"
+          }
+        },
+        "required": [
+          "id",
+          "occurred_at",
+          "actor_id",
+          "actor_roles",
+          "action",
+          "path",
+          "target_id",
+          "params",
+          "reason",
+          "body",
+          "request_id"
+        ],
+        "title": "AuditEventOut",
+        "type": "object"
       },
       "BlockKind": {
         "enum": [
@@ -2874,6 +3044,97 @@
         "title": "CollectionWordsIn",
         "type": "object"
       },
+      "ConfigIn": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value"
+          }
+        },
+        "required": [
+          "value",
+          "reason"
+        ],
+        "title": "ConfigIn",
+        "type": "object"
+      },
+      "ConfigItemOut": {
+        "properties": {
+          "default": {
+            "title": "Default"
+          },
+          "effective": {
+            "title": "Effective"
+          },
+          "group": {
+            "title": "Group",
+            "type": "string"
+          },
+          "help": {
+            "title": "Help",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "updated_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By"
+          },
+          "value": {
+            "title": "Value"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "help",
+          "group",
+          "type",
+          "default",
+          "value",
+          "effective",
+          "updated_by",
+          "updated_at"
+        ],
+        "title": "ConfigItemOut",
+        "type": "object"
+      },
       "ConsentIn": {
         "properties": {
           "keep_recordings": {
@@ -2951,6 +3212,35 @@
           "updated_at"
         ],
         "title": "ConsentOut",
+        "type": "object"
+      },
+      "ConsentState": {
+        "properties": {
+          "keep_recordings": {
+            "title": "Keep Recordings",
+            "type": "boolean"
+          },
+          "processing": {
+            "title": "Processing",
+            "type": "boolean"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "processing",
+          "keep_recordings",
+          "version",
+          "updated_at"
+        ],
+        "title": "ConsentState",
         "type": "object"
       },
       "ContentPoint": {
@@ -3656,6 +3946,72 @@
           "awarded_at"
         ],
         "title": "EarnedAchievementOut",
+        "type": "object"
+      },
+      "EngagementSummary": {
+        "properties": {
+          "active_days_30": {
+            "title": "Active Days 30",
+            "type": "integer"
+          },
+          "goal_minutes": {
+            "title": "Goal Minutes",
+            "type": "integer"
+          },
+          "last_active": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Active"
+          },
+          "milestones": {
+            "title": "Milestones",
+            "type": "integer"
+          },
+          "push_devices": {
+            "title": "Push Devices",
+            "type": "integer"
+          },
+          "reminder_frequency": {
+            "title": "Reminder Frequency",
+            "type": "string"
+          },
+          "streak_current": {
+            "title": "Streak Current",
+            "type": "integer"
+          },
+          "streak_longest": {
+            "title": "Streak Longest",
+            "type": "integer"
+          },
+          "today_minutes": {
+            "title": "Today Minutes",
+            "type": "integer"
+          },
+          "xp_total": {
+            "title": "Xp Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "today_minutes",
+          "goal_minutes",
+          "streak_current",
+          "streak_longest",
+          "xp_total",
+          "active_days_30",
+          "last_active",
+          "reminder_frequency",
+          "push_devices",
+          "milestones"
+        ],
+        "title": "EngagementSummary",
         "type": "object"
       },
       "ErrorCategory": {
@@ -6035,6 +6391,22 @@
         "title": "ExplanationLanguage",
         "type": "string"
       },
+      "ExportIn": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "ExportIn",
+        "type": "object"
+      },
       "FluencyOut": {
         "properties": {
           "longest_pause_seconds": {
@@ -7162,6 +7534,39 @@
           "evidence_note"
         ],
         "title": "LearnerInsights",
+        "type": "object"
+      },
+      "LearnerTotals": {
+        "properties": {
+          "cards_due": {
+            "title": "Cards Due",
+            "type": "integer"
+          },
+          "cards_total": {
+            "title": "Cards Total",
+            "type": "integer"
+          },
+          "exercises_submitted": {
+            "title": "Exercises Submitted",
+            "type": "integer"
+          },
+          "lessons_completed": {
+            "title": "Lessons Completed",
+            "type": "integer"
+          },
+          "open_mistakes": {
+            "title": "Open Mistakes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "lessons_completed",
+          "exercises_submitted",
+          "cards_total",
+          "cards_due",
+          "open_mistakes"
+        ],
+        "title": "LearnerTotals",
         "type": "object"
       },
       "Length": {
@@ -8777,6 +9182,81 @@
         "title": "MultipleChoiceSpec",
         "type": "object"
       },
+      "MyReportOut": {
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/ReportCategory"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "feature": {
+            "$ref": "#/components/schemas/ReportFeature"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "replied_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replied At"
+          },
+          "reply": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply"
+          },
+          "source_id": {
+            "format": "uuid",
+            "title": "Source Id",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ReportStatus"
+          }
+        },
+        "required": [
+          "id",
+          "feature",
+          "source_id",
+          "category",
+          "comment",
+          "status",
+          "reply",
+          "replied_at",
+          "created_at"
+        ],
+        "title": "MyReportOut",
+        "type": "object"
+      },
       "NotificationCategory": {
         "enum": [
           "learning",
@@ -8908,6 +9388,34 @@
         "title": "Page[AchievementOut]",
         "type": "object"
       },
+      "Page_AdminUserRow_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminUserRow"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "Page[AdminUserRow]",
+        "type": "object"
+      },
       "Page_AttemptOut_": {
         "properties": {
           "items": {
@@ -8962,6 +9470,34 @@
           "next_cursor"
         ],
         "title": "Page[AudioAssetOut]",
+        "type": "object"
+      },
+      "Page_AuditEventOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AuditEventOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "Page[AuditEventOut]",
         "type": "object"
       },
       "Page_ConversationOut_": {
@@ -9300,6 +9836,34 @@
         "title": "Page[ModuleOut]",
         "type": "object"
       },
+      "Page_MyReportOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MyReportOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "Page[MyReportOut]",
+        "type": "object"
+      },
       "Page_NotificationOut_": {
         "properties": {
           "items": {
@@ -9410,6 +9974,34 @@
           "next_cursor"
         ],
         "title": "Page[QuestionOut]",
+        "type": "object"
+      },
+      "Page_ReportOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReportOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "Page[ReportOut]",
         "type": "object"
       },
       "Page_SessionOut_": {
@@ -10315,7 +10907,11 @@
           "ai:manage",
           "insights:read_experiments",
           "exams:checkpoints",
-          "exams:results"
+          "exams:results",
+          "quality:review",
+          "users:export",
+          "config:manage",
+          "audit:read"
         ],
         "title": "Permission",
         "type": "string"
@@ -11495,6 +12091,24 @@
         "title": "QuestionUpdate",
         "type": "object"
       },
+      "QueueCounts": {
+        "properties": {
+          "in_review": {
+            "title": "In Review",
+            "type": "integer"
+          },
+          "new": {
+            "title": "New",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "new",
+          "in_review"
+        ],
+        "title": "QueueCounts",
+        "type": "object"
+      },
       "Rating": {
         "enum": [
           "again",
@@ -11721,6 +12335,221 @@
         ],
         "title": "ReminderSettingsIO",
         "type": "object"
+      },
+      "ReplyIn": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "maxLength": 1000,
+            "minLength": 5,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "ReplyIn",
+        "type": "object"
+      },
+      "ReportCategory": {
+        "enum": [
+          "wrong_german",
+          "wrong_explanation",
+          "wrong_score",
+          "misheard",
+          "unclear",
+          "inappropriate",
+          "other"
+        ],
+        "title": "ReportCategory",
+        "type": "string"
+      },
+      "ReportFeature": {
+        "enum": [
+          "tutor",
+          "writing",
+          "speaking"
+        ],
+        "title": "ReportFeature",
+        "type": "string"
+      },
+      "ReportIn": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/ReportCategory"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "feature": {
+            "$ref": "#/components/schemas/ReportFeature"
+          },
+          "source_id": {
+            "description": "The tutor message, writing submission or attempt",
+            "format": "uuid",
+            "title": "Source Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "feature",
+          "source_id",
+          "category"
+        ],
+        "title": "ReportIn",
+        "type": "object"
+      },
+      "ReportOut": {
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/ReportCategory"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "context": {
+            "additionalProperties": true,
+            "title": "Context",
+            "type": "object"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "feature": {
+            "$ref": "#/components/schemas/ReportFeature"
+          },
+          "fix_link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fix Link"
+          },
+          "handled_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handled By"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "replied_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replied At"
+          },
+          "reply": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply"
+          },
+          "resolution_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolution Note"
+          },
+          "source_id": {
+            "format": "uuid",
+            "title": "Source Id",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ReportStatus"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "feature",
+          "source_id",
+          "category",
+          "comment",
+          "status",
+          "reply",
+          "replied_at",
+          "created_at",
+          "user_id",
+          "context",
+          "handled_by",
+          "resolution_note",
+          "fix_link",
+          "updated_at"
+        ],
+        "title": "ReportOut",
+        "type": "object"
+      },
+      "ReportStatus": {
+        "enum": [
+          "new",
+          "in_review",
+          "fixed",
+          "not_a_problem",
+          "duplicate"
+        ],
+        "title": "ReportStatus",
+        "type": "string"
       },
       "ReportedModuleIn": {
         "additionalProperties": false,
@@ -12065,6 +12894,7 @@
           "content_reviewer",
           "support",
           "examiner",
+          "ai_quality_reviewer",
           "finance",
           "admin"
         ],
@@ -13218,12 +14048,19 @@
       "StatusChangeIn": {
         "additionalProperties": false,
         "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          },
           "status": {
             "$ref": "#/components/schemas/UserStatus"
           }
         },
         "required": [
-          "status"
+          "status",
+          "reason"
         ],
         "title": "StatusChangeIn",
         "type": "object"
@@ -13621,6 +14458,118 @@
         "title": "SubscriptionStatus",
         "type": "string"
       },
+      "SupportExamOut": {
+        "properties": {
+          "days_left": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days Left"
+          },
+          "exam": {
+            "title": "Exam",
+            "type": "string"
+          },
+          "modules": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Modules",
+            "type": "object"
+          },
+          "phase": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phase"
+          }
+        },
+        "required": [
+          "exam",
+          "phase",
+          "days_left",
+          "modules"
+        ],
+        "title": "SupportExamOut",
+        "type": "object"
+      },
+      "SupportOverview": {
+        "properties": {
+          "account": {
+            "$ref": "#/components/schemas/AdminUserOut"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "email_lookup": {
+            "title": "Email Lookup",
+            "type": "boolean"
+          },
+          "engagement": {
+            "$ref": "#/components/schemas/EngagementSummary"
+          },
+          "exam": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SupportExamOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "learning": {
+            "$ref": "#/components/schemas/LearnerTotals"
+          },
+          "reports": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Reports",
+            "type": "object"
+          },
+          "speech_consent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConsentState"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "account",
+          "email",
+          "email_lookup",
+          "learning",
+          "engagement",
+          "exam",
+          "speech_consent",
+          "reports"
+        ],
+        "title": "SupportOverview",
+        "type": "object"
+      },
       "TaskOut": {
         "properties": {
           "description": {
@@ -13926,6 +14875,43 @@
           "notes"
         ],
         "title": "Translation",
+        "type": "object"
+      },
+      "TriageIn": {
+        "additionalProperties": false,
+        "properties": {
+          "fix_link": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fix Link"
+          },
+          "resolution_note": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolution Note"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ReportStatus"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "TriageIn",
         "type": "object"
       },
       "UiLanguage": {
@@ -15570,6 +16556,281 @@
         "summary": "AI calls, tokens and estimated cost",
         "tags": [
           "admin: ai"
+        ]
+      }
+    },
+    "/v1/admin/audit": {
+      "get": {
+        "operationId": "audit_log_v1_admin_audit_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "actor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Actor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "target",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Target"
+            }
+          },
+          {
+            "in": "query",
+            "name": "action",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Action"
+            }
+          },
+          {
+            "description": "Page size",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Page size",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Opaque cursor from `next_cursor`",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Opaque cursor from `next_cursor`",
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_AuditEventOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The audit log, newest first",
+        "tags": [
+          "admin: operations"
+        ]
+      }
+    },
+    "/v1/admin/config": {
+      "get": {
+        "operationId": "list_config_v1_admin_config_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ConfigItemOut"
+                  },
+                  "title": "Response List Config V1 Admin Config Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Settings changeable at runtime",
+        "tags": [
+          "admin: operations"
+        ]
+      }
+    },
+    "/v1/admin/config/{key}": {
+      "delete": {
+        "description": "Go back to the deployment's default for a setting.",
+        "operationId": "reset_config_v1_admin_config__key__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "reason",
+            "required": true,
+            "schema": {
+              "maxLength": 500,
+              "minLength": 3,
+              "title": "Reason",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ConfigItemOut"
+                  },
+                  "title": "Response Reset Config V1 Admin Config  Key  Delete",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reset Config",
+        "tags": [
+          "admin: operations"
+        ]
+      },
+      "put": {
+        "description": "Change a setting for every API process (within 30 seconds). Recorded with its reason.",
+        "operationId": "set_config_v1_admin_config__key__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfigIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ConfigItemOut"
+                  },
+                  "title": "Response Set Config V1 Admin Config  Key  Put",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Config",
+        "tags": [
+          "admin: operations"
         ]
       }
     },
@@ -20810,6 +22071,509 @@
         ]
       }
     },
+    "/v1/admin/quality/reports": {
+      "get": {
+        "operationId": "queue_v1_admin_quality_reports_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ReportStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "feature",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ReportFeature"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Feature"
+            }
+          },
+          {
+            "description": "Page size",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Page size",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Opaque cursor from `next_cursor`",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Opaque cursor from `next_cursor`",
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_ReportOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Queue",
+        "tags": [
+          "admin: quality"
+        ]
+      }
+    },
+    "/v1/admin/quality/reports/counts": {
+      "get": {
+        "operationId": "queue_counts_v1_admin_quality_reports_counts_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueueCounts"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Queue Counts",
+        "tags": [
+          "admin: quality"
+        ]
+      }
+    },
+    "/v1/admin/quality/reports/{report_id}": {
+      "get": {
+        "operationId": "get_report_v1_admin_quality_reports__report_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Report Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Report",
+        "tags": [
+          "admin: quality"
+        ]
+      },
+      "patch": {
+        "description": "Move a report through the queue. Closing it needs a note on what was done.",
+        "operationId": "triage_v1_admin_quality_reports__report_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Report Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TriageIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Triage",
+        "tags": [
+          "admin: quality"
+        ]
+      }
+    },
+    "/v1/admin/quality/reports/{report_id}/reply": {
+      "post": {
+        "description": "Reply to the learner once; they get it as a notification.",
+        "operationId": "reply_v1_admin_quality_reports__report_id__reply_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Report Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reply",
+        "tags": [
+          "admin: quality"
+        ]
+      }
+    },
+    "/v1/admin/support/users/{user_id}": {
+      "get": {
+        "operationId": "support_overview_v1_admin_support_users__user_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportOverview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "One learner for support: account, activity, consents and reports (recorded)",
+        "tags": [
+          "admin: operations"
+        ]
+      }
+    },
+    "/v1/admin/support/users/{user_id}/export": {
+      "post": {
+        "operationId": "support_export_v1_admin_support_users__user_id__export_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Everything stored about a learner, as JSON (recorded with the reason)",
+        "tags": [
+          "admin: operations"
+        ]
+      }
+    },
+    "/v1/admin/users": {
+      "get": {
+        "operationId": "admin_find_users_v1_admin_users_get",
+        "parameters": [
+          {
+            "description": "User ID or part of a name",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "User ID or part of a name",
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Role"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Role"
+            }
+          },
+          {
+            "description": "Page size",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Page size",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Opaque cursor from `next_cursor`",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Opaque cursor from `next_cursor`",
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_AdminUserRow_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Find users by ID or display name, or by role",
+        "tags": [
+          "admin: users"
+        ]
+      }
+    },
     "/v1/admin/users/{user_id}": {
       "get": {
         "operationId": "admin_get_user_v1_admin_users__user_id__get",
@@ -20964,6 +22728,19 @@
             "schema": {
               "$ref": "#/components/schemas/Role"
             }
+          },
+          {
+            "description": "Why: recorded in the audit log",
+            "in": "query",
+            "name": "reason",
+            "required": true,
+            "schema": {
+              "description": "Why: recorded in the audit log",
+              "maxLength": 500,
+              "minLength": 3,
+              "title": "Reason",
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -21012,6 +22789,19 @@
             "required": true,
             "schema": {
               "$ref": "#/components/schemas/Role"
+            }
+          },
+          {
+            "description": "Why: recorded in the audit log",
+            "in": "query",
+            "name": "reason",
+            "required": true,
+            "schema": {
+              "description": "Why: recorded in the audit log",
+              "maxLength": 500,
+              "minLength": 3,
+              "title": "Reason",
+              "type": "string"
             }
           }
         ],
@@ -25687,6 +27477,122 @@
         "summary": "Report lesson progress (never moves backwards)",
         "tags": [
           "learning"
+        ]
+      }
+    },
+    "/v1/reports": {
+      "get": {
+        "operationId": "my_reports_v1_reports_get",
+        "parameters": [
+          {
+            "description": "Page size",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Page size",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Opaque cursor from `next_cursor`",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Opaque cursor from `next_cursor`",
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_MyReportOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Your reports and any replies",
+        "tags": [
+          "quality"
+        ]
+      },
+      "post": {
+        "description": "Report an AI answer that looks wrong. One report per answer.",
+        "operationId": "report_v1_reports_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Report",
+        "tags": [
+          "quality"
         ]
       }
     },

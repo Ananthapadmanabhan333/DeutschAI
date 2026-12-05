@@ -23,6 +23,7 @@ from deutschai.modules.identity import AuthenticatedUser, CurrentUser, Permissio
 from deutschai.platform.db import DbSession
 from deutschai.platform.errors import not_found
 from deutschai.platform.pagination import Page, Pagination
+from deutschai.platform.runtime import EffectiveSettings
 
 router = APIRouter(prefix="/v1", tags=["engagement"])
 admin_router = APIRouter(prefix="/v1/admin/achievements", tags=["admin: achievements"])
@@ -167,6 +168,9 @@ async def remove_push_device(body: TokenIn, user: CurrentUser, session: DbSessio
 class AppConfigOut(BaseModel):
     min_supported_version: str
     push_delivery: Literal["off", "log"]
+    staff_mfa_required: bool  # the admin app asks for a second factor when true
+    # Feature switches from the console (docs/OPERATIONS.md): apps say up front when one is off.
+    features: dict[str, bool]
 
 
 @router.get(
@@ -174,10 +178,16 @@ class AppConfigOut(BaseModel):
     response_model=AppConfigOut,
     summary="What the apps need before sign-in: the oldest supported version",
 )
-async def app_config(request: Request) -> AppConfigOut:
-    settings = request.app.state.settings
+async def app_config(settings: EffectiveSettings) -> AppConfigOut:
     return AppConfigOut(
-        min_supported_version=settings.mobile_min_version, push_delivery=settings.push_provider
+        min_supported_version=settings.mobile_min_version,
+        push_delivery=settings.push_provider,
+        staff_mfa_required=settings.staff_mfa_required,
+        features={
+            "tutor": settings.feature_tutor,
+            "writing": settings.feature_writing,
+            "speaking": settings.feature_speaking,
+        },
     )
 
 
@@ -189,8 +199,10 @@ async def app_config(request: Request) -> AppConfigOut:
     response_model=MotivationOut,
     summary="Today's practice minutes and goal, the streak, the week, XP and new milestones",
 )
-async def my_motivation(request: Request, user: CurrentUser, session: DbSession) -> MotivationOut:
-    return await MotivationService(session, request.app.state.settings, user.user_id).summary()
+async def my_motivation(
+    settings: EffectiveSettings, user: CurrentUser, session: DbSession
+) -> MotivationOut:
+    return await MotivationService(session, settings, user.user_id).summary()
 
 
 HHMM = r"^([01]\d|2[0-3]):[0-5]\d$"

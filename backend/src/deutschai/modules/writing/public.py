@@ -4,7 +4,7 @@ import uuid
 from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -24,6 +24,7 @@ __all__ = [
     "best_percent_by_level",
     "daily_activity",
     "exam_writing_task",
+    "report_context",
     "score_exam_text",
     "word_count",
 ]
@@ -150,3 +151,24 @@ async def best_percent_by_level(session: AsyncSession, user_id: uuid.UUID) -> di
         .group_by(WritingSubmission.level)
     )
     return {level: float(best) for level, best in rows.all() if best is not None}
+
+
+async def report_context(
+    session: AsyncSession, user_id: uuid.UUID, submission_id: uuid.UUID
+) -> dict[str, Any] | None:
+    """What a report on writing feedback needs: the learner's text, the evaluation, the rubric,
+    and the model and prompt. None if the submission isn't the learner's."""
+    row = await session.get(WritingSubmission, submission_id)
+    if row is None or row.user_id != user_id:
+        return None
+    return {
+        "provider": row.provider,
+        "model": row.model,
+        "prompt_version": row.prompt_version,
+        "input": row.text,
+        "output": row.evaluation,
+        "rubric": f"{row.rubric_id}@{row.rubric_version}",
+        "task_id": row.task_id,
+        "score": f"{row.points}/{row.max_points}",
+        "created_at": row.created_at.isoformat(),
+    }

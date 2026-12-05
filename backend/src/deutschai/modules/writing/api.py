@@ -2,7 +2,7 @@
 
 import uuid
 
-from fastapi import APIRouter, status
+from fastapi import APIRouter, Depends, status
 
 from deutschai.modules.ai import AI
 from deutschai.modules.identity import CurrentUser
@@ -19,9 +19,12 @@ from deutschai.platform.db import DbSession
 from deutschai.platform.errors import not_found
 from deutschai.platform.pagination import Page, Pagination
 from deutschai.platform.request_context import current_request_id
+from deutschai.platform.runtime import feature
 from deutschai.platform.types import CefrLevel
 
-router = APIRouter(prefix="/v1/writing", tags=["writing"])
+router = APIRouter(
+    prefix="/v1/writing", tags=["writing"], dependencies=[Depends(feature("writing"))]
+)
 
 
 @router.get(

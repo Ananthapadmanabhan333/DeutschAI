@@ -1,7 +1,7 @@
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Path, status
+from fastapi import APIRouter, Depends, Path, Query, status
 
 from deutschai.modules.identity.dependencies import AuthenticatedUser, CurrentUser, require
 from deutschai.modules.identity.models import UserStatus
@@ -9,6 +9,7 @@ from deutschai.modules.identity.permissions import Permission, Role
 from deutschai.modules.identity.repository import IdentityRepository
 from deutschai.modules.identity.schemas import (
     AdminUserOut,
+    AdminUserRow,
     MeOut,
     ProfileIn,
     ProfileOut,
@@ -16,6 +17,7 @@ from deutschai.modules.identity.schemas import (
 )
 from deutschai.platform.db import DbSession
 from deutschai.platform.errors import AppError, must_exist, not_found
+from deutschai.platform.pagination import Page, Pagination
 
 router = APIRouter(prefix="/v1", tags=["identity"])
 admin_router = APIRouter(prefix="/v1/admin/users", tags=["admin: users"])
@@ -62,6 +64,10 @@ async def put_profile(payload: ProfileIn, user: CurrentUser, session: DbSession)
 
 
 UserId = Annotated[uuid.UUID, Path(description="User ID (Supabase Auth user ID)")]
+ReasonQuery = Annotated[
+    str,
+    Query(min_length=3, max_length=500, description="Why: recorded in the audit log"),
+]
 
 
 async def _admin_view(repo: IdentityRepository, user_id: uuid.UUID) -> AdminUserOut:
@@ -79,6 +85,33 @@ async def _admin_view(repo: IdentityRepository, user_id: uuid.UUID) -> AdminUser
     )
 
 
+@admin_router.get(
+    "", response_model=Page[AdminUserRow], summary="Find users by ID or display name, or by role"
+)
+async def admin_find_users(
+    session: DbSession,
+    page: Pagination,
+    _: Annotated[AuthenticatedUser, Depends(require(Permission.USERS_READ))],
+    q: Annotated[str | None, Query(max_length=100, description="User ID or part of a name")] = None,
+    role: Role | None = None,
+) -> Page[AdminUserRow]:
+    rows, cursor = await IdentityRepository(session).find_users(q, role, page)
+    return Page(
+        items=[
+            AdminUserRow(
+                user_id=user.id,
+                display_name=name,
+                status=user.status,
+                roles=roles,
+                created_at=user.created_at,
+                last_seen_at=user.last_seen_at,
+            )
+            for user, name, roles in rows
+        ],
+        next_cursor=cursor,
+    )
+
+
 @admin_router.get("/{user_id}", response_model=AdminUserOut)
 async def admin_get_user(
     user_id: UserId,
@@ -92,6 +125,7 @@ async def admin_get_user(
 async def admin_grant_role(
     user_id: UserId,
     role: Role,
+    reason: ReasonQuery,
     session: DbSession,
     actor: Annotated[AuthenticatedUser, Depends(require(Permission.ROLES_MANAGE))],
 ) -> AdminUserOut:
@@ -107,6 +141,7 @@ async def admin_grant_role(
 async def admin_revoke_role(
     user_id: UserId,
     role: Role,
+    reason: ReasonQuery,
     session: DbSession,
     actor: Annotated[AuthenticatedUser, Depends(require(Permission.ROLES_MANAGE))],
 ) -> None:

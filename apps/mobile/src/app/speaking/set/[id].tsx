@@ -3,6 +3,7 @@ import { useState } from "react";
 import { View } from "react-native";
 
 import { Recorder } from "@/components/audio/recorder";
+import { FeaturePaused } from "@/components/feature-paused";
 import { Card } from "@/components/ui/card";
 import { Screen } from "@/components/ui/screen";
 import { ErrorView, LoadingView, errorMessage } from "@/components/ui/states";
@@ -26,6 +27,7 @@ export default function SentenceSetScreen() {
     );
   return (
     <Screen>
+      <FeaturePaused feature="speaking" />
       <Stack.Screen options={{ title: set.title }} />
       <Text variant="muted">{set.focus}</Text>
       {set.sentences.map((sentence, index) => {

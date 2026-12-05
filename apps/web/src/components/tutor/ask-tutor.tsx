@@ -292,7 +292,7 @@ export function AskTutor({
             {answer ? (
               <>
                 <AnswerView answer={answer} request={request} />
-                <AiNote model={answer.model} />
+                <AiNote model={answer.model} report={{ feature: "tutor", sourceId: answer.id }} />
               </>
             ) : (
               <p className="text-sm text-muted-foreground">

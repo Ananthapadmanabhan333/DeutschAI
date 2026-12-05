@@ -129,7 +129,7 @@ function Result({ data }: { data: WritingSubmission }) {
               ? `, within the ${data.length.min_words}–${data.length.max_words} asked for.`
               : `; the task asks for ${data.length.min_words}–${data.length.max_words}.`}
           </p>
-          <AiNote model={data.model} />
+          <AiNote model={data.model} report={{ feature: "writing", sourceId: data.id }} />
         </section>
 
         <section aria-labelledby="criteria-heading" className="space-y-3">

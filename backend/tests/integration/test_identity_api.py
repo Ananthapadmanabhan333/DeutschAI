@@ -8,6 +8,7 @@ from deutschai.modules.identity.permissions import Role
 from tests.integration.conftest import Actor, World
 
 pytestmark = pytest.mark.integration
+REASON = {"reason": "Integration test"}
 
 PROFILE = {
     "display_name": "Anju",
@@ -84,13 +85,18 @@ def test_role_changes_take_effect_immediately(world: World) -> None:
     staff = world.user()
     assert staff.get("/v1/admin/content/courses").status_code == 403
 
-    granted = admin.put(f"/v1/admin/users/{staff.user_id}/roles/content_editor")
+    granted = admin.put(f"/v1/admin/users/{staff.user_id}/roles/content_editor", params=REASON)
     assert granted.status_code == 200
     assert granted.json()["roles"] == ["content_editor"]
     assert "content:write" in staff.get("/v1/me").json()["permissions"]
     assert staff.get("/v1/admin/content/courses").status_code == 200
 
-    assert admin.delete(f"/v1/admin/users/{staff.user_id}/roles/content_editor").status_code == 204
+    assert (
+        admin.delete(
+            f"/v1/admin/users/{staff.user_id}/roles/content_editor", params=REASON
+        ).status_code
+        == 204
+    )
     assert staff.get("/v1/admin/content/courses").status_code == 403  # same token, revoked role
 
 
@@ -98,17 +104,17 @@ def test_only_admins_manage_roles(world: World) -> None:
     support = world.user(Role.SUPPORT)
     target = world.user()
     assert support.get(f"/v1/admin/users/{target.user_id}").status_code == 200
-    response = support.put(f"/v1/admin/users/{target.user_id}/roles/admin")
+    response = support.put(f"/v1/admin/users/{target.user_id}/roles/admin", params=REASON)
     assert response.status_code == 403
     assert "roles:manage" in response.json()["detail"]
 
 
 def test_admin_safeguards(world: World) -> None:
     admin = world.user(Role.ADMIN)
-    own_role = admin.delete(f"/v1/admin/users/{admin.user_id}/roles/admin")
+    own_role = admin.delete(f"/v1/admin/users/{admin.user_id}/roles/admin", params=REASON)
     assert own_role.json()["code"] == "cannot_remove_own_admin"
     own_status = admin.patch(
-        f"/v1/admin/users/{admin.user_id}/status", json={"status": "suspended"}
+        f"/v1/admin/users/{admin.user_id}/status", json={"status": "suspended", "reason": "Test"}
     )
     assert own_status.json()["code"] == "cannot_suspend_self"
     missing = admin.get(f"/v1/admin/users/{uuid.uuid4()}")
@@ -119,11 +125,13 @@ def test_suspended_users_are_locked_out(world: World) -> None:
     admin = world.user(Role.ADMIN)
     learner = world.user()
     suspended = admin.patch(
-        f"/v1/admin/users/{learner.user_id}/status", json={"status": "suspended"}
+        f"/v1/admin/users/{learner.user_id}/status", json={"status": "suspended", "reason": "Test"}
     )
     assert suspended.json()["status"] == "suspended"
     blocked = learner.get("/v1/me")
     assert blocked.status_code == 403
     assert blocked.json()["code"] == "account_suspended"
-    admin.patch(f"/v1/admin/users/{learner.user_id}/status", json={"status": "active"})
+    admin.patch(
+        f"/v1/admin/users/{learner.user_id}/status", json={"status": "active", "reason": "Test"}
+    )
     assert learner.get("/v1/me").status_code == 200

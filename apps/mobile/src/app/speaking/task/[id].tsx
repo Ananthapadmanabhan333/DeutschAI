@@ -3,6 +3,8 @@ import { useState } from "react";
 import { View } from "react-native";
 
 import { Recorder } from "@/components/audio/recorder";
+import { ReportButton } from "@/components/report-button";
+import { FeaturePaused } from "@/components/feature-paused";
 import { Card } from "@/components/ui/card";
 import { Screen } from "@/components/ui/screen";
 import { ErrorView, LoadingView, errorMessage } from "@/components/ui/states";
@@ -28,6 +30,7 @@ export default function SpeakingTaskScreen() {
   const feedback = result?.feedback;
   return (
     <Screen>
+      <FeaturePaused feature="speaking" />
       <Stack.Screen options={{ title: task.title }} />
       <Card className="gap-2">
         <Text variant="heading" accessibilityLanguage="de-DE">
@@ -86,6 +89,7 @@ export default function SpeakingTaskScreen() {
                 {feedback.better_version}
               </Text>
               <Text variant="caption">Feedback is AI-generated.</Text>
+              <ReportButton feature="speaking" sourceId={result.id} />
             </>
           ) : (
             <Text variant="muted">{result.hint ?? result.note}</Text>

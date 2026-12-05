@@ -7,7 +7,7 @@ import uuid
 from collections.abc import AsyncIterator
 from typing import Any
 
-from fastapi import APIRouter, Request, status
+from fastapi import APIRouter, Depends, Request, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -44,9 +44,10 @@ from deutschai.platform.errors import AppError, not_found
 from deutschai.platform.logging import get_logger
 from deutschai.platform.pagination import Page, Pagination
 from deutschai.platform.request_context import current_request_id
+from deutschai.platform.runtime import feature
 
 log = get_logger("deutschai.tutor")
-router = APIRouter(prefix="/v1/ai", tags=["ai tutor"])
+router = APIRouter(prefix="/v1/ai", tags=["ai tutor"], dependencies=[Depends(feature("tutor"))])
 # How long a role-play turn waits for its correction after the reply has finished.
 FEEDBACK_WAIT_S = 45.0
 

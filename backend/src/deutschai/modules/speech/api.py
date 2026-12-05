@@ -25,9 +25,12 @@ from deutschai.platform.db import DbSession
 from deutschai.platform.errors import AppError, not_found
 from deutschai.platform.pagination import Page, Pagination
 from deutschai.platform.request_context import current_request_id
+from deutschai.platform.runtime import EffectiveSettings, feature
 from deutschai.platform.storage import ObjectStore
 
-router = APIRouter(prefix="/v1/speech", tags=["speech"])
+router = APIRouter(
+    prefix="/v1/speech", tags=["speech"], dependencies=[Depends(feature("speaking"))]
+)
 
 
 def get_speech_store(request: Request) -> ObjectStore:
@@ -40,6 +43,7 @@ SpeechStore = Annotated[ObjectStore, Depends(get_speech_store)]
 
 def _service(
     request: Request,
+    settings: EffectiveSettings,
     user: CurrentUser,
     session: DbSession,
     ai: AI,
@@ -51,7 +55,7 @@ def _service(
         ai,
         recognizer,
         store,
-        request.app.state.settings,
+        settings,
         user.user_id,
         current_request_id(),
     )

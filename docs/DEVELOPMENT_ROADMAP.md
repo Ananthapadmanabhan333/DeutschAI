@@ -51,17 +51,19 @@ Phases 16 and 17 overlap: the admin dashboard's billing and AI-usage screens nee
 monetisation and AI phases first, so its user, role, content and audit parts can come
 earlier.
 
-## Next phase: 16, administration and operations dashboard
+## Next phase: 17, monetisation (plans, subscriptions, quotas, webhooks)
 
-Phase 15 (motivation and UX audit, [MOTIVATION.md](MOTIVATION.md)) is built: a daily goal counted
-from completed work, a streak with two free freezes a month, the exam countdown with today's
-tasks, XP weighted towards writing, speaking and mocks, twelve milestones, and reminders with a
-chosen time, quiet hours, one a day at most and one-tap "fewer reminders", on web and Android. A
-UX audit of every learner page fixed what it found. Still needed from outside the codebase:
-sign-off of the ethical-design checklist by product and design leads, Hindi and Malayalam
-notification copy, and real learner data to tune the minutes and XP weights.
+Phase 16 (operations, [OPERATIONS.md](OPERATIONS.md)) is built: an append-only audit log written
+in the same transaction as every staff change, MFA required for staff APIs, a support console with
+a learner data export, user search and role management with reasons, learners' reports on AI
+answers with a review queue and replies, runtime settings and feature switches without a release,
+an AI usage screen, and a new AI-quality reviewer role. Still needed from outside the codebase:
+TOTP enabled on the hosted Supabase projects, staff enrolling authenticator apps, the Supabase
+service key for email search in production, a production database role that does not own the
+audit table, and legal review of the data-export format for DPDP requests.
 
-Phase 16 builds the operations side of the admin app (PRD M14) beyond the content workflow that
-exists: users and roles, support tools (look up a learner, see their activity, act on reports),
-AI usage and cost, feature and rule configuration (including the motivation rules), and the
-audit log. Its billing screens wait for monetisation (phase 17).
+Phase 17 adds plans and prices (configurable, with a second approver for price changes),
+subscriptions through Razorpay on the web and Google Play billing through RevenueCat
+(ADR-015), entitlements and AI allowances enforced on every platform, verified webhooks, and the
+support console's grants and refunds with reason codes. It needs payment provider accounts
+(India and international) and tax advice.

@@ -1,8 +1,9 @@
 import uuid
 from datetime import date, datetime
+from typing import Annotated
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
 from deutschai.modules.identity.models import Route, UserStatus
 from deutschai.modules.identity.permissions import Permission, Role
@@ -64,7 +65,20 @@ class AdminUserOut(BaseModel):
     last_seen_at: datetime | None
 
 
+Reason = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=500)]
+
+
 class StatusChangeIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     status: UserStatus
+    reason: Reason  # recorded in the audit log (PRD CMS-NFR-02)
+
+
+class AdminUserRow(BaseModel):
+    user_id: uuid.UUID
+    display_name: str | None
+    status: UserStatus
+    roles: list[Role]
+    created_at: datetime
+    last_seen_at: datetime | None

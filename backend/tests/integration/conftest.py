@@ -75,13 +75,15 @@ def run_db[T](database_url: str, work: Callable[[AsyncSession], Awaitable[T]]) -
 
 @pytest.fixture
 def db(migrated_database: str, integration_settings: Settings) -> str:
-    """A migrated, empty database for each test."""
+    """A migrated, empty database for each test. The audit log can't be emptied (its triggers
+    refuse it, by design), so tests find their own events by actor or target."""
 
     async def wipe(session: AsyncSession) -> None:
         tables = await session.scalars(
             text(
                 "SELECT format('%I.%I', schemaname, tablename) FROM pg_tables "
-                "WHERE schemaname = ANY(:s)"
+                "WHERE schemaname = ANY(:s) AND NOT (schemaname = 'ops' AND tablename = "
+                "'audit_events')"
             ),
             {"s": list(SCHEMAS)},
         )

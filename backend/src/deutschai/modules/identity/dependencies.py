@@ -5,7 +5,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import Annotated
 
-from fastapi import Depends
+from fastapi import Depends, Request
 
 from deutschai.modules.identity.models import UserStatus
 from deutschai.modules.identity.permissions import Permission, Role, permissions_for
@@ -20,6 +20,8 @@ class AuthenticatedUser:
     user_id: uuid.UUID
     roles: frozenset[Role]
     permissions: frozenset[Permission]
+    # Authenticator assurance level from the token: "aal2" after a second factor (MFA).
+    aal: str | None = None
 
     def has(self, permission: Permission) -> bool:
         return permission in self.permissions
@@ -38,16 +40,22 @@ async def get_current_user(principal: CurrentPrincipal, session: DbSession) -> A
             title="This account is suspended",
             detail="Contact support if you think this is a mistake.",
         )
-    return AuthenticatedUser(user_id=user.id, roles=roles, permissions=permissions_for(roles))
+    return AuthenticatedUser(
+        user_id=user.id, roles=roles, permissions=permissions_for(roles), aal=principal.aal
+    )
 
 
 CurrentUser = Annotated[AuthenticatedUser, Depends(get_current_user)]
 
 
-def require(*needed: Permission) -> Callable[[AuthenticatedUser], Awaitable[AuthenticatedUser]]:
-    """Dependency factory: the caller must hold every listed permission."""
+def require(
+    *needed: Permission,
+) -> Callable[[Request, AuthenticatedUser], Awaitable[AuthenticatedUser]]:
+    """Dependency factory: the caller must hold every listed permission. Every permission is a
+    staff permission, so the session must also have passed a second factor (MFA) unless
+    ``staff_mfa_required`` is off (local development and tests only; PRD CMS-NFR-02)."""
 
-    async def checker(user: CurrentUser) -> AuthenticatedUser:
+    async def checker(request: Request, user: CurrentUser) -> AuthenticatedUser:
         missing = [p for p in needed if p not in user.permissions]
         if missing:
             raise AppError(
@@ -56,6 +64,14 @@ def require(*needed: Permission) -> Callable[[AuthenticatedUser], Awaitable[Auth
                 title="You are not allowed to do this",
                 detail=f"Missing permission: {', '.join(missing)}",
             )
+        if request.app.state.settings.staff_mfa_required and user.aal != "aal2":
+            raise AppError(
+                status=403,
+                code="mfa_required",
+                title="Confirm it's you with your authenticator app",
+                detail="Staff tools need a sign-in verified with a second factor.",
+            )
+        request.state.staff_user = user  # for the audit log
         return user
 
     return checker

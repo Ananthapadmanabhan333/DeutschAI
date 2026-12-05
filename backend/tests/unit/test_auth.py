@@ -20,7 +20,7 @@ def test_whoami_requires_a_token(client: TestClient) -> None:
 
 def test_whoami_accepts_a_valid_hs256_token(client: TestClient) -> None:
     user_id = str(uuid.uuid4())
-    token = make_token(sub=user_id, app_roles=["content:edit"])
+    token = make_token(sub=user_id, app_roles=["content:edit"], aal="aal1")
     response = client.get("/v1/auth/whoami", headers={"Authorization": f"Bearer {token}"})
     assert response.status_code == 200
     assert response.json() == {

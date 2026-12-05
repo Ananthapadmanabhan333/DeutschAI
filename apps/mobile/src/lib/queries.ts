@@ -677,3 +677,11 @@ export function useEarnedAchievements() {
     queryFn: () => unwrap(client().GET("/v1/me/achievements")),
   });
 }
+
+// --- reports on AI answers (docs/OPERATIONS.md) ------------------------------------------------
+
+export type ReportIn = Schemas["ReportIn"];
+
+export function reportAnswer(body: ReportIn) {
+  return unwrap(client().POST("/v1/reports", { body }));
+}

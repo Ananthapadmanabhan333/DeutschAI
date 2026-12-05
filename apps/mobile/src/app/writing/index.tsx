@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 
 import { List, ListRow } from "@/components/ui/list";
+import { FeaturePaused } from "@/components/feature-paused";
 import { Screen } from "@/components/ui/screen";
 import { ErrorView, Skeleton } from "@/components/ui/states";
 import { Text } from "@/components/ui/text";
@@ -20,6 +21,7 @@ export default function WritingScreen() {
   const tasks = useWritingTasks();
   return (
     <Screen>
+      <FeaturePaused feature="writing" />
       <Text variant="muted">
         Scores are practice scores on DeutschAI&apos;s own rubrics, given by AI. They are not exam
         results.

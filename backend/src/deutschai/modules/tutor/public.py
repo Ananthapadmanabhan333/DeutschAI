@@ -3,6 +3,7 @@
 import uuid
 from collections import Counter
 from datetime import datetime
+from typing import Any
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -11,7 +12,12 @@ from deutschai.modules.tutor.guard import touches_graded_question
 from deutschai.modules.tutor.models import AIMessage, MessageKind, MessageRole
 from deutschai.platform.activity import DayCounts, add, local_day, since_clause
 
-__all__ = ["ai_observed_error_categories", "daily_activity", "touches_graded_question"]
+__all__ = [
+    "ai_observed_error_categories",
+    "daily_activity",
+    "report_context",
+    "touches_graded_question",
+]
 
 
 async def ai_observed_error_categories(
@@ -59,3 +65,25 @@ async def daily_activity(
         "tutor_messages",
     )
     return out
+
+
+async def report_context(
+    session: AsyncSession, user_id: uuid.UUID, message_id: uuid.UUID
+) -> dict[str, Any] | None:
+    """What a learner's report on a tutor answer needs (docs/OPERATIONS.md): the answer, the
+    message it replied to, and the model and prompt that wrote it. None if the message isn't
+    the learner's or isn't an AI answer."""
+    message = await session.get(AIMessage, message_id)
+    if message is None or message.user_id != user_id or message.role != MessageRole.ASSISTANT:
+        return None
+    asked = await session.get(AIMessage, message.reply_to_id) if message.reply_to_id else None
+    return {
+        "provider": message.provider,
+        "model": message.model,
+        "prompt_version": message.prompt_version,
+        "input": asked.content if asked else None,
+        "output": message.content,
+        "payload": message.payload,
+        "conversation_id": str(message.conversation_id),
+        "created_at": message.created_at.isoformat(),
+    }

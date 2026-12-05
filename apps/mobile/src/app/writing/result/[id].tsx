@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from "expo-router";
 import { View } from "react-native";
 
+import { ReportButton } from "@/components/report-button";
 import { Card } from "@/components/ui/card";
 import { List, ListRow } from "@/components/ui/list";
 import { Screen } from "@/components/ui/screen";
@@ -62,6 +63,7 @@ export default function WritingResultScreen() {
         </Text>
       </View>
       <Text variant="caption">{r.level_estimate_note} Feedback is AI-generated.</Text>
+      <ReportButton feature="writing" sourceId={r.id} />
     </Screen>
   );
 }

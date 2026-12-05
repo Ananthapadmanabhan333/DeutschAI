@@ -1,13 +1,14 @@
 import uuid
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import delete, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from deutschai.modules.identity.models import LearnerProfile, User, UserRole, UserStatus
 from deutschai.modules.identity.permissions import Role
 from deutschai.platform.errors import must_exist
+from deutschai.platform.pagination import PageParams, keyset_page
 
 LAST_SEEN_RESOLUTION = timedelta(minutes=5)
 
@@ -72,3 +73,44 @@ class IdentityRepository:
         await self.session.execute(stmt)
         profile = await self.session.get(LearnerProfile, user_id, populate_existing=True)
         return must_exist(profile, "profile")
+
+    async def find_users(
+        self, q: str | None, role: Role | None, params: PageParams
+    ) -> tuple[list[tuple[User, str | None, list[Role]]], str | None]:
+        """Users matching an ID or part of a display name, and/or holding a role, newest
+        first, with their display names and roles."""
+        stmt = select(User)
+        text = (q or "").strip()
+        if text:
+            try:
+                stmt = stmt.where(User.id == uuid.UUID(text))
+            except ValueError:
+                pattern = "%" + text.replace("\\", "").replace("%", "").replace("_", "") + "%"
+                stmt = stmt.where(
+                    User.id.in_(
+                        select(LearnerProfile.user_id).where(
+                            func.lower(LearnerProfile.display_name).like(pattern.lower())
+                        )
+                    )
+                )
+        if role is not None:
+            stmt = stmt.where(User.id.in_(select(UserRole.user_id).where(UserRole.role == role)))
+        users, cursor = await keyset_page(self.session, stmt, [User.created_at, User.id], params)
+        ids = [u.id for u in users]
+        names = dict(
+            (
+                await self.session.execute(
+                    select(LearnerProfile.user_id, LearnerProfile.display_name).where(
+                        LearnerProfile.user_id.in_(ids)
+                    )
+                )
+            ).all()
+        )
+        roles: dict[uuid.UUID, list[Role]] = {}
+        for user_id, r in (
+            await self.session.execute(
+                select(UserRole.user_id, UserRole.role).where(UserRole.user_id.in_(ids))
+            )
+        ).all():
+            roles.setdefault(user_id, []).append(r)
+        return [(u, names.get(u.id), sorted(roles.get(u.id, []))) for u in users], cursor

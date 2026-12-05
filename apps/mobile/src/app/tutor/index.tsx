@@ -3,6 +3,8 @@ import { useState } from "react";
 import { View } from "react-native";
 
 import { Button } from "@/components/ui/button";
+import { ReportButton } from "@/components/report-button";
+import { FeaturePaused } from "@/components/feature-paused";
 import { Card } from "@/components/ui/card";
 import { FilterChip } from "@/components/ui/filter-chip";
 import { List, ListRow } from "@/components/ui/list";
@@ -79,6 +81,7 @@ export default function TutorScreen() {
   const correction = result?.answer.correction;
   return (
     <Screen>
+      <FeaturePaused feature="tutor" />
       <View className="flex-row gap-2">
         {TOOLS.map((t) => (
           <FilterChip
@@ -131,6 +134,7 @@ export default function TutorScreen() {
             </Text>
           )}
           <Text variant="caption">Written by AI. It can make mistakes.</Text>
+          <ReportButton key={result.answer.id} feature="tutor" sourceId={result.answer.id} />
         </Card>
       )}
       <View className="gap-3">
