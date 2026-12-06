@@ -29,10 +29,7 @@ export function Logo({ onDark = false, size = 24 }: { onDark?: boolean; size?: n
   return (
     <View accessible accessibilityLabel="DeutschAI" className="flex-row items-center gap-2.5">
       <FlagMark size={size} />
-      <Text
-        variant="subheading"
-        className={cn("font-heading-bold text-xl", onDark && "text-sidebar-foreground")}
-      >
+      <Text variant="heading" className={cn("text-xl", onDark && "text-sidebar-foreground")}>
         DeutschAI
       </Text>
     </View>

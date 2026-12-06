@@ -171,16 +171,16 @@ export const fonts = {
   display: "Playfair Display",
   body: "Inter",
   /**
-   * Static font files used on mobile. Still Archivo until the mobile redesign (UI phase 8)
-   * adds the Playfair Display and Inter packages.
+   * Static font files used on mobile (from @expo-google-fonts/inter and
+   * @expo-google-fonts/playfair-display, loaded in the app's root layout).
    */
   native: {
-    regular: "Archivo_400Regular",
-    medium: "Archivo_500Medium",
-    semibold: "Archivo_600SemiBold",
-    bold: "Archivo_700Bold",
-    headingSemibold: "ArchivoNarrow_600SemiBold",
-    headingBold: "ArchivoNarrow_700Bold",
+    regular: "Inter_400Regular",
+    medium: "Inter_500Medium",
+    semibold: "Inter_600SemiBold",
+    bold: "Inter_700Bold",
+    headingSemibold: "PlayfairDisplay_600SemiBold",
+    headingBold: "PlayfairDisplay_700Bold",
   },
 } as const;
 

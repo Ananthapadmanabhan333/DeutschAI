@@ -37,7 +37,7 @@ export default function TabsLayout() {
           },
           tabBarItemStyle: { paddingBottom: 6 },
           tabBarActiveBackgroundColor: colors.secondary,
-          tabBarLabelStyle: { fontFamily: "Archivo_500Medium", fontSize: 12 },
+          tabBarLabelStyle: { fontFamily: "Inter_500Medium", fontSize: 12 },
           sceneStyle: { backgroundColor: colors.background },
         }}
       >

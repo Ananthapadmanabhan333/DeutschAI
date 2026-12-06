@@ -311,9 +311,9 @@ the shared tokens. This phase brings the shapes and the key screens in line with
   - "Continue learning", an emerald card for the lesson worked on last, or the one after the
     last completed lesson. It is hidden until the learner has started a lesson.
   - The greeting reads "Guten Tag, Asha!", and the notification bell sits in a round button.
-- **Fonts:** the app still uses Archivo and Archivo Narrow. Switching to Playfair Display and
-  Inter needs the `@expo-google-fonts/playfair-display` and `@expo-google-fonts/inter`
-  packages; that change waits for approval to install them.
+- **Fonts:** Playfair Display (600 and 700) for display, title and heading text, and Inter
+  (400–700) for everything else. They come from `@expo-google-fonts/playfair-display` and
+  `@expo-google-fonts/inter`, installed on 6 December 2026 with approval. Archivo is removed.
 
 ### Photography
 

@@ -1,15 +1,15 @@
 import "../global.css";
 
 import {
-  Archivo_400Regular,
-  Archivo_500Medium,
-  Archivo_600SemiBold,
-  Archivo_700Bold,
-} from "@expo-google-fonts/archivo";
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+} from "@expo-google-fonts/inter";
 import {
-  ArchivoNarrow_600SemiBold,
-  ArchivoNarrow_700Bold,
-} from "@expo-google-fonts/archivo-narrow";
+  PlayfairDisplay_600SemiBold,
+  PlayfairDisplay_700Bold,
+} from "@expo-google-fonts/playfair-display";
 import NetInfo from "@react-native-community/netinfo";
 import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
 import { QueryClient, QueryClientProvider, onlineManager } from "@tanstack/react-query";
@@ -115,12 +115,12 @@ export default function RootLayout() {
       }),
   );
   const [fontsLoaded, fontError] = useFonts({
-    Archivo_400Regular,
-    Archivo_500Medium,
-    Archivo_600SemiBold,
-    Archivo_700Bold,
-    ArchivoNarrow_600SemiBold,
-    ArchivoNarrow_700Bold,
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+    PlayfairDisplay_600SemiBold,
+    PlayfairDisplay_700Bold,
   });
   return (
     <SafeAreaProvider>
@@ -214,7 +214,7 @@ function RootNavigator() {
     headerShadowVisible: false,
     headerStyle: { backgroundColor: colors.background },
     headerTintColor: colors.foreground,
-    headerTitleStyle: { fontFamily: "Archivo_600SemiBold" },
+    headerTitleStyle: { fontFamily: "PlayfairDisplay_600SemiBold" },
     headerBackButtonDisplayMode: "minimal" as const,
   };
 

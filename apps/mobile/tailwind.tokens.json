@@ -82,22 +82,22 @@
   },
   "fontFamily": {
     "sans": [
-      "Archivo_400Regular"
+      "Inter_400Regular"
     ],
     "medium": [
-      "Archivo_500Medium"
+      "Inter_500Medium"
     ],
     "semibold": [
-      "Archivo_600SemiBold"
+      "Inter_600SemiBold"
     ],
     "bold": [
-      "Archivo_700Bold"
+      "Inter_700Bold"
     ],
     "heading": [
-      "ArchivoNarrow_600SemiBold"
+      "PlayfairDisplay_600SemiBold"
     ],
     "heading-bold": [
-      "ArchivoNarrow_700Bold"
+      "PlayfairDisplay_700Bold"
     ]
   }
 }

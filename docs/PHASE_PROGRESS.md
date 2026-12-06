@@ -34,7 +34,7 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | UI 5 | UI redesign: AI Tutor, Speaking Lab, Listening Lab, Writing Studio | **Done; checked with sample data, not yet against the live API** | see below |
 | UI 6 | UI redesign: Examination Centre, progress analytics, achievements | **Done; checked with sample data, not yet against the live API** | see below |
 | UI 7 | UI redesign: plans and billing, settings, the admin app | **Done; checked with sample data, not yet against the live API** | see below |
-| UI 8 | UI redesign: mobile app | **Done except the fonts (package install waiting for approval); signed-in screens not seen on screen** | see below |
+| UI 8 | UI redesign: mobile app | **Done, with Playfair Display and Inter; signed-in screens not seen on screen** | see below |
 
 Phases 3–5 are committed as `4b7b561` on `feature/core-platform-learning-engine`; phase 6 is on
 `feature/ai-service-layer`, branched from it, phase 7 on `feature/ai-tutor`, branched from
@@ -811,6 +811,10 @@ The eighth UI redesign phase ([DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md#ui
 - **Home:** an emerald "Continue learning" card (the lesson worked on last, or the next one),
   a new greeting line and a round notification button.
 - **`useLesson(id, enabled)`** on mobile, as on the web.
+- **Fonts:** Playfair Display and Inter replace Archivo and Archivo Narrow on mobile. Both
+  packages were installed with approval: `@expo-google-fonts/playfair-display` 0.4.2 and
+  `@expo-google-fonts/inter` 0.4.2. The app loads Playfair 600 and 700, and Inter 400–700.
+  The Archivo packages are removed, and the wordmark now uses the heading face.
 
 Found and fixed while checking:
 - The welcome photo ignored its height class on the web target, so it now has an explicit
@@ -829,10 +833,6 @@ Found and fixed while checking:
 
 ### Known issues and limits
 
-- **Fonts not switched yet.** The app still uses Archivo. Playfair Display and Inter need two
-  packages from npm, `@expo-google-fonts/playfair-display` (4.0 MB unpacked) and
-  `@expo-google-fonts/inter` (8.0 MB unpacked), waiting for approval to install. Only the
-  weights the app loads go into the build.
 - **Signed-in screens not seen.** Home, the tutor, vocabulary and progress need the API, and
   Docker Desktop still fails to start, so they were not looked at on screen. They are covered
   by the component tests.

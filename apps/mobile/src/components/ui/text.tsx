@@ -17,8 +17,8 @@ export type TextVariant = keyof typeof variants;
 const HEADINGS: TextVariant[] = ["display", "title", "heading"];
 
 /**
- * Typography. Display, title and heading use Archivo Narrow and are announced as headings;
- * everything else uses Archivo. Text scales with the system font size.
+ * Typography. Display, title and heading use Playfair Display and are announced as headings;
+ * everything else uses Inter. Text scales with the system font size.
  */
 export function Text({
   variant = "body",
