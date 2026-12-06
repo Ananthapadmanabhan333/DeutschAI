@@ -36,6 +36,7 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | UI 7 | UI redesign: plans and billing, settings, the admin app | **Done; checked with sample data, not yet against the live API** | see below |
 | UI 8 | UI redesign: mobile app | **Done, with Playfair Display and Inter; signed-in screens not seen on screen** | see below |
 | UI 9 | UI redesign: integration, accessibility and QA | **Done; the live-API check waits for the local stack** | see below |
+| Anim 1 | 3D, animation and gamification: audit, skills, dependencies | **Done** | see below |
 
 Phases 3–5 are committed as `4b7b561` on `feature/core-platform-learning-engine`; phase 6 is on
 `feature/ai-service-layer`, branched from it, phase 7 on `feature/ai-tutor`, branched from
@@ -792,6 +793,29 @@ test; `alembic check` reports no drift.
 **Phase 13, exam preparation environment.** To finish phase 12's content: record the two
 dialogue scripts (two voices each, about 30 seconds), upload them at `/audio` in the admin
 app, check the drafted transcripts and submit them for review.
+
+## Animation stage 1: audit, skills and dependencies
+
+The first stage of the 3D, animation and gamification programme
+([DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md#3d-animation-and-gamification)), on
+`feature/animation`.
+
+| | Result |
+| --- | --- |
+| Audit | [animation/TECHNOLOGY_AUDIT.md](animation/TECHNOLOGY_AUDIT.md). Node 24.19, pnpm 12.15, Next 16.5, React 19.3, Expo SDK 58. Reanimated, worklets and gesture-handler are already on mobile. The server already calculates XP, streaks and milestones. |
+| Skills | 11 searches. Seven installed after reading their sources: gsap-react, gsap-scrolltrigger, gsap-performance, threejs-react-three-fiber, threejs-performance, accessibility and performance. The rest were skipped as duplicates, off topic or low-trust. |
+| Packages | three 0.187.0, @react-three/fiber 9.8.2, @react-three/drei 10.7.9, motion 15.0.1, gsap 3.15.1, @gsap/react 2.1.2, @types/three 0.187.0 (web). Mobile and Playwright wait for their stages. |
+| Configuration | `apps/web/package.json`, `pnpm-lock.yaml`, `.claude/skills/`, `skills-lock.json`. No framework upgrades; no budget raised. |
+| Checks after installing | All six packages import. Web types clean; 119 tests pass; the production build and every bundle budget are unchanged. |
+
+### Compatibility issues
+
+- **React cap:** `@react-three/fiber` 9.8 accepts React below 19.4 only, so it is pinned with
+  `~9.8.2`.
+- **Docker:** still fails to start, so backend stages can only be unit-tested here until it
+  works.
+- **Budgets:** the landing page and dashboard each have 6 KB of headroom, so 3D must load
+  lazily.
 
 ## UI phase 9: integration, accessibility and QA
 

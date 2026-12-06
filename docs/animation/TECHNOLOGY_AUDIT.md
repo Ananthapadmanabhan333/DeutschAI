@@ -78,9 +78,10 @@ work, so a resubmitted event can't earn twice, and a learner can't post XP.
   `superpowers:systematic-debugging` and others, through installed plugins.
 - **In `~/.claude/skills`:** `avoid-ai-writing`.
 - **In the project's `.claude/skills`:** none.
-- **Not yet run:** the `npx skills` CLI, which `npx` would download and execute. Its npm
-  package `skills` 1.10.1 is published by Vercel Labs (repository `vercel-labs/skills`). Per
-  the brief, running it waits for approval.
+- **In the project's `.claude/skills`, since the approved install:** seven skills from the
+  `skills` CLI (1.10.1, Vercel Labs): gsap-react, gsap-scrolltrigger, gsap-performance,
+  threejs-react-three-fiber, threejs-performance, accessibility and performance. See
+  INSTALLATION_PLAN.md.
 
 ## Candidate packages (registry metadata, 6 December 2026)
 

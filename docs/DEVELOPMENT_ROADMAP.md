@@ -131,3 +131,32 @@ they are; each phase restyles and recomposes screens on the existing endpoints.
    OAuth client and a Supabase setting), a placement test (questions and scoring), TestDaF and
    ÖSD formats (blueprints and papers), a lesson builder and revenue analytics in admin, and a
    contact form (where messages go).
+
+## 3D, animation and gamification
+
+Started 6 December 2026 on `feature/animation`. The brief adds a 3D learning world, a motion
+system, a fuller gamification engine (an XP ledger, levels, quests, opt-in leaderboards,
+rewards), interactive vocabulary rooms, and sound and haptics. Plans and decisions are in
+[animation/](animation/TECHNOLOGY_AUDIT.md); the gamification specification will be in
+`gamification/GAMIFICATION_SPEC.md`.
+
+| Stage | Scope | Status |
+| --- | --- | --- |
+| 1 | Audit, skill discovery and dependency installation | **Done**: 7 skills and the web 3D and animation packages installed |
+| 2 | Animation architecture and reusable components | Next |
+| 3 | 3D landing page | |
+| 4 | Dashboard motion and interactions | |
+| 5 | 3D learning world and CEFR progression | |
+| 6 | XP, streaks, achievements and quests (UI) | |
+| 7 | Interactive vocabulary environments | |
+| 8 | AI tutor, speaking and listening animation | |
+| 9 | Mobile interactions and performance | |
+| 10 | Backend gamification integration | |
+| 11 | Testing, optimisation and final polish | |
+
+Decisions recorded in Stage 1:
+- **3D only in lazy chunks:** the landing page and dashboard have 6 KB of budget left.
+- **Leaderboards opt-in and off by default,** as the earlier ethical-design decision requires.
+- **Architecture and sound authored in code:** procedural low-poly buildings and Web Audio
+  tones, with nothing downloaded. GSAP is used only for the landing page's scroll timeline.
+- **Not installed:** Lottie, Rive, post-processing and Zustand.

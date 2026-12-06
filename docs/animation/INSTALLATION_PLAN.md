@@ -5,11 +5,34 @@ uses **pnpm**, the repository's package manager, inside the app that needs it; n
 the root. Mobile packages go in through `npx expo install`, so they match Expo SDK 58. No
 framework is upgraded.
 
-**Status, 6 December 2026: nothing installed yet.** The brief requires approval before
-third-party installers, and both the skills CLI and the packages below download and run
-third-party code.
+**Status, 6 December 2026: approved, and the skills and the Stage 2–3 web packages are
+installed.** The mobile and Playwright packages wait for their stages.
 
-## 1. Claude Code skills (approval needed)
+## What was installed
+
+| What | Version | Where | Verified |
+| --- | --- | --- | --- |
+| three | 0.187.0 | apps/web dependency | imports; `REVISION` 187 |
+| @react-three/fiber | 9.8.2 (`~9.8.2`, because of its React `<19.4` peer range) | apps/web | imports |
+| @react-three/drei | 10.7.9 | apps/web | imports |
+| motion | 15.0.1 | apps/web | `motion/react` imports |
+| gsap, @gsap/react | 3.15.1, 2.1.2 | apps/web | import |
+| @types/three | 0.187.0 | apps/web dev dependency | — |
+
+After the install the web types, the 119 web tests, the production build and every bundle
+budget were unchanged: nothing imports the packages yet, and 3D will only load lazily.
+
+Notes from the install:
+- pnpm's peer warnings are all ESLint plugins in the existing apps; none involve the new
+  packages.
+- No install scripts were blocked or approved. pnpm's "awaiting approval" notice is about
+  the agent skill that the already-installed `expo-sqlite` package ships, and was left
+  alone.
+- pnpm reports the lockfile passes its supply-chain checks.
+- Importing three.js with `require` in plain Node prints a deprecation notice. The app
+  imports it as an ES module, so this doesn't affect it.
+
+## 1. Claude Code skills (approved and installed)
 
 These commands come from the brief:
 
@@ -35,6 +58,39 @@ npx skills find "accessibility"
 
 The session already has `frontend-design`, `modern-web-guidance` and
 `design:accessibility-review`. Search results that duplicate them are skipped.
+
+### Result
+
+The CLI ran as `npx skills@1.10.1` (Vercel Labs), and all 11 searches returned results.
+
+Installed with `npx skills add OWNER/REPO --skill NAME -a claude-code -y`, at project scope
+under `.claude/skills/`. `skills-lock.json` pins each one's commit and hash.
+
+| Skill | Source | Why |
+| --- | --- | --- |
+| gsap-react | greensock/gsap-skills (GSAP's own organisation, MIT) | `useGSAP` and cleanup in React |
+| gsap-scrolltrigger | greensock/gsap-skills | the landing page's scroll timeline |
+| gsap-performance | greensock/gsap-skills | transforms, batching, avoiding layout thrash |
+| threejs-react-three-fiber | CloudAI-X/threejs-skills (MIT) | Fiber and Drei patterns: frame loop, loading, adaptive performance |
+| threejs-performance | CloudAI-X/threejs-skills | draw calls, instancing, memory |
+| accessibility | addyosmani/web-quality-skills (MIT) | WCAG 2.2 checks. The skills.sh audit rated it "Safe" (Gen), 0 alerts (Socket), "Low Risk" (Snyk). |
+| performance | addyosmani/web-quality-skills | loading and rendering performance |
+
+Before installing, each skill's `SKILL.md` was read and scanned for shell commands, installs
+and instructions to ignore the user. The only install lines were documentation examples
+(`npm install gsap`, an optional axe CLI). The installed folders contain Markdown only, and
+`npx skills list` shows all seven for Claude Code. They load when a new Claude Code session
+starts, so the session that installed them still had the copies it read while reviewing.
+
+Not installed:
+- **frontend-design:** duplicates the one in this session.
+- **The Rive skills:** few installs, and Rive isn't used.
+- **The general and Roblox game-development skills:** off topic.
+- **The React Native animation skills:** under 700 installs, little review; Reanimated's own
+  docs are used instead.
+- **`vercel-labs/json-render`'s react-three-fiber skill:** it's about that project's renderer.
+- **`web-quality-audit`:** it runs a bundled shell script.
+- **The duplicate accessibility skills.**
 
 ## 2. Packages, by stage
 
