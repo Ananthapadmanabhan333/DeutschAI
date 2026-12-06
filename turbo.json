@@ -8,7 +8,9 @@
       "outputs": [".next/**", "!.next/cache/**", "!.next/standalone/**", "dist/**"]
     },
     "lint": {},
-    "typecheck": {},
+    "typecheck": {
+      "dependsOn": ["^typecheck"]
+    },
     "test": {
       "outputs": ["coverage/**"]
     },

@@ -418,6 +418,15 @@ seven days, XP, and milestones newly awarded by this call), `GET` and
 `PUT /v1/me/reminder-settings` (frequency `daily`, `fewer` or `off`; `remind_at`, `quiet_from`,
 `quiet_until` as `HH:MM`), and `POST /v1/me/reminder-settings/fewer` (one tap: daily to fewer,
 fewer to off). Milestones use the existing `GET /v1/achievements` and `GET /v1/me/achievements`.
+The motivation summary also carries `level`, and its XP includes quest bonuses.
+
+Gamification (animation stage 10), all worked out on the server; none takes an XP amount:
+`GET /v1/me/xp` (total, today, level, the last 30 days by source, rewards with `unlocked`),
+`GET /v1/me/quests` (today's and this week's quests with progress and `completed`),
+`GET /v1/me/leaderboard` (`joined`, pseudonym, league, the week, the top 20 and your row; empty
+until joined), `PUT /v1/me/leaderboard` (join with a generated pseudonym; joining again keeps
+it), `POST /v1/me/leaderboard/name` (a new pseudonym; 404 if not joined) and
+`DELETE /v1/me/leaderboard` (leave; 204). Joining and renaming share a limit of 20 a day.
 See [MOTIVATION.md](MOTIVATION.md).
 
 ## Offline, sync and push endpoints

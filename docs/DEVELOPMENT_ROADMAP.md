@@ -147,11 +147,11 @@ rewards), interactive vocabulary rooms, and sound and haptics. Plans and decisio
 | 3 | 3D landing page | **Done**: an evening town with a castle on the hill, camera drift and scroll path, floating German words, photo fallback |
 | 4 | Dashboard motion and interactions | **Done**: staggered entrance, ring and bar fills, XP counting up from the last value seen, a three-state streak flame, hover lift |
 | 5 | 3D learning world and CEFR progression | **Done**: the learning map at `/courses/map`, five districts opened by course progress, with a flat map without 3D |
-| 6 | XP, streaks, achievements and quests (UI) | Next |
+| 6 | XP, streaks, achievements and quests (UI) | Next: its APIs are built (stage 10) |
 | 7 | Interactive vocabulary environments | |
 | 8 | AI tutor, speaking and listening animation | |
 | 9 | Mobile interactions and performance | |
-| 10 | Backend gamification integration | |
+| 10 | Backend gamification integration | **Done, before stage 6**: XP ledger, levels, quests, opt-in leaderboard, rewards; integration tests wait for Docker |
 | 11 | Testing, optimisation and final polish | |
 
 Decisions recorded in Stage 1:
@@ -189,3 +189,9 @@ Decisions recorded in Stage 5 (details in
 - **The district list is the control and the map the picture,** so everything works by
   keyboard and screen reader.
 - **The map lives at `/courses/map`,** not as a thirteenth navigation item.
+
+Decisions recorded in Stage 10, done before Stage 6 at the user's choice (details in
+[animation/ANIMATION_ARCHITECTURE.md](animation/ANIMATION_ARCHITECTURE.md#decisions-made-in-stage-10)):
+- **A derived ledger,** upserted on (user, day, source), so no XP is ever counted twice.
+- **Quest bonuses once per period,** keyed (user, quest, period).
+- **An opt-in leaderboard by level,** with generated German pseudonyms and each day capped.

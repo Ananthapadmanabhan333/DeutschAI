@@ -5,9 +5,11 @@ same however late offline work arrives: a day synced later simply gains its cred
 streak is worked out again. Nothing is bought, and nothing is lost for good by one busy day.
 """
 
-from collections.abc import Callable
+import math
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from datetime import date, timedelta
+from typing import Any
 
 # Practice minutes per unit of work (GAM-FR-01: from completed work, not app-open time).
 MINUTES: dict[str, float] = {
@@ -60,12 +62,266 @@ def minutes(counts: dict[str, float]) -> int:
     return min(MAX_MINUTES_A_DAY, int(total + 1e-9))
 
 
+# Where XP comes from, for the ledger (one row per learner, day and source). Every XP count
+# belongs to exactly one source, and each capped group is one source, so a day's sources add
+# up to its XP exactly. "quests" is the quest bonus, which is not an activity count.
+XP_SOURCES: dict[str, frozenset[str]] = {
+    "lessons": frozenset({"lessons_completed", "exercises_passed", "unit_tests_passed"}),
+    "recognition": XP_CAPS["recognition"][0],
+    "mistakes": frozenset({"mistakes_resolved"}),
+    "listening": XP_CAPS["listening"][0],
+    "writing": frozenset({"texts_written", "texts_rewritten"}),
+    "speaking": frozenset({"sentences_spoken", "speaking_tasks"}),
+    "tutor": XP_CAPS["tutor"][0],
+    "exams": frozenset({"practice_parts", "mock_parts"}),
+}
+QUEST_SOURCE = "quests"
+SOURCES = (*XP_SOURCES, QUEST_SOURCE)
+_CAP_OF = {names: cap for names, cap in XP_CAPS.values()}
+
+
+def xp_by_source(counts: dict[str, float]) -> dict[str, int]:
+    """A day's XP by source, capped groups capped; sources with no XP are left out."""
+    out: dict[str, int] = {}
+    for source, names in XP_SOURCES.items():
+        total = sum(XP.get(k, 0) * counts.get(k, 0) for k in names)
+        cap = _CAP_OF.get(names)
+        if cap is not None:
+            total = min(cap, total)
+        value = int(total + 1e-9)
+        if value:
+            out[source] = value
+    return out
+
+
 def xp(counts: dict[str, float]) -> int:
-    capped = {name for names, _ in XP_CAPS.values() for name in names}
-    total = sum(XP.get(k, 0) * v for k, v in counts.items() if k not in capped)
-    for names, cap in XP_CAPS.values():
-        total += min(cap, sum(XP.get(k, 0) * counts.get(k, 0) for k in names))
-    return int(total + 1e-9)
+    return sum(xp_by_source(counts).values())
+
+
+# --- levels (animation stage 10) --------------------------------------------------------------
+
+XP_PER_LEVEL_STEP = 50
+
+
+def level_floor(level: int) -> int:
+    """Total XP at which ``level`` starts: 0, 50, 200, 450, 800, ... (50 * (n - 1) ** 2)."""
+    return XP_PER_LEVEL_STEP * (level - 1) ** 2
+
+
+@dataclass(frozen=True)
+class Level:
+    level: int
+    floor: int  # XP where this level started
+    next_floor: int  # XP where the next one starts
+
+    def progress(self, total: int) -> float:
+        return (total - self.floor) / (self.next_floor - self.floor)
+
+
+def level_for(total: int) -> Level:
+    level = max(1, math.isqrt(max(0, total) // XP_PER_LEVEL_STEP) + 1)
+    while level_floor(level + 1) <= total:  # isqrt of a floor division can be one short
+        level += 1
+    while level > 1 and level_floor(level) > total:
+        level -= 1
+    return Level(level, level_floor(level), level_floor(level + 1))
+
+
+# --- quests (animation stage 10) --------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class QuestInput:
+    """What a quest is judged on: the period's summed counts and its goal days."""
+
+    counts: dict[str, float]
+    goal_days: int
+
+
+@dataclass(frozen=True)
+class Quest:
+    code: str
+    title: str
+    description: str
+    period: str  # "daily" or "weekly"
+    target: int
+    xp: int
+
+    def progress(self, data: QuestInput) -> int:
+        return min(self.target, int(QUEST_METRICS[self.code](data) + 1e-9))
+
+    def done(self, data: QuestInput) -> bool:
+        return self.progress(data) >= self.target
+
+
+def _count(*names: str) -> Callable[[QuestInput], float]:
+    return lambda d: sum(d.counts.get(n, 0) for n in names)
+
+
+QUEST_METRICS: dict[str, Callable[[QuestInput], float]] = {
+    "daily_lesson": _count("lessons_completed"),
+    "daily_reviews": _count("cards_reviewed"),
+    "daily_questions": _count("questions_answered", "practice_answered"),
+    "daily_goal": lambda d: d.goal_days,
+    "weekly_text": _count("texts_written"),
+    "weekly_speaking": _count("speaking_tasks"),
+    "weekly_lessons": _count("lessons_completed"),
+    "weekly_goal_days": lambda d: d.goal_days,
+}
+
+QUESTS = [
+    Quest("daily_lesson", "Complete a lesson", "Finish one lesson today.", "daily", 1, 20),
+    Quest("daily_reviews", "Review 30 words", "Review 30 vocabulary cards today.", "daily", 30, 15),
+    Quest(
+        "daily_questions",
+        "Answer 20 questions",
+        "Answer 20 exercise or practice questions today.",
+        "daily",
+        20,
+        15,
+    ),
+    Quest("daily_goal", "Meet your daily goal", "Reach today's practice minutes.", "daily", 1, 10),
+    Quest(
+        "weekly_text",
+        "Write a text",
+        "Write one text this week and read its feedback.",
+        "weekly",
+        1,
+        40,
+    ),
+    Quest(
+        "weekly_speaking",
+        "Answer 3 speaking tasks",
+        "Answer three speaking tasks aloud this week.",
+        "weekly",
+        3,
+        40,
+    ),
+    Quest(
+        "weekly_lessons", "Complete 5 lessons", "Finish five lessons this week.", "weekly", 5, 50
+    ),
+    Quest(
+        "weekly_goal_days",
+        "Meet your goal on 5 days",
+        "Reach your daily practice minutes on five days this week.",
+        "weekly",
+        5,
+        50,
+    ),
+]
+QUESTS_BY_CODE = {q.code: q for q in QUESTS}
+
+
+def week_start(day: date) -> date:
+    """The Monday of ``day``'s ISO week."""
+    return day - timedelta(days=day.weekday())
+
+
+def period_key(period: str, day: date) -> str:
+    """``2026-12-06`` for a daily quest, ``2026-W49`` for a weekly one."""
+    if period == "daily":
+        return day.isoformat()
+    year, week, _ = day.isocalendar()
+    return f"{year}-W{week:02d}"
+
+
+def period_days(period: str, day: date) -> list[date]:
+    if period == "daily":
+        return [day]
+    start = week_start(day)
+    return [start + timedelta(days=i) for i in range(7)]
+
+
+# --- leaderboard (animation stage 10) ---------------------------------------------------------
+
+# A day counts for at most this much XP on the weekly board, so one day of bulk work can't
+# take the week; the learner's own XP and level are not capped.
+LEAGUE_DAILY_CAP = 300
+LEADERBOARD_SIZE = 20
+
+# Pseudonyms are an adjective and an animal, with the adjective's ending matching the noun's
+# gender (no article: -er, -e, -es) and a number. Never free text, so nothing to moderate.
+ALIAS_ADJECTIVES = (
+    "fleißig",
+    "mutig",
+    "klug",
+    "flink",
+    "ruhig",
+    "neugierig",
+    "fröhlich",
+    "schlau",
+    "tapfer",
+    "freundlich",
+    "geduldig",
+    "munter",
+    "heiter",
+    "lustig",
+    "stark",
+    "wach",
+)
+ALIAS_NOUNS: tuple[tuple[str, str], ...] = (
+    ("der", "Fuchs"),
+    ("der", "Igel"),
+    ("der", "Dachs"),
+    ("der", "Biber"),
+    ("der", "Luchs"),
+    ("der", "Adler"),
+    ("der", "Falke"),
+    ("der", "Hase"),
+    ("der", "Bär"),
+    ("der", "Wolf"),
+    ("die", "Eule"),
+    ("die", "Katze"),
+    ("die", "Möwe"),
+    ("die", "Biene"),
+    ("die", "Ente"),
+    ("die", "Amsel"),
+    ("die", "Robbe"),
+    ("das", "Reh"),
+    ("das", "Eichhörnchen"),
+    ("das", "Pferd"),
+    ("das", "Lamm"),
+    ("das", "Murmeltier"),
+    ("das", "Rotkehlchen"),
+)
+ENDINGS = {"der": "er", "die": "e", "das": "es"}
+
+
+def alias(adjective: str, article: str, noun: str, number: int) -> str:
+    """``("mutig", "die", "Eule", 27)`` → ``"Mutige Eule 27"``."""
+    stem = adjective + ENDINGS[article]
+    return f"{stem[0].upper()}{stem[1:]} {noun} {number}"
+
+
+def random_alias(choice: Callable[[Sequence[Any]], Any]) -> str:
+    article, noun = choice(ALIAS_NOUNS)
+    return alias(choice(ALIAS_ADJECTIVES), article, noun, choice(range(1, 100)))
+
+
+def week_points(daily_xp: dict[date, int]) -> int:
+    """A learner's score on the weekly board: each day's XP up to the daily cap."""
+    return sum(min(LEAGUE_DAILY_CAP, max(0, x)) for x in daily_xp.values())
+
+
+# --- rewards (animation stage 10) -------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Reward:
+    code: str
+    title: str
+    description: str
+    level: int
+
+
+# Unlocked by level, which comes only from checked work. Never sold.
+REWARDS = [
+    Reward("frame_bronze", "Bronze frame", "A bronze ring round your level badge.", 3),
+    Reward("theme_dusk", "Dusk map", "The learning map at golden hour, warmer light.", 5),
+    Reward("frame_silver", "Silver frame", "A silver ring round your level badge.", 10),
+    Reward("theme_night", "Night map", "The learning map at night, every window lit.", 15),
+    Reward("frame_gold", "Gold frame", "A gold ring round your level badge.", 20),
+]
 
 
 @dataclass(frozen=True)

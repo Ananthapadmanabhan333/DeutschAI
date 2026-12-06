@@ -1,5 +1,5 @@
 import uuid
-from datetime import UTC, datetime, time
+from datetime import UTC, date, datetime, time
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query, Request, status
@@ -7,8 +7,14 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import delete, select
 from sqlalchemy.dialects.postgresql import insert
 
+from deutschai.modules.engagement.gamification import (
+    Gamification,
+    LeaderboardOut,
+    QuestsOut,
+    XpOut,
+)
 from deutschai.modules.engagement.models import PushDevice, ReminderFrequency, ReminderSettings
-from deutschai.modules.engagement.motivation import MotivationOut, MotivationService
+from deutschai.modules.engagement.motivation import MotivationOut, MotivationService, Snapshot
 from deutschai.modules.engagement.push import reminder_settings
 from deutschai.modules.engagement.repository import AchievementCatalog, EngagementRepository
 from deutschai.modules.engagement.schemas import (
@@ -206,6 +212,101 @@ async def my_motivation(
     settings: EffectiveSettings, user: CurrentUser, session: DbSession
 ) -> MotivationOut:
     return await MotivationService(session, settings, user.user_id).summary()
+
+
+# --- XP, levels, quests and the opt-in leaderboard (animation stage 10) ------------------------
+# Every figure is worked out here from checked activity; none of these routes accepts XP.
+
+
+async def _synced(
+    session: DbSession, settings: EffectiveSettings, user_id: uuid.UUID
+) -> tuple[Snapshot, Gamification, dict[date, dict[str, int]]]:
+    snap = await MotivationService(session, settings, user_id).snapshot()
+    game = Gamification(session, user_id)
+    ledger = await game.sync(snap)
+    return snap, game, ledger
+
+
+@router.get(
+    "/me/xp",
+    response_model=XpOut,
+    summary="Total XP, level, the last 30 days of XP by source, and rewards",
+)
+async def my_xp(settings: EffectiveSettings, user: CurrentUser, session: DbSession) -> XpOut:
+    snap, _, ledger = await _synced(session, settings, user.user_id)
+    await session.commit()
+    return Gamification.xp_view(snap, ledger)
+
+
+@router.get(
+    "/me/quests",
+    response_model=QuestsOut,
+    summary="Today's and this week's quests with progress; bonuses are granted once each",
+)
+async def my_quests(
+    settings: EffectiveSettings, user: CurrentUser, session: DbSession
+) -> QuestsOut:
+    snap, game, _ = await _synced(session, settings, user.user_id)
+    result = await game.quests_view(snap)
+    await session.commit()
+    return result
+
+
+@router.get(
+    "/me/leaderboard",
+    response_model=LeaderboardOut,
+    summary="This week's league, if you joined it (off until you do)",
+)
+async def my_leaderboard(
+    settings: EffectiveSettings, user: CurrentUser, session: DbSession
+) -> LeaderboardOut:
+    snap, game, _ = await _synced(session, settings, user.user_id)
+    result = await game.board(snap.today)
+    await session.commit()
+    return result
+
+
+@router.put(
+    "/me/leaderboard",
+    response_model=LeaderboardOut,
+    summary="Join the weekly leaderboard under a generated pseudonym",
+    dependencies=[Depends(rate_limit("leaderboard", 20, 86400))],
+)
+async def join_leaderboard(
+    settings: EffectiveSettings, user: CurrentUser, session: DbSession
+) -> LeaderboardOut:
+    snap, game, _ = await _synced(session, settings, user.user_id)
+    await game.join()
+    result = await game.board(snap.today)
+    await session.commit()
+    return result
+
+
+@router.post(
+    "/me/leaderboard/name",
+    response_model=LeaderboardOut,
+    summary="Draw a new pseudonym",
+    dependencies=[Depends(rate_limit("leaderboard", 20, 86400))],
+)
+async def rename_on_leaderboard(
+    settings: EffectiveSettings, user: CurrentUser, session: DbSession
+) -> LeaderboardOut:
+    snap, game, _ = await _synced(session, settings, user.user_id)
+    if await game.rename() is None:
+        raise not_found("Leaderboard membership")
+    result = await game.board(snap.today)
+    await session.commit()
+    return result
+
+
+@router.delete(
+    "/me/leaderboard",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Leave the leaderboard; your pseudonym and place are removed",
+)
+async def leave_leaderboard(user: CurrentUser, session: DbSession) -> None:
+    await Gamification(session, user.user_id).leave()
+    await session.commit()
 
 
 @router.get(

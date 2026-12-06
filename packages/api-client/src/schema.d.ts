@@ -3112,6 +3112,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/leaderboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** This week's league, if you joined it (off until you do) */
+        get: operations["my_leaderboard_v1_me_leaderboard_get"];
+        /** Join the weekly leaderboard under a generated pseudonym */
+        put: operations["join_leaderboard_v1_me_leaderboard_put"];
+        post?: never;
+        /** Leave the leaderboard; your pseudonym and place are removed */
+        delete: operations["leave_leaderboard_v1_me_leaderboard_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/leaderboard/name": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Draw a new pseudonym */
+        post: operations["rename_on_leaderboard_v1_me_leaderboard_name_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me/motivation": {
         parameters: {
             query?: never;
@@ -3181,6 +3217,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/quests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Today's and this week's quests with progress; bonuses are granted once each */
+        get: operations["my_quests_v1_me_quests_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me/reminder-settings": {
         parameters: {
             query?: never;
@@ -3225,6 +3278,23 @@ export interface paths {
         };
         /** Last week's (or this week's) practice, wins, mistakes and next focus */
         get: operations["my_weekly_summary_v1_me_weekly_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/xp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Total XP, level, the last 30 days of XP by source, and rewards */
+        get: operations["my_xp_v1_me_xp_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6962,6 +7032,41 @@ export interface components {
              */
             access: "full";
         };
+        /** LeaderboardEntryOut */
+        LeaderboardEntryOut: {
+            /** Alias */
+            alias: string;
+            /** Rank */
+            rank: number;
+            /** Xp */
+            xp: number;
+            /** You */
+            you: boolean;
+        };
+        /** LeaderboardOut */
+        LeaderboardOut: {
+            /** Alias */
+            alias: string | null;
+            /** Daily Cap */
+            daily_cap: number;
+            /** Entries */
+            entries: components["schemas"]["LeaderboardEntryOut"][];
+            /** Joined */
+            joined: boolean;
+            /** League */
+            league: string | null;
+            /**
+             * Week End
+             * Format: date
+             */
+            week_end: string;
+            /**
+             * Week Start
+             * Format: date
+             */
+            week_start: string;
+            you: components["schemas"]["LeaderboardEntryOut"] | null;
+        };
         /**
          * LearnerInsights
          * @description The learner model: what DeutschAI knows about this learner, and from what.
@@ -7246,6 +7351,19 @@ export interface components {
             position?: number | null;
             /** Title */
             title?: string | null;
+        };
+        /** LevelOut */
+        LevelOut: {
+            /** Level */
+            level: number;
+            /** Level Floor */
+            level_floor: number;
+            /** Next Level Floor */
+            next_level_floor: number;
+            /** Progress */
+            progress: number;
+            /** Xp Total */
+            xp_total: number;
         };
         /** ListeningLessonOut */
         ListeningLessonOut: {
@@ -7640,6 +7758,7 @@ export interface components {
         MotivationOut: {
             /** Goal Choices */
             goal_choices: number[];
+            level: components["schemas"]["LevelOut"];
             /** New Milestones */
             new_milestones: components["schemas"]["MilestoneOut"][];
             streak: components["schemas"]["StreakOut"];
@@ -8725,6 +8844,28 @@ export interface components {
             /** Registered */
             registered: boolean;
         };
+        /** QuestOut */
+        QuestOut: {
+            /** Code */
+            code: string;
+            /** Completed */
+            completed: boolean;
+            /** Description */
+            description: string;
+            /**
+             * Period
+             * @enum {string}
+             */
+            period: "daily" | "weekly";
+            /** Progress */
+            progress: number;
+            /** Target */
+            target: number;
+            /** Title */
+            title: string;
+            /** Xp */
+            xp: number;
+        };
         /** QuestionCreate */
         QuestionCreate: {
             audio?: components["schemas"]["AudioClip"] | null;
@@ -8864,6 +9005,28 @@ export interface components {
             spec?: (components["schemas"]["SingleChoiceSpec"] | components["schemas"]["MultipleChoiceSpec"] | components["schemas"]["GapFillSpec"] | components["schemas"]["WordOrderSpec"] | components["schemas"]["FreeTextSpec"] | components["schemas"]["DictationSpec"]) | null;
             /** Vocabulary Item Id */
             vocabulary_item_id?: string | null;
+        };
+        /** QuestsOut */
+        QuestsOut: {
+            /** Daily */
+            daily: components["schemas"]["QuestOut"][];
+            /**
+             * Today
+             * Format: date
+             */
+            today: string;
+            /**
+             * Week End
+             * Format: date
+             */
+            week_end: string;
+            /**
+             * Week Start
+             * Format: date
+             */
+            week_start: string;
+            /** Weekly */
+            weekly: components["schemas"]["QuestOut"][];
         };
         /** QueueCounts */
         QueueCounts: {
@@ -9325,6 +9488,19 @@ export interface components {
             reviewed_today: number;
             /** Total Cards */
             total_cards: number;
+        };
+        /** RewardOut */
+        RewardOut: {
+            /** Code */
+            code: string;
+            /** Description */
+            description: string;
+            /** Level */
+            level: number;
+            /** Title */
+            title: string;
+            /** Unlocked */
+            unlocked: boolean;
         };
         /**
          * Role
@@ -10527,6 +10703,32 @@ export interface components {
             title: string;
             /** Tone */
             tone: string;
+        };
+        /** XpDayOut */
+        XpDayOut: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Sources */
+            sources: {
+                [key: string]: number;
+            };
+            /** Xp */
+            xp: number;
+        };
+        /** XpOut */
+        XpOut: {
+            /** Days */
+            days: components["schemas"]["XpDayOut"][];
+            level: components["schemas"]["LevelOut"];
+            /** Rewards */
+            rewards: components["schemas"]["RewardOut"][];
+            /** Xp Today */
+            xp_today: number;
+            /** Xp Total */
+            xp_total: number;
         };
     };
     responses: never;
@@ -17551,6 +17753,84 @@ export interface operations {
             };
         };
     };
+    my_leaderboard_v1_me_leaderboard_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaderboardOut"];
+                };
+            };
+        };
+    };
+    join_leaderboard_v1_me_leaderboard_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaderboardOut"];
+                };
+            };
+        };
+    };
+    leave_leaderboard_v1_me_leaderboard_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    rename_on_leaderboard_v1_me_leaderboard_name_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaderboardOut"];
+                };
+            };
+        };
+    };
     my_motivation_v1_me_motivation_get: {
         parameters: {
             query?: never;
@@ -17688,6 +17968,26 @@ export interface operations {
             };
         };
     };
+    my_quests_v1_me_quests_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestsOut"];
+                };
+            };
+        };
+    };
     get_reminder_settings_v1_me_reminder_settings_get: {
         parameters: {
             query?: never;
@@ -17788,6 +18088,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_xp_v1_me_xp_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["XpOut"];
                 };
             };
         };

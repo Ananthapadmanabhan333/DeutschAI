@@ -79,6 +79,7 @@ beforeEach(() => {
     },
     week: week(),
     xp_total: 1234,
+    level: { level: 5, xp_total: 1234, level_floor: 800, next_level_floor: 1250, progress: 0.96 },
     goal_choices: [5, 15, 30, 45, 60],
     new_milestones: [],
   };

@@ -32,7 +32,7 @@ which keeps referential integrity in one database without sharing code.
 | `learning` | a learner's practice record | `learning_sessions`, `exercise_attempts`, `question_responses`, `lesson_progress`, `learner_mistakes` |
 | `tutor` | AI tutor history | `ai_conversations`, `ai_messages` |
 | `billing` | subscriptions and payments | `subscriptions`, `payments` |
-| `engagement` | notifications and achievements | `notifications`, `achievements`, `user_achievements` |
+| `engagement` | notifications, achievements and gamification | `notifications`, `achievements`, `user_achievements`, `xp_ledger`, `quest_definitions`, `quest_completions`, `leaderboard_members` |
 | `ai` | the AI call ledger (metadata only) | `calls` |
 | `insights` | practice sessions and the practice experiment | `practice_sessions`, `practice_items`, `experiment_assignments` |
 | `writing` | evaluated writing submissions | `submissions` |
@@ -653,7 +653,21 @@ Migration `0012_motivation` (deny-all RLS on both tables):
 - The 12 milestones are seeded into `engagement.achievements`. Reminder notifications carry
   `data.kind = "daily_reminder"`, the reason and the learner's local day.
 
-Minutes, XP and streaks are not stored: they are worked out from the learning tables. See
+Migration `0018_gamification` (deny-all RLS on all four tables):
+
+- `engagement.xp_ledger`: XP per learner, local day and source (primary key: all three),
+  derived from activity and quest bonuses and upserted, never added to; `updated_at` is its
+  audit trail.
+- `engagement.quest_definitions`: the quest catalogue (code, title, period `daily` or
+  `weekly`, target, bonus XP, status), seeded with eight quests.
+- `engagement.quest_completions`: one row per learner, quest and period key (primary key: all
+  three), with the bonus and the day it counts on.
+- `engagement.leaderboard_members`: learners who joined the weekly board: a unique generated
+  pseudonym and their league (a CEFR level). Leaving deletes the row.
+
+All four cascade when the account is deleted and appear in the data export.
+
+Minutes and streaks are not stored: they are worked out from the learning tables. See
 [MOTIVATION.md](MOTIVATION.md).
 
 ## Operations and AI reports

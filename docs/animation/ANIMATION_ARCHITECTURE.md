@@ -167,21 +167,44 @@ own course progress.
 | 7 | Vocabulary rooms (kitchen, restaurant, city): selectable objects showing the word, article, plural, meaning, example and audio from `/v1/vocabulary`, with "Study" adding the word to spaced-repetition review | `SceneHost`, the vocabulary API |
 | 8 | AI tutor presence, typing and streaming entrances, a live speaking waveform (Web Audio analyser), the exam countdown and the results transition | presets |
 | 9 | Mobile: Reanimated presets, haptics, a 2D world map, flashcard swipe; 3D only if a device test passes | Expo installs |
-| 10 | Backend: an XP ledger, levels, quests, an opt-in leaderboard and rewards (below) | — |
+| 10 | **Done (before stage 6).** Backend: an XP ledger, levels, quests, an opt-in leaderboard and rewards (below) | — |
 | 11 | Playwright checks (reduced motion, fallback, keyboard), a memory check after leaving scenes, the budgets | everything |
 
-## Gamification on the server (stage 10)
+## Gamification on the server (built in stage 10)
 
-The rules already in `engagement/rules.py` remain the only way XP is earned. New parts extend
-them rather than replace them:
+Done before stage 6, whose screens need it. The rules in `engagement/rules.py` remain the
+only way XP is earned; the new parts extend them (details in
+[../MOTIVATION.md](../MOTIVATION.md)).
 
 | Part | How it is calculated | Stored |
 | --- | --- | --- |
-| XP ledger | One row per learner, day and source (`lessons`, `writing` and so on), recalculated from activity counts. It is unique on (user, day, source), so reprocessing updates the row instead of adding one. | `xp_ledger` (audit history) |
-| Levels | A fixed curve over total XP (for example level *n* needs 50·n² XP), worked out from the ledger | nothing new |
-| Quests | Daily and weekly definitions, such as "review 30 cards" or "write one text", checked against the same activity counts. Completion grants a fixed XP bonus once per period, with a unique key on (user, quest, period). | `quest_definitions`, `quest_progress` |
-| Leaderboard | Opt-in, off by default, pseudonymous display names, weekly XP from the ledger only, within a learner's group or friends; reportable and excluded when the anti-abuse caps trip | `leaderboard_membership`, privacy setting on the profile |
-| Rewards | Themes and profile decorations unlocked by levels and achievements, never sold | `reward_definitions`, `user_rewards` |
+| XP ledger | One row per learner, day and source (`lessons`, `recognition`, `writing`, `quests`...), derived from the activity counts and quest bonuses; upserted on (user, day, source), so reprocessing updates a row instead of adding one | `xp_ledger`, with `updated_at` |
+| Levels | Level *n* starts at 50 · (n − 1)² total XP | nothing new |
+| Quests | Four daily and four weekly quests checked against the same counts; each grants a fixed bonus once per period, keyed (user, quest, period); this period and the last are checked, so late offline work counts | `quest_definitions` (seeded), `quest_completions` |
+| Leaderboard | Opt-in, off by default; generated German pseudonyms, never free text; leagues by level; weekly XP from the ledger with each day capped at 300; top 20 and your row | `leaderboard_members` (leaving deletes it) |
+| Rewards | Badge frames and map lighting unlocked by level only, never sold; listed as locked or unlocked | nothing new (derived from the level) |
 
-Every write is idempotent and audited, and every endpoint is validated. The client reads
-results; it never posts amounts.
+Endpoints: `GET /v1/me/xp`, `GET /v1/me/quests`, `GET`, `PUT` and `DELETE /v1/me/leaderboard`,
+and `POST /v1/me/leaderboard/name`. `GET /v1/me/motivation` gains `level`. Every write is
+idempotent, every table has deny-all RLS and cascades on account deletion, and no route
+accepts an XP amount: the client reads results and never posts them.
+
+### Decisions made in stage 10
+
+- **Built before stage 6.** The XP history, level, quest and leaderboard screens need real
+  data; making figures up in the browser was ruled out.
+- **The ledger is derived, not appended to.** Upserting computed values keeps it equal to what
+  the rules say about the stored learning data, however often it is recalculated or however
+  late offline work arrives. An append-only ledger would need deduplication for exactly
+  those cases.
+- **Leagues by level, not groups or friends.** The app has neither yet. A league is the
+  learners at your level who chose to join.
+- **Pseudonyms are generated.** An adjective declined for the animal's gender (*Mutige Eule*,
+  *Tapferer Fuchs*, *Kluges Reh*) and a number. That's a small German lesson, and with no free
+  text there's nothing to report or moderate.
+- **Rewards are derived from the level,** so there's no rewards table until a learner can
+  choose one to use (stage 6).
+- **The board is as fresh as each learner's last visit.** A learner's ledger updates when they
+  open the app; a scheduled refresh can come with the reminder scheduler.
+- **Turbo's typecheck now depends on its packages' typecheck.** A regenerated API client
+  otherwise left web's cached "passed" in place (found in this stage).

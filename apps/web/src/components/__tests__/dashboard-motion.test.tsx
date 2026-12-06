@@ -44,6 +44,7 @@ beforeEach(() => {
     streak: streak("done_today", 5),
     week: [],
     xp_total: 1234,
+    level: { level: 5, xp_total: 1234, level_floor: 800, next_level_floor: 1250, progress: 0.96 },
     goal_choices: [5, 10, 15, 20, 30],
     new_milestones: [],
   };

@@ -72,6 +72,67 @@ XP rewards producing German more than recognising it:
 | Answered question, practice answer, review card | 1 each, together at most 60 a day |
 | Listening | 1 a minute (at most 20 a day) |
 
+### The XP ledger and levels (animation stage 10)
+
+XP is also kept as a ledger, `engagement.xp_ledger`: one row per learner, local day and source.
+The sources are `lessons`, `recognition` (answers, practice and reviews, capped together),
+`mistakes`, `listening`, `writing`, `speaking`, `tutor`, `exams` and `quests`. Each capped group
+is one source, so a day's sources add up to its XP exactly.
+
+- **Derived, never sent.** The rows are worked out from the same activity counts as above,
+  plus quest bonuses, each time the learner's XP, quests, leaderboard or motivation summary is
+  read. Rows are upserted on (user, day, source), so recalculating, retrying or a late offline
+  upload updates a row rather than adding one, and `updated_at` shows when it last changed.
+  No endpoint accepts an XP amount.
+- **Levels** follow a fixed curve over total XP. Level *n* starts at 50 · (n − 1)² XP: 0, 50,
+  200, 450, 800 and so on, up to 4,050 for level 10. A typical active day is 60 to 150 XP.
+- **Rewards** unlock by level only, and are never sold:
+  - level 3: bronze badge frame
+  - level 5: dusk map
+  - level 10: silver badge frame
+  - level 15: night map
+  - level 20: gold badge frame
+
+  The server lists them as locked or unlocked; using them is stage 6's work.
+
+## Quests (animation stage 10)
+
+A fixed set, checked against the same activity counts. Each bonus is granted once per
+period: the key is (user, quest, period), with periods like `2026-12-06` for a day and
+`2026-W49` for an ISO week.
+
+| Quest | Period | Target | Bonus |
+| --- | --- | --- | --- |
+| Complete a lesson | daily | 1 lesson | 20 XP |
+| Review 30 words | daily | 30 cards | 15 XP |
+| Answer 20 questions | daily | 20 exercise or practice answers | 15 XP |
+| Meet your daily goal | daily | the goal's minutes | 10 XP |
+| Write a text | weekly | 1 text | 40 XP |
+| Answer 3 speaking tasks | weekly | 3 tasks | 40 XP |
+| Complete 5 lessons | weekly | 5 lessons | 50 XP |
+| Meet your goal on 5 days | weekly | 5 goal days | 50 XP |
+
+At most 60 bonus XP a day and 180 a week. The current period and the one before it are
+checked, so work uploaded late from offline still completes its quest. A late bonus counts on
+the period's last day. The catalogue is `engagement.quest_definitions`, seeded by migration
+0018; staff can retire a quest there. What completes each quest is in `rules.QUESTS`.
+
+## Leaderboard (animation stage 10)
+
+- **Off until the learner joins**, with one tap that can be undone. Leaving deletes the
+  membership row. Someone who hasn't joined appears nowhere and sees no board.
+- **A pseudonym, never a name.** It's an adjective and an animal with the right ending for
+  the noun's gender, plus a number, e.g. *Fleißiger Fuchs 12*, *Mutige Eule 27*,
+  *Kluges Reh 5*. It is generated, never typed, so there's nothing to moderate, and a
+  learner can draw a new one. Entries carry only rank, pseudonym, XP and whether it's you.
+- **Leagues by level:** learners compete with others at their current level (or target
+  level, or A1).
+- **Weekly XP from the ledger,** Monday to Sunday, with each day counting for at most
+  300 XP, so one day of bulk work can't take the week. The learner's own XP and level aren't
+  capped. The top 20 are shown, plus your own place.
+- Each learner's ledger is brought up to date when they open the app, so a board shows the
+  others as of their last visit.
+
 ## Exam countdown (GAM-FR-03)
 
 With an exam date ahead, the dashboard (web) and home tab (mobile) show the exam, the days left,
@@ -117,7 +178,7 @@ before launch, as the PRD requires.
 | Notifications are capped and quiet at night by default | yes: at most one learning reminder a day, quiet 22:00 to 07:00 |
 | Reducing or stopping reminders is one tap | yes: "Fewer reminders" on each reminder; Off in settings |
 | XP and milestones reward real learning, not taps | yes: production weighted, easy repeatable work capped, milestones tied to lessons, tests, texts, speaking, mocks |
-| No comparison with other learners | yes: no leagues or leaderboards (leagues are P1, opt-in when built) |
+| No comparison with other learners unless chosen | yes: the weekly leaderboard is off until the learner joins, shows only generated pseudonyms, caps each day's XP, and leaving deletes the membership |
 | The time counted is explained | yes: "How minutes are counted" on the dashboard and home tab |
 
 ## Tests
@@ -130,10 +191,17 @@ before launch, as the PRD requires.
   not awarded, reminder settings and "fewer", reminders at the chosen time, never in quiet
   hours, one a day, the exam countdown first, and none once the goal is met.
 - Web and mobile component tests for the Today panel, reminder settings and route mapping.
+- `backend/tests/unit/test_gamification_rules.py`: every XP count in exactly one source,
+  sources adding up to the day's XP, the level curve, quest periods and progress, the ledger
+  and XP view, rewards by level, the weekly cap, pseudonym endings.
+- `backend/tests/integration/test_gamification_api.py`: the ledger matching the motivation
+  total and never doubled, a quest bonus once per period, the leaderboard opt-in with only
+  pseudonyms, renaming and leaving, and no route taking an XP amount.
 
 ## Not built or not checked
 
-- Weekly quests and leagues (P1), cohort challenges and share cards (P2).
+- Cohort challenges and share cards (P2). Quests and leagues are built (animation stage 10);
+  their screens come in stage 6.
 - A "plan-derived" goal (GAM-FR-01 mentions it).
 - Notification copy in Hindi and Malayalam (GAM-NFR-03): English only for now.
 - A scheduler for the hourly reminder run.

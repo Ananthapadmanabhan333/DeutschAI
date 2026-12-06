@@ -17,6 +17,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from deutschai.modules.engagement import rules
+from deutschai.modules.engagement.gamification import Gamification, LevelOut, level_out
 from deutschai.modules.engagement.models import (
     Achievement,
     AchievementStatus,
@@ -74,7 +75,8 @@ class MotivationOut(BaseModel):
     today: TodayOut
     streak: StreakOut
     week: list[DayOut]
-    xp_total: int
+    xp_total: int  # from the XP ledger: checked work plus quest bonuses
+    level: LevelOut
     goal_choices: list[int]
     new_milestones: list[MilestoneOut]
 
@@ -187,7 +189,9 @@ class MotivationService:
     async def summary(self) -> MotivationOut:
         snap = await self.snapshot()
         new = await self.award(snap)
+        ledger = await Gamification(self.session, self.user_id).sync(snap)
         await self.session.commit()
+        xp_total = sum(sum(sources.values()) for sources in ledger.values())
         today = snap.days.get(snap.today) or rules.Day(snap.today, 0, 0, snap.goal_minutes)
         frozen = set(snap.streak.frozen_days)
         week = []
@@ -211,7 +215,7 @@ class MotivationService:
                 goal_minutes=snap.goal_minutes,
                 goal_met=today.minutes >= snap.goal_minutes,
                 minutes_left=max(0, snap.goal_minutes - today.minutes),
-                xp=today.xp,
+                xp=sum(ledger.get(snap.today, {}).values()),
             ),
             streak=StreakOut(
                 current=snap.streak.current,
@@ -222,7 +226,8 @@ class MotivationService:
                 frozen_days=[d for d in snap.streak.frozen_days if d >= recent],
             ),
             week=week,
-            xp_total=sum(d.xp for d in snap.days.values()),
+            xp_total=xp_total,
+            level=level_out(xp_total),
             goal_choices=list(rules.GOAL_CHOICES),
             new_milestones=new,
         )

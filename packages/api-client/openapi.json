@@ -8914,6 +8914,107 @@
         "title": "InviteRedeemOut",
         "type": "object"
       },
+      "LeaderboardEntryOut": {
+        "properties": {
+          "alias": {
+            "title": "Alias",
+            "type": "string"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          },
+          "xp": {
+            "title": "Xp",
+            "type": "integer"
+          },
+          "you": {
+            "title": "You",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "rank",
+          "alias",
+          "xp",
+          "you"
+        ],
+        "title": "LeaderboardEntryOut",
+        "type": "object"
+      },
+      "LeaderboardOut": {
+        "properties": {
+          "alias": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alias"
+          },
+          "daily_cap": {
+            "title": "Daily Cap",
+            "type": "integer"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/LeaderboardEntryOut"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "joined": {
+            "title": "Joined",
+            "type": "boolean"
+          },
+          "league": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "League"
+          },
+          "week_end": {
+            "format": "date",
+            "title": "Week End",
+            "type": "string"
+          },
+          "week_start": {
+            "format": "date",
+            "title": "Week Start",
+            "type": "string"
+          },
+          "you": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LeaderboardEntryOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "joined",
+          "alias",
+          "league",
+          "week_start",
+          "week_end",
+          "daily_cap",
+          "entries",
+          "you"
+        ],
+        "title": "LeaderboardOut",
+        "type": "object"
+      },
       "LearnerInsights": {
         "description": "The learner model: what DeutschAI knows about this learner, and from what.",
         "properties": {
@@ -9738,6 +9839,39 @@
           }
         },
         "title": "LessonUpdate",
+        "type": "object"
+      },
+      "LevelOut": {
+        "properties": {
+          "level": {
+            "title": "Level",
+            "type": "integer"
+          },
+          "level_floor": {
+            "title": "Level Floor",
+            "type": "integer"
+          },
+          "next_level_floor": {
+            "title": "Next Level Floor",
+            "type": "integer"
+          },
+          "progress": {
+            "title": "Progress",
+            "type": "number"
+          },
+          "xp_total": {
+            "title": "Xp Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "level",
+          "xp_total",
+          "level_floor",
+          "next_level_floor",
+          "progress"
+        ],
+        "title": "LevelOut",
         "type": "object"
       },
       "ListeningLessonOut": {
@@ -10913,6 +11047,9 @@
             "title": "Goal Choices",
             "type": "array"
           },
+          "level": {
+            "$ref": "#/components/schemas/LevelOut"
+          },
           "new_milestones": {
             "items": {
               "$ref": "#/components/schemas/MilestoneOut"
@@ -10943,6 +11080,7 @@
           "streak",
           "week",
           "xp_total",
+          "level",
           "goal_choices",
           "new_milestones"
         ],
@@ -14312,6 +14450,58 @@
         "title": "PushDeviceOut",
         "type": "object"
       },
+      "QuestOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "completed": {
+            "title": "Completed",
+            "type": "boolean"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "period": {
+            "enum": [
+              "daily",
+              "weekly"
+            ],
+            "title": "Period",
+            "type": "string"
+          },
+          "progress": {
+            "title": "Progress",
+            "type": "integer"
+          },
+          "target": {
+            "title": "Target",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "xp": {
+            "title": "Xp",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "code",
+          "title",
+          "description",
+          "period",
+          "target",
+          "progress",
+          "xp",
+          "completed"
+        ],
+        "title": "QuestOut",
+        "type": "object"
+      },
       "QuestionCreate": {
         "additionalProperties": false,
         "properties": {
@@ -14795,6 +14985,48 @@
           }
         },
         "title": "QuestionUpdate",
+        "type": "object"
+      },
+      "QuestsOut": {
+        "properties": {
+          "daily": {
+            "items": {
+              "$ref": "#/components/schemas/QuestOut"
+            },
+            "title": "Daily",
+            "type": "array"
+          },
+          "today": {
+            "format": "date",
+            "title": "Today",
+            "type": "string"
+          },
+          "week_end": {
+            "format": "date",
+            "title": "Week End",
+            "type": "string"
+          },
+          "week_start": {
+            "format": "date",
+            "title": "Week Start",
+            "type": "string"
+          },
+          "weekly": {
+            "items": {
+              "$ref": "#/components/schemas/QuestOut"
+            },
+            "title": "Weekly",
+            "type": "array"
+          }
+        },
+        "required": [
+          "today",
+          "week_start",
+          "week_end",
+          "daily",
+          "weekly"
+        ],
+        "title": "QuestsOut",
         "type": "object"
       },
       "QueueCounts": {
@@ -15856,6 +16088,39 @@
           "reviewed_today"
         ],
         "title": "ReviewStats",
+        "type": "object"
+      },
+      "RewardOut": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "level": {
+            "title": "Level",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "unlocked": {
+            "title": "Unlocked",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "title",
+          "description",
+          "level",
+          "unlocked"
+        ],
+        "title": "RewardOut",
         "type": "object"
       },
       "Role": {
@@ -19454,6 +19719,71 @@
           "reviewed"
         ],
         "title": "WritingTaskOut",
+        "type": "object"
+      },
+      "XpDayOut": {
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "sources": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Sources",
+            "type": "object"
+          },
+          "xp": {
+            "title": "Xp",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "date",
+          "xp",
+          "sources"
+        ],
+        "title": "XpDayOut",
+        "type": "object"
+      },
+      "XpOut": {
+        "properties": {
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/XpDayOut"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "level": {
+            "$ref": "#/components/schemas/LevelOut"
+          },
+          "rewards": {
+            "items": {
+              "$ref": "#/components/schemas/RewardOut"
+            },
+            "title": "Rewards",
+            "type": "array"
+          },
+          "xp_today": {
+            "title": "Xp Today",
+            "type": "integer"
+          },
+          "xp_total": {
+            "title": "Xp Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "xp_total",
+          "xp_today",
+          "level",
+          "days",
+          "rewards"
+        ],
+        "title": "XpOut",
         "type": "object"
       }
     },
@@ -31628,6 +31958,99 @@
         ]
       }
     },
+    "/v1/me/leaderboard": {
+      "delete": {
+        "operationId": "leave_leaderboard_v1_me_leaderboard_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Leave the leaderboard; your pseudonym and place are removed",
+        "tags": [
+          "engagement"
+        ]
+      },
+      "get": {
+        "operationId": "my_leaderboard_v1_me_leaderboard_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeaderboardOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "This week's league, if you joined it (off until you do)",
+        "tags": [
+          "engagement"
+        ]
+      },
+      "put": {
+        "operationId": "join_leaderboard_v1_me_leaderboard_put",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeaderboardOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Join the weekly leaderboard under a generated pseudonym",
+        "tags": [
+          "engagement"
+        ]
+      }
+    },
+    "/v1/me/leaderboard/name": {
+      "post": {
+        "operationId": "rename_on_leaderboard_v1_me_leaderboard_name_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeaderboardOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Draw a new pseudonym",
+        "tags": [
+          "engagement"
+        ]
+      }
+    },
     "/v1/me/motivation": {
       "get": {
         "operationId": "my_motivation_v1_me_motivation_get",
@@ -31809,6 +32232,32 @@
         ]
       }
     },
+    "/v1/me/quests": {
+      "get": {
+        "operationId": "my_quests_v1_me_quests_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Today's and this week's quests with progress; bonuses are granted once each",
+        "tags": [
+          "engagement"
+        ]
+      }
+    },
     "/v1/me/reminder-settings": {
       "get": {
         "operationId": "get_reminder_settings_v1_me_reminder_settings_get",
@@ -31952,6 +32401,32 @@
           }
         ],
         "summary": "Last week's (or this week's) practice, wins, mistakes and next focus",
+        "tags": [
+          "engagement"
+        ]
+      }
+    },
+    "/v1/me/xp": {
+      "get": {
+        "operationId": "my_xp_v1_me_xp_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/XpOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Total XP, level, the last 30 days of XP by source, and rewards",
         "tags": [
           "engagement"
         ]

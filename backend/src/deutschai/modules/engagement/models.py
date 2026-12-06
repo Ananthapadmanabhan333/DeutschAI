@@ -173,3 +173,110 @@ class ReminderSettings(Timestamps, Base):
     weekly_summary: Mapped[bool] = mapped_column(
         Boolean, default=True, server_default=text("true"), nullable=False
     )
+
+
+# --- gamification (animation stage 10, docs/animation/ANIMATION_ARCHITECTURE.md) -------------
+
+
+class XpLedgerEntry(Base):
+    """XP one learner earned on one local day from one source (``rules.SOURCES``).
+
+    Derived on the server from checked activity counts and quest completions, never from a
+    client: recalculating a day updates its rows in place (unique on user, day and source),
+    so reprocessing or late offline sync can't add XP twice. ``updated_at`` records when a
+    row last changed, as its audit trail.
+    """
+
+    __tablename__ = "xp_ledger"
+    __table_args__ = (
+        CheckConstraint("xp >= 0", name="xp_not_negative"),
+        CheckConstraint("source ~ '^[a-z_]{2,20}$'", name="source_format"),
+        Index("ix_xp_ledger_day", "day"),
+        {"schema": SCHEMA},
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey(USERS, ondelete="CASCADE"), primary_key=True
+    )
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    source: Mapped[str] = mapped_column(String(20), primary_key=True)
+    xp: Mapped[int] = mapped_column(nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )
+
+
+class QuestPeriod(StrEnum):
+    DAILY = "daily"
+    WEEKLY = "weekly"
+
+
+class QuestDefinition(UUIDPrimaryKey, Timestamps, Base):
+    """A quest in the catalogue. What completes it is in ``rules.QUESTS``; staff can retire
+    one here. Seeded by migration 0018."""
+
+    __tablename__ = "quest_definitions"
+    __table_args__ = (
+        CheckConstraint("code ~ '^[a-z0-9_]{2,60}$'", name="code_format"),
+        CheckConstraint("target > 0", name="target_positive"),
+        CheckConstraint("xp BETWEEN 1 AND 200", name="xp_range"),
+        {"schema": SCHEMA},
+    )
+
+    code: Mapped[str] = mapped_column(String(60), unique=True, nullable=False)
+    title: Mapped[str] = mapped_column(String(120), nullable=False)
+    description: Mapped[str] = mapped_column(String(500), nullable=False)
+    period: Mapped[QuestPeriod] = mapped_column(str_enum(QuestPeriod, "period", 8), nullable=False)
+    target: Mapped[int] = mapped_column(nullable=False)
+    xp: Mapped[int] = mapped_column(nullable=False)
+    status: Mapped[AchievementStatus] = mapped_column(
+        str_enum(AchievementStatus, "status", 16), default=AchievementStatus.ACTIVE, nullable=False
+    )
+
+
+class QuestCompletion(Base):
+    """A quest completed in one period (``2026-12-06`` or ``2026-W49``): its bonus is granted
+    once, because the key is (user, quest, period). ``day`` is the local day the bonus counts
+    on in the ledger."""
+
+    __tablename__ = "quest_completions"
+    __table_args__ = (
+        CheckConstraint("xp >= 0", name="xp_not_negative"),
+        Index("ix_quest_completions_user_day", "user_id", "day"),
+        {"schema": SCHEMA},
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey(USERS, ondelete="CASCADE"), primary_key=True
+    )
+    quest_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey(f"{SCHEMA}.quest_definitions.id", ondelete="RESTRICT"), primary_key=True
+    )
+    period_key: Mapped[str] = mapped_column(String(10), primary_key=True)
+    day: Mapped[date] = mapped_column(Date, nullable=False)
+    xp: Mapped[int] = mapped_column(nullable=False)
+    completed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
+class LeaderboardMember(Base):
+    """A learner who chose to join the weekly leaderboard (off until they do). Shown only by
+    a generated pseudonym; ``league`` is their level, so they compete with learners at it.
+    Leaving deletes the row."""
+
+    __tablename__ = "leaderboard_members"
+    __table_args__ = (
+        CheckConstraint("league IN ('A1', 'A2', 'B1', 'B2', 'C1', 'C2')", name="league_level"),
+        Index("ix_leaderboard_members_league", "league"),
+        {"schema": SCHEMA},
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey(USERS, ondelete="CASCADE"), primary_key=True
+    )
+    alias: Mapped[str] = mapped_column(String(40), unique=True, nullable=False)
+    league: Mapped[str] = mapped_column(String(2), nullable=False)
+    joined_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )

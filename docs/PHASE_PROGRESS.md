@@ -37,6 +37,7 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | UI 8 | UI redesign: mobile app | **Done, with Playfair Display and Inter; signed-in screens not seen on screen** | see below |
 | UI 9 | UI redesign: integration, accessibility and QA | **Done; the live-API check waits for the local stack** | see below |
 | Anim 1 | 3D, animation and gamification: audit, skills, dependencies | **Done** | see below |
+| Anim 10 | Backend gamification: XP ledger, levels, quests, opt-in leaderboard, rewards (done before stage 6) | **Done; unit-tested, the integration tests wait for a running database** | see below |
 | Anim 5 | 3D learning world and CEFR progression | **Done; checked in the browser with sample data, not against the live API** | see below |
 | Anim 4 | Dashboard motion and interactions | **Done; checked in the browser with sample data, not against the live API** | see below |
 | Anim 3 | 3D landing page | **Done; checked in the browser at desktop and phone sizes, not yet on a phone** | see below |
@@ -797,6 +798,65 @@ test; `alembic check` reports no drift.
 **Phase 13, exam preparation environment.** To finish phase 12's content: record the two
 dialogue scripts (two voices each, about 30 seconds), upload them at `/audio` in the admin
 app, check the drafted transcripts and submit them for review.
+
+## Animation stage 10: backend gamification (done before stage 6)
+
+Stage 6's screens need XP history, levels, quests and a leaderboard from the server, and none
+existed, so this stage came first at the user's choice. On `feature/animation`
+([MOTIVATION.md](MOTIVATION.md), [animation/ANIMATION_ARCHITECTURE.md](animation/ANIMATION_ARCHITECTURE.md#gamification-on-the-server-built-in-stage-10)).
+
+### What was built
+
+| Part | Files |
+| --- | --- |
+| Rules | `backend/src/deutschai/modules/engagement/rules.py`: XP by source (a day's sources add up to its XP; `xp()` is now their sum), the level curve, eight quests with their periods, the weekly cap, generated pseudonyms, rewards by level |
+| Service | `engagement/gamification.py`: quest completion (this period and the last), the derived ledger upserted on (user, day, source) with stale rows removed, the XP, quest and leaderboard views, join, rename and leave |
+| Tables | `engagement/models.py` and migration `0018_gamification`: `xp_ledger`, `quest_definitions` (seeded), `quest_completions`, `leaderboard_members`, all with deny-all RLS and cascading on account deletion |
+| API | `engagement/api.py`: `GET /v1/me/xp`, `GET /v1/me/quests`, `GET`/`PUT`/`DELETE /v1/me/leaderboard`, `POST /v1/me/leaderboard/name`; `GET /v1/me/motivation` gains `level` and counts quest bonuses |
+| Client | `packages/api-client` regenerated (additions only) |
+| Build | `turbo.json`: `typecheck` depends on its packages' typecheck |
+
+### Found along the way
+
+- **Turbo's typecheck cache ignored package changes.** After the API client was regenerated,
+  turbo replayed web's earlier "typecheck passed". Run directly, `tsc` found two test fixtures
+  without the new `level`. They're fixed, and `typecheck` now depends on `^typecheck`, so its
+  cache key includes the packages it reads.
+- **The new tables needed `platform.harden_table`** (deny-all RLS, ADR-004), like every other
+  table. Caught while writing the database notes, before committing.
+
+### Tests run (7 December 2026)
+
+| Suite | Result |
+| --- | --- |
+| Backend unit tests | 482 passed (15 new); 2 in `test_push.py` fail without `DEUTSCHAI_DATABASE_URL` in the shell environment, as before this change (they build settings without the `.env` file) |
+| Backend integration tests | 4 new, **skipped**: Docker isn't running, so there's no PostgreSQL |
+| Backend ruff, format and mypy (strict) | clean |
+| Lint, types and tests, every web package (18 turbo tasks) | all passed; web 194 |
+
+New tests:
+- `backend/tests/unit/test_gamification_rules.py` covers:
+  - every XP count in exactly one source, and sources adding up to the day's XP
+  - the level curve, with every total inside its level
+  - quest period keys and daily and weekly progress
+  - the derived ledger, and the XP view with quest bonuses
+  - rewards by level, the weekly cap, and the pseudonym endings
+- `backend/tests/integration/test_gamification_api.py` covers:
+  - the ledger matching the motivation total and never doubled
+  - a quest bonus once per period
+  - the leaderboard: invisible until joined, pseudonyms only, ranking, renaming, leaving
+  - no route taking an XP amount
+
+### Not verified, and why
+
+- **Against PostgreSQL.** Migration 0018, the upserts, the leaderboard query and the four
+  integration tests have not run: Docker Desktop isn't running on this machine. To run them,
+  start Docker, then `docker compose -f infrastructure/docker/compose.yaml up -d postgres redis`,
+  set `DEUTSCHAI_TEST_DATABASE_URL` and `DEUTSCHAI_TEST_REDIS_URL`, and run
+  `uv run pytest -m integration` in `backend`.
+- **Screens.** None yet; they're stage 6.
+- **Board freshness.** Each learner's ledger updates when they open the app; there's no
+  scheduled refresh yet.
 
 ## Animation stage 5: 3D learning world and CEFR progression
 
