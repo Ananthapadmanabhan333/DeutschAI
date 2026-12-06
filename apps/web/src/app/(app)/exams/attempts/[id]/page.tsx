@@ -51,6 +51,15 @@ export default function AttemptPage() {
     },
     [queryClient],
   );
+  // A result that arrives while this page is open (the learner handed in the last part here)
+  // is shown with its transition; one opened later is shown still.
+  const status = attempt.data?.status;
+  const [lastStatus, setLastStatus] = useState(status);
+  const [finishedHere, setFinishedHere] = useState(false);
+  if (status !== lastStatus) {
+    setLastStatus(status);
+    if (lastStatus === "in_progress" && status === "completed") setFinishedHere(true);
+  }
 
   if (attempt.isPending) return <Skeleton className="h-96" />;
   if (attempt.isError)
@@ -91,7 +100,7 @@ export default function AttemptPage() {
         <p>You ended this mock early. Nothing more is scored.</p>
       ) : a.status === "completed" ? (
         <div className="space-y-10">
-          <ResultView attempt={a} onAttempt={setAttempt} />
+          <ResultView attempt={a} onAttempt={setAttempt} fresh={finishedHere} />
           <section aria-labelledby="review-heading" className="space-y-4">
             <h2 id="review-heading" className="text-2xl font-semibold">
               Your answers

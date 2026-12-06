@@ -3,8 +3,7 @@
 import { Button } from "@deutschai/ui/button";
 import { MicIcon, RotateCcwIcon, SquareIcon } from "lucide-react";
 
-import { cn } from "@/lib/utils";
-
+import { LiveWaveform } from "./live-waveform";
 import { RECORDER_ERRORS, useRecorder } from "./use-recorder";
 
 function clock(seconds: number) {
@@ -72,24 +71,12 @@ export function Recorder({
         )}
         {recording && (
           <span className="flex items-center gap-2 text-sm text-muted-foreground">
-            <span className="size-2 animate-pulse rounded-full bg-destructive" aria-hidden />
-            Recording
             <span
-              className="h-2 w-24 overflow-hidden rounded-full bg-muted"
-              role="meter"
-              aria-label="Microphone level"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(r.level * 100)}
-            >
-              <span
-                className={cn(
-                  "block h-full rounded-full bg-primary transition-[width] duration-75",
-                  r.level > 0.9 && "bg-warning",
-                )}
-                style={{ width: `${Math.round(r.level * 100)}%` }}
-              />
-            </span>
+              className="size-2 rounded-full bg-destructive motion-safe:animate-pulse"
+              aria-hidden
+            />
+            Recording
+            <LiveWaveform analyser={r.analyser} />
           </span>
         )}
       </div>

@@ -55,3 +55,15 @@ export function useSeenRise(key: string, value: number): boolean {
   }, [key, value]);
   return rose;
 }
+
+/**
+ * True the first time this device shows `key`, then remembered: for an entrance that should
+ * play once (the exam countdown counting its days), not on every visit.
+ */
+export function useFirstView(key: string): boolean {
+  const [first] = useState(() => readSeen(key) === null);
+  useEffect(() => {
+    writeSeen(key, 1);
+  }, [key]);
+  return first;
+}

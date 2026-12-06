@@ -36,6 +36,7 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | UI 7 | UI redesign: plans and billing, settings, the admin app | **Done; checked with sample data, not yet against the live API** | see below |
 | UI 8 | UI redesign: mobile app | **Done, with Playfair Display and Inter; signed-in screens not seen on screen** | see below |
 | UI 9 | UI redesign: integration, accessibility and QA | **Done; the live-API check waits for the local stack** | see below |
+| Anim 8 | AI tutor, speaking and listening animation, exam countdown and results | **Done; checked in the browser with sample data, a stand-in microphone and a throttled background pane, not against the live API** | see below |
 | Anim 7 | Interactive vocabulary rooms (kitchen, restaurant, city) | **Done; checked in the browser with sample data, not against the live API; no audio (the API has none)** | see below |
 | Anim 1 | 3D, animation and gamification: audit, skills, dependencies | **Done** | see below |
 | Anim 6 | XP, levels, quests and leaderboard screens | **Done; checked in the browser with sample data, not against the live API** | see below |
@@ -800,6 +801,84 @@ test; `alembic check` reports no drift.
 **Phase 13, exam preparation environment.** To finish phase 12's content: record the two
 dialogue scripts (two voices each, about 30 seconds), upload them at `/audio` in the admin
 app, check the drafted transcripts and submit them for review.
+
+## Animation stage 8: AI tutor, speaking and listening animation
+
+The tutor shows that it is thinking and writing, new messages rise into place once, the
+speaking recorder draws a live waveform from the stream it records, the transcript mark moves
+softly, the exam countdown counts its days once and the exam result arrives with its scores
+counting and bars filling, on its own branch for `feature/animation`
+([animation/ANIMATION_ARCHITECTURE.md](animation/ANIMATION_ARCHITECTURE.md#tutor-speaking-and-listening-motion-built-in-stage-8)).
+
+### What was built
+
+| Part | Files |
+| --- | --- |
+| Tutor | `components/tutor/presence.tsx` (`TutorAvatar` with a still halo, `TypingIndicator`); `role-play.tsx` and `ask-tutor.tsx`: typing and thinking states, new messages and answers rising once, streamed text not re-animated |
+| Speaking | `components/speech/live-waveform.tsx`; `use-recorder.ts` exposes its analyser while recording and disconnects it on stop; used in `recorder.tsx` and `voice-input.tsx` |
+| Listening | `components/listening/recording-view.tsx`: the current sentence's mark cross-fades and carries `aria-current` |
+| Exams | `components/motivation/exam-countdown.tsx` (days figure and phase track), `useFirstView` in `lib/use-seen-count.ts`; `components/exams/result-view.tsx` and `app/(app)/exams/attempts/[id]/page.tsx` (results transition, one celebration) |
+
+### Checked in the browser
+
+Through a temporary public page that rendered the real components with sample data, a fake
+tutor stream and answer (the API is down) and a stand-in microphone (an oscillator whose
+loudness rises and falls), at 1280 × 800 and 375 × 812, removed before committing. The
+session had no visible window, so the pane ran as a background page at about 2 frames a
+second: what was checked is structure, states and drawing, not smoothness.
+- Role play: before the first word, the reply bubble rose once with the typing dots (200 ms
+  apart) and the avatar's halo on; the learner's message rose once; the live region stayed
+  empty. After streaming, the reply stood in the bubble's place without rising, the halo
+  was gone, the live region held the whole reply and the correction rose once.
+- Ask: the thinking card rose outside the live region while the button said "Asking the
+  tutor…"; the answer then rose inside the live region.
+- Recorder: recording drew bars on the canvas (hidden from screen readers, "Listening…" as
+  its text), stopped at the 20-second limit and when stopped by hand, and the waveform left
+  the page.
+- Countdown: on a first view the figure counted from 0 to 21 and both filled phases ran their
+  fill 200 ms apart; a reload showed them still.
+- Results: after the sample hand-in the four percentages started at 0 and counted up, the
+  bars filled 60 ms apart and the one celebration appeared.
+- On a phone the countdown, recorder and waveform fit with no sideways scrolling.
+
+The check led to one change: the celebration used `animate-in` with a zoom, but the compiled
+CSS has only stage 4's `@keyframes enter`, so it now uses `animate-enter` after the bars.
+
+### Tests run (7 December 2026)
+
+| Suite | Result |
+| --- | --- |
+| Lint, types and tests, every package (18 turbo tasks) | all passed; web 208 (14 new) |
+| Web production build and bundle budgets | builds; every page unchanged (dashboard 405 KB of 410, landing 296 of 300) |
+| Formatting | clean |
+
+New tests: `components/__tests__/tutor-speaking-motion.test.tsx` covers:
+- the waveform drawing from its analyser, never calling `getUserMedia`, stopping when the
+  analyser goes and on unmount, drawing nothing without one, and a still bar with no
+  drawing loop under reduced motion
+- `useRecorder` opening the microphone only on start, connecting its analyser to the
+  recording's stream, and disconnecting it and closing the audio context on stop and unmount
+- the role play's typing indicator and halo, the learner's message rising, history and the
+  finished reply staying still, the announcement unchanged, axe clean
+- Ask's thinking card outside the live region and the new answer rising inside it
+- the countdown counting up and filling on a first view, still on the next, final at once
+  under reduced motion, axe clean
+- the results counting to their final values, bars filling, one celebration and one tone,
+  none when a pass mark was missed or for a result opened later, final at once under
+  reduced motion
+
+### Not verified, and why
+
+- **The live API and a real microphone.** Sample data, a fake stream and an oscillator stood
+  in; the components are the same ones the pages use.
+- **Smoothness and frame timing.** The pane ran in the background at about 2 frames a
+  second; the drawing loop and counts were checked for correctness, not for frame rate.
+- **Reduced motion in a browser.** The pane cannot emulate it; the tests cover each piece.
+- **The level-up tone.** Sound stayed off (the browser's saved preference was not changed);
+  the test checks `playCue("levelUp")` is called once.
+- **The listening cross-fade.** A recording needs a served audio file and the API; it is a
+  colour transition on the existing highlight, covered by the global reduced-motion rule.
+- **A real phone.** Checked at phone size on this machine only (stage 9).
 
 ## Animation stage 7: interactive vocabulary rooms
 
