@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { Bell, BookOpen, ListRestart } from "lucide-react-native";
 import { Pressable, View } from "react-native";
 
+import { ContinueCard } from "@/components/continue-card";
 import { GoalCard } from "@/components/goal-card";
 import { ExamCountdownCard } from "@/components/motivation/exam-countdown";
 import { TodayCard } from "@/components/motivation/today-card";
@@ -65,15 +66,15 @@ export default function HomeScreen() {
       <View className="flex-row items-start justify-between gap-3">
         <View className="flex-1 gap-1">
           <Text variant="title">
-            {profile.display_name ? `${greeting()}, ${profile.display_name}` : greeting()}
+            {profile.display_name ? `${greeting()}, ${profile.display_name}!` : `${greeting()}!`}
           </Text>
-          <Text variant="muted">Here&apos;s where you stand and what to do next.</Text>
+          <Text variant="muted">Continue your German where you left off.</Text>
         </View>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={unreadLabel}
           onPress={() => router.push("/notifications")}
-          className="h-11 w-11 items-center justify-center rounded-md"
+          className="h-11 w-11 items-center justify-center rounded-full border border-border bg-card"
         >
           <Icon as={Bell} />
           {Boolean(unread.data?.count) && (
@@ -82,6 +83,7 @@ export default function HomeScreen() {
         </Pressable>
       </View>
 
+      <ContinueCard />
       <TodayCard />
       <ConsentPrompt />
       <ExamCountdownCard />

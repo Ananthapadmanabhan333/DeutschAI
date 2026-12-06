@@ -1,7 +1,7 @@
 import { learnerRoutes, type RouteId } from "@deutschai/domain";
 import { Link, useRouter } from "expo-router";
 import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { Image, Pressable, View } from "react-native";
 
 import { Logo } from "@/components/brand";
 import { Button } from "@/components/ui/button";
@@ -21,13 +21,25 @@ export default function WelcomeScreen() {
   const route = routes.find((r) => r.id === selected) ?? routes[0]!;
   return (
     <Screen edgeTop>
-      <Logo />
-      <View className="gap-3 pt-6">
-        <Text variant="display">Pass the German exam your visa asks for.</Text>
-        <Text variant="muted" className="text-base">
-          Preparation for Goethe, telc and ÖSD certificates, with grammar explained in English,
-          Hindi, Malayalam, Tamil or Telugu.
-        </Text>
+      <View className="overflow-hidden rounded-3xl bg-sidebar">
+        <View className="gap-3 px-6 pb-6 pt-7">
+          <Logo onDark size={28} />
+          <Text variant="display" className="pt-3 text-sidebar-foreground">
+            Learn German with clarity, confidence and joy
+          </Text>
+          <Text variant="muted" className="text-base text-sidebar-muted-foreground">
+            Lessons, an AI tutor and Goethe and telc practice for the German level your visa, job or
+            degree asks for.
+          </Text>
+        </View>
+        <Image
+          source={require("../../assets/images/welcome-castle.jpg")}
+          accessibilityIgnoresInvertColors
+          accessible
+          accessibilityLabel="Neuschwanstein Castle above an autumn forest"
+          resizeMode="cover"
+          style={{ width: "100%", height: 176 }}
+        />
       </View>
 
       <Card className="gap-5 p-5">
@@ -76,7 +88,7 @@ export default function WelcomeScreen() {
       </Card>
 
       <View className="gap-3">
-        <Button label="Create account" variant="outline" onPress={() => router.push("/sign-up")} />
+        <Button label="Create account" variant="stamp" onPress={() => router.push("/sign-up")} />
         <Link href="/sign-in" asChild>
           <Pressable accessibilityRole="link" className="min-h-11 items-center justify-center">
             <Text variant="label" className="text-base text-primary">

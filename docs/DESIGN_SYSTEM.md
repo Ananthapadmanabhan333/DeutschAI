@@ -291,6 +291,30 @@ Built in UI phase 7, from the reference's billing, settings and admin screens.
     has no revenue analytics (see "Decisions needed" in DEVELOPMENT_ROADMAP.md). The existing
     Analytics and AI usage pages stay where they are.
 
+## Mobile app
+
+Phase 8 of the UI redesign, from the reference's phone screens. The colours already came from
+the shared tokens. This phase brings the shapes and the key screens in line with the web app.
+
+- **Brand:** the flag coin (rounded by its container, with no SVG clip ids) and the wordmark.
+  `Logo` takes `onDark` for emerald panels.
+- **Controls:**
+  - Buttons are pills, with a new gold `stamp` variant for the main call to action on emerald.
+  - Cards have 18px corners and a soft shadow.
+- **Tab bar:** taller, with the current tab on sage.
+- **Welcome:**
+  - An emerald panel with the flag, "Learn German with clarity, confidence and joy" and the
+    Neuschwanstein photo. The photo is a 1000px copy of the approved one, credited as on the
+    web.
+  - Then the route chooser, and a gold "Create account" button.
+- **Home:**
+  - "Continue learning", an emerald card for the lesson worked on last, or the one after the
+    last completed lesson. It is hidden until the learner has started a lesson.
+  - The greeting reads "Guten Tag, Asha!", and the notification bell sits in a round button.
+- **Fonts:** the app still uses Archivo and Archivo Narrow. Switching to Playfair Display and
+  Inter needs the `@expo-google-fonts/playfair-display` and `@expo-google-fonts/inter`
+  packages; that change waits for approval to install them.
+
 ### Photography
 
 Photos of German places carry the editorial look. They live in `apps/web/public/photos`;

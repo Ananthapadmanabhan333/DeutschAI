@@ -17,6 +17,7 @@ const variants = {
   },
   outline: { box: "border border-input bg-card", text: "text-foreground", tone: "foreground" },
   ghost: { box: "bg-transparent", text: "text-foreground", tone: "foreground" },
+  stamp: { box: "bg-stamp", text: "text-stamp-foreground", tone: "stampForeground" },
   destructive: {
     box: "bg-destructive",
     text: "text-destructive-foreground",
@@ -56,7 +57,7 @@ export function Button({
       accessibilityState={{ disabled: Boolean(inactive), busy: Boolean(loading) }}
       disabled={inactive}
       className={cn(
-        "flex-row items-center justify-center gap-2 rounded-md active:opacity-80",
+        "flex-row items-center justify-center gap-2 rounded-full active:opacity-80",
         sizes[size],
         v.box,
         inactive && "opacity-50",

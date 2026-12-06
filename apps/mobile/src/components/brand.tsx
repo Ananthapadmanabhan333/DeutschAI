@@ -1,27 +1,38 @@
 import { View } from "react-native";
-import Svg, { Path, Rect } from "react-native-svg";
+import Svg, { Rect } from "react-native-svg";
 
-import { useAppTheme } from "@/lib/theme";
+import { cn } from "@/lib/utils";
 
 import { Text } from "./ui/text";
 
-/** The DeutschAI wordmark: an exam-form checkbox, ticked. */
-export function Logo() {
-  const { colors } = useAppTheme();
+/** The flag coin: German black, red and gold, rounded by its container (no SVG clip ids). */
+export function FlagMark({ size = 24 }: { size?: number }) {
   return (
-    <View accessible accessibilityLabel="DeutschAI" className="flex-row items-center gap-2">
-      <Svg width={22} height={22} viewBox="0 0 20 20">
-        <Rect x={1} y={1} width={18} height={18} rx={4} fill={colors.primary} />
-        <Path
-          d="M5.5 10.5l3 3 6-7"
-          fill="none"
-          stroke={colors.primaryForeground}
-          strokeWidth={2.2}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
+    <View
+      style={{ width: size, height: size, borderRadius: size / 2 }}
+      className="overflow-hidden"
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
+    >
+      <Svg width={size} height={size} viewBox="0 0 24 24">
+        <Rect width={24} height={8} y={0} fill="#1D1D1B" />
+        <Rect width={24} height={8} y={8} fill="#C8202F" />
+        <Rect width={24} height={8} y={16} fill="#E9B934" />
       </Svg>
-      <Text variant="subheading" className="font-heading-bold text-xl">
+    </View>
+  );
+}
+
+/** The DeutschAI wordmark: the flag coin and the name in the heading face. `onDark` is for
+ * the emerald welcome panel. */
+export function Logo({ onDark = false, size = 24 }: { onDark?: boolean; size?: number }) {
+  return (
+    <View accessible accessibilityLabel="DeutschAI" className="flex-row items-center gap-2.5">
+      <FlagMark size={size} />
+      <Text
+        variant="subheading"
+        className={cn("font-heading-bold text-xl", onDark && "text-sidebar-foreground")}
+      >
         DeutschAI
       </Text>
     </View>

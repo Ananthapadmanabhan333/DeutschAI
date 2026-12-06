@@ -160,11 +160,12 @@ export function timeZone(): string {
   }
 }
 
-export function useLesson(id: string) {
+export function useLesson(id: string, enabled = true) {
   return useQuery({
     queryKey: ["lesson", id],
     queryFn: () =>
       unwrap(client().GET("/v1/lessons/{lesson_id}", { params: { path: { lesson_id: id } } })),
+    enabled: enabled && Boolean(id),
   });
 }
 

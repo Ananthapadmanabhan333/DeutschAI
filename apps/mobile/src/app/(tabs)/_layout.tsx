@@ -29,7 +29,14 @@ export default function TabsLayout() {
           headerShown: false,
           tabBarActiveTintColor: colors.primary,
           tabBarInactiveTintColor: colors.mutedForeground,
-          tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.border },
+          tabBarStyle: {
+            backgroundColor: colors.card,
+            borderTopColor: colors.border,
+            height: 64,
+            paddingTop: 6,
+          },
+          tabBarItemStyle: { paddingBottom: 6 },
+          tabBarActiveBackgroundColor: colors.secondary,
           tabBarLabelStyle: { fontFamily: "Archivo_500Medium", fontSize: 12 },
           sceneStyle: { backgroundColor: colors.background },
         }}

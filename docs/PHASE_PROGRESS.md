@@ -34,6 +34,7 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | UI 5 | UI redesign: AI Tutor, Speaking Lab, Listening Lab, Writing Studio | **Done; checked with sample data, not yet against the live API** | see below |
 | UI 6 | UI redesign: Examination Centre, progress analytics, achievements | **Done; checked with sample data, not yet against the live API** | see below |
 | UI 7 | UI redesign: plans and billing, settings, the admin app | **Done; checked with sample data, not yet against the live API** | see below |
+| UI 8 | UI redesign: mobile app | **Done except the fonts (package install waiting for approval); signed-in screens not seen on screen** | see below |
 
 Phases 3–5 are committed as `4b7b561` on `feature/core-platform-learning-engine`; phase 6 is on
 `feature/ai-service-layer`, branched from it, phase 7 on `feature/ai-tutor`, branched from
@@ -790,6 +791,52 @@ test; `alembic check` reports no drift.
 **Phase 13, exam preparation environment.** To finish phase 12's content: record the two
 dialogue scripts (two voices each, about 30 seconds), upload them at `/audio` in the admin
 app, check the drafted transcripts and submit them for review.
+
+## UI phase 8: mobile app
+
+The eighth UI redesign phase ([DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md#ui-redesign)), on
+`feature/ui-redesign`, compared with the reference's phone screens. No backend changes.
+
+### What was built
+
+- **Brand and controls:**
+  - The flag coin and wordmark, which also appear on the auth screens.
+  - Pill buttons, with a gold `stamp` variant.
+  - Cards with 18px corners and a soft shadow.
+  - A taller tab bar, with the current tab on sage.
+- **Welcome:**
+  - An emerald hero with the flag, the headline and the Neuschwanstein photo (a 1000px,
+    130 KB copy of the approved Unsplash photo).
+  - The route chooser, and a gold "Create account" button.
+- **Home:** an emerald "Continue learning" card (the lesson worked on last, or the next one),
+  a new greeting line and a round notification button.
+- **`useLesson(id, enabled)`** on mobile, as on the web.
+
+Found and fixed while checking:
+- The welcome photo ignored its height class on the web target, so it now has an explicit
+  size.
+- During phase 7 the admin app's generated `tokens.css` had been reformatted by Prettier,
+  which run from inside `apps/admin` misses the root ignore file. That broke the
+  generated-file check, so the file was regenerated.
+
+### Tests run (6 December 2026)
+
+| Suite | Result |
+| --- | --- |
+| Mobile tests, lint, types | 61 passed; clean |
+| Design tokens (including the generated-file checks) | 59 passed |
+| Browser (Expo web target at 375×812) | welcome screen: hero, photo, route chooser, the gold and outline buttons |
+
+### Known issues and limits
+
+- **Fonts not switched yet.** The app still uses Archivo. Playfair Display and Inter need two
+  packages from npm, `@expo-google-fonts/playfair-display` (4.0 MB unpacked) and
+  `@expo-google-fonts/inter` (8.0 MB unpacked), waiting for approval to install. Only the
+  weights the app loads go into the build.
+- **Signed-in screens not seen.** Home, the tutor, vocabulary and progress need the API, and
+  Docker Desktop still fails to start, so they were not looked at on screen. They are covered
+  by the component tests.
+- **Not yet on a device:** neither an Android phone nor an iOS build.
 
 ## UI phase 7: plans, settings and the admin app
 
