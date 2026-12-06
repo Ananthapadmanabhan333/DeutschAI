@@ -36,6 +36,7 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | UI 7 | UI redesign: plans and billing, settings, the admin app | **Done; checked with sample data, not yet against the live API** | see below |
 | UI 8 | UI redesign: mobile app | **Done, with Playfair Display and Inter; signed-in screens not seen on screen** | see below |
 | UI 9 | UI redesign: integration, accessibility and QA | **Done; the live-API check waits for the local stack** | see below |
+| Anim 7 | Interactive vocabulary rooms (kitchen, restaurant, city) | **Done; checked in the browser with sample data, not against the live API; no audio (the API has none)** | see below |
 | Anim 1 | 3D, animation and gamification: audit, skills, dependencies | **Done** | see below |
 | Anim 6 | XP, levels, quests and leaderboard screens | **Done; checked in the browser with sample data, not against the live API** | see below |
 | Anim 10 | Backend gamification: XP ledger, levels, quests, opt-in leaderboard, rewards (done before stage 6) | **Done; unit-tested, the integration tests wait for a running database** | see below |
@@ -799,6 +800,83 @@ test; `alembic check` reports no drift.
 **Phase 13, exam preparation environment.** To finish phase 12's content: record the two
 dialogue scripts (two voices each, about 30 seconds), upload them at `/audio` in the admin
 app, check the drafted transcripts and submit them for review.
+
+## Animation stage 7: interactive vocabulary rooms
+
+The vocabulary rooms at `/vocabulary/rooms`, built in a separate worktree branched from
+`feature/animation`
+([animation/ANIMATION_ARCHITECTURE.md](animation/ANIMATION_ARCHITECTURE.md#vocabulary-rooms-built-in-stage-7)).
+A kitchen, a restaurant and a city square whose objects are German nouns: choose one from the
+list or in the room to see its article, plural, meaning and example from the dictionary, and
+add it to your reviews.
+
+### What was built
+
+| Part | Files |
+| --- | --- |
+| Room model | `apps/web/src/lib/vocab-rooms.ts`: the three rooms, the lemma behind each object, matching to published nouns, the note about objects still waiting |
+| Words | `apps/web/src/lib/api/room-words.ts`: every published noun from `/v1/vocabulary`, page by page |
+| Page | `app/(app)/vocabulary/rooms/page.tsx`, `components/rooms/vocabulary-rooms.tsx`, `components/rooms/room-fallback.tsx`; a "Word rooms" link in the Vocabulary Studio |
+| Scene | `components/three/scenes/room-scene.tsx`: only published objects, gold glow and a label on the chosen one, camera glide to it (cut under reduced motion), click and hover |
+| Objects and rooms | `components/three/architecture/rooms.ts` (43 object builders and three room shells), `architecture/room-layout.ts` (where everything stands, without three.js) |
+| Budget | `apps/web/scripts/check-bundle.mjs`: the rooms page at 410 KB |
+
+"Study" uses the existing `POST /v1/review/cards`, as on the Vocabulary Studio; "In your
+reviews" comes from `GET /v1/review/cards`. Nothing new on the server.
+
+### Checked in the browser
+
+Through a temporary page that rendered the real rooms with sample data (the API is down): the
+37 A1 and A2 dictionary entries for the rooms' nouns, copied from `backend/content`. Removed
+before committing, with the temporary `.env.local` and launch entry it needed.
+- At 1280 × 800 and 1024 × 768: the kitchen loaded over the whole room with *der
+  Kühlschrank* chosen and labelled; choosing *der Tisch* in the list glided the camera to the
+  table, lit it and showed its panel (die Tische, "Der Tisch ist aus Holz."); clicking the
+  washing machine in the room chose *die Waschmaschine* in the list and the panel.
+- The restaurant and the city: close-ups of *der Kuchen* on the bar, *der Bahnsteig* and *der
+  Briefkasten*; the rooms said 1, 3 and 2 more objects wait for their words.
+- At 375 × 812: the room picker on one row, the room above the list, no sideways scrolling,
+  the 3D kitchen loaded.
+- With 3D off: the flat plan, and only the 1 KB loader stub fetched, not three.js.
+
+The check led to four fixes before committing:
+- A label stayed where the first frame put it, because the label tracker ran before the
+  camera; the camera now draws two more frames after it stops.
+- The city's mountains loomed over the square, so they moved further out.
+- The hint said "beside the room", wrong on a phone where the list is below; it now says
+  "from the list".
+- The room picker took three rows on a phone; the English names are now for screen readers
+  only there.
+
+### Tests run (7 December 2026)
+
+| Suite | Result |
+| --- | --- |
+| Lint, types and tests, every package (18 turbo tasks) | all passed; web 215 (21 new) |
+| Web production build and bundle budgets | builds; every page as after stage 5; the new rooms page 392 KB of 410, now budgeted |
+| Room scene chunk | 7 KB gzipped, plus the three.js chunk shared with the other scenes |
+| Formatting | clean |
+
+New tests:
+- `lib/vocab-rooms.test.ts`: exact lemma matching on nouns only, the lowest level when a word
+  is published twice, objects shown in order and the rest counted, an empty room, a complete
+  room, the note's wording.
+- `components/three/room-scene.test.ts`: a 3D object and a place for every listed word,
+  objects on their spot and about their stated height, indoor objects inside the walls and
+  table things on the table, each room under 60,000 vertices, seeded building, the camera on
+  the open side above each object and closer for small ones, the overview, the field of view.
+- `components/__tests__/vocabulary-rooms.test.tsx`: as listed in
+  [UI_COMPONENTS.md](UI_COMPONENTS.md#tests), with axe.
+
+### Not verified, and why
+
+- **The live API.** Sample data only; the page reads `/v1/vocabulary` and the review
+  endpoints the Vocabulary Studio already uses. "Study" was not sent (no API).
+- **Audio.** Not built: `/v1/vocabulary` has no audio or pronunciation field.
+- **Reduced motion in the browser.** The pane cannot emulate it; a test checks the room still
+  loads and is told to cut.
+- **A real phone or a slow laptop.** Checked on this machine only (stage 9 and 11).
+- **Light theme.** Checked in the dark theme only, the browser's setting here.
 
 ## Animation stage 6: gamification screens
 

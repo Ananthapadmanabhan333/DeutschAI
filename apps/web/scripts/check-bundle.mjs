@@ -14,6 +14,7 @@ const BUDGETS_KB = {
   "plans.html": 410,
   "courses/map.html": 410, // the learning map; its 3D loads separately
   "achievements.html": 410, // level, quests, XP history and the leaderboard
+  "vocabulary/rooms.html": 410, // the vocabulary rooms; their 3D loads separately
 };
 
 const root = fileURLToPath(new URL("../.next/", import.meta.url));

@@ -19,6 +19,7 @@ in a separate chunk once a scene is about to appear.
 | Plans | 397 KB | 397 KB | 398 KB | 398 KB | 398 KB | 410 KB |
 | Learning map (`/courses/map`) | | | | | 394 KB | 410 KB |
 | Achievements (after stage 6) | | | | | 394 KB | 410 KB |
+| Vocabulary rooms (`/vocabulary/rooms`) | | | | | 392 KB (stage 7) | 410 KB |
 
 Stage 3 added `SceneHost` and its helpers to the landing page (2 KB); the 1 KB on sign-in and
 plans is shared code moving between chunks. The landing page now has 4 KB left.
@@ -91,6 +92,22 @@ largest district at 22,000); a test fails past 150,000, and each district past 3
 sixteen draw calls: sky, mountains, ground, paths, hill, the ring, and each district's lit
 body and windows (a locked district is one). The frame loop is `demand`: it renders while the
 camera glides and then stops, so an idle map costs nothing.
+
+### The vocabulary rooms (stage 7)
+
+The page is 392 KB of 410 (budgeted from stage 7); every other page is as after stage 5. The
+room scene's own chunk is 7 KB gzipped, plus the shared three.js chunk, fetched only with 3D
+on; with 3D off only the 1 KB loader stub is fetched (checked in the browser). Measured with
+every object shown, at the highest detail:
+
+| Room | Room shell (vertices) | Objects (vertices) | Draw calls |
+| --- | --- | --- | --- |
+| Kitchen | 2,400 | 8,466 | 19 |
+| Restaurant | 6,744 | 8,952 | 18 |
+| City | 11,460 (10,596 at low) | 14,394 | 15, plus sky, mountains and ground |
+
+A test fails if a room with all its objects passes 60,000 vertices. Each object is its own
+mesh so it can be clicked and lit; the frame loop is `demand`, so an idle room costs nothing.
 
 ## Rules for scenes
 

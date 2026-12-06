@@ -148,7 +148,7 @@ rewards), interactive vocabulary rooms, and sound and haptics. Plans and decisio
 | 4 | Dashboard motion and interactions | **Done**: staggered entrance, ring and bar fills, XP counting up from the last value seen, a three-state streak flame, hover lift |
 | 5 | 3D learning world and CEFR progression | **Done**: the learning map at `/courses/map`, five districts opened by course progress, with a flat map without 3D |
 | 6 | XP, streaks, achievements and quests (UI) | **Done**: level and rewards, quests, XP history and the opt-in leaderboard on the Achievements page |
-| 7 | Interactive vocabulary environments | |
+| 7 | Interactive vocabulary environments | **Done**: vocabulary rooms at `/vocabulary/rooms` (kitchen, restaurant, city), an object per published noun with its word and "Study", and a flat plan without 3D; no audio until the API has it |
 | 8 | AI tutor, speaking and listening animation | |
 | 9 | Mobile interactions and performance | |
 | 10 | Backend gamification integration | **Done, before stage 6**: XP ledger, levels, quests, opt-in leaderboard, rewards; integration tests wait for Docker |
@@ -189,6 +189,12 @@ Decisions recorded in Stage 5 (details in
 - **The district list is the control and the map the picture,** so everything works by
   keyboard and screen reader.
 - **The map lives at `/courses/map`,** not as a thirteenth navigation item.
+
+Decisions recorded in Stage 7 (details in
+[animation/ANIMATION_ARCHITECTURE.md](animation/ANIMATION_ARCHITECTURE.md#decisions-made-in-stage-7)):
+- **An object appears only when its noun is published,** and the room says how many wait.
+- **The word list is the control and the room the picture,** as on the learning map.
+- **The rooms live at `/vocabulary/rooms`,** linked from the Vocabulary Studio.
 
 Decisions recorded in Stage 10, done before Stage 6 at the user's choice (details in
 [animation/ANIMATION_ARCHITECTURE.md](animation/ANIMATION_ARCHITECTURE.md#decisions-made-in-stage-10)):
