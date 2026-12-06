@@ -20,7 +20,7 @@ export function RouteChooser() {
   const name = useId();
   const resultId = useId();
   return (
-    <div className="rounded-xl border bg-card p-5 sm:p-6">
+    <div className="rounded-2xl border bg-background p-5 shadow-card sm:p-7">
       <fieldset>
         <legend className="text-sm font-medium text-muted-foreground">
           Why are you learning German?
@@ -30,7 +30,7 @@ export function RouteChooser() {
             <label
               key={r.id}
               className={cn(
-                "cursor-pointer rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors hover:border-input has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring",
+                "cursor-pointer rounded-full border bg-card px-3.5 py-1.5 text-sm font-medium transition-colors hover:border-input has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring",
                 selected === r.id &&
                   "border-primary bg-secondary text-secondary-foreground hover:border-primary",
               )}
@@ -62,7 +62,7 @@ export function RouteChooser() {
         <p className="max-w-xs text-xs text-muted-foreground">
           Rules change. Confirm with the German mission or authority handling your application.
         </p>
-        <Button asChild>
+        <Button asChild className="rounded-full px-5">
           <Link href={`/sign-up?route=${route.id}`}>Start with this goal</Link>
         </Button>
       </div>

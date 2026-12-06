@@ -11,7 +11,7 @@ export default function SignUpPage() {
   return (
     <AuthCard
       title="Create your account"
-      description="Free to start. Next, you'll tell us which certificate you need."
+      description="Free to start. Next, you'll choose your goal and the level you need."
       footer={
         <>
           Already have an account?{" "}

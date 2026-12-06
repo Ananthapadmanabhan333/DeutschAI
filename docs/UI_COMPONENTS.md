@@ -10,7 +10,8 @@ Import from `@deutschai/ui/<file>`.
 | Phase | Components |
 | --- | --- |
 | 1 (done) | Tokens and fonts; restyled Button, Card, Badge, Progress; new ProgressRing, IconTile, Stat, Kbd; app shell (emerald column, top bar, search, bottom bar, menu sheet, upgrade panel); Logo |
-| 2–9 | Added as the screens need them; each new component is listed here when it lands |
+| 2 (done; photos pending) | PhotoPanel and the illustrated fallback; `mask-wave-left` and `mask-wave-right`; public SiteHeader, SiteFooter, PricingPreview; GoogleSignIn (off by default); ChoiceCard tiles; onboarding stepper |
+| 3–9 | Added as the screens need them; each new component is listed here when it lands |
 
 ## Actions
 
@@ -63,9 +64,24 @@ step), `ErrorState` (what failed, the server's message, Try again, the support r
 | `page-header.tsx` | Page title in Playfair, a sentence and actions. |
 | `../brand/logo.tsx` | `Logo` (flag coin and wordmark; `onDark` for the emerald column) and `LogoMark`. |
 
+## Public pages (learner web app)
+
+| File | What it is |
+| --- | --- |
+| `brand/photo-panel.tsx` | `PhotoPanel({ photo, className, sizes, priority })`: a photo from `lib/photos.ts`, cropped to fill its box (shape from `className`: rounded corners or `mask-wave-left` / `mask-wave-right`). Shows `TownIllustration` until the photo has been added. |
+| `marketing/site-header.tsx` | Public header: wordmark, the landing sections (`landingSections`), theme, Sign in, Get started. Also used on the legal pages. |
+| `marketing/site-footer.tsx` | Emerald footer: links, the requirements disclaimer, photo credits. |
+| `marketing/pricing-preview.tsx` | The plans on sale from `GET /v1/billing/plans` (no add-ons), with loading, error and "not final yet" states. |
+| `marketing/route-chooser.tsx` | Pick a route; the ladder marks the level it asks for. |
+| `auth/auth-card.tsx`, `auth/google-button.tsx` | The auth card's heading and footer; "Continue with Google", shown only when `NEXT_PUBLIC_GOOGLE_SIGN_IN=true`. |
+| `profile/choice-card.tsx` | A radio option as a card; with `icon` it becomes a tile with a check mark (onboarding goals). |
+| `onboarding/onboarding-flow.tsx` | The four steps with a numbered stepper; the step is announced and focus moves to its heading. |
+
 ## Tests
 
 `apps/web/src/components/__tests__`: `nav-items.test.tsx` (the twelve destinations in order,
 current page, owned paths, bottom bar, search matching), `app-search.test.tsx` (keyboard,
 grammar and word results, navigation, accessibility), `design-system.test.tsx` (ladder,
-states, password field, progress ring). Accessibility is checked with axe in each.
+states, password field, progress ring), `public-pages.test.tsx` (pricing from the catalogue,
+its error state, onboarding goal tiles, Google sign-in off by default). Accessibility is
+checked with axe in each.

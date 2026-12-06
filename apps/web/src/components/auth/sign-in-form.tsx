@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { LockIcon, MailIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -15,7 +16,8 @@ import { Spinner } from "@deutschai/ui/spinner";
 import { authErrorMessage, safeNextPath } from "@deutschai/domain";
 
 import { FormAlert } from "./form-alert";
-import { signInSchema } from "./schemas";
+import { GoogleSignIn } from "./google-button";
+import { fieldIcon, signInSchema } from "./schemas";
 import { requireSupabase } from "./use-supabase";
 
 const LINK_ERRORS: Record<string, string> = {
@@ -47,6 +49,7 @@ export function SignInForm() {
   const submitting = form.formState.isSubmitting;
   return (
     <Form {...form}>
+      <GoogleSignIn next={next} />
       {error && <FormAlert>{error}</FormAlert>}
       <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-5">
         <FormField
@@ -55,9 +58,18 @@ export function SignInForm() {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Email</FormLabel>
-              <FormControl>
-                <Input type="email" autoComplete="email" inputMode="email" {...field} />
-              </FormControl>
+              <div className="relative">
+                <MailIcon className={fieldIcon} aria-hidden />
+                <FormControl>
+                  <Input
+                    type="email"
+                    autoComplete="email"
+                    inputMode="email"
+                    className="h-11 pl-10"
+                    {...field}
+                  />
+                </FormControl>
+              </div>
               <FormMessage />
             </FormItem>
           )}
@@ -76,14 +88,21 @@ export function SignInForm() {
                   Forgot password?
                 </Link>
               </div>
-              <FormControl>
-                <PasswordInput autoComplete="current-password" {...field} />
-              </FormControl>
+              <div className="relative">
+                <LockIcon className={fieldIcon} aria-hidden />
+                <FormControl>
+                  <PasswordInput
+                    autoComplete="current-password"
+                    className="h-11 pl-10"
+                    {...field}
+                  />
+                </FormControl>
+              </div>
               <FormMessage />
             </FormItem>
           )}
         />
-        <Button type="submit" size="lg" className="w-full" disabled={submitting}>
+        <Button type="submit" size="lg" className="h-11 w-full" disabled={submitting}>
           {submitting && <Spinner label="Signing in" />}
           Sign in
         </Button>

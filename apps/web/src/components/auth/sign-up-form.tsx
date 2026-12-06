@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { MailCheckIcon } from "lucide-react";
+import { LockIcon, MailCheckIcon, MailIcon } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -24,7 +24,8 @@ import { Spinner } from "@deutschai/ui/spinner";
 import { authErrorMessage, findRoute } from "@deutschai/domain";
 
 import { FormAlert } from "./form-alert";
-import { MIN_PASSWORD, signUpSchema } from "./schemas";
+import { GoogleSignIn } from "./google-button";
+import { fieldIcon, MIN_PASSWORD, signUpSchema } from "./schemas";
 import { requireSupabase } from "./use-supabase";
 
 export function SignUpForm() {
@@ -77,6 +78,7 @@ export function SignUpForm() {
   const submitting = form.formState.isSubmitting;
   return (
     <Form {...form}>
+      <GoogleSignIn next={onboarding} />
       {error && <FormAlert>{error}</FormAlert>}
       <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-5">
         <FormField
@@ -85,9 +87,18 @@ export function SignUpForm() {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Email</FormLabel>
-              <FormControl>
-                <Input type="email" autoComplete="email" inputMode="email" {...field} />
-              </FormControl>
+              <div className="relative">
+                <MailIcon className={fieldIcon} aria-hidden />
+                <FormControl>
+                  <Input
+                    type="email"
+                    autoComplete="email"
+                    inputMode="email"
+                    className="h-11 pl-10"
+                    {...field}
+                  />
+                </FormControl>
+              </div>
               <FormMessage />
             </FormItem>
           )}
@@ -98,15 +109,18 @@ export function SignUpForm() {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Password</FormLabel>
-              <FormControl>
-                <PasswordInput autoComplete="new-password" {...field} />
-              </FormControl>
+              <div className="relative">
+                <LockIcon className={fieldIcon} aria-hidden />
+                <FormControl>
+                  <PasswordInput autoComplete="new-password" className="h-11 pl-10" {...field} />
+                </FormControl>
+              </div>
               <FormDescription>At least {MIN_PASSWORD} characters.</FormDescription>
               <FormMessage />
             </FormItem>
           )}
         />
-        <Button type="submit" size="lg" className="w-full" disabled={submitting}>
+        <Button type="submit" size="lg" className="h-11 w-full" disabled={submitting}>
           {submitting && <Spinner label="Creating your account" />}
           Create account
         </Button>

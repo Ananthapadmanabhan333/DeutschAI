@@ -1,6 +1,17 @@
 "use client";
 
 import { cefrLevels } from "@deutschai/design-tokens";
+import {
+  BriefcaseBusinessIcon,
+  CompassIcon,
+  GraduationCapIcon,
+  HeartHandshakeIcon,
+  HouseIcon,
+  SparklesIcon,
+  StethoscopeIcon,
+  WrenchIcon,
+  type LucideIcon,
+} from "lucide-react";
 import { useFormContext, useWatch } from "react-hook-form";
 
 import { LevelLadder } from "@deutschai/ui/level-ladder";
@@ -29,11 +40,23 @@ import {
   learnerRoutes,
   suggestedTarget,
   type ProfileValues,
+  type RouteId,
 } from "@deutschai/domain";
 
 import { ChoiceCard } from "./choice-card";
 
 const NONE = "none";
+
+const routeIcons: Record<RouteId, LucideIcon> = {
+  spouse: HeartHandshakeIcon,
+  nursing: StethoscopeIcon,
+  opportunity_card: CompassIcon,
+  ausbildung: WrenchIcon,
+  university: GraduationCapIcon,
+  settlement: HouseIcon,
+  skilled_worker: BriefcaseBusinessIcon,
+  general: SparklesIcon,
+};
 
 export function RouteField() {
   const { control, setValue, getValues } = useFormContext<ProfileValues>();
@@ -54,7 +77,7 @@ export function RouteField() {
                 // Suggest the route's usual level unless the learner already chose one.
                 if (!getValues("target_level")) setValue("target_level", suggestedTarget(value));
               }}
-              className="grid gap-2 sm:grid-cols-2"
+              className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"
             >
               {learnerRoutes.map((r) => (
                 <ChoiceCard
@@ -64,6 +87,7 @@ export function RouteField() {
                   title={r.label}
                   description={r.summary}
                   aside={r.level ?? undefined}
+                  icon={routeIcons[r.id]}
                   selected={field.value === r.id}
                 />
               ))}

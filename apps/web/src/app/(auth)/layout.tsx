@@ -1,29 +1,30 @@
 import { Logo } from "@/components/brand/logo";
-import { LevelLadder } from "@deutschai/ui/level-ladder";
+import { PhotoPanel } from "@/components/brand/photo-panel";
 import { ThemeToggle } from "@deutschai/ui/theme-toggle";
 
+/**
+ * Sign in, sign up and password pages: one card on the ivory page, a photograph on the left
+ * from large screens up and the form on the right.
+ */
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
-      <div className="flex flex-col px-5 py-6 sm:px-10">
-        <header className="flex items-center justify-between">
-          <Logo />
-          <ThemeToggle />
-        </header>
-        <main id="main" className="flex flex-1 items-center py-12">
-          {children}
-        </main>
-      </div>
-      <aside
-        className="hidden flex-col justify-end gap-8 border-l bg-card p-12 lg:flex"
-        aria-label="About DeutschAI"
-      >
-        <LevelLadder current="A2" target="B1" size="lg" className="max-w-md" />
-        <p className="max-w-md text-xl text-foreground">
-          Every route to Germany has a German level attached. DeutschAI starts from yours and works
-          towards that one certificate.
-        </p>
-      </aside>
+    <div className="flex min-h-dvh flex-col px-4 py-5 sm:px-8">
+      <header className="mx-auto flex w-full max-w-5xl items-center justify-between">
+        <Logo />
+        <ThemeToggle />
+      </header>
+      <main id="main" className="flex flex-1 items-center justify-center py-8">
+        <div className="grid w-full max-w-5xl overflow-hidden rounded-3xl border bg-card shadow-raised lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1fr)]">
+          <PhotoPanel
+            photo="auth"
+            sizes="480px"
+            className="m-3 hidden min-h-[36rem] rounded-2xl lg:block"
+          />
+          <div className="flex items-center justify-center px-6 py-10 sm:px-12 sm:py-14">
+            {children}
+          </div>
+        </div>
+      </main>
     </div>
   );
 }

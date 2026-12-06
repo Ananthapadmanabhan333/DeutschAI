@@ -10,8 +10,8 @@ export const metadata: Metadata = { title: "Sign in" };
 export default function SignInPage() {
   return (
     <AuthCard
-      title="Sign in"
-      description="Pick up where you left off."
+      title="Welcome back"
+      description="Continue your German where you left off."
       footer={
         <>
           New to DeutschAI?{" "}

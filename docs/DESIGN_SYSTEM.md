@@ -109,6 +109,48 @@ mobile skeletons hold still when the device asks for reduced motion.
   `GET /v1/vocabulary?q=`; a word opens the Vocabulary page with the search filled in. Arrow
   keys and Enter work; it follows the ARIA combobox pattern.
 
+## Public pages
+
+Built in UI phase 2: the landing page, the legal pages, sign-in, sign-up, password reset and
+onboarding.
+
+- **Landing (`/`):** a header with the page's sections (Features, Courses, Exams, Pricing),
+  Sign in and Get started. The hero puts the Playfair headline on the left and a photograph
+  with a soft wave edge (`mask-wave-left`) on the right, with three highlights below. The
+  sections follow in this order:
+  1. The route chooser.
+  2. The eight practice areas.
+  3. The A1 and A2 courses.
+  4. An emerald exam panel.
+  5. Pricing, read live from `GET /v1/billing/plans` so it never shows a price that checkout
+     doesn't charge.
+  6. Explanation languages.
+  7. A closing call to action.
+  8. The emerald footer, which also credits the photographs.
+- **Claims:** the copy states only what the product does today. Courses are A1 and A2 (B1
+  "follows once teachers have written and reviewed it"), and the exams are Goethe and telc.
+  The reference's "A1–C1" and "TestDaF" are left out until they're true.
+- **Sign-in and sign-up:** one card on the ivory page, with the photograph on the left from
+  1024px up. The form has icons in its fields, 44px controls and the flag mark above the
+  title.
+- **Google sign-in:** "Continue with Google" is built (`google-button.tsx`, through Supabase
+  OAuth and `/auth/callback`) but hidden until `NEXT_PUBLIC_GOOGLE_SIGN_IN=true`, which needs
+  a Google OAuth client and Supabase's Google provider. The reference's "Remember me" is left
+  out: sessions always persist, so the box would do nothing.
+- **Onboarding:** the photograph sits on the left with a wave edge (`mask-wave-right`), above a
+  numbered stepper (Goal, Level, Exam, Preferences). Goals are tiles with an icon, the usual
+  level and a check mark when chosen. They stay a radio group: the tile shows the keyboard
+  focus, and the step is announced to screen readers.
+
+### Photography
+
+Photos of German places carry the editorial look. They live in `apps/web/public/photos`;
+`src/lib/photos.ts` records each one's alt text, crop position, author, source and licence.
+`PhotoPanel` shows a photo cropped to its box, and the footer credits every photo shown. Only
+use photos you may use: the team's own, or free-licence ones (the Unsplash License, CC0, CC BY
+or CC BY-SA with the credit). Until a slot has a photo, `PhotoPanel` draws an illustrated town
+in the emerald palette, so a page never shows a broken image.
+
 ## Shared code
 
 | Package | Contents |
@@ -156,7 +198,7 @@ and when to use each, is in [UI_COMPONENTS.md](UI_COMPONENTS.md).
 
 | Path | Who | What |
 | --- | --- | --- |
-| `/` | everyone | landing page with the route chooser |
+| `/` | everyone | landing page: hero, route chooser, practice areas, courses, exams, live pricing |
 | `/sign-in`, `/sign-up`, `/forgot-password` | signed out | auth forms; signed-in users are sent to `/dashboard` |
 | `/auth/callback`, `/auth/confirm` | email links | exchange the one-time code, then continue |
 | `/reset-password` | signed in (from the email link) | choose a new password |
@@ -227,7 +269,8 @@ Checked by hand against the local stack (Supabase CLI Auth, the API and its data
 ## Not built yet
 
 - Taking lessons and exercises in the apps (the API supports attempts; there is no player).
-- Google or phone sign-in, and multi-factor authentication.
+- Google sign-in is built but switched off until it's configured (see "Public pages"); phone
+  sign-in and multi-factor authentication for learners are not built.
 - A native date picker on mobile (the exam date is typed as YYYY-MM-DD).
 - Running the mobile app on a physical device or emulator; it has been checked through the
   web target and an Android export only.
