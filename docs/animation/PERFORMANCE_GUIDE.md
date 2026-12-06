@@ -83,6 +83,16 @@ of the page appearing; the ring, the minutes and the XP count finish at 600 ms; 
 stops after about 2.7 s. Every animation is opacity, `translate`, `scale`, `rotate` or the
 ring's `stroke-dashoffset`, so nothing triggers layout.
 
+### Tutor, speaking and listening (stage 8)
+
+No page's first load changed: after stage 8 the landing page is 296 KB, sign-in 378 KB, the
+dashboard 405 KB (the countdown's figure and track reuse `useCountUp` and `animate-fill-bar`,
+already there), progress 393 KB, plans 398 KB and the learning map 394 KB. The tutor,
+speaking and exam pages are not prerendered, so the budget script does not measure them;
+their additions are two small components and CSS classes. The recorder is lighter while
+recording than before: it no longer re-renders every frame, and the waveform draws on its
+own canvas (a bar every third frame) and stops with the recording.
+
 ### The learning map (stage 5)
 
 About 60,000 vertices at the low level and 65,000 at the highest (A1's village is the

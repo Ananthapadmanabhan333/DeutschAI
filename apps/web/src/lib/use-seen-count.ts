@@ -40,3 +40,15 @@ export function useSeenCount(key: string, value: number): number {
   }, [key, value]);
   return useCountUp(value, { from });
 }
+
+/**
+ * True the first time this device shows `key`, then remembered: for an entrance that should
+ * play once (the exam countdown counting its days), not on every visit.
+ */
+export function useFirstView(key: string): boolean {
+  const [first] = useState(() => readSeen(key) === null);
+  useEffect(() => {
+    writeSeen(key, 1);
+  }, [key]);
+  return first;
+}

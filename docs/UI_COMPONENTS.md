@@ -94,7 +94,7 @@ step), `ErrorState` (what failed, the server's message, Try again, the support r
 | `app/(app)/courses/page.tsx`, `courses/[id]/page.tsx`, `lessons/[id]/page.tsx` | Catalogue with level pills; course header and roadmap; lesson workspace with outline, Lernziel and completion. |
 
 | `app-shell/studio-header.tsx` | `StudioHeader({ icon, title, description, children })`: the title block of a practice area. |
-| `tutor/role-play.tsx` | Conversation practice: `TutorAvatar`, message bubbles, inline corrections, the composer, the scenario card. |
+| `tutor/role-play.tsx` | Conversation practice: message bubbles, inline corrections, the composer, the scenario card. `TutorAvatar` and `TypingIndicator` are in `tutor/presence.tsx`. |
 | `listening/audio-player.tsx` | Player: round play button (its name says Play or Pause), restart, position, time, speed; `compact` for small spaces. |
 | `progress/overview.tsx` | `ProgressOverview({ data })`: level ring, skill bars and a seven-day minutes chart (`role="img"` with every day's minutes in its name). |
 | `learning/topic-icon.ts` | `topicIcon(slug)`: an icon for a grammar topic, picked from its slug. |
@@ -122,6 +122,9 @@ Built in animation stage 2; the full list is in
 | `lib/motion.ts` | Besides the Motion presets: `enterClass` and `enterDelay(n)` for a page's one staggered CSS entrance. |
 | CSS in `app/globals.css` | `animate-enter`, `animate-fill-ring`, `animate-fill-bar` (with `origin-left`), `animate-flicker` (with `origin-bottom`), each used as `motion-safe:`; `hover-lift` for a whole-card link. |
 | `lib/feedback.ts` | `playCue(cue)` after a learner's own action; silent unless sound is on. |
+| `tutor/presence.tsx` | `TutorAvatar({ thinking })`, with a still halo while the tutor thinks; `TypingIndicator({ label })`, three dots (hidden from screen readers) beside a label. Animation stage 8. |
+| `speech/live-waveform.tsx` | `LiveWaveform({ analyser, label })`: the live microphone level as bars on a small canvas, from the analyser `useRecorder` returns while recording; never opens the microphone; "Listening…" for screen readers; a stepped level bar under reduced motion. Animation stage 8. |
+| `lib/use-seen-count.ts` (`useFirstView`) | `useFirstView(key)`: true the first time this device shows `key`, for an entrance that plays once (the exam countdown). Animation stage 8. |
 
 ## Tests
 

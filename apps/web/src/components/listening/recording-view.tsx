@@ -70,8 +70,11 @@ export function RecordingView({
           {segments.map((segment, i) => (
             <li
               key={i}
+              aria-current={i === current ? "true" : undefined}
               className={cn(
-                "rounded-lg border bg-card px-3 py-2",
+                // The sentence being played is marked; the mark moves to the next one with a
+                // short cross-fade, so the eye can follow where the recording is.
+                "rounded-lg border bg-card px-3 py-2 transition-colors duration-300 ease-standard",
                 i === current && "border-primary bg-secondary/50",
               )}
             >

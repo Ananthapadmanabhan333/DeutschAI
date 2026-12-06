@@ -8,6 +8,7 @@ import { useState } from "react";
 import { transcribeVoiceTurn } from "@/lib/api/queries";
 
 import { speechErrorMessage } from "./errors";
+import { LiveWaveform } from "./live-waveform";
 import { RECORDER_ERRORS, useRecorder } from "./use-recorder";
 
 /**
@@ -50,15 +51,18 @@ export function VoiceInput({
   return (
     <div className="flex flex-col items-end gap-1">
       {recording ? (
-        <Button
-          type="button"
-          variant="destructive"
-          size="icon"
-          aria-label="Stop recording"
-          onClick={r.stop}
-        >
-          <SquareIcon aria-hidden />
-        </Button>
+        <div className="flex items-center gap-2">
+          <LiveWaveform analyser={r.analyser} className="[&_canvas]:w-16" />
+          <Button
+            type="button"
+            variant="destructive"
+            size="icon"
+            aria-label="Stop recording"
+            onClick={r.stop}
+          >
+            <SquareIcon aria-hidden />
+          </Button>
+        </div>
       ) : (
         <Button
           type="button"

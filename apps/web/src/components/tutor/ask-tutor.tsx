@@ -18,9 +18,11 @@ import {
   type ToolRequest,
   type TutorMessage,
 } from "@/lib/api/queries";
+import { enterClass } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 import { AiNote, AnswerView, KindBadge, tutorErrorMessage } from "./answer-view";
+import { TutorAvatar, TypingIndicator } from "./presence";
 
 interface ToolSpec {
   name: ToolName;
@@ -139,6 +141,8 @@ export function AskTutor({
   const [toGerman, setToGerman] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Answers asked for on this page rise into place once; the stored history stays still.
+  const [fresh, setFresh] = useState<ReadonlySet<string>>(() => new Set());
   const fieldId = useId();
   const hintId = useId();
   const results = useRef<HTMLDivElement>(null);
@@ -163,6 +167,7 @@ export function AskTutor({
     try {
       const result = await runTool(request(tool, value, toGerman), conversationId);
       const id = result.conversation.id;
+      setFresh((ids) => new Set(ids).add(result.request.id));
       queryClient.setQueryData<TutorMessage[]>(tutorKeys.messages(id), (old) => [
         ...(old ?? (conversationId ? messages : [])),
         result.request,
@@ -274,30 +279,49 @@ export function AskTutor({
         </form>
       </div>
 
-      <div ref={results} className="scroll-mt-6 space-y-6" aria-live="polite">
-        {pairs.map(({ request, answer }) => (
-          <article key={request.id} className="space-y-4 rounded-xl border bg-card p-5">
-            <header className="space-y-2">
-              <KindBadge kind={request.kind} />
-              <p
-                className="text-muted-foreground"
-                lang={request.kind === "correction" ? "de" : undefined}
-              >
-                {request.content}
-              </p>
-            </header>
-            {answer ? (
-              <>
-                <AnswerView answer={answer} request={request} />
-                <AiNote model={answer.model} report={{ feature: "tutor", sourceId: answer.id }} />
-              </>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                No answer was stored for this request.
-              </p>
-            )}
-          </article>
-        ))}
+      <div ref={results} className="scroll-mt-6 space-y-6">
+        {busy && (
+          // Outside the live region: the button already says the tutor is being asked, so
+          // only the answer itself is announced, as before.
+          <div
+            className={cn("flex items-center gap-3 rounded-xl border bg-card p-5", enterClass)}
+            data-pending
+          >
+            <TutorAvatar thinking />
+            <TypingIndicator label="The tutor is thinking…" />
+          </div>
+        )}
+        <div className="space-y-6" aria-live="polite">
+          {pairs.map(({ request, answer }) => (
+            <article
+              key={request.id}
+              className={cn(
+                "space-y-4 rounded-xl border bg-card p-5",
+                fresh.has(request.id) && enterClass,
+              )}
+            >
+              <header className="space-y-2">
+                <KindBadge kind={request.kind} />
+                <p
+                  className="text-muted-foreground"
+                  lang={request.kind === "correction" ? "de" : undefined}
+                >
+                  {request.content}
+                </p>
+              </header>
+              {answer ? (
+                <>
+                  <AnswerView answer={answer} request={request} />
+                  <AiNote model={answer.model} report={{ feature: "tutor", sourceId: answer.id }} />
+                </>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  No answer was stored for this request.
+                </p>
+              )}
+            </article>
+          ))}
+        </div>
       </div>
     </div>
   );

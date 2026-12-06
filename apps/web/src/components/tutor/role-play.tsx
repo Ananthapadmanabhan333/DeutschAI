@@ -5,17 +5,19 @@ import { Button } from "@deutschai/ui/button";
 import { Spinner } from "@deutschai/ui/spinner";
 import { Textarea } from "@deutschai/ui/textarea";
 import { useQueryClient } from "@tanstack/react-query";
-import { BotIcon, CheckCircle2Icon, ChevronDownIcon, SendIcon, SquareIcon } from "lucide-react";
+import { CheckCircle2Icon, ChevronDownIcon, SendIcon, SquareIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { browserEventStream } from "@/lib/api/client";
 import { tutorKeys, type Conversation, type Scenario, type TutorMessage } from "@/lib/api/queries";
+import { enterClass } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 import { ListenButton } from "../speech/listen-button";
 import { VoiceInput } from "../speech/voice-input";
 import { AiNote, tutorErrorMessage } from "./answer-view";
 import { CorrectionView, MarkedSentence } from "./correction-view";
+import { TutorAvatar, TypingIndicator } from "./presence";
 
 const MAX_LENGTH = 1000;
 
@@ -39,6 +41,9 @@ export function RolePlay({
   const [error, setError] = useState<string | null>(null);
   const [feedbackState, setFeedbackState] = useState<Record<string, FeedbackState>>({});
   const [announcement, setAnnouncement] = useState("");
+  // Messages that arrive while the page is open rise into place once. The history loaded
+  // with the page stays still, and so does a reply: it was already on screen as it streamed.
+  const [fresh, setFresh] = useState<ReadonlySet<string>>(() => new Set());
   const abort = useRef<AbortController | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
   const composer = useRef<HTMLTextAreaElement>(null);
@@ -62,7 +67,8 @@ export function RolePlay({
 
   useEffect(() => () => abort.current?.abort(), []);
 
-  function append(message: TutorMessage) {
+  function append(message: TutorMessage, rise = false) {
+    if (rise) setFresh((ids) => new Set(ids).add(message.id));
     queryClient.setQueryData<TutorMessage[]>(tutorKeys.messages(conversation.id), (old) =>
       old?.some((m) => m.id === message.id) ? old : [...(old ?? []), message],
     );
@@ -85,7 +91,7 @@ export function RolePlay({
             case "message": {
               const message = data as TutorMessage;
               sentId = message.id;
-              append(message);
+              append(message, true);
               setDraft("");
               setStreaming("");
               setFeedbackState((s) => ({ ...s, [message.id]: "checking" }));
@@ -102,7 +108,7 @@ export function RolePlay({
               break;
             }
             case "feedback":
-              append(data as TutorMessage);
+              append(data as TutorMessage, true);
               break;
             case "feedback_unavailable":
               if (sentId) setFeedbackState((s) => ({ ...s, [sentId!]: "unavailable" }));
@@ -141,14 +147,15 @@ export function RolePlay({
                 message={message}
                 feedback={feedback.get(message.id)}
                 state={feedbackState[message.id]}
+                fresh={fresh}
               />
             ) : (
               <TutorTurn key={message.id} message={message} />
             ),
           )}
           {streaming !== null && (
-            <li className="flex max-w-[85%] gap-3">
-              <TutorAvatar />
+            <li className={cn("flex max-w-[85%] gap-3", enterClass)} data-streaming>
+              <TutorAvatar thinking />
               <div
                 className="min-w-0 rounded-2xl rounded-tl-md border bg-card px-4 py-3 shadow-card"
                 lang="de"
@@ -156,12 +163,13 @@ export function RolePlay({
                 {streaming ? (
                   <p className="whitespace-pre-wrap">
                     {streaming}
-                    <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-primary/60 align-middle" />
+                    <span
+                      className="ml-0.5 inline-block h-4 w-1.5 bg-primary/60 align-middle motion-safe:animate-pulse"
+                      aria-hidden
+                    />
                   </p>
                 ) : (
-                  <span className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <Spinner className="size-4" /> Writing…
-                  </span>
+                  <TypingIndicator />
                 )}
               </div>
             </li>
@@ -282,31 +290,28 @@ function TutorTurn({ message }: { message: TutorMessage }) {
   );
 }
 
-/** The tutor's mark beside its messages. */
-export function TutorAvatar() {
-  return (
-    <span
-      className="mt-1 grid size-9 shrink-0 place-items-center rounded-full bg-sidebar text-sidebar-foreground shadow-card"
-      aria-hidden
-    >
-      <BotIcon className="size-4.5" />
-    </span>
-  );
-}
-
 function LearnerTurn({
   message,
   feedback,
   state,
+  fresh,
 }: {
   message: TutorMessage;
   feedback?: TutorMessage;
   state?: FeedbackState;
+  /** Ids of messages that arrived while the page was open. */
+  fresh: ReadonlySet<string>;
 }) {
   const [open, setOpen] = useState(false);
   const correction = feedback?.correction;
+  const feedbackRises = feedback !== undefined && fresh.has(feedback.id);
   return (
-    <li className="ml-auto flex max-w-[85%] flex-col items-end gap-1.5">
+    <li
+      className={cn(
+        "ml-auto flex max-w-[85%] flex-col items-end gap-1.5",
+        fresh.has(message.id) && enterClass,
+      )}
+    >
       <div className="rounded-2xl rounded-tr-md bg-terracotta/10 px-4 py-3">
         <p className="whitespace-pre-wrap" lang="de">
           {message.content}
@@ -314,12 +319,22 @@ function LearnerTurn({
       </div>
       {correction ? (
         correction.is_correct ? (
-          <p className="flex items-center gap-1.5 text-sm text-success">
+          <p
+            className={cn(
+              "flex items-center gap-1.5 text-sm text-success",
+              feedbackRises && enterClass,
+            )}
+          >
             <CheckCircle2Icon className="size-4" aria-hidden />
             Correct German
           </p>
         ) : (
-          <div className="w-full rounded-2xl border border-destructive/25 bg-card px-4 py-3 text-left shadow-card">
+          <div
+            className={cn(
+              "w-full rounded-2xl border border-destructive/25 bg-card px-4 py-3 text-left shadow-card",
+              feedbackRises && enterClass,
+            )}
+          >
             <p className="sr-only">Correction:</p>
             <MarkedSentence original={message.content} corrected={correction.corrected} />
             <Button

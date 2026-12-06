@@ -43,8 +43,10 @@ export const RECORDER_ERRORS: Record<RecorderError, string> = {
 };
 
 /**
- * Records from the microphone: a level meter while recording, a timer that stops at
- * ``maxSeconds``, and the finished take as a Blob with a playback URL.
+ * Records from the microphone: a timer that stops at ``maxSeconds``, the finished take as a
+ * Blob with a playback URL, and, while recording, the ``analyser`` reading the same microphone
+ * stream (for the live waveform; null when not recording or when Web Audio is missing).
+ * Every audio node is disconnected and the audio context closed when recording stops.
  */
 export function useRecorder({
   maxSeconds,
@@ -61,11 +63,12 @@ export function useRecorder({
   const [state, setState] = useState<RecorderState>("idle");
   const [error, setError] = useState<RecorderError | null>(null);
   const [elapsed, setElapsed] = useState(0);
-  const [level, setLevel] = useState(0);
+  const [analyser, setAnalyser] = useState<AnalyserNode | null>(null);
   const [take, setTake] = useState<{ blob: Blob; url: string; quiet: boolean } | null>(null);
   const recorder = useRef<MediaRecorder | null>(null);
   const stream = useRef<MediaStream | null>(null);
   const audio = useRef<AudioContext | null>(null);
+  const nodes = useRef<AudioNode[]>([]);
   const frame = useRef<number | null>(null);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const peak = useRef(0);
@@ -74,11 +77,13 @@ export function useRecorder({
     if (frame.current !== null) cancelAnimationFrame(frame.current);
     if (timer.current !== null) clearInterval(timer.current);
     frame.current = timer.current = null;
+    for (const node of nodes.current) node.disconnect();
+    nodes.current = [];
     stream.current?.getTracks().forEach((t) => t.stop());
     stream.current = null;
     void audio.current?.close().catch(() => undefined);
     audio.current = null;
-    setLevel(0);
+    setAnalyser(null);
   }, []);
 
   const stop = useCallback(() => {
@@ -130,23 +135,26 @@ export function useRecorder({
       onTakeRef.current?.(blob);
     };
 
-    // The level meter: loudness of the microphone signal, also used for the quiet warning.
+    // An analyser on the stream already being recorded: the peak level for the quiet warning,
+    // and the signal the live waveform draws. It never opens the microphone itself.
     try {
       const context = new AudioContext();
       audio.current = context;
-      const analyser = context.createAnalyser();
-      analyser.fftSize = 1024;
-      context.createMediaStreamSource(media).connect(analyser);
-      const samples = new Float32Array(analyser.fftSize);
+      const meter = context.createAnalyser();
+      meter.fftSize = 1024;
+      const source = context.createMediaStreamSource(media);
+      source.connect(meter);
+      nodes.current = [source, meter];
+      const samples = new Float32Array(meter.fftSize);
       const tick = () => {
-        analyser.getFloatTimeDomainData(samples);
+        meter.getFloatTimeDomainData(samples);
         let max = 0;
         for (const s of samples) max = Math.max(max, Math.abs(s));
         peak.current = Math.max(peak.current, max);
-        setLevel(Math.min(1, max * 2));
         frame.current = requestAnimationFrame(tick);
       };
       tick();
+      setAnalyser(meter);
     } catch {
       peak.current = 1; // no meter available: don't warn about a level we can't measure
     }
@@ -185,5 +193,5 @@ export function useRecorder({
   );
   useEffect(() => () => (take ? URL.revokeObjectURL(take.url) : undefined), [take]);
 
-  return { state, error, elapsed, level, take, start, stop, reset };
+  return { state, error, elapsed, analyser, take, start, stop, reset };
 }

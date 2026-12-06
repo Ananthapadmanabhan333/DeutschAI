@@ -155,6 +155,56 @@ own course progress.
 - **At `/courses/map`, not a new navigation item,** so the twelve destinations stay as they
   are and the map belongs to Courses.
 
+## Tutor, speaking and listening motion (built in stage 8)
+
+CSS, the existing hooks and one small canvas; nothing loads an animation library.
+
+| Part | Where | What |
+| --- | --- | --- |
+| Tutor presence | `components/tutor/presence.tsx` | `TutorAvatar({ thinking })`: the tutor's mark, with a still halo that fades in while it thinks or writes. `TypingIndicator({ label })`: three dots that brighten in turn (`motion-safe:animate-pulse`, 200 ms apart) beside a visible label; the dots are hidden from screen readers. |
+| Role play | `components/tutor/role-play.tsx` | Before the first word the reply bubble shows the typing indicator; while words stream in they are added to the same bubble with its caret. A message that arrives while the page is open (the learner's own, a correction) rises once with `animate-enter`; the bubble rises once when it appears, and the finished reply takes its place without moving. The history loaded with the page stays still. |
+| Ask the tutor | `components/tutor/ask-tutor.tsx` | While a tool runs, a card with the avatar and "The tutor is thinking…" rises above the answers; the new answer rises into its place. |
+| Live waveform | `components/speech/live-waveform.tsx`, `use-recorder.ts` | `LiveWaveform({ analyser })`: the microphone's level as bars on a 112 × 28 px canvas, a new bar every third frame, newest on the right, in warning colour near clipping. It draws from the `AnalyserNode` that `useRecorder` puts on the stream being recorded and never asks for the microphone. The loop stops and the canvas clears when recording stops or the component unmounts; `useRecorder` disconnects the source and analyser and closes the audio context. In `Recorder` and the role play's `VoiceInput`. |
+| Listening | `components/listening/recording-view.tsx` | The transcript's current sentence mark cross-fades to the next (300 ms colour transition) and the sentence carries `aria-current`. |
+| Exam countdown | `components/motivation/exam-countdown.tsx`, `useFirstView` in `lib/use-seen-count.ts` | The days to the exam as a large figure and a three-phase track (preparing, exam sprint, final days) from the server's `phase`. The first time this device shows a countdown for an exam date, the figure counts up from zero (`useCountUp`) and the track fills (`animate-fill-bar`, 200 ms apart); later visits show both still. |
+| Results transition | `components/exams/result-view.tsx`, `app/(app)/exams/attempts/[id]/page.tsx` | When the learner hands in the last part on the page, each module's percentage counts up from zero while its new bar fills (60 ms apart). If every pass rule was met, one mark, "Above every pass mark in this paper", rises after the bars, with `playCue("levelUp")` (silent unless sound is on), once. A result opened later is shown still. |
+
+### Decisions made in stage 8
+
+- **Streamed text never animates per word.** The bubble rises once when it appears and words
+  are appended to it; the stored reply replaces it in place. Animating each delta would be
+  noise and would make the text harder to read as it arrives.
+- **Presence is still; only the dots move.** The halo is a fade between two still states, and
+  the dots are small, low-contrast and opacity-only, shown only while the learner waits.
+  Under reduced motion they stand still and the label says the same.
+- **Live regions are as before.** The role play still announces the finished reply once; Ask
+  still announces the new answer. The thinking card sits outside the live region, because the
+  button already says "Asking the tutor…".
+- **The waveform reads the recording's own stream.** `useRecorder` already had an analyser
+  for the quiet-recording warning; it now exposes it while recording. It no longer sets React
+  state every frame (the recorder re-rendered about 60 times a second before), and the old
+  `role="meter"`, whose value changed every frame, is replaced by a hidden canvas with the
+  text "Listening…".
+- **Reduced motion keeps a level bar.** Seeing that the microphone hears you is information,
+  not decoration, so the waveform becomes a plain bar that changes in tenths at most every
+  300 ms, without transitions.
+- **The listening slider is not smoothed.** Updating it every frame would re-render the
+  player for no gain in clarity; the moving sentence mark is what helps.
+- **The countdown counts once per exam date.** Counting up from zero on every dashboard visit
+  would be noise (as with XP in stage 4). The phase track uses the server's phase only; the
+  client does not compute its own thresholds. The heading says the days, so the counting
+  figure is hidden from screen readers. Like `useSeenCount`, `useFirstView` reads
+  localStorage on the first render, which is safe because the countdown is only rendered
+  after the plan is fetched in the browser.
+- **The results transition belongs to the hand-in.** It plays only when the attempt turns
+  from in progress to completed on the open page; the celebration needs every pass rule met
+  and the tone needs sound on. One celebration, after the learner's own action.
+- **A keyframe name is shared.** `tw-animate-css`'s `animate-in` and stage 4's `animate-enter`
+  both define `@keyframes enter`, and the compiled CSS keeps only stage 4's (a 6 px rise), so
+  the celebration uses `animate-enter` directly rather than `animate-in` with a zoom (found in
+  the browser check). Dialogs and menus that use `animate-in` are affected too; renaming
+  stage 4's keyframe is left to a change that checks each of them.
+
 ## Stages and what each adds
 
 | Stage | Adds | Depends on |
@@ -165,7 +215,7 @@ own course progress.
 | 5 | **Done.** The learning map at `/courses/map`: five level districts (A1 village, A2 small town, B1 cultural quarter, B2 business district, C1 university) opened by real course progress, each with its courses and next lessons; a flat map without 3D | `SceneHost`, architecture parts; stage 10's level and unlock data will replace the client-side rule |
 | 6 | The gamification UI: XP history, level, quests, achievements, opt-in leaderboard | stage 10's APIs |
 | 7 | Vocabulary rooms (kitchen, restaurant, city): selectable objects showing the word, article, plural, meaning, example and audio from `/v1/vocabulary`, with "Study" adding the word to spaced-repetition review | `SceneHost`, the vocabulary API |
-| 8 | AI tutor presence, typing and streaming entrances, a live speaking waveform (Web Audio analyser), the exam countdown and the results transition | presets |
+| 8 | **Done.** Tutor presence (a still halo and typing dots), new messages rising once without re-animating streamed text, a live speaking waveform from the recording's own Web Audio analyser, the transcript mark cross-fading, the exam countdown counting its days once with a phase track, and the results transition with one celebration | presets |
 | 9 | Mobile: Reanimated presets, haptics, a 2D world map, flashcard swipe; 3D only if a device test passes | Expo installs |
 | 10 | **Done (before stage 6).** Backend: an XP ledger, levels, quests, an opt-in leaderboard and rewards (below) | — |
 | 11 | Playwright checks (reduced motion, fallback, keyboard), a memory check after leaving scenes, the budgets | everything |

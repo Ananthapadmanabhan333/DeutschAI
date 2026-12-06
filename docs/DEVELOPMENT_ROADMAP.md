@@ -149,7 +149,7 @@ rewards), interactive vocabulary rooms, and sound and haptics. Plans and decisio
 | 5 | 3D learning world and CEFR progression | **Done**: the learning map at `/courses/map`, five districts opened by course progress, with a flat map without 3D |
 | 6 | XP, streaks, achievements and quests (UI) | Next: its APIs are built (stage 10) |
 | 7 | Interactive vocabulary environments | |
-| 8 | AI tutor, speaking and listening animation | |
+| 8 | AI tutor, speaking and listening animation | **Done**: tutor presence and typing, messages rising once, a live speaking waveform, the transcript mark, the exam countdown and the results transition |
 | 9 | Mobile interactions and performance | |
 | 10 | Backend gamification integration | **Done, before stage 6**: XP ledger, levels, quests, opt-in leaderboard, rewards; integration tests wait for Docker |
 | 11 | Testing, optimisation and final polish | |
@@ -189,6 +189,15 @@ Decisions recorded in Stage 5 (details in
 - **The district list is the control and the map the picture,** so everything works by
   keyboard and screen reader.
 - **The map lives at `/courses/map`,** not as a thirteenth navigation item.
+
+Decisions recorded in Stage 8 (details in
+[animation/ANIMATION_ARCHITECTURE.md](animation/ANIMATION_ARCHITECTURE.md#decisions-made-in-stage-8)):
+- **Streamed tutor text never animates per word;** a message rises once, and the reply takes
+  the streamed bubble's place without moving. Live regions are unchanged.
+- **The waveform reads the recording's own analyser** and never opens the microphone; under
+  reduced motion it is a stepped level bar.
+- **The countdown counts once per exam date, the results transition plays only after the
+  learner's hand-in,** with at most one celebration and its tone only when sound is on.
 
 Decisions recorded in Stage 10, done before Stage 6 at the user's choice (details in
 [animation/ANIMATION_ARCHITECTURE.md](animation/ANIMATION_ARCHITECTURE.md#decisions-made-in-stage-10)):
