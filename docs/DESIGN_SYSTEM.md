@@ -183,6 +183,33 @@ nothing is shown that the learner's records don't support.
   Berlin Cathedral. Each level keeps the same photo on the card, the course page and Continue
   learning, so a course is recognisable wherever it appears.
 
+## Grammar, vocabulary and flashcards
+
+Built in UI phase 4, from reference screens 08 and 09.
+
+- **Grammar Academy:**
+  - A search box (matching ignores case, umlauts and ß) and level pills.
+  - Topics grouped by level, as cards with an icon, the title in Playfair and a two-line
+    summary.
+  - Topics have no category in the API. The icon is picked from words in the topic's slug
+    (`topic-icon.ts`) as a visual cue only.
+- **Grammar topic:**
+  - The explanation, then examples as cards with an emerald edge and a gold-bulb note, then
+    the drill.
+  - Beside it, an emerald "In short" summary and the lessons that teach the topic, both
+    sticky. On phones they come first.
+- **Vocabulary Studio:**
+  - A Flashcards pill that opens Review and shows how many cards are due, then "Word lists"
+    and "My collections".
+  - Word cards with the lemma in Playfair, the article muted, a part-of-speech badge, and the
+    example set against a gold rule.
+  - The reference's speaker button is left out: words have no recordings in the API.
+- **Flashcards (Review):**
+  - Stats as pills and modes as pills.
+  - One centred card with the word in large Playfair. After "Show meaning", the meaning and
+    the example appear, with rating pills: Again (terracotta), Hard, Good (emerald) and Easy.
+  - Keyboard shortcuts and the der, die, das cards work as before.
+
 ### Photography
 
 Photos of German places carry the editorial look. They live in `apps/web/public/photos`;

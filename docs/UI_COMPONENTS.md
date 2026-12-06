@@ -12,7 +12,8 @@ Import from `@deutschai/ui/<file>`.
 | 1 (done) | Tokens and fonts; restyled Button, Card, Badge, Progress; new ProgressRing, IconTile, Stat, Kbd; app shell (emerald column, top bar, search, bottom bar, menu sheet, upgrade panel); Logo |
 | 2 (done) | PhotoPanel and the illustrated fallback; `mask-wave-left` and `mask-wave-right`; public SiteHeader, SiteFooter, PricingPreview; GoogleSignIn (off by default); ChoiceCard tiles; onboarding stepper |
 | 3 (done) | Dashboard cards (StreakBadges, LevelStrip, ContinueLearning, TodayChecklist); Today's goal ring; course cards and roadmap; lesson outline and `lessonParts`; ProgressRing `valueText`; PhotoPanel `decorative` |
-| 4–9 | Added as the screens need them; each new component is listed here when it lands |
+| 4 (done) | Grammar Academy search and level pills, topic cards and `topicIcon`; topic page with "In short"; Vocabulary Studio pills and WordCard restyle; flashcard card and rating pills |
+| 5–9 | Added as the screens need them; each new component is listed here when it lands |
 
 ## Actions
 
@@ -88,6 +89,9 @@ step), `ErrorState` (what failed, the server's message, Try again, the support r
 | `lib/levels.ts` | `courseLevels`, `levelNames`, `levelPhoto`. |
 | `app/(app)/courses/page.tsx`, `courses/[id]/page.tsx`, `lessons/[id]/page.tsx` | Catalogue with level pills; course header and roadmap; lesson workspace with outline, Lernziel and completion. |
 
+| `learning/topic-icon.ts` | `topicIcon(slug)`: an icon for a grammar topic, picked from its slug. |
+| `learning/word-card.tsx` | A word: lemma in Playfair, article, part-of-speech badge, plural, meaning, example; optional actions. |
+
 `ProgressRing` takes `valueText` for what a screen reader says ("8 of 15 minutes").
 `PhotoPanel` takes `decorative` when the photo is mood only.
 
@@ -99,5 +103,6 @@ grammar and word results, navigation, accessibility), `design-system.test.tsx` (
 states, password field, progress ring), `public-pages.test.tsx` (pricing from the catalogue,
 its error state, onboarding goal tiles, Google sign-in off by default), `learning-pages.test.tsx`
 (today's tasks, level strip, lesson parts), `motivation.test.tsx` (the Today's goal ring, week
-and milestones). Accessibility is
+and milestones), `grammar-vocabulary.test.tsx` (Grammar Academy search and level filter, topic
+icons). Accessibility is
 checked with axe in each.

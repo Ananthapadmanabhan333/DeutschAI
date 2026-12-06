@@ -31,12 +31,13 @@ import {
   SelectValue,
 } from "@deutschai/ui/select";
 import { Spinner } from "@deutschai/ui/spinner";
-import { CheckIcon, FolderPlusIcon, LanguagesIcon, PlusIcon } from "lucide-react";
+import { IconTile } from "@deutschai/ui/icon-tile";
+import { CheckIcon, FolderPlusIcon, LanguagesIcon, LayersIcon, PlusIcon } from "lucide-react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useDeferredValue, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
-import { PageHeader } from "@/components/app-shell/page-header";
 import { WordCard } from "@/components/learning/word-card";
 import { ListSkeleton } from "@/components/learner/list-skeleton";
 import {
@@ -49,6 +50,7 @@ import {
   useDeleteCollection,
   useRemoveFromCollection,
   useRenameCollection,
+  useReviewStats,
   useVocabulary,
   type CefrLevel,
   type Word,
@@ -67,32 +69,51 @@ const KINDS = [
 export default function VocabularyPage() {
   const [tab, setTab] = useState<"search" | "collections">("search");
   const initialQuery = useSearchParams().get("q") ?? "";
+  const stats = useReviewStats();
+  const due = stats.data?.due_now ?? 0;
   return (
     <>
-      <PageHeader
-        title="Vocabulary"
-        description="Look up words, study them with spaced repetition, and keep your own collections."
-      />
-      <div
-        role="tablist"
-        aria-label="Vocabulary"
-        className="mb-6 inline-flex rounded-md border bg-card p-1"
-      >
-        {(["search", "collections"] as const).map((t) => (
-          <button
-            key={t}
-            role="tab"
-            type="button"
-            aria-selected={tab === t}
-            onClick={() => setTab(t)}
-            className={cn(
-              "h-9 rounded-sm px-4 text-sm font-medium text-muted-foreground hover:text-foreground",
-              tab === t && "bg-secondary text-secondary-foreground",
-            )}
-          >
-            {t === "search" ? "Words" : "My collections"}
-          </button>
-        ))}
+      <header className="mb-8 flex items-start gap-4">
+        <IconTile icon={LanguagesIcon} tone="sage" size="lg" className="hidden sm:inline-grid" />
+        <div>
+          <h1 className="text-3xl font-semibold sm:text-[2.5rem]">Vocabulary Studio</h1>
+          <p className="mt-1.5 max-w-xl text-muted-foreground">
+            Build, practise and keep German words: look them up, study them with spaced repetition,
+            and group them in your own collections.
+          </p>
+        </div>
+      </header>
+      <div className="mb-8 flex flex-wrap items-center gap-2">
+        <Link
+          href="/review"
+          className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground shadow-card transition-colors hover:bg-primary/90"
+        >
+          <LayersIcon className="size-4" aria-hidden />
+          Flashcards
+          {due > 0 && (
+            <span className="rounded-full bg-stamp px-2 py-0.5 text-xs font-semibold text-stamp-foreground">
+              {due} due
+            </span>
+          )}
+        </Link>
+        <div role="tablist" aria-label="Vocabulary" className="flex flex-wrap gap-2">
+          {(["search", "collections"] as const).map((t) => (
+            <button
+              key={t}
+              role="tab"
+              type="button"
+              aria-selected={tab === t}
+              onClick={() => setTab(t)}
+              className={cn(
+                "h-10 rounded-full border bg-card px-4 text-sm font-medium shadow-card transition-colors hover:border-input",
+                tab === t &&
+                  "border-primary bg-secondary text-secondary-foreground hover:border-primary",
+              )}
+            >
+              {t === "search" ? "Word lists" : "My collections"}
+            </button>
+          ))}
+        </div>
       </div>
       <div role="tabpanel">
         {tab === "search" ? (

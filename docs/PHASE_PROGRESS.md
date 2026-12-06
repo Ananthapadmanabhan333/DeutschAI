@@ -30,6 +30,7 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | UI 1 | UI redesign: tokens, fonts, app shell, search, components | **Done on web (tokens and fonts also in admin); pages keep their layouts until their phase** | see below |
 | UI 2 | UI redesign: landing, sign-in and sign-up, onboarding | **Done (with photos); placement test needs backend work** | see below |
 | UI 3 | UI redesign: dashboard, course catalogue and page, lesson workspace | **Done; checked with sample data, not yet against the live API** | see below |
+| UI 4 | UI redesign: Grammar Academy, Vocabulary Studio, flashcards | **Done; checked with sample data, not yet against the live API** | see below |
 
 Phases 3–5 are committed as `4b7b561` on `feature/core-platform-learning-engine`; phase 6 is on
 `feature/ai-service-layer`, branched from it, phase 7 on `feature/ai-tutor`, branched from
@@ -786,6 +787,48 @@ test; `alembic check` reports no drift.
 **Phase 13, exam preparation environment.** To finish phase 12's content: record the two
 dialogue scripts (two voices each, about 30 seconds), upload them at `/audio` in the admin
 app, check the drafted transcripts and submit them for review.
+
+## UI phase 4: grammar, vocabulary and flashcards
+
+The fourth UI redesign phase ([DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md#ui-redesign)), on
+`feature/ui-redesign`, compared with screens 08 and 09 of the reference. No backend changes.
+
+### What was built
+
+- **Grammar Academy:**
+  - A search box (matching ignores case, umlauts and ß) and level pills.
+  - Topic cards grouped by level, each with an icon, the title in Playfair and a summary.
+  - An empty state when nothing matches the search.
+- **Grammar topic page:**
+  - The explanation, example cards and the drill.
+  - A sticky emerald "In short" summary and the lessons that teach the topic. On phones these
+    come first.
+- **Vocabulary Studio:**
+  - A Flashcards pill showing how many cards are due, then "Word lists" and "My collections".
+  - Restyled word cards.
+  - Search, filters, Study, Collect and collections work as before.
+- **Flashcards (the Review page):**
+  - Stats and mode pills.
+  - A centred card with the word in large Playfair, the meaning with its example, and rating
+    pills with icons.
+  - The der, die, das cards and keyboard shortcuts are unchanged.
+
+### Tests run (6 December 2026)
+
+| Suite | Result |
+| --- | --- |
+| Web tests (2 new: grammar search and level filter with axe, topic icons), lint, types | 116 passed; clean |
+| Web production build and bundle budgets | builds; all within budget (dashboard 403 of 410 KB) |
+| Browser at 1280×900 and 375×812 | Grammar Academy, a topic, Vocabulary Studio and flashcards (showing the meaning), through temporary pages fed with sample data (removed afterwards); no sideways scrolling on phones |
+
+### Known issues and limits
+
+- **Not checked against the live API.** Docker Desktop still fails to start, so pages were
+  checked with sample data only.
+- **Speaker button left out:** the reference shows a speaker button on a word, but words have
+  no recordings in the API.
+- **No grammar categories:** the API has none, so the topic icons are only a visual cue taken
+  from each topic's slug.
 
 ## UI phase 3: dashboard, courses and lessons
 

@@ -6,12 +6,20 @@ import { ErrorState, errorMessage } from "@deutschai/ui/error-state";
 import { Progress } from "@deutschai/ui/progress";
 import { Skeleton } from "@deutschai/ui/skeleton";
 import { useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2Icon, LayersIcon, XCircleIcon } from "lucide-react";
+import { IconTile } from "@deutschai/ui/icon-tile";
+import {
+  CheckCheckIcon,
+  CheckCircle2Icon,
+  CheckIcon,
+  GaugeIcon,
+  LayersIcon,
+  RotateCcwIcon,
+  XCircleIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { PageHeader } from "@/components/app-shell/page-header";
 import {
   answerCard,
   useReviewQueue,
@@ -28,10 +36,10 @@ const MODES: { value: Mode; label: string }[] = [
   { value: "article", label: "der, die, das" },
 ];
 const RATINGS = [
-  { value: "again", label: "Again", hint: "I forgot" },
-  { value: "hard", label: "Hard", hint: "With effort" },
-  { value: "good", label: "Good", hint: "I knew it" },
-  { value: "easy", label: "Easy", hint: "Instantly" },
+  { value: "again", label: "Again", hint: "I forgot", icon: RotateCcwIcon },
+  { value: "hard", label: "Hard", hint: "With effort", icon: GaugeIcon },
+  { value: "good", label: "Good", hint: "I knew it", icon: CheckIcon },
+  { value: "easy", label: "Easy", hint: "Instantly", icon: CheckCheckIcon },
 ] as const;
 const ARTICLES = ["der", "die", "das"] as const;
 
@@ -40,27 +48,36 @@ export default function ReviewPage() {
   const stats = useReviewStats();
   return (
     <>
-      <PageHeader
-        title="Review"
-        description="Words come back just before you would forget them. Rate each one honestly; the schedule adapts."
-      />
-      <dl className="mb-8 grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4">
+      <header className="mb-6 flex items-start gap-4">
+        <IconTile icon={LayersIcon} tone="sage" size="lg" className="hidden sm:inline-grid" />
+        <div>
+          <h1 className="text-3xl font-semibold sm:text-[2.5rem]">Flashcards</h1>
+          <p className="mt-1.5 max-w-xl text-muted-foreground">
+            Words come back just before you would forget them. Rate each one honestly; the schedule
+            adapts.
+          </p>
+        </div>
+      </header>
+      <dl className="mb-8 flex flex-wrap gap-2">
         {[
           ["Due now", stats.data?.due_now],
           ["Due today", stats.data?.due_today],
           ["Reviewed today", stats.data?.reviewed_today],
           ["Cards in total", stats.data?.total_cards],
         ].map(([label, value]) => (
-          <div key={label} className="rounded-lg border bg-card px-4 py-3">
+          <div
+            key={label}
+            className="flex flex-row-reverse items-baseline gap-2 rounded-full border bg-card px-4 py-2 shadow-card"
+          >
             <dt className="text-sm text-muted-foreground">{label}</dt>
-            <dd className="font-heading text-2xl font-semibold">{value ?? "–"}</dd>
+            <dd className="font-heading text-lg font-semibold tabular-nums">{value ?? "–"}</dd>
           </div>
         ))}
       </dl>
       <div
         role="tablist"
         aria-label="What to review"
-        className="mb-6 inline-flex flex-wrap rounded-md border bg-card p-1"
+        className="mb-6 flex flex-wrap justify-center gap-2 sm:justify-start"
       >
         {MODES.map((m) => (
           <button
@@ -70,8 +87,9 @@ export default function ReviewPage() {
             aria-selected={mode === m.value}
             onClick={() => setMode(m.value)}
             className={cn(
-              "h-9 rounded-sm px-4 text-sm font-medium text-muted-foreground hover:text-foreground",
-              mode === m.value && "bg-secondary text-secondary-foreground",
+              "h-10 rounded-full border bg-card px-4 text-sm font-medium shadow-card transition-colors hover:border-input",
+              mode === m.value &&
+                "border-primary bg-primary text-primary-foreground hover:border-primary",
             )}
           >
             {m.label}
@@ -99,7 +117,7 @@ function ReviewSession({ kind }: { kind?: Card["kind"] }) {
     void queryClient.invalidateQueries({ queryKey: ["review", "stats"] });
   }, [queryClient]);
 
-  if (queue.isPending) return <Skeleton className="h-72 max-w-2xl" />;
+  if (queue.isPending) return <Skeleton className="mx-auto h-80 max-w-2xl rounded-3xl" />;
   if (queue.isError)
     return (
       <ErrorState
@@ -110,9 +128,12 @@ function ReviewSession({ kind }: { kind?: Card["kind"] }) {
     );
   if (!card) {
     return reviewed > 0 ? (
-      <div role="status" className="max-w-2xl space-y-4 rounded-xl border bg-card p-6">
-        <p className="flex items-center gap-2 text-2xl font-semibold">
-          <CheckCircle2Icon className="size-6 text-success" aria-hidden />
+      <div
+        role="status"
+        className="mx-auto max-w-2xl space-y-4 rounded-3xl border bg-card p-8 text-center shadow-card"
+      >
+        <p className="flex items-center justify-center gap-2 font-heading text-3xl font-semibold">
+          <CheckCircle2Icon className="size-7 text-success" aria-hidden />
           Done for now
         </p>
         <p className="text-muted-foreground">
@@ -139,13 +160,13 @@ function ReviewSession({ kind }: { kind?: Card["kind"] }) {
             <Link href="/vocabulary">Find words to study</Link>
           </Button>
         }
-        className="max-w-2xl"
+        className="mx-auto max-w-2xl"
       />
     );
   }
 
   return (
-    <div className="max-w-2xl space-y-4">
+    <div className="mx-auto max-w-2xl space-y-4">
       <div className="space-y-2">
         <p className="text-sm text-muted-foreground" aria-live="polite">
           Card {index + 1} of {cards.length}
@@ -202,10 +223,10 @@ function MeaningCard({ card, onDone }: { card: Card; onDone: () => void }) {
   }, [revealed]);
 
   return (
-    <div className="space-y-6 rounded-xl border bg-card p-6 sm:p-8">
+    <div className="space-y-6 rounded-3xl border bg-card px-6 py-10 text-center shadow-raised sm:px-10">
       <p className="text-sm text-muted-foreground">What does this mean?</p>
-      <p lang="de" className="font-heading text-4xl font-semibold">
-        {word.article && <span className="text-muted-foreground">{word.article} </span>}
+      <p lang="de" className="font-heading text-5xl leading-tight font-semibold">
+        {word.article && <span className="font-normal text-muted-foreground">{word.article} </span>}
         {word.lemma}
       </p>
       {word.plural && (
@@ -214,7 +235,7 @@ function MeaningCard({ card, onDone }: { card: Card; onDone: () => void }) {
         </p>
       )}
       {!revealed ? (
-        <Button size="lg" onClick={() => setRevealed(true)}>
+        <Button size="lg" className="rounded-full px-8" onClick={() => setRevealed(true)}>
           Show meaning
         </Button>
       ) : (
@@ -222,7 +243,7 @@ function MeaningCard({ card, onDone }: { card: Card; onDone: () => void }) {
           <div className="space-y-1 border-t pt-5">
             <p className="text-2xl font-semibold">{word.translations.en}</p>
             {word.example_de && (
-              <p className="text-muted-foreground">
+              <p className="mx-auto mt-3 max-w-md rounded-xl bg-muted px-4 py-3 text-muted-foreground">
                 <span lang="de" className="italic">
                   {word.example_de}
                 </span>
@@ -233,17 +254,23 @@ function MeaningCard({ card, onDone }: { card: Card; onDone: () => void }) {
             )}
           </div>
           <fieldset className="space-y-2">
-            <legend className="text-sm font-medium">How well did you remember?</legend>
+            <legend className="mx-auto text-sm font-medium">How well did you remember?</legend>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {RATINGS.map((r, i) => (
                 <Button
                   key={r.value}
                   variant={r.value === "good" ? "default" : "outline"}
-                  className="h-auto flex-col py-2"
+                  className="h-auto flex-col gap-0.5 rounded-2xl py-2.5"
                   disabled={busy}
                   onClick={() => void rate(r.value)}
                 >
-                  <span>{r.label}</span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <r.icon
+                      className={cn("size-4", r.value === "again" && "text-terracotta")}
+                      aria-hidden
+                    />
+                    {r.label}
+                  </span>
                   <span className="text-xs font-normal opacity-80">
                     {r.hint} · {i + 1}
                   </span>
@@ -297,9 +324,9 @@ function ArticleCard({ card, onDone }: { card: Card; onDone: () => void }) {
   }, [result]);
 
   return (
-    <div className="space-y-6 rounded-xl border bg-card p-6 sm:p-8">
+    <div className="space-y-6 rounded-3xl border bg-card px-6 py-10 text-center shadow-raised sm:px-10">
       <p className="text-sm text-muted-foreground">Which article?</p>
-      <p lang="de" className="font-heading text-4xl font-semibold">
+      <p lang="de" className="font-heading text-5xl leading-tight font-semibold">
         <span className="text-muted-foreground">___ </span>
         {word.lemma}
       </p>
@@ -328,7 +355,7 @@ function ArticleCard({ card, onDone }: { card: Card; onDone: () => void }) {
       </div>
       {result && (
         <div role="status" className="space-y-4">
-          <p className="flex items-center gap-2 text-lg font-semibold">
+          <p className="flex items-center justify-center gap-2 text-lg font-semibold">
             {result.correct ? (
               <CheckCircle2Icon className="size-5 text-success" aria-hidden />
             ) : (
