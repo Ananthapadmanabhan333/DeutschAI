@@ -10,7 +10,7 @@ Import from `@deutschai/ui/<file>`.
 | Phase | Components |
 | --- | --- |
 | 1 (done) | Tokens and fonts; restyled Button, Card, Badge, Progress; new ProgressRing, IconTile, Stat, Kbd; app shell (emerald column, top bar, search, bottom bar, menu sheet, upgrade panel); Logo |
-| 2 (done; photos pending) | PhotoPanel and the illustrated fallback; `mask-wave-left` and `mask-wave-right`; public SiteHeader, SiteFooter, PricingPreview; GoogleSignIn (off by default); ChoiceCard tiles; onboarding stepper |
+| 2 (done) | PhotoPanel and the illustrated fallback; `mask-wave-left` and `mask-wave-right`; public SiteHeader, SiteFooter, PricingPreview; GoogleSignIn (off by default); ChoiceCard tiles; onboarding stepper |
 | 3–9 | Added as the screens need them; each new component is listed here when it lands |
 
 ## Actions

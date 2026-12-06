@@ -17,7 +17,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
         <div className="grid w-full max-w-5xl overflow-hidden rounded-3xl border bg-card shadow-raised lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1fr)]">
           <PhotoPanel
             photo="auth"
-            sizes="480px"
+            sizes="500px"
             className="m-3 hidden min-h-[36rem] rounded-2xl lg:block"
           />
           <div className="flex items-center justify-center px-6 py-10 sm:px-12 sm:py-14">

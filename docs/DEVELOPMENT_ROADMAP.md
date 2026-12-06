@@ -112,7 +112,7 @@ they are; each phase restyles and recomposes screens on the existing endpoints.
 | # | Scope | Status |
 | --- | --- | --- |
 | 1 | Audit, design tokens, typography, app shell and navigation, search, component library | **Done** (see PHASE_PROGRESS.md) |
-| 2 | Landing and public pages, authentication, onboarding (with a placement test) | **Done** except the photos (waiting for approval to download) and the placement test (needs backend work) |
+| 2 | Landing and public pages, authentication, onboarding (with a placement test) | **Done**, with photos; the placement test needs backend work |
 | 3 | Dashboard, course catalogue and roadmap, course details, lesson workspace and completion | Next |
 | 4 | Grammar Academy, Vocabulary Studio, flashcards and spaced repetition | |
 | 5 | AI Tutor, Speaking Lab, Listening Lab, Writing Studio | |
@@ -124,9 +124,9 @@ they are; each phase restyles and recomposes screens on the existing endpoints.
 ### Decisions needed
 
 1. **Photography: decided 6 December 2026.** Free-licence photos (Unsplash or Wikimedia
-   Commons, credited where required), chosen by us, each download approved first. Candidates
-   for the landing, sign-in and onboarding panels are listed in PHASE_PROGRESS.md (UI phase 2).
-   Until a photo is added, its slot shows an illustrated panel.
+   Commons, credited where required), chosen by us, each download approved first. The landing,
+   sign-in and onboarding photos are in (PHASE_PROGRESS.md, UI phase 2); later phases add
+   theirs the same way.
 2. **Pages that need new backend work**, to schedule or drop: Google sign-in (a Google Cloud
    OAuth client and a Supabase setting), a placement test (questions and scoring), TestDaF and
    ÖSD formats (blueprints and papers), a lesson builder and revenue analytics in admin, and a

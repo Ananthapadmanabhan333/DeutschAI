@@ -28,7 +28,7 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | 20 | Commercial launch preparation | **Built: closed-beta tools, scheduler, error reporting (off until a DSN is set), draft legal pages, Terraform and deploy pipeline (validated, never applied); no launch gate met yet** | see below |
 | after 20 | Account deletion and source maps | **Built: in-app and support account deletion (with the sign-in user); web and admin source-map upload (not yet run against Sentry); Android source maps not done** | see below |
 | UI 1 | UI redesign: tokens, fonts, app shell, search, components | **Done on web (tokens and fonts also in admin); pages keep their layouts until their phase** | see below |
-| UI 2 | UI redesign: landing, sign-in and sign-up, onboarding | **Done; photos waiting for download approval; placement test needs backend work** | see below |
+| UI 2 | UI redesign: landing, sign-in and sign-up, onboarding | **Done (with photos); placement test needs backend work** | see below |
 
 Phases 3–5 are committed as `4b7b561` on `feature/core-platform-learning-engine`; phase 6 is on
 `feature/ai-service-layer`, branched from it, phase 7 on `feature/ai-tutor`, branched from
@@ -818,16 +818,19 @@ The second UI redesign phase ([DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md#ui
 - **Photo slots:** `PhotoPanel` and `lib/photos.ts`. Until a photo is added, each slot draws an
   illustrated town in the emerald palette.
 
-### Photo candidates (waiting for approval to download)
+### Photos
 
-All are from Unsplash, under the Unsplash License (free to use, no credit required; we credit
-them anyway). Each was checked on its photo page; none is Unsplash+.
+Approved and downloaded on 6 December 2026. The first choices are in `apps/web/public/photos`
+(landing 2000×1334, sign-in 1600×2400, onboarding 1600×2235), credited in the footer. For
+onboarding the Monschau photo was used, because it is portrait and her face is not shown. All
+are from Unsplash, under the Unsplash License (free to use, no credit required); each was
+checked on its photo page, and none is Unsplash+.
 
-| Slot | First choice | Alternative |
+| Slot | Used | Alternative |
 | --- | --- | --- |
 | Landing hero | Neuschwanstein in autumn, Praneeth Peiris ([page](https://unsplash.com/photos/neuschwanstein-castle-surrounded-by-autumn-trees-and-mountains-zJfw38yJTgg)) | Neuschwanstein in golden light, Luca Cavallin ([page](https://unsplash.com/photos/neuschwanstein-castle-perched-on-a-hill-under-blue-sky-NAmi0YLvxSM)) |
 | Sign-in | Berliner Dom from the Spree, Nikita Pishchugin ([page](https://unsplash.com/photos/a-boat-traveling-down-a-river-in-front-of-a-large-building-wvglER65e1I)) | Berliner Dom in autumn, Anthony Reungère ([page](https://unsplash.com/photos/berlin-cathedral-berlin-sjUufQqEnHI)) |
-| Onboarding | A traveller with a backpack above Heidelberg, Jacob Thomas ([page](https://unsplash.com/photos/a-woman-with-a-backpack-looks-out-over-a-city-ftUfUI3Qhg4)) | A woman by the river in Monschau, Kayla ([page](https://unsplash.com/photos/woman-sitting-on-bridge-F5fXGkCKDKE)) |
+| Onboarding | A woman by the river in Monschau, Kayla ([page](https://unsplash.com/photos/woman-sitting-on-bridge-F5fXGkCKDKE)) | A traveller with a backpack above Heidelberg, Jacob Thomas ([page](https://unsplash.com/photos/a-woman-with-a-backpack-looks-out-over-a-city-ftUfUI3Qhg4)) |
 
 ### Tests run (6 December 2026)
 
@@ -844,8 +847,6 @@ Found and fixed while checking:
 
 ### Known issues and limits
 
-- **Photos not added yet:** the slots show the illustrated panel until the downloads are
-  approved.
 - **Placement test** (reference screen 04): not built. It needs questions and scoring in the
   backend. Onboarding still asks learners for their current level.
 - **No separate public pages** for features, courses, pricing, about, contact or FAQ. The
