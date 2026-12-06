@@ -47,3 +47,8 @@ evals-output/
 
 # Speech models downloaded at run time (faster-whisper)
 backend/.cache/
+
+# Playwright (apps/web e2e)
+test-results/
+playwright-report/
+blob-report/

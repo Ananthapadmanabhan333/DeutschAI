@@ -82,6 +82,21 @@ export function SceneHost<P extends object = object>({
   const pageVisible = usePageVisible();
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  // Next keeps recently visited routes rendered but hidden (React Activity) and reveals them
+  // on back navigation. Hiding runs the scene's cleanup, which gives its WebGL context back;
+  // revealing runs this effect again, and the new key mounts a fresh canvas and context.
+  // Without it the revealed scene stayed "loading" on a lost context (found in stage 11).
+  const [generation, setGeneration] = useState(0);
+  // The generation reports are judged against. It moves at once when the host is shown
+  // again: the old canvas reports its lost context before the new generation has rendered.
+  const epoch = useRef(0);
+  useEffect(() => {
+    epoch.current += 1;
+    // Re-shown after hiding: the old canvas may have reported its lost context on the way.
+    setGeneration(epoch.current);
+    setFailed(false);
+    setReady(false);
+  }, []);
 
   // Decided on the client only: the server render and first paint are always the fallback.
   // A decorative scene is not worth its download (three.js is about 250 KB) when the browser
@@ -112,7 +127,11 @@ export function SceneHost<P extends object = object>({
   const phase: Phase = failed ? "failed" : !wanted ? "fallback" : ready ? "ready" : "loading";
   const onReady = useCallback(() => setReady(true), []);
   const onGone = useCallback(() => setReady(false), []);
-  const onError = useCallback(() => setFailed(true), []);
+  // A report from an earlier mount (its canvas losing its context after the route was hidden
+  // and shown again) is not this scene failing.
+  const onError = useCallback(() => {
+    if (epoch.current === generation) setFailed(true);
+  }, [generation]);
 
   return (
     <div
@@ -136,7 +155,7 @@ export function SceneHost<P extends object = object>({
             phase === "ready" ? "opacity-100" : "opacity-0",
           )}
         >
-          <SceneBoundary onError={onError}>
+          <SceneBoundary key={generation} onError={onError}>
             <Suspense fallback={null}>
               <SceneMount
                 Scene={lazyScene(load as () => Promise<SceneModule>)}

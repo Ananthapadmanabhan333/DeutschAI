@@ -2,6 +2,7 @@
 
 import { Canvas, useFrame, type CameraProps } from "@react-three/fiber";
 import { useEffect, useRef, type ReactNode } from "react";
+import type { WebGLRenderer } from "three";
 
 import { qualitySettings, type Quality } from "./quality";
 
@@ -39,10 +40,20 @@ export function SceneCanvas({
   useEffect(() => {
     latestError.current = onError;
   }, [onError]);
+  // Next keeps recently visited routes rendered but hidden (React Activity), which runs this
+  // cleanup but leaves the canvas, and its WebGL context, alive. Releasing the renderer here
+  // gives the GPU memory back as soon as the scene is hidden or unmounted; `SceneHost` mounts a
+  // fresh canvas if the route is shown again (found in stage 11).
+  const renderer = useRef<WebGLRenderer | null>(null);
   useEffect(() => {
     shown.current = true;
     return () => {
       shown.current = false;
+      const gl = renderer.current;
+      if (gl && !gl.getContext().isContextLost()) {
+        gl.dispose();
+        gl.forceContextLoss();
+      }
     };
   }, []);
   return (
@@ -57,6 +68,7 @@ export function SceneCanvas({
         powerPreference: quality === "high" ? "high-performance" : "default",
       }}
       onCreated={({ gl }) => {
+        renderer.current = gl;
         gl.domElement.addEventListener("webglcontextlost", (event) => {
           if (!shown.current) return;
           event.preventDefault();
