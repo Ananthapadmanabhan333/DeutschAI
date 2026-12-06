@@ -30,14 +30,15 @@ export function useMounted() {
   );
 }
 
-export function ThemeToggle() {
+/** The appearance menu (light, dark, match the device). `className` styles its button. */
+export function ThemeToggle({ className }: { className?: string } = {}) {
   const { theme, setTheme, resolvedTheme } = useTheme();
   const mounted = useMounted();
   const Icon = mounted && resolvedTheme === "dark" ? MoonIcon : SunIcon;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Change appearance">
+        <Button variant="ghost" size="icon" aria-label="Change appearance" className={className}>
           <Icon aria-hidden />
         </Button>
       </DropdownMenuTrigger>

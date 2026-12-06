@@ -180,7 +180,10 @@ function view(ui: ReactElement) {
 describe("plans and billing", () => {
   it("states price, GST, renewal, cancellation and refunds on the paywall", async () => {
     const { container } = view(<PlansPage />);
-    expect(screen.getByText("₹4,999 a year")).toBeTruthy();
+    // The amount and the period are styled apart but read as one line.
+    expect(
+      screen.getByText((_, el) => el?.tagName === "P" && el.textContent === "₹4,999 a year"),
+    ).toBeTruthy();
     expect(screen.getAllByText("Price includes GST.").length).toBeGreaterThan(0);
     expect(screen.getByText(/Cancel in two taps/)).toBeTruthy();
     expect(screen.getByText(/Full refund if you ask within 7 days/)).toBeTruthy();

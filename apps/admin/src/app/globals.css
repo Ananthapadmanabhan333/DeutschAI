@@ -68,6 +68,12 @@
   }
 }
 
+/* A quiet scrollbar for the emerald navigation column. */
+.sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--sidebar-border) transparent;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -15,7 +15,8 @@ Import from `@deutschai/ui/<file>`.
 | 4 (done) | Grammar Academy search and level pills, topic cards and `topicIcon`; topic page with "In short"; Vocabulary Studio pills and WordCard restyle; flashcard card and rating pills |
 | 5 (done) | StudioHeader; tutor avatar, chat bubbles and pill composer; card style across speaking, listening and writing; round play button; writing score ring and gold criterion bars |
 | 6 (done) | Exam hero and Practice by skill; ProgressOverview (level ring, skill bars, weekly minutes chart); achievement tiles and medals |
-| 7–9 | Added as the screens need them; each new component is listed here when it lands |
+| 7 (done) | Plan cards with split price; settings section menu, profile card and section cards; admin emerald navigation column; `ThemeToggle` takes `className` |
+| 8–9 | Added as the screens need them; each new component is listed here when it lands |
 
 ## Actions
 

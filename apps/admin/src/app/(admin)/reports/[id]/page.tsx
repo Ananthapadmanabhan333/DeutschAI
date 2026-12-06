@@ -114,7 +114,7 @@ function TriageForm({ report }: { report: Report }) {
   return (
     <form
       aria-labelledby="triage-title"
-      className="space-y-3 rounded-lg border bg-card p-5"
+      className="space-y-3 rounded-2xl border bg-card p-6 shadow-card"
       onSubmit={(e) => {
         e.preventDefault();
         triage.mutate(
@@ -171,7 +171,10 @@ function ReplyForm({ report }: { report: Report }) {
   const [text, setText] = useState("");
   if (report.reply)
     return (
-      <section aria-labelledby="reply-title" className="space-y-2 rounded-lg border bg-card p-5">
+      <section
+        aria-labelledby="reply-title"
+        className="space-y-2 rounded-2xl border bg-card p-6 shadow-card"
+      >
         <h2 id="reply-title" className="text-lg font-semibold">
           Reply sent
         </h2>
@@ -184,7 +187,7 @@ function ReplyForm({ report }: { report: Report }) {
   return (
     <form
       aria-labelledby="reply-title"
-      className="space-y-3 rounded-lg border bg-card p-5"
+      className="space-y-3 rounded-2xl border bg-card p-6 shadow-card"
       onSubmit={(e) => {
         e.preventDefault();
         reply.mutate(text.trim(), {

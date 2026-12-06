@@ -58,7 +58,7 @@ export default function RefundsPage() {
       ) : queue.data.length === 0 ? (
         <p className="text-sm text-muted-foreground">Nothing here.</p>
       ) : (
-        <ul className="divide-y rounded-lg border bg-card">
+        <ul className="divide-y rounded-2xl border bg-card shadow-card">
           {queue.data.map((r) => (
             <RefundRow key={r.id} refund={r} manage={manage && r.status === "requested"} />
           ))}

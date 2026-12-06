@@ -80,7 +80,7 @@ function VocabularyList() {
           description="Try another search, or add the word below."
         />
       ) : (
-        <ul className="divide-y rounded-lg border bg-card">
+        <ul className="divide-y rounded-2xl border bg-card shadow-card">
           {items.map((w) => (
             <li key={w.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
               <span className="w-8 font-heading text-sm font-semibold text-muted-foreground">

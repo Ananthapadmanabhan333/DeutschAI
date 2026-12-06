@@ -91,7 +91,7 @@ export default function GrammarTopicPage() {
 
 function TopicPreview({ topic }: { topic: GrammarTopic }) {
   return (
-    <div className="mt-6 space-y-3 rounded-lg border bg-card p-5">
+    <div className="mt-6 space-y-3 rounded-2xl border bg-card p-6 shadow-card">
       <p className="font-medium">{topic.summary.en}</p>
       <p className="whitespace-pre-line text-sm">{topic.explanation.en}</p>
     </div>
@@ -126,7 +126,7 @@ function TopicForm({ topic }: { topic: GrammarTopic }) {
     );
   }
   return (
-    <form onSubmit={submit} className="mt-6 space-y-4 rounded-lg border bg-card p-5">
+    <form onSubmit={submit} className="mt-6 space-y-4 rounded-2xl border bg-card p-6 shadow-card">
       <div className="space-y-2">
         <Label htmlFor="topic-summary">Summary</Label>
         <Input

@@ -1,7 +1,17 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
+import {
+  BellIcon,
+  MonitorIcon,
+  MoonIcon,
+  PaletteIcon,
+  SettingsIcon,
+  ShieldCheckIcon,
+  SunIcon,
+  TargetIcon,
+  UserRoundIcon,
+} from "lucide-react";
 import { useTheme } from "next-themes";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -9,7 +19,7 @@ import { toast } from "sonner";
 
 import { DeleteAccount } from "@/components/account/delete-account";
 import { PageSkeleton } from "@/components/app-shell/app-shell";
-import { PageHeader } from "@/components/app-shell/page-header";
+import { StudioHeader } from "@/components/app-shell/studio-header";
 import { SignOutButton, useSignOut } from "@/components/app-shell/sign-out-button";
 import { useAuthUser } from "@/components/app-shell/use-auth-user";
 import { NewPasswordForm } from "@/components/auth/new-password-form";
@@ -54,11 +64,12 @@ function SettingsSection({
 }) {
   return (
     <section
-      aria-labelledby={id}
-      className="grid gap-6 border-t py-10 first:border-t-0 first:pt-0 lg:grid-cols-[16rem_minmax(0,1fr)]"
+      id={id}
+      aria-labelledby={`${id}-title`}
+      className="scroll-mt-24 rounded-3xl border bg-card p-6 shadow-card sm:p-8"
     >
-      <div className="space-y-1">
-        <h2 id={id} className="text-lg font-semibold">
+      <div className="mb-6 space-y-1">
+        <h2 id={`${id}-title`} className="text-2xl font-semibold">
           {title}
         </h2>
         {description && <p className="text-sm text-muted-foreground">{description}</p>}
@@ -73,39 +84,116 @@ export default function SettingsPage() {
   if (!me?.profile) return <PageSkeleton />;
   return (
     <>
-      <PageHeader title="Settings" />
-      <SettingsSection
-        id="goal"
-        title="Goal and level"
-        description="Changing your route doesn't delete any progress."
-      >
-        <ProfileForm profile={me.profile} />
-      </SettingsSection>
-      <SettingsSection
-        id="reminders"
-        title="Reminders"
-        description="When DeutschAI may remind you to practise. Exam countdowns come within the same limit."
-      >
-        <ReminderSettingsForm />
-      </SettingsSection>
-      <SettingsSection
-        id="appearance"
-        title="Appearance"
-        description="Dark mode follows your device unless you choose otherwise."
-      >
-        <AppearanceField />
-      </SettingsSection>
-      <SettingsSection
-        id="usage"
-        title="Help improve DeutschAI"
-        description="Whether DeutschAI may record which parts of the app you use."
-      >
-        <ConsentSetting />
-      </SettingsSection>
-      <SettingsSection id="account" title="Account">
-        <AccountSection />
-      </SettingsSection>
+      <StudioHeader
+        icon={SettingsIcon}
+        title="Settings"
+        description="Manage your account and learning preferences."
+      />
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[13rem_minmax(0,1fr)] lg:items-start">
+        <SettingsMenu />
+        <div className="min-w-0 space-y-6">
+          <ProfileCard profile={me.profile} />
+          <SettingsSection
+            id="goal"
+            title="Goal and level"
+            description="Changing your route doesn't delete any progress."
+          >
+            <ProfileForm profile={me.profile} />
+          </SettingsSection>
+          <SettingsSection
+            id="reminders"
+            title="Reminders"
+            description="When DeutschAI may remind you to practise. Exam countdowns come within the same limit."
+          >
+            <ReminderSettingsForm />
+          </SettingsSection>
+          <SettingsSection
+            id="appearance"
+            title="Appearance"
+            description="Dark mode follows your device unless you choose otherwise."
+          >
+            <AppearanceField />
+          </SettingsSection>
+          <SettingsSection
+            id="usage"
+            title="Help improve DeutschAI"
+            description="Whether DeutschAI may record which parts of the app you use."
+          >
+            <ConsentSetting />
+          </SettingsSection>
+          <SettingsSection id="account" title="Account">
+            <AccountSection />
+          </SettingsSection>
+        </div>
+      </div>
     </>
+  );
+}
+
+const SECTIONS = [
+  { id: "goal", label: "Goal and level", icon: TargetIcon },
+  { id: "reminders", label: "Reminders", icon: BellIcon },
+  { id: "appearance", label: "Appearance", icon: PaletteIcon },
+  { id: "usage", label: "Privacy", icon: ShieldCheckIcon },
+  { id: "account", label: "Account", icon: UserRoundIcon },
+];
+
+/** Links to the sections of the page; a row on phones, a column beside them on large screens. */
+function SettingsMenu() {
+  return (
+    <nav aria-label="Settings sections" className="min-w-0 lg:sticky lg:top-24">
+      <ul className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0">
+        {SECTIONS.map((section) => (
+          <li key={section.id} className="shrink-0">
+            <a
+              href={`#${section.id}`}
+              className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-card hover:text-foreground"
+            >
+              <section.icon className="size-4" aria-hidden />
+              {section.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+/** Who is signed in: initials, name, email and the goal in one line. */
+function ProfileCard({ profile }: { profile: Profile }) {
+  const { data: user } = useAuthUser();
+  const name = profile.display_name || user?.email?.split("@")[0] || "You";
+  const initials = name
+    .split(/\s+/)
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+  return (
+    <section
+      aria-label="Your profile"
+      className="flex flex-wrap items-center gap-5 rounded-3xl border bg-card p-6 shadow-card"
+    >
+      <span
+        className="grid size-16 shrink-0 place-items-center rounded-full bg-sidebar font-heading text-2xl font-semibold text-sidebar-foreground"
+        aria-hidden
+      >
+        {initials}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="font-heading text-2xl font-semibold">{name}</p>
+        <p className="truncate text-sm text-muted-foreground">{user?.email ?? "…"}</p>
+        {profile.target_level && (
+          <p className="mt-1 text-sm">
+            Working towards <span className="font-medium">{profile.target_level}</span>
+            {profile.current_level ? ` from ${profile.current_level}` : ""}
+          </p>
+        )}
+      </div>
+      <Button asChild variant="outline" className="rounded-full">
+        <a href="#goal">Edit profile</a>
+      </Button>
+    </section>
   );
 }
 

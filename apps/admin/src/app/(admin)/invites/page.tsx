@@ -87,7 +87,7 @@ function CreateInvite({ onCreated }: { onCreated: (invite: InviteCreated) => voi
   const valid = label.trim() && cohortValid && Number.isInteger(uses) && uses >= 1;
   return (
     <form
-      className="mb-8 grid gap-4 rounded-lg border bg-card p-4 sm:grid-cols-2 lg:grid-cols-5 lg:items-end"
+      className="mb-8 grid gap-4 rounded-2xl border bg-card p-5 shadow-card sm:grid-cols-2 lg:grid-cols-5 lg:items-end"
       onSubmit={(e) => {
         e.preventDefault();
         if (!valid) return;

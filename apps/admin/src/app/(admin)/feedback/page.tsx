@@ -106,7 +106,7 @@ function FeedbackItem({ item }: { item: Feedback }) {
   const [note, setNote] = useState(item.staff_note ?? "");
   const changed = status !== item.status || note !== (item.staff_note ?? "");
   return (
-    <li className="rounded-lg border bg-card p-4">
+    <li className="rounded-2xl border bg-card p-5 shadow-card">
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
         <span className="font-medium">{FEEDBACK_KIND_NAMES[item.kind]}</span>
         <span className="text-sm text-muted-foreground">

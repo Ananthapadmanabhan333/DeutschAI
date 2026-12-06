@@ -78,7 +78,7 @@ export default function ReportsPage() {
           description="No reports with this status."
         />
       ) : (
-        <ul className="divide-y rounded-lg border bg-card" aria-label="Reports">
+        <ul className="divide-y rounded-2xl border bg-card shadow-card" aria-label="Reports">
           {reports.data.items.map((r) => (
             <li key={r.id}>
               <Link

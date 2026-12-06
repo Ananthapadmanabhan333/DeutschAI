@@ -53,7 +53,10 @@ export function BillingCard({ id, canManage }: { id: string; canManage: boolean 
   const refund = useStaffRefund(id);
   const busy = grant.isPending || revoke.isPending || refund.isPending;
   return (
-    <section aria-labelledby="card-billing" className="space-y-4 rounded-lg border bg-card p-5">
+    <section
+      aria-labelledby="card-billing"
+      className="space-y-4 rounded-2xl border bg-card p-6 shadow-card"
+    >
       <h2 id="card-billing" className="font-semibold">
         Plan and billing
       </h2>

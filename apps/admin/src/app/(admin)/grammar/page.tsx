@@ -48,7 +48,7 @@ export default function GrammarPage() {
           description="Create one below, or import the curriculum files."
         />
       ) : (
-        <ul className="divide-y rounded-lg border bg-card">
+        <ul className="divide-y rounded-2xl border bg-card shadow-card">
           {items.map((t) => (
             <li key={t.id} className="flex items-center gap-4 px-4 py-3">
               <span className="font-heading text-sm font-semibold text-muted-foreground">

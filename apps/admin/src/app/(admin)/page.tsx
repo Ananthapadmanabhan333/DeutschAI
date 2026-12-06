@@ -116,7 +116,7 @@ function QueueSection({ type, label }: { type: ContentType; label: string }) {
           description={`No ${label.toLowerCase()} are waiting for review.`}
         />
       ) : (
-        <ul className="divide-y rounded-lg border bg-card">
+        <ul className="divide-y rounded-2xl border bg-card shadow-card">
           {items.map((item) => (
             <li key={item.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
               <div className="min-w-0 flex-1">

@@ -5,10 +5,12 @@ import { Badge } from "@deutschai/ui/badge";
 import { Button } from "@deutschai/ui/button";
 import { ErrorState } from "@deutschai/ui/error-state";
 import { Skeleton } from "@deutschai/ui/skeleton";
-import { CheckIcon } from "lucide-react";
+import { CheckIcon, CreditCardIcon } from "lucide-react";
 import Link from "next/link";
 
-import { PageHeader } from "@/components/app-shell/page-header";
+import { cn } from "@/lib/utils";
+
+import { StudioHeader } from "@/components/app-shell/studio-header";
 import { BuyDialog } from "@/components/billing/buy-dialog";
 import { useTrackOnce } from "@/lib/analytics";
 import { type Account, type Plan, useAccount, usePlans } from "@/lib/api/billing";
@@ -23,9 +25,10 @@ export default function PlansPage() {
   const account = useAccount();
   return (
     <>
-      <PageHeader
+      <StudioHeader
+        icon={CreditCardIcon}
         title="Plans"
-        description="What each plan includes, what it costs, how it renews and how to cancel. Prices include GST."
+        description="Get more from DeutschAI: what each plan includes, what it costs, how it renews and how to cancel. Prices include GST."
       />
       {plans.isPending || account.isPending ? (
         <Skeleton className="h-96 rounded-xl" />
@@ -52,7 +55,7 @@ function Catalogue({ plans, account }: { plans: Plan[]; account: Account }) {
   return (
     <div className="space-y-10">
       {indicative && (
-        <p className="max-w-prose rounded-lg border border-dashed px-4 py-3 text-sm text-muted-foreground">
+        <p className="max-w-prose rounded-2xl border border-dashed px-5 py-4 text-sm text-muted-foreground">
           These prices aren&apos;t final yet: DeutschAI is still in testing.
         </p>
       )}
@@ -78,7 +81,7 @@ function Catalogue({ plans, account }: { plans: Plan[]; account: Account }) {
       </section>
       <section aria-labelledby="addons-title" className="space-y-4">
         <div className="space-y-1">
-          <h2 id="addons-title" className="text-xl font-semibold">
+          <h2 id="addons-title" className="text-2xl font-semibold">
             Add-ons
           </h2>
           <p className="text-sm text-muted-foreground">
@@ -103,18 +106,20 @@ function PlanCard({ plan, account }: { plan: Plan; account: Account }) {
   return (
     <article
       aria-labelledby={`plan-${plan.code}`}
-      className="flex h-full flex-col gap-4 rounded-xl border bg-card p-5"
+      className={cn(
+        "flex h-full flex-col gap-4 rounded-3xl border bg-card p-6 shadow-card",
+        current && "border-primary ring-1 ring-primary",
+        plan.kind === "subscription" && !current && "bg-stamp/10",
+      )}
     >
       <header className="space-y-1">
         <div className="flex items-center justify-between gap-2">
-          <h3 id={`plan-${plan.code}`} className="text-lg font-semibold">
+          <h3 id={`plan-${plan.code}`} className="font-heading text-2xl font-semibold">
             {plan.name}
           </h3>
           {current && <Badge variant="secondary">Your plan</Badge>}
         </div>
-        <p className="text-2xl font-semibold tabular-nums">
-          {plan.kind === "free" ? "₹0" : priceLine(plan)}
-        </p>
+        <PriceLine text={plan.kind === "free" ? "₹0" : priceLine(plan)} />
         <p className="text-sm text-muted-foreground">{plan.summary}</p>
       </header>
       <ul className="space-y-1.5 text-sm">
@@ -159,5 +164,23 @@ function PlanCard({ plan, account }: { plan: Plan; account: Account }) {
         />
       )}
     </article>
+  );
+}
+
+/** "₹699 a month" with the amount large and the period beside it. */
+function PriceLine({ text }: { text: string }) {
+  const gap = text.indexOf(" ");
+  return (
+    <p className="flex flex-wrap items-baseline gap-x-1.5">
+      <span className="font-heading text-3xl font-semibold tabular-nums">
+        {gap < 0 ? text : text.slice(0, gap)}
+      </span>
+      {gap >= 0 && (
+        <>
+          {" "}
+          <span className="text-sm text-muted-foreground">{text.slice(gap + 1)}</span>
+        </>
+      )}
+    </p>
   );
 }

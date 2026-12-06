@@ -37,7 +37,7 @@ export default function SettingsPage() {
             <h2 id={`group-${group}`} className="text-xl font-semibold">
               {group}
             </h2>
-            <ul className="divide-y rounded-lg border bg-card">
+            <ul className="divide-y rounded-2xl border bg-card shadow-card">
               {config.data
                 .filter((c) => c.group === group)
                 .map((c) => (

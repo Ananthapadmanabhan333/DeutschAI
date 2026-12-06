@@ -135,7 +135,7 @@ function ResultItem({ result: r }: { result: ReportedResult }) {
     { passed: boolean; points: number | null; max: number | null }
   >;
   return (
-    <li className="space-y-3 rounded-lg border bg-card p-4">
+    <li className="space-y-3 rounded-2xl border bg-card p-5 shadow-card">
       <p className="font-semibold">
         {r.blueprint_id} on {r.exam_date}{" "}
         <span className="text-sm font-normal text-muted-foreground">

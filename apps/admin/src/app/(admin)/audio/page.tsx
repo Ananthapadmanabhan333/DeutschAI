@@ -50,7 +50,7 @@ export default function RecordingsPage() {
           description="Upload one below, or import the listening files."
         />
       ) : (
-        <ul className="divide-y rounded-lg border bg-card">
+        <ul className="divide-y rounded-2xl border bg-card shadow-card">
           {items.map((r) => (
             <li key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
               <span className="font-heading text-sm font-semibold text-muted-foreground">

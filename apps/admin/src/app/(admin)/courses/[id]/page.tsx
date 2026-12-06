@@ -85,7 +85,7 @@ function ChapterSection({ chapter, canWrite }: { chapter: Chapter; canWrite: boo
         <StatusBadge status={chapter.status} submittedAt={chapter.submitted_at} />
       </div>
       <LifecycleActions type="modules" item={chapter} label={`chapter "${chapter.title}"`} />
-      <ol className="divide-y rounded-lg border bg-card">
+      <ol className="divide-y rounded-2xl border bg-card shadow-card">
         {items.map((lesson) => (
           <li key={lesson.id} className="flex items-center gap-4 px-4 py-3">
             <span className="font-heading text-sm font-semibold text-muted-foreground">

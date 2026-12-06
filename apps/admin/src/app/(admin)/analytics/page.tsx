@@ -222,7 +222,7 @@ function Bars({
       <h2 id={id} className="text-lg font-semibold">
         {title}
       </h2>
-      <ul className="space-y-2 rounded-lg border bg-card p-4">
+      <ul className="space-y-2 rounded-2xl border bg-card p-5 shadow-card">
         {rows.map((r) => (
           <li
             key={r.label}

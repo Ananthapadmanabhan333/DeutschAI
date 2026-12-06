@@ -265,6 +265,32 @@ Built in UI phase 6, from reference screens 14–16.
   - Earned milestones as gold medals with the date; those still ahead as dashed outlines.
   - The page title is now "Achievements", matching the navigation.
 
+## Plans, settings and the admin app
+
+Built in UI phase 7, from the reference's billing, settings and admin screens.
+
+- **Plans:**
+  - Plan cards with the name in Playfair and the price split into a large amount and the
+    period, read as one line by screen readers.
+  - The current plan has an emerald ring, and paid subscriptions have a light gold tint.
+  - The reference's "Most popular" badge is left out: nothing measures popularity.
+- **Plan and billing:** the shared title block, with the plan, usage and payments as cards.
+- **Settings:**
+  - A section menu (Goal and level, Reminders, Appearance, Privacy, Account): a column beside
+    the sections on large screens, a sideways row on phones.
+  - A profile card: initials, name, email, the level being worked towards, and "Edit profile"
+    (which jumps to Goal and level).
+  - Each section is a card. Nothing was removed: password change, sign-out everywhere and
+    account deletion are in Account.
+- **Admin app:**
+  - The emerald navigation column, as in the learner app: the flag mark with
+    "DeutschAI Admin", the current page marked with a gold edge, a thin scrollbar, and the
+    appearance menu and sign-out styled for the column.
+  - Page titles in Playfair, and cards with the soft shadow throughout.
+  - The reference's admin dashboard of users, subscriptions and revenue isn't built: the API
+    has no revenue analytics (see "Decisions needed" in DEVELOPMENT_ROADMAP.md). The existing
+    Analytics and AI usage pages stay where they are.
+
 ### Photography
 
 Photos of German places carry the editorial look. They live in `apps/web/public/photos`;

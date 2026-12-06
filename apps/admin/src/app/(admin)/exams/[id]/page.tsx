@@ -101,7 +101,10 @@ function PaperView({ body, blueprint }: { body: Body; blueprint: ExamBlueprint |
             {(module.parts ?? []).map((part) => {
               const partSpec = spec?.parts.find((x) => x.key === part.key);
               return (
-                <div key={part.key} className="space-y-3 rounded-lg border bg-card p-4">
+                <div
+                  key={part.key}
+                  className="space-y-3 rounded-2xl border bg-card p-5 shadow-card"
+                >
                   <h3 className="font-semibold">
                     {partSpec?.title ?? part.key}
                     {partSpec && (

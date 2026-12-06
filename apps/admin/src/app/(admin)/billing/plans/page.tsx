@@ -81,7 +81,7 @@ function PlanCard({
   return (
     <article
       aria-labelledby={`plan-${plan.code}`}
-      className="space-y-3 rounded-lg border bg-card p-5"
+      className="space-y-3 rounded-2xl border bg-card p-6 shadow-card"
     >
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div>

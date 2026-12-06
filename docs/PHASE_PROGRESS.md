@@ -33,6 +33,7 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | UI 4 | UI redesign: Grammar Academy, Vocabulary Studio, flashcards | **Done; checked with sample data, not yet against the live API** | see below |
 | UI 5 | UI redesign: AI Tutor, Speaking Lab, Listening Lab, Writing Studio | **Done; checked with sample data, not yet against the live API** | see below |
 | UI 6 | UI redesign: Examination Centre, progress analytics, achievements | **Done; checked with sample data, not yet against the live API** | see below |
+| UI 7 | UI redesign: plans and billing, settings, the admin app | **Done; checked with sample data, not yet against the live API** | see below |
 
 Phases 3–5 are committed as `4b7b561` on `feature/core-platform-learning-engine`; phase 6 is on
 `feature/ai-service-layer`, branched from it, phase 7 on `feature/ai-tutor`, branched from
@@ -789,6 +790,43 @@ test; `alembic check` reports no drift.
 **Phase 13, exam preparation environment.** To finish phase 12's content: record the two
 dialogue scripts (two voices each, about 30 seconds), upload them at `/audio` in the admin
 app, check the drafted transcripts and submit them for review.
+
+## UI phase 7: plans, settings and the admin app
+
+The seventh UI redesign phase ([DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md#ui-redesign)),
+on `feature/ui-redesign`. No backend changes; checkout, cancellation, refunds, password change
+and account deletion behave as before.
+
+### What was built
+
+- **Plans:**
+  - Plan cards in the new style; the price is split visually but reads as one line.
+  - An emerald ring on the current plan.
+  - The landing page's prices got the same readable spacing.
+- **Plan and billing:** the shared title block and card style.
+- **Settings:** a section menu, a profile card (initials, name, email, target level, "Edit
+  profile") and each section as a card.
+- **Admin app:**
+  - The emerald navigation column with the flag mark and a gold edge on the current page.
+  - Larger Playfair page titles and the card style across its pages.
+  - `ThemeToggle` accepts a class so it can sit on the dark column.
+
+### Tests run (6 December 2026)
+
+| Suite | Result |
+| --- | --- |
+| Web tests (the plans test now matches the price as one line), lint, types | 119 passed; clean |
+| Web production build and bundle budgets | builds; all within budget (plans 397 of 410 KB) |
+| Admin tests, lint, types, production build | 28 passed; clean; builds |
+| Browser at 1280×900 | plans and settings through temporary sample-data pages; the admin column through a temporary page (the admin proxy let it through only during the check, then was restored unchanged) |
+
+### Known issues and limits
+
+- **Not checked against the live API.** Docker Desktop still fails to start.
+- **No admin dashboard with revenue.** The reference shows one; the API has no revenue
+  analytics. It is listed under "Decisions needed".
+- **No "Most popular" badge.** Nothing measures which plan is most popular, so the badge is
+  left out.
 
 ## UI phase 6: exams, progress and achievements
 

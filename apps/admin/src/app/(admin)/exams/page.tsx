@@ -31,7 +31,7 @@ export default function ExamPapersPage() {
           description="Import them from backend/content/exams with the content import."
         />
       ) : (
-        <ul className="divide-y rounded-lg border bg-card">
+        <ul className="divide-y rounded-2xl border bg-card shadow-card">
           {items.map((p) => (
             <li key={p.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
               <span className="font-heading text-sm font-semibold text-muted-foreground">
@@ -66,7 +66,10 @@ export default function ExamPapersPage() {
         {blueprints.data && (
           <ul className="grid gap-3 sm:grid-cols-2">
             {blueprints.data.map((b) => (
-              <li key={b.id} className="space-y-1 rounded-lg border bg-card p-4 text-sm">
+              <li
+                key={b.id}
+                className="space-y-1 rounded-2xl border bg-card p-5 shadow-card text-sm"
+              >
                 <p className="font-semibold">
                   {b.short_name} <span className="text-muted-foreground">({b.key})</span>
                 </p>

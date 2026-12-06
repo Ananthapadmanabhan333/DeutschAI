@@ -97,17 +97,24 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const allowed = STAFF.some((p) => can(me.data, p));
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[14rem_minmax(0,1fr)]">
-      <aside className="border-b bg-card px-3 py-4 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-r lg:border-b-0">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+      <aside className="bg-sidebar px-3 py-4 text-sidebar-foreground lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col">
         <div className="flex items-center justify-between px-2">
-          <Link href="/" className="font-heading text-lg font-semibold">
-            DeutschAI Admin
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2.5 rounded-sm focus-visible:outline-sidebar-ring"
+          >
+            <FlagMark />
+            <span className="leading-tight">
+              <span className="block font-heading text-lg font-semibold">DeutschAI</span>
+              <span className="block text-xs text-sidebar-muted-foreground">Admin</span>
+            </span>
           </Link>
-          <ThemeToggle />
+          <ThemeToggle className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground" />
         </div>
         <nav
           aria-label="Main"
-          className="mt-4 flex gap-1 overflow-x-auto lg:mt-8 lg:flex-1 lg:flex-col"
+          className="sidebar-scroll mt-4 flex gap-1 overflow-x-auto lg:mt-8 lg:flex-1 lg:flex-col lg:overflow-y-auto"
         >
           {/* The current page is only known in the browser, so the static shell shows plain links. */}
           <Suspense fallback={<NavLinks pathname={null} items={navFor(me.data)} />}>
@@ -116,14 +123,14 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </nav>
         <div className="mt-4 hidden space-y-2 px-2 lg:block">
           {me.data && (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-sidebar-muted-foreground">
               Roles: {me.data.roles.length ? me.data.roles.join(", ").replaceAll("_", " ") : "none"}
             </p>
           )}
           <Button
             variant="ghost"
             size="sm"
-            className="w-full justify-start"
+            className="w-full justify-start text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground"
             onClick={() => void signOut()}
           >
             <LogOutIcon aria-hidden />
@@ -131,7 +138,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           </Button>
         </div>
       </aside>
-      <main id="main" className="mx-auto w-full max-w-5xl px-5 py-8 sm:px-8">
+      <main id="main" className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 lg:py-10">
         {me.isPending ? (
           <div className="space-y-4" aria-busy="true">
             <Skeleton className="h-9 w-64" />
@@ -181,8 +188,9 @@ function NavLinks({ pathname, items = nav }: { pathname: string | null; items?: 
         href={href}
         aria-current={active ? "page" : undefined}
         className={cn(
-          "flex shrink-0 items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground",
-          active && "bg-secondary text-secondary-foreground",
+          "relative flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-sidebar-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:outline-sidebar-ring",
+          active &&
+            "bg-sidebar-accent text-sidebar-accent-foreground before:absolute before:inset-y-1.5 before:left-0 before:w-1 before:rounded-full before:bg-sidebar-ring",
         )}
       >
         <Icon className="size-4" aria-hidden />
@@ -190,4 +198,15 @@ function NavLinks({ pathname, items = nav }: { pathname: string | null; items?: 
       </Link>
     );
   });
+}
+
+/** The flag coin from the learner app's logo, rounded with CSS (no SVG ids). */
+function FlagMark() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-7 shrink-0 overflow-hidden rounded-full" aria-hidden>
+      <rect width="24" height="8" y="0" fill="#1D1D1B" />
+      <rect width="24" height="8" y="8" fill="#C8202F" />
+      <rect width="24" height="8" y="16" fill="#E9B934" />
+    </svg>
+  );
 }

@@ -117,8 +117,8 @@ they are; each phase restyles and recomposes screens on the existing endpoints.
 | 4 | Grammar Academy, Vocabulary Studio, flashcards and spaced repetition | **Done** (checked with sample data) |
 | 5 | AI Tutor, Speaking Lab, Listening Lab, Writing Studio | **Done** (checked with sample data) |
 | 6 | Examination Centre (timed tests, results), progress analytics, achievements | **Done** (checked with sample data) |
-| 7 | Plans and billing, account and settings, the admin app | Next |
-| 8 | Mobile app (Android, then iOS): fonts, tab bar, every screen | |
+| 7 | Plans and billing, account and settings, the admin app | **Done** (checked with sample data) |
+| 8 | Mobile app (Android, then iOS): fonts, tab bar, every screen | Next |
 | 9 | Integration, responsive and accessibility passes, QA against the reference | |
 
 ### Decisions needed

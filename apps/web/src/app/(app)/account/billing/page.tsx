@@ -26,12 +26,12 @@ import { Progress } from "@deutschai/ui/progress";
 import { Skeleton } from "@deutschai/ui/skeleton";
 import { Spinner } from "@deutschai/ui/spinner";
 import { Textarea } from "@deutschai/ui/textarea";
-import { AlertTriangleIcon, ExternalLinkIcon } from "lucide-react";
+import { AlertTriangleIcon, ExternalLinkIcon, ReceiptIcon } from "lucide-react";
 import Link from "next/link";
 import { useId, useState } from "react";
 import { toast } from "sonner";
 
-import { PageHeader } from "@/components/app-shell/page-header";
+import { StudioHeader } from "@/components/app-shell/studio-header";
 import {
   type Account,
   type Meter,
@@ -62,7 +62,11 @@ export default function BillingPage() {
   const payments = usePayments();
   return (
     <>
-      <PageHeader title="Plan and billing" />
+      <StudioHeader
+        icon={ReceiptIcon}
+        title="Plan and billing"
+        description="Your plan, what you have used, your payments and GST invoices."
+      />
       {account.isPending ? (
         <Skeleton className="h-64 rounded-xl" />
       ) : account.isError ? (
@@ -72,7 +76,7 @@ export default function BillingPage() {
           <CurrentPlan account={account.data} />
           <Usage account={account.data} />
           <section aria-labelledby="payments-title" className="space-y-3">
-            <h2 id="payments-title" className="text-xl font-semibold">
+            <h2 id="payments-title" className="text-2xl font-semibold">
               Payments
             </h2>
             {payments.isPending ? (
@@ -82,7 +86,7 @@ export default function BillingPage() {
             ) : payments.data.items.length === 0 ? (
               <p className="text-sm text-muted-foreground">No payments yet.</p>
             ) : (
-              <ul className="divide-y rounded-xl border bg-card">
+              <ul className="divide-y rounded-2xl border bg-card shadow-card">
                 {payments.data.items.map((p) => (
                   <PaymentRow key={p.id} payment={p} />
                 ))}
@@ -97,9 +101,12 @@ export default function BillingPage() {
 
 function CurrentPlan({ account }: { account: Account }) {
   return (
-    <section aria-labelledby="plan-title" className="space-y-4 rounded-xl border bg-card p-6">
+    <section
+      aria-labelledby="plan-title"
+      className="space-y-4 rounded-3xl border bg-card p-6 shadow-card"
+    >
       <div className="space-y-1">
-        <h2 id="plan-title" className="text-xl font-semibold">
+        <h2 id="plan-title" className="text-2xl font-semibold">
           {account.plan.name}
         </h2>
         <p>{accountLine(account)}</p>
@@ -178,7 +185,7 @@ function Usage({ account }: { account: Account }) {
   return (
     <section aria-labelledby="usage-title" className="space-y-3">
       <div className="space-y-1">
-        <h2 id="usage-title" className="text-xl font-semibold">
+        <h2 id="usage-title" className="text-2xl font-semibold">
           Usage
         </h2>
         {!account.enforced && (
@@ -215,7 +222,7 @@ function MeterRow({ meter }: { meter: Meter }) {
         ? "text-amber-700 dark:text-amber-400"
         : "text-muted-foreground";
   return (
-    <li className="space-y-2 rounded-xl border bg-card p-4">
+    <li className="space-y-2 rounded-2xl border bg-card p-5 shadow-card">
       <div className="flex items-baseline justify-between gap-3">
         <span className="font-medium">{meter.label}</span>
         {meter.state === "warning" && <Badge variant="secondary">80% used</Badge>}

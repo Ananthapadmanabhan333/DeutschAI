@@ -101,7 +101,10 @@ export function RecordingCheck({
         }}
       />
       {segments.length > 0 && (
-        <ol className="divide-y rounded-lg border bg-card" aria-label="Timed sentences">
+        <ol
+          className="divide-y rounded-2xl border bg-card shadow-card"
+          aria-label="Timed sentences"
+        >
           {segments.map((s, i) => (
             <li key={i} className="flex items-center gap-3 px-3 py-2">
               <Button

@@ -102,7 +102,10 @@ export default function UserPage() {
 function Card({ title, children }: { title: string; children: ReactNode }) {
   const headingId = `card-${title.toLowerCase().replaceAll(" ", "-")}`;
   return (
-    <section aria-labelledby={headingId} className="space-y-3 rounded-lg border bg-card p-5">
+    <section
+      aria-labelledby={headingId}
+      className="space-y-3 rounded-2xl border bg-card p-6 shadow-card"
+    >
       <h2 id={headingId} className="font-semibold">
         {title}
       </h2>

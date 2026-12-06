@@ -79,7 +79,12 @@ function PlanSummary({ plan }: { plan: Plan }) {
       </h3>
       <p className="mt-2 flex flex-wrap items-baseline gap-x-1.5">
         <span className="font-heading text-3xl font-semibold tabular-nums">{amount}</span>
-        {period && <span className="text-sm text-muted-foreground">{period}</span>}
+        {period && (
+          <>
+            {" "}
+            <span className="text-sm text-muted-foreground">{period}</span>
+          </>
+        )}
       </p>
       <p className="mt-2 text-sm text-muted-foreground">{plan.summary}</p>
       <ul className="mt-5 space-y-2 border-t pt-5 text-sm">

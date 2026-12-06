@@ -91,7 +91,7 @@ export default function LessonEditorPage() {
 
       {canWrite && editable && <LessonDetailsForm lesson={lesson.data} />}
       {canWrite && !editable && (
-        <p className="mt-6 rounded-lg border bg-card px-4 py-3 text-sm text-muted-foreground">
+        <p className="mt-6 rounded-2xl border bg-card px-5 py-4 shadow-card text-sm text-muted-foreground">
           {lesson.data.status === "published"
             ? "This lesson is published, so its details and blocks can't change: a reviewer approved it as it is. To correct it, archive it and add a corrected lesson for review."
             : "This lesson is archived and can't change. Add a new lesson to the chapter to replace it."}
@@ -161,7 +161,7 @@ function LessonDetailsForm({ lesson }: { lesson: Lesson }) {
   return (
     <form
       onSubmit={submit}
-      className="mt-6 grid gap-4 rounded-lg border bg-card p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_7rem_auto] sm:items-end"
+      className="mt-6 grid gap-4 rounded-2xl border bg-card p-5 shadow-card sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_7rem_auto] sm:items-end"
     >
       <div className="space-y-2">
         <Label htmlFor="lesson-title">Title</Label>
@@ -220,7 +220,7 @@ function BlockList({
   return (
     <ol className="space-y-2">
       {blocks.map((block) => (
-        <li key={block.id} className="flex gap-4 rounded-lg border bg-card px-4 py-3">
+        <li key={block.id} className="flex gap-4 rounded-2xl border bg-card px-5 py-4 shadow-card">
           <span className="font-heading text-sm font-semibold text-muted-foreground">
             {block.position}
           </span>

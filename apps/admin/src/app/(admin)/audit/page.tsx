@@ -78,7 +78,7 @@ export default function AuditPage() {
           description="Nothing matches these filters."
         />
       ) : (
-        <ol className="divide-y rounded-lg border bg-card" aria-label="Audit entries">
+        <ol className="divide-y rounded-2xl border bg-card shadow-card" aria-label="Audit entries">
           {audit.data.items.map((e) => (
             <Entry key={e.id} event={e} />
           ))}

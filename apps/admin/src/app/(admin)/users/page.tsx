@@ -74,7 +74,7 @@ export default function UsersPage() {
           description="Check the spelling, or search by user ID."
         />
       ) : (
-        <ul className="divide-y rounded-lg border bg-card" aria-label="Users">
+        <ul className="divide-y rounded-2xl border bg-card shadow-card" aria-label="Users">
           {users.data.items.map((u) => (
             <li key={u.user_id}>
               <Link

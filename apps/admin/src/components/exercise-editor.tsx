@@ -32,7 +32,7 @@ export function ExerciseEditor({ exercise }: { exercise: Exercise }) {
   return (
     <section
       aria-labelledby={`exercise-${exercise.id}`}
-      className="space-y-4 rounded-lg border bg-card p-5"
+      className="space-y-4 rounded-2xl border bg-card p-6 shadow-card"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>

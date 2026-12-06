@@ -46,7 +46,7 @@ export default function CoursesPage() {
           description="Create the first course below, or import the curriculum files."
         />
       ) : (
-        <ul className="divide-y rounded-lg border bg-card">
+        <ul className="divide-y rounded-2xl border bg-card shadow-card">
           {items.map((c) => (
             <li key={c.id} className="flex items-center gap-4 px-4 py-3">
               <span className="font-heading text-sm font-semibold text-muted-foreground">

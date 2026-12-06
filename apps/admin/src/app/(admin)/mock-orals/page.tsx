@@ -85,7 +85,7 @@ function CheckpointItem({
 }) {
   const cancel = useCancelCheckpoint(c.id);
   return (
-    <li className="space-y-3 rounded-lg border bg-card p-4">
+    <li className="space-y-3 rounded-2xl border bg-card p-5 shadow-card">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="font-semibold">
           {c.learner_name ?? "A learner"} · {c.short_name}
