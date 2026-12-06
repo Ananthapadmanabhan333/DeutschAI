@@ -37,6 +37,7 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | UI 8 | UI redesign: mobile app | **Done, with Playfair Display and Inter; signed-in screens not seen on screen** | see below |
 | UI 9 | UI redesign: integration, accessibility and QA | **Done; the live-API check waits for the local stack** | see below |
 | Anim 1 | 3D, animation and gamification: audit, skills, dependencies | **Done** | see below |
+| Anim 2 | Animation architecture and reusable components | **Done; 3D checked in the browser, not yet on a phone** | see below |
 
 Phases 3–5 are committed as `4b7b561` on `feature/core-platform-learning-engine`; phase 6 is on
 `feature/ai-service-layer`, branched from it, phase 7 on `feature/ai-tutor`, branched from
@@ -793,6 +794,61 @@ test; `alembic check` reports no drift.
 **Phase 13, exam preparation environment.** To finish phase 12's content: record the two
 dialogue scripts (two voices each, about 30 seconds), upload them at `/audio` in the admin
 app, check the drafted transcripts and submit them for review.
+
+## Animation stage 2: animation architecture and reusable components
+
+The shared parts every later stage builds on
+([animation/ANIMATION_ARCHITECTURE.md](animation/ANIMATION_ARCHITECTURE.md#shared-parts-built-in-stage-2)),
+on `feature/animation`. No page uses 3D yet; stage 3 puts the first scene on the landing page.
+
+### What was built
+
+| Part | Files |
+| --- | --- |
+| Motion presets and count-up | `apps/web/src/lib/motion.ts`, `use-count-up.ts`; two new duration tokens, `progress` (600 ms) and `celebrate` (700 ms), in `packages/design-tokens/src/tokens.ts` |
+| Quality levels and the 3D host | `apps/web/src/components/three/quality.ts`, `scene-host.tsx`, `scene-canvas.tsx` |
+| Procedural German architecture | `apps/web/src/components/three/architecture/` (houses with half-timbering, church, station, trees, street layout) |
+| Device preferences and sound | `apps/web/src/lib/device-preferences.ts`, `feedback.ts` |
+| Settings | a "Motion and sound" section: 3D level or off, sound on or off (`components/account/motion-sound-settings.tsx`) |
+| Mobile | `apps/mobile/src/lib/motion.ts` (Reanimated presets) |
+| Docs | [animation/ASSET_MANIFEST.md](animation/ASSET_MANIFEST.md) and [animation/PERFORMANCE_GUIDE.md](animation/PERFORMANCE_GUIDE.md), new; the architecture doc updated |
+
+Also: `.claude/skills` is now in `.prettierignore`. The skills installed in stage 1 are
+third-party files pinned by hash, and Prettier was flagging them in `format:check`.
+
+### Checked in the browser
+
+A temporary page (deleted afterwards) rendered a sample town through `SceneHost`:
+- The scene loaded and drew half-timbered houses, lit windows, the church spire, the station
+  clock and shadows (high level).
+- With 3D set to Off, the photo stayed, no canvas was created, and three.js was not fetched.
+- Switching Off and back to Light brought the scene back at pixel ratio 1.
+
+The check found one bug, fixed before committing: Fiber deliberately loses the WebGL context
+when it disposes a canvas, and `SceneCanvas` took that for a GPU failure, so turning 3D off
+and on again left the picture showing for good.
+
+### Tests run (6 December 2026)
+
+| Suite | Result |
+| --- | --- |
+| Lint, types and tests, every package (18 turbo tasks) | all passed: web 146 (27 new), mobile 64 (3 new), admin 28, domain 87, design tokens 73, API client 14, logger 6 |
+| Web production build and bundle budgets | builds; every page unchanged (landing 294, dashboard 404 KB) |
+| Formatting | clean, apart from Expo's git-ignored `expo-env.d.ts` |
+
+New tests: `components/three/animation-core.test.ts` (presets against the tokens, quality
+selection, the architecture builders: grounded, seeded, glow only when lit, no overlapping
+houses, a vertex ceiling) and `components/__tests__/animation-foundation.test.tsx`
+(count-up, reduced motion, preferences, sound off by default, `SceneHost` with no WebGL, 3D
+off, reduced motion, a failing scene, and the settings section with axe);
+`apps/mobile/tests/motion.test.ts`.
+
+### Not verified, and why
+
+- **Phones and slower laptops.** Only this machine's browser (16 cores) drew the scene. Frame
+  times on an average Android phone wait for stage 9.
+- **The Settings page itself.** It needs the API, which needs Docker; the new section was seen
+  on the temporary page and is covered by its test.
 
 ## Animation stage 1: audit, skills and dependencies
 

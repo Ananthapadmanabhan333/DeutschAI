@@ -30,23 +30,40 @@ each later stage builds on. Grounded in [TECHNOLOGY_AUDIT.md](TECHNOLOGY_AUDIT.m
    achievements that the API calculated from checked learning events; it never sends a reward
    amount.
 
-## Shared parts (stage 2)
+## Shared parts (built in stage 2)
 
 | Part | Where | What |
 | --- | --- | --- |
-| Motion presets | `apps/web/src/lib/motion.ts` | Durations, easings and variants (`fadeUp`, `pop`, `flip`, `celebrate`) read from the design tokens. |
-| `useCountUp` | `apps/web/src/lib/use-count-up.ts` | A number that counts up with `requestAnimationFrame` (a few hundred bytes, no library), for XP and statistics. It jumps straight to the value under reduced motion. |
-| `SceneHost` | `apps/web/src/components/three/scene-host.tsx` | The single entry to 3D: lazy loading, the fallback, the quality level, the visibility pause and disposal. |
-| `quality` | `apps/web/src/components/three/quality.ts` | Chooses and stores the quality level. |
-| `Feedback` | `apps/web/src/lib/feedback.ts` | Web Audio tones (correct, XP, level-up) behind a sound setting, off by default and never played automatically. |
-| Procedural architecture | `apps/web/src/components/three/architecture/` | Low-poly houses, half-timbering, roofs, a church tower, a station and trees, in the brand palette. Reused by the landing scene, the world map and the vocabulary rooms. |
-| Mobile | `apps/mobile/src/lib/motion.ts` | Reanimated presets with the same durations, and `expo-haptics` from stage 9. |
+| Motion presets | `apps/web/src/lib/motion.ts` | Durations (`fast`, `base`, `slow`, `progress`, `celebrate`) and the easing curve from the design tokens, in seconds; transitions; variants `fadeUp`, `slide` (direction-aware), `pop` (spring) and `flip`; `stagger()`; `prefersReducedMotion()`. Imports only Motion's types. |
+| `useCountUp` | `apps/web/src/lib/use-count-up.ts` | A number that counts from its previous value with `requestAnimationFrame`. It shows the value at once on first render and under reduced motion. |
+| Device preferences | `apps/web/src/lib/device-preferences.ts` | `sceneQuality` (auto, off, low, medium, high) and `sound` (off, on), saved in localStorage and read with `usePreference`. Sound is off by default. |
+| `quality` | `apps/web/src/components/three/quality.ts` | `detectQuality` from cores, memory, data saver and touch; `resolveQuality` with the learner's choice; `qualitySettings` per level; `hasWebGL`. No three.js import. |
+| `SceneHost` | `apps/web/src/components/three/scene-host.tsx` | The single entry to 3D. Shows the fallback first; loads the scene module (`load`) only near the viewport and only with WebGL and 3D on; fades the fallback out after the first drawn frame; pauses when off screen or the tab is hidden; returns to the fallback if the scene throws or WebGL is lost. `data-scene-state` is `fallback`, `loading`, `ready` or `failed`. |
+| `SceneCanvas` | `apps/web/src/components/three/scene-canvas.tsx` | The Fiber `Canvas` every scene uses: the level's pixel ratio, shadows and antialiasing, no tone mapping (true brand colours), `demand`/`always`/`never` frame loop, the first-frame report and context-loss handling. |
+| Procedural architecture | `apps/web/src/components/three/architecture/` | `geometry.ts`: pure, seeded builders for houses (optionally half-timbered), a church, a station, trees and a street layout, merged into a lit `body` and an unlit `glow` geometry. `kit.tsx`: `House`, `Church`, `Station`, `Tree`, `Town`, `Ground`, `TownLights`. `palette.ts`: brand-based colours. |
+| Sound | `apps/web/src/lib/feedback.ts` | `playCue("correct" \| "xp" \| "levelUp")`: Web Audio tones, only when sound is on. |
+| Settings | `apps/web/src/components/account/motion-sound-settings.tsx` | The "Motion and sound" section of Settings: 3D level (Automatic, Full detail, Balanced, Light, Off) and sound (Off, On). |
+| Mobile | `apps/mobile/src/lib/motion.ts` | Reanimated timing and spring presets with the same durations and curve, all following the device's reduce-motion setting. `expo-haptics` comes in stage 9. |
+
+### Decisions made in stage 2
+
+- **Decorative and working scenes differ under reduced motion.** A decorative scene (the
+  landing hero) keeps its still picture. A scene people use to get somewhere (the learning
+  world) passes `decorative={false}` and still loads, with camera moves cut and no ambient
+  motion, because hiding it would hide part of the app.
+- **A scene is a module with a default export** taking `SceneProps`. `SceneHost` keeps one
+  lazy component per module for the life of the page.
+- **Two draw calls per town.** Buildings are merged with vertex colours; lit windows and
+  clocks go in a separate unlit geometry so they glow at dusk without bloom.
+- **Fiber's own context loss is not a failure.** Fiber forces the WebGL context lost when it
+  disposes a canvas after unmount. `SceneCanvas` ignores a loss after unmount; without this,
+  turning 3D off and on again left the scene marked as failed (found in the browser check).
 
 ## Stages and what each adds
 
 | Stage | Adds | Depends on |
 | --- | --- | --- |
-| 2 | The shared parts above, plus tests for presets, count-up and quality selection | the installs in INSTALLATION_PLAN.md |
+| 2 | **Done.** The shared parts above, with tests for the presets, count-up, quality selection, preferences, sound, `SceneHost` and the architecture builders | the installs in INSTALLATION_PLAN.md |
 | 3 | The landing hero scene: an evening German town with a castle on the hill, a slow camera drift, a scroll-driven camera path and the photo fallback | `SceneHost`, the architecture parts |
 | 4 | Dashboard motion: count-up XP, ring fills, streak flame, card hover lift, staggered entrance. CSS and `useCountUp` only, within the 410 KB budget. | presets |
 | 5 | The learning world: five level districts (A1 village, A2 city, B1 cultural, B2 professional, C1 academic), each a scene with lesson hotspots, unlocked from real course progress (`/v1/progress/lessons`) | `SceneHost`, architecture parts, stage 10's level and unlock data |

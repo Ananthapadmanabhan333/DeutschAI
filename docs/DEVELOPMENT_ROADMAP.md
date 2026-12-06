@@ -143,8 +143,8 @@ rewards), interactive vocabulary rooms, and sound and haptics. Plans and decisio
 | Stage | Scope | Status |
 | --- | --- | --- |
 | 1 | Audit, skill discovery and dependency installation | **Done**: 7 skills and the web 3D and animation packages installed |
-| 2 | Animation architecture and reusable components | Next |
-| 3 | 3D landing page | |
+| 2 | Animation architecture and reusable components | **Done**: motion presets, count-up, quality levels, `SceneHost`, the procedural architecture kit, sound cues, a "Motion and sound" setting, mobile presets |
+| 3 | 3D landing page | Next |
 | 4 | Dashboard motion and interactions | |
 | 5 | 3D learning world and CEFR progression | |
 | 6 | XP, streaks, achievements and quests (UI) | |
@@ -160,3 +160,12 @@ Decisions recorded in Stage 1:
 - **Architecture and sound authored in code:** procedural low-poly buildings and Web Audio
   tones, with nothing downloaded. GSAP is used only for the landing page's scroll timeline.
 - **Not installed:** Lottie, Rive, post-processing and Zustand.
+
+Decisions recorded in Stage 2 (details in
+[animation/ANIMATION_ARCHITECTURE.md](animation/ANIMATION_ARCHITECTURE.md#decisions-made-in-stage-2)):
+- **Decorative scenes stay pictures under reduced motion;** scenes people navigate with still
+  load, without camera glides or ambient motion.
+- **3D level and sound are device settings,** in Settings, "Motion and sound". Sound is off
+  until turned on.
+- **A whole town is two draw calls:** merged buildings with vertex colours, plus unlit glow for
+  lit windows.

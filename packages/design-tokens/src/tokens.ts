@@ -212,10 +212,15 @@ export const shadows = {
   raised: "0 2px 4px rgb(16 43 35 / 0.05), 0 16px 40px -20px rgb(16 43 35 / 0.28)",
 } as const;
 
+/** Durations in milliseconds and the one easing curve, for every app. */
 export const motion = {
   fast: 120,
   base: 200,
   slow: 320,
+  /** Progress fills, counters and camera moves. */
+  progress: 600,
+  /** The one celebration per screen: level-up, lesson complete, achievement. */
+  celebrate: 700,
   easing: "cubic-bezier(0.2, 0, 0, 1)",
 } as const;
 

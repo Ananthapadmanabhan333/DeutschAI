@@ -1,0 +1,214 @@
+"use client";
+
+import {
+  Component,
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ComponentType,
+  type LazyExoticComponent,
+  type ReactNode,
+} from "react";
+
+import { usePreference } from "@/lib/device-preferences";
+import { cn } from "@/lib/utils";
+
+import { hasWebGL, readDeviceHints, resolveQuality, type Quality } from "./quality";
+
+/** What every scene module's default export receives from `SceneHost`. */
+export interface SceneProps {
+  quality: Quality;
+  /** On screen and the tab visible: render. Otherwise stop the frame loop. */
+  active: boolean;
+  /** Cut instead of glide; no ambient motion. */
+  reducedMotion: boolean;
+  /** Call once the first frame has been drawn, so the fallback can fade out. */
+  onReady: () => void;
+  /** Call when WebGL fails (for example the context is lost); the fallback comes back. */
+  onError: () => void;
+}
+
+export type SceneModule = { default: ComponentType<SceneProps> };
+
+type Phase = "fallback" | "loading" | "ready" | "failed";
+
+/**
+ * The single entry to 3D (docs/animation/ANIMATION_ARCHITECTURE.md). It shows `fallback`
+ * first and keeps it when WebGL is missing, the learner turned 3D off, or the scene fails.
+ * The scene's code is only fetched once the host is near the viewport, rendering pauses
+ * when it scrolls away or the tab is hidden, and unmounting the scene disposes it.
+ *
+ * `load` must be a stable, module-level function such as `() => import("./town-scene")`,
+ * so the bundler gives the scene its own chunk.
+ *
+ * A `decorative` scene (the default) only sets the mood, so it also keeps the fallback for
+ * learners who prefer reduced motion. A scene people use to navigate passes
+ * `decorative={false}`: it still loads, with camera moves cut and no ambient motion.
+ */
+export function SceneHost({
+  load,
+  fallback,
+  label,
+  decorative = true,
+  className,
+}: {
+  load: () => Promise<SceneModule>;
+  fallback: ReactNode;
+  /** What the picture shows, for screen readers. Leave out when the text beside it says it. */
+  label?: string;
+  decorative?: boolean;
+  className?: string;
+}) {
+  const host = useRef<HTMLDivElement>(null);
+  const [preference] = usePreference("sceneQuality");
+  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const client = useSyncExternalStore(
+    noSubscription,
+    () => true,
+    () => false,
+  );
+  const [near, setNear] = useState(false);
+  const [onScreen, setOnScreen] = useState(false);
+  const pageVisible = usePageVisible();
+  const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  // Decided on the client only: the server render and first paint are always the fallback.
+  const quality = useMemo(() => {
+    if (!client || !hasWebGL() || (decorative && reducedMotion)) return null;
+    return resolveQuality(preference, readDeviceHints());
+  }, [client, preference, reducedMotion, decorative]);
+
+  useEffect(() => {
+    const element = host.current;
+    if (!element || typeof IntersectionObserver === "undefined") return;
+    const preload = new IntersectionObserver(([entry]) => entry?.isIntersecting && setNear(true), {
+      rootMargin: "200px",
+    });
+    const visible = new IntersectionObserver(([entry]) => setOnScreen(!!entry?.isIntersecting));
+    preload.observe(element);
+    visible.observe(element);
+    return () => {
+      preload.disconnect();
+      visible.disconnect();
+    };
+  }, []);
+
+  const wanted = quality !== null && near && !failed;
+  const phase: Phase = failed ? "failed" : !wanted ? "fallback" : ready ? "ready" : "loading";
+  const onReady = useCallback(() => setReady(true), []);
+  const onGone = useCallback(() => setReady(false), []);
+  const onError = useCallback(() => setFailed(true), []);
+
+  return (
+    <div
+      ref={host}
+      className={cn("relative isolate overflow-hidden", className)}
+      data-scene-state={phase}
+      {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}
+    >
+      <div
+        className={cn(
+          "absolute inset-0 transition-opacity duration-500",
+          phase === "ready" && "opacity-0",
+        )}
+      >
+        {fallback}
+      </div>
+      {wanted && quality && (
+        <div
+          className={cn(
+            "absolute inset-0 transition-opacity duration-500",
+            phase === "ready" ? "opacity-100" : "opacity-0",
+          )}
+        >
+          <SceneBoundary onError={onError}>
+            <Suspense fallback={null}>
+              <SceneMount
+                Scene={lazyScene(load)}
+                onGone={onGone}
+                quality={quality}
+                active={onScreen && pageVisible}
+                reducedMotion={reducedMotion}
+                onReady={onReady}
+                onError={onError}
+              />
+            </Suspense>
+          </SceneBoundary>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** A scene that throws (a failed chunk, a shader error) leaves the fallback in place. */
+class SceneBoundary extends Component<{ onError: () => void; children: ReactNode }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onError();
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+const scenes = new WeakMap<
+  () => Promise<SceneModule>,
+  LazyExoticComponent<ComponentType<SceneProps>>
+>();
+
+/** One lazy component per scene module, kept for the life of the page. */
+function lazyScene(load: () => Promise<SceneModule>) {
+  let scene = scenes.get(load);
+  if (!scene) {
+    scene = lazy(load);
+    scenes.set(load, scene);
+  }
+  return scene;
+}
+
+/** Renders the scene and tells the host when it goes, so the picture returns first. */
+function SceneMount({
+  Scene,
+  onGone,
+  ...props
+}: SceneProps & { Scene: ComponentType<SceneProps>; onGone: () => void }) {
+  useEffect(() => onGone, [onGone]);
+  return <Scene {...props} />;
+}
+
+function noSubscription() {
+  return () => {};
+}
+
+function useMediaQuery(query: string): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      if (typeof window.matchMedia !== "function") return () => {};
+      const list = window.matchMedia(query);
+      list.addEventListener("change", onChange);
+      return () => list.removeEventListener("change", onChange);
+    },
+    () => typeof window.matchMedia === "function" && window.matchMedia(query).matches,
+    () => false,
+  );
+}
+
+function usePageVisible(): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      document.addEventListener("visibilitychange", onChange);
+      return () => document.removeEventListener("visibilitychange", onChange);
+    },
+    () => document.visibilityState !== "hidden",
+    () => true,
+  );
+}

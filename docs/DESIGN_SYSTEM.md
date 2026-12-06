@@ -91,6 +91,12 @@ border, never alone. Motion is short (120–320 ms; 500–700 ms for progress fi
 answers an action or shows a change. Web disables animation under `prefers-reduced-motion`;
 mobile skeletons hold still when the device asks for reduced motion.
 
+The timings live in the `motion` tokens: `fast` 120, `base` 200, `slow` 320, `progress` 600
+and `celebrate` 700 ms, with one curve, `cubic-bezier(0.2, 0, 0, 1)`. Code reads them through
+the presets (`apps/web/src/lib/motion.ts`, `apps/mobile/src/lib/motion.ts`) rather than
+writing numbers. 3D scenes use the brand palette without tone mapping, so their colours match
+the interface (see [animation/ANIMATION_ARCHITECTURE.md](animation/ANIMATION_ARCHITECTURE.md)).
+
 ## App shell
 
 `apps/web/src/components/app-shell/`, built in UI phase 1.

@@ -8,6 +8,7 @@ import {
   PaletteIcon,
   SettingsIcon,
   ShieldCheckIcon,
+  SparklesIcon,
   SunIcon,
   TargetIcon,
   UserRoundIcon,
@@ -18,6 +19,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { DeleteAccount } from "@/components/account/delete-account";
+import { MotionSoundSettings } from "@/components/account/motion-sound-settings";
 import { PageSkeleton } from "@/components/app-shell/app-shell";
 import { StudioHeader } from "@/components/app-shell/studio-header";
 import { SignOutButton, useSignOut } from "@/components/app-shell/sign-out-button";
@@ -115,6 +117,13 @@ export default function SettingsPage() {
             <AppearanceField />
           </SettingsSection>
           <SettingsSection
+            id="motion"
+            title="Motion and sound"
+            description="How much 3D to draw on this device, and whether to play sounds."
+          >
+            <MotionSoundSettings />
+          </SettingsSection>
+          <SettingsSection
             id="usage"
             title="Help improve DeutschAI"
             description="Whether DeutschAI may record which parts of the app you use."
@@ -134,6 +143,7 @@ const SECTIONS = [
   { id: "goal", label: "Goal and level", icon: TargetIcon },
   { id: "reminders", label: "Reminders", icon: BellIcon },
   { id: "appearance", label: "Appearance", icon: PaletteIcon },
+  { id: "motion", label: "Motion and sound", icon: SparklesIcon },
   { id: "usage", label: "Privacy", icon: ShieldCheckIcon },
   { id: "account", label: "Account", icon: UserRoundIcon },
 ];

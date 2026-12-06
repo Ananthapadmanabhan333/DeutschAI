@@ -103,6 +103,20 @@ step), `ErrorState` (what failed, the server's message, Try again, the support r
 `ProgressRing` takes `valueText` for what a screen reader says ("8 of 15 minutes").
 `PhotoPanel` takes `decorative` when the photo is mood only.
 
+## 3D and motion (learner web app)
+
+Built in animation stage 2; the full list is in
+[animation/ANIMATION_ARCHITECTURE.md](animation/ANIMATION_ARCHITECTURE.md).
+
+| Component | Use |
+| --- | --- |
+| `three/scene-host.tsx` | `SceneHost({ load, fallback, label, decorative })`: the only way to put 3D on a page. Pass a module-level `load = () => import("./my-scene")` and a still picture (`PhotoPanel`) as `fallback`. |
+| `three/scene-canvas.tsx` | `SceneCanvas`: the canvas inside a scene module; takes the `SceneProps` it was given. |
+| `three/architecture/kit.tsx` | `House`, `Church`, `Station`, `Tree`, `Town`, `Ground`, `TownLights`. |
+| `account/motion-sound-settings.tsx` | The 3D level and sound choices in Settings. |
+| `lib/use-count-up.ts` | `useCountUp(value)` for XP and statistics. |
+| `lib/feedback.ts` | `playCue(cue)` after a learner's own action; silent unless sound is on. |
+
 ## Tests
 
 `apps/web/src/components/__tests__`: `nav-items.test.tsx` (the twelve destinations in order,
@@ -113,5 +127,6 @@ its error state, onboarding goal tiles, Google sign-in off by default), `learnin
 (today's tasks, level strip, lesson parts), `motivation.test.tsx` (the Today's goal ring, week
 and milestones), `grammar-vocabulary.test.tsx` (Grammar Academy search and level filter, topic
 icons), `studio-header.test.tsx` (the practice areas' title block),
-`progress-achievements.test.tsx` (progress overview figures, achievement tiles and medals). Accessibility is
-checked with axe in each.
+`progress-achievements.test.tsx` (progress overview figures, achievement tiles and medals),
+`animation-foundation.test.tsx` (count-up, `SceneHost` fallbacks, sound, the Motion and sound
+settings). Accessibility is checked with axe in each.
