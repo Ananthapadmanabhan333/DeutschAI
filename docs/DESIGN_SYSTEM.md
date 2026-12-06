@@ -416,7 +416,8 @@ Supabase Auth with email and password, in both apps.
 
 ## Accessibility
 
-- Colour contrast checked by tests in both themes.
+- Colour contrast checked by tests in both themes, including the tinted surfaces of the
+  redesign (a colour at low opacity over a page or card).
 - Keyboard: visible focus rings, a "Skip to content" link, focus moved to the step heading in
   onboarding, dialogs that trap focus, close on Escape and return focus.
 - Screen readers: labelled controls, errors linked to their fields (`aria-describedby` on web,

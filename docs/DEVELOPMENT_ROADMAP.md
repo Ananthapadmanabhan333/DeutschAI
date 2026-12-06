@@ -119,7 +119,7 @@ they are; each phase restyles and recomposes screens on the existing endpoints.
 | 6 | Examination Centre (timed tests, results), progress analytics, achievements | **Done** (checked with sample data) |
 | 7 | Plans and billing, account and settings, the admin app | **Done** (checked with sample data) |
 | 8 | Mobile app (Android, then iOS): fonts, tab bar, every screen | **Done**, with Playfair Display and Inter (signed-in screens not yet seen on screen) |
-| 9 | Integration, responsive and accessibility passes, QA against the reference | Next |
+| 9 | Integration, responsive and accessibility passes, QA against the reference | **Done** (see PHASE_PROGRESS.md, UI phase 9; the live-API check waits for the local stack) |
 
 ### Decisions needed
 

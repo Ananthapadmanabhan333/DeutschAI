@@ -17,7 +17,7 @@ Import from `@deutschai/ui/<file>`.
 | 6 (done) | Exam hero and Practice by skill; ProgressOverview (level ring, skill bars, weekly minutes chart); achievement tiles and medals |
 | 7 (done) | Plan cards with split price; settings section menu, profile card and section cards; admin emerald navigation column; `ThemeToggle` takes `className` |
 | 8 (mobile, done) | Mobile `FlagMark` and `Logo onDark`, pill `Button` with `stamp`, rounded `Card`, tab bar, welcome hero, `ContinueCard` |
-| 9 | Added as the QA pass needs them |
+| 9 (done) | Tutor tool tabs as pills, the recorder in a pill, tinted-surface contrast tests |
 
 ## Actions
 

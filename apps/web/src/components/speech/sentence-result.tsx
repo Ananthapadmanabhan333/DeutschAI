@@ -22,7 +22,7 @@ export function SentenceResult({ attempt }: { attempt: SpeechAttempt }) {
           the words were heard clearly
         </p>
       ) : (
-        <p role="status" className="rounded-md border border-warning/40 bg-warning/5 px-4 py-3">
+        <p role="status" className="rounded-2xl border border-warning/40 bg-warning/5 px-5 py-4">
           {attempt.hint ?? "Please record the sentence again."}
         </p>
       )}

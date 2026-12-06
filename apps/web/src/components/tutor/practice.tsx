@@ -64,7 +64,7 @@ export function PracticeList({
 function PracticeRow({ item }: { item: Practice }) {
   const [shown, setShown] = useState(false);
   return (
-    <li className="rounded-md border bg-background/60 p-3 text-sm">
+    <li className="rounded-xl border bg-background/60 p-3 text-sm">
       <p className="text-muted-foreground">{item.instruction}</p>
       <p lang="de" className="mt-1 font-medium">
         {item.question}

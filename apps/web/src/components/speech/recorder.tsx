@@ -37,9 +37,15 @@ export function Recorder({
   const recording = r.state === "recording";
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3 rounded-3xl border bg-card px-3 py-2.5 shadow-card">
         {recording ? (
-          <Button type="button" variant="destructive" onClick={r.stop}>
+          <Button
+            type="button"
+            variant="destructive"
+            size="lg"
+            className="rounded-full px-5"
+            onClick={r.stop}
+          >
             <SquareIcon aria-hidden />
             Stop
           </Button>
@@ -47,6 +53,8 @@ export function Recorder({
           <Button
             type="button"
             variant={r.take ? "outline" : "default"}
+            size="lg"
+            className="rounded-full px-5"
             disabled={busy || r.state === "starting"}
             onClick={() => {
               r.reset();

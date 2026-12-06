@@ -35,6 +35,7 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | UI 6 | UI redesign: Examination Centre, progress analytics, achievements | **Done; checked with sample data, not yet against the live API** | see below |
 | UI 7 | UI redesign: plans and billing, settings, the admin app | **Done; checked with sample data, not yet against the live API** | see below |
 | UI 8 | UI redesign: mobile app | **Done, with Playfair Display and Inter; signed-in screens not seen on screen** | see below |
+| UI 9 | UI redesign: integration, accessibility and QA | **Done; the live-API check waits for the local stack** | see below |
 
 Phases 3–5 are committed as `4b7b561` on `feature/core-platform-learning-engine`; phase 6 is on
 `feature/ai-service-layer`, branched from it, phase 7 on `feature/ai-tutor`, branched from
@@ -791,6 +792,71 @@ test; `alembic check` reports no drift.
 **Phase 13, exam preparation environment.** To finish phase 12's content: record the two
 dialogue scripts (two voices each, about 30 seconds), upload them at `/audio` in the admin
 app, check the drafted transcripts and submit them for review.
+
+## UI phase 9: integration, accessibility and QA
+
+The last UI redesign phase ([DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md#ui-redesign)), on
+`feature/ui-redesign`: the deferred restyles, a contrast audit of the new colour pairings, a
+dark-mode pass, every CI check, and the comparison with the reference below.
+
+### What changed
+
+- **Finished restyles:** the tutor's tool tabs are now pills, the speaking recorder sits in a
+  pill like the listening player, and the sentence-result and practice cards use the new
+  corners.
+- **Contrast audit:** every tinted surface the redesign introduced passes WCAG AA (4.5:1) in
+  both themes. The closest are muted text on sage tiles (4.60) and on the streak tile (4.65),
+  both in light mode. They are now checked by 14 new design-token tests, so a future colour
+  change can't quietly break them.
+- **Mobile bundle:** the fonts were imported from the packages' root index, which pulls every
+  weight into the Android bundle. They now come from per-weight entry points, so only the six
+  weights the app loads are bundled: Inter 400–700 and Playfair Display 600 and 700, about
+  1.8 MB in all.
+
+### Compared with the reference
+
+| Reference screen | Result |
+| --- | --- |
+| 01 Landing | Matched. The copy states only what exists: A1 and A2, Goethe and telc. |
+| 02 Sign in and sign up | Matched. Google sign-in is built but off until it's configured. "Remember me" is left out because sessions always persist. |
+| 03 Onboarding | Matched: photo panel, numbered steps, goal tiles. |
+| 04 Placement test | **Not built.** It needs questions and scoring in the backend. |
+| 05 Dashboard | Matched: greeting with streak and XP, level strip, Continue learning, Today's goal. |
+| 06 Course catalogue | Matched. Levels without a course show as "Not published yet". |
+| 07 Lesson workspace | Matched: outline, Lernziel, completion. Lessons have no video, so there is no player. |
+| 08 Grammar Academy | Matched: search, level pills, topic cards. |
+| 09 Vocabulary Studio and flashcards | Matched. No speaker button, because words have no recordings. |
+| 10 AI Tutor | Matched: avatar, bubbles, inline corrections, pill composer. |
+| 11 Speaking Lab | Adapted. No per-skill percentage bars, because the API has none. |
+| 12 Listening Lab | Matched: round play button, cards. |
+| 13 Writing Studio | Matched: Aufgabe card, editor, gold score ring and criterion bars. |
+| 14 Examination Centre | Adapted: emerald hero and Practice by skill. No TestDaF or ÖSD tabs, because they have no papers. |
+| 15 Progress | Matched: level ring, skill bars, weekly minutes. No "+18%", because the API has no earlier week to compare. |
+| 16 Achievements | Matched: four tiles, gold medals. |
+| 17 Plans and billing | Matched. No "Most popular" badge, because nothing measures popularity. |
+| 18 Settings | Matched: section menu, profile card, section cards. |
+| 19 Admin dashboard | **Partly.** The emerald column and card style are done; the revenue dashboard needs analytics the API doesn't have. |
+| 20 Mobile | Matched: welcome hero, Continue learning card, pill buttons, tab bar, Playfair and Inter. |
+
+### Tests run (6 December 2026)
+
+| Suite | Result |
+| --- | --- |
+| Formatting (`pnpm format:check`) | clean for every tracked file. Expo's git-ignored `expo-env.d.ts` is flagged only on a machine that has run the dev server. |
+| Lint, types and tests, all packages except mobile (15 tasks) | all passed: web 119, admin 28, domain 87, design tokens 73 (14 new), API client 14, logger 6 |
+| Web and admin production builds; web bundle budgets | build; all within budget (dashboard 404 of 410 KB) |
+| Mobile lint, types, tests; `expo install --check`; Android export | clean; 61 passed; dependencies match the SDK; exports (11 MB bundle, six font files) |
+| Dark mode in the browser | dashboard cards, the progress overview and achievements, through a temporary sample-data page in both themes |
+
+### Not verified, and why
+
+- **Signed-in pages against the live API.** Docker Desktop shows an error dialog on start and
+  stops the engine, so local Supabase and the API could not run. Phases 3–9 were checked with
+  sample data in the browser and by the component tests. Rerun the checks with a real account
+  once Docker works.
+- **The backend test suite.** It wasn't rerun: no backend code changed in the redesign, and
+  its integration tests need the database.
+- **Devices.** Neither an Android phone nor an iOS build has been tried.
 
 ## UI phase 8: mobile app
 

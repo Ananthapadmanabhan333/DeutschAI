@@ -196,11 +196,7 @@ export function AskTutor({
 
   return (
     <div className="max-w-3xl space-y-8">
-      <div
-        role="tablist"
-        aria-label="Tutor tools"
-        className="flex flex-wrap gap-1 rounded-md border bg-card p-1"
-      >
+      <div role="tablist" aria-label="Tutor tools" className="flex flex-wrap gap-2">
         {TOOLS.map((t) => (
           <button
             key={t.name}
@@ -212,8 +208,9 @@ export function AskTutor({
               setError(null);
             }}
             className={cn(
-              "h-9 rounded-sm px-3 text-sm font-medium text-muted-foreground hover:text-foreground",
-              tool === t.name && "bg-secondary text-secondary-foreground",
+              "h-10 rounded-full border bg-card px-4 text-sm font-medium shadow-card transition-colors hover:border-input",
+              tool === t.name &&
+                "border-primary bg-primary text-primary-foreground hover:border-primary",
             )}
           >
             {t.label}
