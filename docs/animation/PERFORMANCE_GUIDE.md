@@ -10,13 +10,20 @@ measurements.
 JavaScript (gzip) passes its budget. 3D code never counts against it, because it only loads
 in a separate chunk once a scene is about to appear.
 
-| Page | Before stage 1 | After stage 2 | Budget |
-| --- | --- | --- | --- |
-| Landing (`/`) | 294 KB | 294 KB | 300 KB |
-| Sign-in | 378 KB | 378 KB | 400 KB |
-| Dashboard | 404 KB | 404 KB | 410 KB |
-| Progress | 393 KB | 393 KB | 410 KB |
-| Plans | 397 KB | 397 KB | 410 KB |
+| Page | Before stage 1 | After stage 2 | After stage 3 | Budget |
+| --- | --- | --- | --- | --- |
+| Landing (`/`) | 294 KB | 294 KB | 296 KB | 300 KB |
+| Sign-in | 378 KB | 378 KB | 379 KB | 400 KB |
+| Dashboard | 404 KB | 404 KB | 404 KB | 410 KB |
+| Progress | 393 KB | 393 KB | 393 KB | 410 KB |
+| Plans | 397 KB | 397 KB | 398 KB | 410 KB |
+
+Stage 3 added `SceneHost` and its helpers to the landing page (2 KB); the 1 KB on sign-in and
+plans is shared code moving between chunks. The landing page now has 4 KB left.
+
+The landing scene's own chunk, fetched only when the hero is on screen with 3D on, is
+**249 KB gzipped**, nearly all of it three.js and Fiber (Fiber registers every three.js
+class, so it cannot be tree-shaken). Later scenes share that chunk's libraries.
 
 Code that pages may import without cost: `lib/motion.ts` (Motion types only), `use-count-up.ts`,
 `device-preferences.ts`, `feedback.ts`, `components/three/quality.ts` and `scene-host.tsx`.
@@ -50,6 +57,15 @@ Measured on the procedural town (`layoutTown` with default options):
 One timbered house is 1,950 vertices; the church is 714. A test fails if the whole town ever
 passes 60,000 vertices.
 
+### The landing hero (stage 3)
+
+Ten draw calls: sky, mountains, clouds, ground and road, hill with its trees, castle (lit and
+glowing parts), town (lit and glowing parts). At the highest detail the whole scene is under
+70,000 vertices, and a test fails if it passes that. The frame loop runs continuously while
+the hero is on screen (the camera drifts), and stops when it scrolls away or the tab is
+hidden. Not loaded at all under reduced motion, with data saver on, without WebGL or with 3D
+off.
+
 ## Rules for scenes
 
 1. One canvas per screen, through `SceneHost` and `SceneCanvas`.
@@ -65,5 +81,6 @@ passes 60,000 vertices.
 ## Still to measure
 
 - Frame time on an average Android phone and a low-end laptop: no device has been tested
-  yet (stage 9 and stage 11).
+  yet (stage 9 and stage 11). The landing hero renders every frame while on screen; if a
+  phone struggles, the low level should render it at 30 frames a second.
 - Memory after entering and leaving scenes repeatedly (stage 11, Playwright).

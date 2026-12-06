@@ -13,6 +13,7 @@ import {
 import Link from "next/link";
 
 import { PhotoPanel } from "@/components/brand/photo-panel";
+import { LandingHeroScene } from "@/components/marketing/landing-hero-scene";
 import { RouteChooser } from "@/components/marketing/route-chooser";
 import { PricingSection } from "@/components/marketing/pricing-section";
 import { SiteFooter } from "@/components/marketing/site-footer";
@@ -124,12 +125,15 @@ export default function LandingPage() {
               ))}
             </dl>
           </div>
-          <PhotoPanel
-            photo="landing"
-            priority
-            sizes="(min-width: 1024px) 560px, 100vw"
-            className="aspect-[4/3] rounded-3xl sm:aspect-[16/10] lg:-mr-8 lg:aspect-[5/6] lg:rounded-l-none lg:rounded-r-[2.5rem] lg:mask-wave-left"
-          />
+          <LandingHeroScene className="aspect-[4/3] rounded-3xl bg-sidebar sm:aspect-[16/10] lg:-mr-8 lg:aspect-[5/6] lg:rounded-l-none lg:rounded-r-[2.5rem] lg:mask-wave-left">
+            <PhotoPanel
+              photo="landing"
+              priority
+              decorative
+              sizes="(min-width: 1024px) 560px, 100vw"
+              className="size-full"
+            />
+          </LandingHeroScene>
         </section>
 
         <section

@@ -47,7 +47,7 @@ type Phase = "fallback" | "loading" | "ready" | "failed";
  * so the bundler gives the scene its own chunk.
  *
  * A `decorative` scene (the default) only sets the mood, so it also keeps the fallback for
- * learners who prefer reduced motion. A scene people use to navigate passes
+ * learners who prefer reduced motion, and when the browser asks to save data. A scene people use to navigate passes
  * `decorative={false}`: it still loads, with camera moves cut and no ambient motion.
  */
 export function SceneHost({
@@ -79,9 +79,13 @@ export function SceneHost({
   const [failed, setFailed] = useState(false);
 
   // Decided on the client only: the server render and first paint are always the fallback.
+  // A decorative scene is not worth its download (three.js is about 250 KB) when the browser
+  // asks to save data.
   const quality = useMemo(() => {
     if (!client || !hasWebGL() || (decorative && reducedMotion)) return null;
-    return resolveQuality(preference, readDeviceHints());
+    const hints = readDeviceHints();
+    if (decorative && hints.saveData) return null;
+    return resolveQuality(preference, hints);
   }, [client, preference, reducedMotion, decorative]);
 
   useEffect(() => {

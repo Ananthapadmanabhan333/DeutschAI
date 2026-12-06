@@ -22,4 +22,19 @@ export const archPalette = {
   ground: "#C9D6C5",
   groundDark: "#9DB49A",
   road: "#D8CFC0",
+  hill: "#7E9C7F",
+  /** Distant mountains; the fog carries them into the horizon. */
+  mountains: ["#5E7F74", "#6F8F83", "#557568"],
+  clouds: ["#F3DFC6", "#EFD3B6", "#F7EAD8"],
+  /** An evening sky from the brand's emerald overhead to gold light at the horizon. */
+  sky: {
+    zenith: brand.emerald,
+    high: "#2F5A4B",
+    low: "#9DB3A3",
+    lowWarm: "#E2B98E",
+    horizon: "#D9D3C0",
+    horizonWarm: "#F0C893",
+  },
+  /** The fog colour: the horizon, so distant things fade into it. */
+  haze: "#E0CFB2",
 } as const;

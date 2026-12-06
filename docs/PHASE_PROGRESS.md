@@ -37,6 +37,7 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | UI 8 | UI redesign: mobile app | **Done, with Playfair Display and Inter; signed-in screens not seen on screen** | see below |
 | UI 9 | UI redesign: integration, accessibility and QA | **Done; the live-API check waits for the local stack** | see below |
 | Anim 1 | 3D, animation and gamification: audit, skills, dependencies | **Done** | see below |
+| Anim 3 | 3D landing page | **Done; checked in the browser at desktop and phone sizes, not yet on a phone** | see below |
 | Anim 2 | Animation architecture and reusable components | **Done; 3D checked in the browser, not yet on a phone** | see below |
 
 Phases 3–5 are committed as `4b7b561` on `feature/core-platform-learning-engine`; phase 6 is on
@@ -794,6 +795,65 @@ test; `alembic check` reports no drift.
 **Phase 13, exam preparation environment.** To finish phase 12's content: record the two
 dialogue scripts (two voices each, about 30 seconds), upload them at `/audio` in the admin
 app, check the drafted transcripts and submit them for review.
+
+## Animation stage 3: 3D landing page
+
+The landing hero's photo now gives way to a 3D scene on devices that can draw it, on
+`feature/animation` ([animation/ANIMATION_ARCHITECTURE.md](animation/ANIMATION_ARCHITECTURE.md#the-landing-hero-built-in-stage-3)).
+
+### What was built
+
+| Part | Files |
+| --- | --- |
+| Hero scene | `apps/web/src/components/three/scenes/landing-scene.tsx`: an evening town seen down its main street, the church at the end and a castle on a hill behind; slow camera drift, a lean towards the mouse, a scroll path up towards the castle, and four floating German words with their articles |
+| Castle and landscape | `buildCastle` in `architecture/geometry.ts`; `architecture/landscape.ts` (hill with trees, mountains, clouds, evening sky); new kit components and palette colours |
+| Landing page | `apps/web/src/app/page.tsx` and `components/marketing/landing-hero-scene.tsx`: the photo stays as the first paint and the fallback |
+| `SceneHost` | decorative scenes now also keep the photo when the browser asks to save data |
+
+### Checked in the browser
+
+On the dev server at 1280 × 800 and 375 × 812:
+- The photo paints first; the scene fades in once its first frame is drawn, with the castle,
+  church, half-timbered street, mountains and clouds.
+- Scrolling raises the camera over the roofs towards the castle.
+- On a phone the words that need room (*die Straße*, *das Fachwerkhaus*) are left out, and a
+  word near the edge hides rather than being cut off.
+
+The check led to four fixes before committing:
+- The clouds were dark brown underneath, so they now have a warm glow.
+- The church stood right in front of the castle, so the hill moved aside.
+- *die Straße* floated over a house rather than the street, so its anchor moved.
+- Labels were clipped at the panel's top edge, so they now hide before reaching it.
+
+Once, after a hot reload during development, the scene reported a failure and the photo
+came back as designed; a fresh load was fine.
+
+### Tests run (6 December 2026)
+
+| Suite | Result |
+| --- | --- |
+| Lint, types and tests, every package (18 turbo tasks) | all passed; web 164 (18 new) |
+| Web production build and bundle budgets | builds; landing 296 KB of 300 (was 294), the rest within 1 KB of before |
+| Lazy 3D chunk | 249 KB gzipped, loaded only when the hero is on screen with 3D on |
+| Formatting | clean, apart from Expo's git-ignored `expo-env.d.ts` |
+
+New tests: `components/three/landing-scene.test.ts` covers:
+- the castle: grounded, taller than any house, lit only when asked, seeded
+- the hill's flat top and its trees
+- the mountains, clouds and sky colours
+- a vertex ceiling for the whole scene
+- the scroll progress, the camera path and the field of view
+- the word labels
+
+`components/__tests__/landing-hero.test.tsx` covers the photo without WebGL, the scene loading,
+reduced motion, data saver, 3D off and the chosen level.
+
+### Not verified, and why
+
+- **Phones and slower laptops.** Only this machine (16 cores) drew the scene; frame times on
+  a real phone wait for stage 9. The scene renders every frame while on screen.
+- **The production server.** The scene was checked on the dev server; the production build
+  was built and measured but not browsed.
 
 ## Animation stage 2: animation architecture and reusable components
 

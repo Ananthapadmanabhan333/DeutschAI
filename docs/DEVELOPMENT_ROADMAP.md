@@ -144,8 +144,8 @@ rewards), interactive vocabulary rooms, and sound and haptics. Plans and decisio
 | --- | --- | --- |
 | 1 | Audit, skill discovery and dependency installation | **Done**: 7 skills and the web 3D and animation packages installed |
 | 2 | Animation architecture and reusable components | **Done**: motion presets, count-up, quality levels, `SceneHost`, the procedural architecture kit, sound cues, a "Motion and sound" setting, mobile presets |
-| 3 | 3D landing page | Next |
-| 4 | Dashboard motion and interactions | |
+| 3 | 3D landing page | **Done**: an evening town with a castle on the hill, camera drift and scroll path, floating German words, photo fallback |
+| 4 | Dashboard motion and interactions | Next |
 | 5 | 3D learning world and CEFR progression | |
 | 6 | XP, streaks, achievements and quests (UI) | |
 | 7 | Interactive vocabulary environments | |
@@ -169,3 +169,9 @@ Decisions recorded in Stage 2 (details in
   until turned on.
 - **A whole town is two draw calls:** merged buildings with vertex colours, plus unlit glow for
   lit windows.
+
+Decisions recorded in Stage 3 (details in
+[animation/ANIMATION_ARCHITECTURE.md](animation/ANIMATION_ARCHITECTURE.md#decisions-made-in-stage-3)):
+- **No GSAP for the landing scroll:** one eased number drives the camera.
+- **Data saver keeps the photo** for decorative scenes; the 3D chunk is about 250 KB.
+- **Floating words are HTML over the canvas,** in the site's fonts, with no gender colours.

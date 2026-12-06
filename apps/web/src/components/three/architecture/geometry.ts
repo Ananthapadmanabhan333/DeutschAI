@@ -31,10 +31,11 @@ export interface Built {
   glow: BufferGeometry | null;
 }
 
-type Vec3 = [number, number, number];
+export type Vec3 = [number, number, number];
 type Target = "body" | "glow";
 
-class Parts {
+/** Collects painted parts and merges them into a lit `body` and an unlit `glow` geometry. */
+export class Parts {
   readonly body: BufferGeometry[] = [];
   readonly glow: BufferGeometry[] = [];
 
@@ -509,6 +510,157 @@ export function buildStation({
     "glow",
   );
   parts.include(block.finish(), [0, 0, 0.12]);
+
+  return parts.finish();
+}
+
+export interface CastleOptions {
+  wall?: string;
+  roof?: string;
+  litShare?: number;
+  seed?: number;
+}
+
+/**
+ * A hilltop Burg: a curtain wall with battlements and a gatehouse, round corner towers with
+ * pointed roofs, a tall keep and a hall (Palas) whose windows face the courtyard. Front
+ * (the gate) faces +z; about 4.2 × 3.2 inside the walls.
+ */
+export function buildCastle({
+  wall = archPalette.stone,
+  roof = archPalette.slate,
+  litShare = 0,
+  seed = 1,
+}: CastleOptions = {}): Built {
+  const random = seeded(seed);
+  const parts = new Parts();
+  const width = 4.2;
+  const depth = 3.2;
+  const height = 0.95;
+  const thick = 0.2;
+  const lit = () => random() < litShare;
+
+  // Curtain wall, with merlons along the top.
+  for (const z of [depth / 2, -depth / 2]) {
+    parts.box([width, height, thick], wall, [0, height / 2, z]);
+    for (const x of slots(width - 0.6, 0.32)) {
+      parts.box([0.14, 0.16, thick + 0.02], wall, [x, height + 0.08, z]);
+    }
+  }
+  for (const x of [width / 2, -width / 2]) {
+    parts.box([thick, height, depth], wall, [x, height / 2, 0]);
+    for (const z of slots(depth - 0.6, 0.32)) {
+      parts.box([thick + 0.02, 0.16, 0.14], wall, [x, height + 0.08, z]);
+    }
+  }
+
+  // Round towers at the corners, each with a lit slit facing out.
+  const towerHeight = 1.7;
+  for (const [x, z] of [
+    [width / 2, depth / 2],
+    [-width / 2, depth / 2],
+    [width / 2, -depth / 2],
+    [-width / 2, -depth / 2],
+  ] as const) {
+    parts.add(new CylinderGeometry(0.4, 0.46, towerHeight, 10), wall, [x, towerHeight / 2, z]);
+    parts.add(new CylinderGeometry(0.5, 0.5, 0.08, 10), archPalette.stoneDark, [x, towerHeight, z]);
+    parts.add(new ConeGeometry(0.52, 1, 10), roof, [x, towerHeight + 0.5, z]);
+    const out = Math.atan2(x, z);
+    const slit = lit();
+    parts.box(
+      [0.09, 0.26, 0.04],
+      slit ? archPalette.light : archPalette.glass,
+      [x + Math.sin(out) * 0.43, towerHeight * 0.68, z + Math.cos(out) * 0.43],
+      [0, out, 0],
+      slit ? "glow" : "body",
+    );
+  }
+
+  // The hall along the back wall, windows facing the courtyard (and the town below).
+  const hall = { width: 3, depth: 1.1 };
+  const hallHeight = 1.6;
+  const palas = new Parts();
+  palas.box([hall.width, hallHeight, hall.depth], archPalette.walls[1], [0, hallHeight / 2, 0]);
+  gableRoof(palas, {
+    width: hall.width,
+    depth: hall.depth,
+    base: hallHeight,
+    rise: 0.7,
+    roof,
+    wall: archPalette.walls[1],
+  });
+  for (const y of [0.55, 1.15]) {
+    for (const u of slots(hall.width, 0.5)) {
+      const on = lit();
+      onWall(
+        palas,
+        hall,
+        "front",
+        u,
+        y,
+        [0.2, 0.32, 0.04],
+        on ? archPalette.light : archPalette.glass,
+        { target: on ? "glow" : "body" },
+      );
+    }
+  }
+  parts.include(palas.finish(), [0, 0, -depth / 2 + thick / 2 + hall.depth / 2]);
+
+  // The keep: the tallest thing for miles, with a pointed roof and a lit window near the top.
+  const keep = { width: 1, depth: 1 };
+  const keepHeight = 3.4;
+  const bergfried = new Parts();
+  bergfried.box([keep.width, keepHeight, keep.depth], wall, [0, keepHeight / 2, 0]);
+  bergfried.box([keep.width + 0.1, 0.1, keep.depth + 0.1], archPalette.stoneDark, [
+    0,
+    keepHeight,
+    0,
+  ]);
+  bergfried.add(
+    new ConeGeometry(0.82, 1.5, 4),
+    roof,
+    [0, keepHeight + 0.75, 0],
+    [0, Math.PI / 4, 0],
+  );
+  bergfried.box([0.03, 0.5, 0.03], archPalette.timber, [0, keepHeight + 1.7, 0]);
+  bergfried.box([0.3, 0.18, 0.02], archPalette.roofs[0], [0.16, keepHeight + 1.84, 0]);
+  for (const face of ["front", "right", "left", "back"] as const) {
+    const on = lit();
+    onWall(
+      bergfried,
+      keep,
+      face,
+      0,
+      keepHeight - 0.5,
+      [0.18, 0.3, 0.04],
+      on ? archPalette.light : archPalette.glass,
+      { target: on ? "glow" : "body" },
+    );
+    onWall(bergfried, keep, face, 0, keepHeight * 0.45, [0.08, 0.28, 0.04], archPalette.glass);
+  }
+  parts.include(bergfried.finish(), [1.25, 0, 0.35]);
+
+  // The gatehouse in the front wall.
+  const gate = { width: 1, depth: 0.5 };
+  const gateHeight = 1.35;
+  const gatehouse = new Parts();
+  gatehouse.box([gate.width, gateHeight, gate.depth], wall, [0, gateHeight / 2, 0]);
+  for (const x of [-0.36, 0, 0.36]) {
+    gatehouse.box([0.16, 0.16, gate.depth + 0.02], wall, [x, gateHeight + 0.08, 0]);
+  }
+  onWall(gatehouse, gate, "front", 0, 0.32, [0.42, 0.64, 0.04], archPalette.door);
+  const over = lit();
+  onWall(
+    gatehouse,
+    gate,
+    "front",
+    0,
+    1.02,
+    [0.16, 0.2, 0.04],
+    over ? archPalette.light : archPalette.glass,
+    { target: over ? "glow" : "body" },
+  );
+  parts.include(gatehouse.finish(), [0, 0, depth / 2]);
 
   return parts.finish();
 }

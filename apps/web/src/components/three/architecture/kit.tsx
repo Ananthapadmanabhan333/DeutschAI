@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useMemo } from "react";
+import { BackSide } from "three";
 
 import {
+  buildCastle,
   buildChurch,
   buildHouse,
   buildPlacements,
@@ -10,12 +12,23 @@ import {
   buildTree,
   layoutTown,
   type Built,
+  type CastleOptions,
   type ChurchOptions,
   type HouseOptions,
   type StationOptions,
   type TownOptions,
   type TreeOptions,
 } from "./geometry";
+import {
+  buildClouds,
+  buildHill,
+  buildRange,
+  buildSky,
+  type CloudOptions,
+  type HillOptions,
+  type RangeOptions,
+  type SkyOptions,
+} from "./landscape";
 import { archPalette } from "./palette";
 
 type Vec3 = [number, number, number];
@@ -23,6 +36,7 @@ type Vec3 = [number, number, number];
 interface Placed {
   position?: Vec3;
   rotationY?: number;
+  scale?: number;
   /** Cast and receive shadows (the high quality level only). */
   shadows?: boolean;
 }
@@ -52,10 +66,11 @@ export function Structure({
   built,
   position,
   rotationY = 0,
+  scale = 1,
   shadows = false,
 }: Placed & { built: Built }) {
   return (
-    <group position={position} rotation-y={rotationY}>
+    <group position={position} rotation-y={rotationY} scale={scale}>
       <mesh geometry={built.body} castShadow={shadows} receiveShadow={shadows}>
         <meshStandardMaterial vertexColors flatShading roughness={0.92} metalness={0} />
       </mesh>
@@ -88,6 +103,64 @@ export function Tree({ position, rotationY, shadows, ...options }: Placed & Tree
   return <Structure built={built} position={position} rotationY={rotationY} shadows={shadows} />;
 }
 
+/** A hilltop castle (Burg). Usually scaled up a little to read from the town below. */
+export function Castle({
+  position,
+  rotationY,
+  scale,
+  shadows,
+  ...options
+}: Placed & CastleOptions) {
+  const built = useBuilt(buildCastle, options);
+  return (
+    <Structure
+      built={built}
+      position={position}
+      rotationY={rotationY}
+      scale={scale}
+      shadows={shadows}
+    />
+  );
+}
+
+/** A flat-topped hill with trees on its flanks: one draw call. */
+export function Hill({ position, rotationY, shadows, ...options }: Placed & HillOptions) {
+  const built = useBuilt(buildHill, options);
+  return <Structure built={built} position={position} rotationY={rotationY} shadows={shadows} />;
+}
+
+/** Distant mountains all round: one draw call, softened by the scene's fog. */
+export function Range(options: RangeOptions) {
+  const built = useBuilt(buildRange, options);
+  return <Structure built={built} />;
+}
+
+/** Faceted like everything else, with a warm glow so their undersides never go muddy. */
+export function Clouds(options: CloudOptions) {
+  const built = useBuilt(buildClouds, options);
+  return (
+    <mesh geometry={built.body}>
+      <meshStandardMaterial
+        vertexColors
+        flatShading
+        roughness={1}
+        emissive="#B89474"
+        emissiveIntensity={0.7}
+      />
+    </mesh>
+  );
+}
+
+/** The sky dome: drawn from inside, unlit and unfogged, behind everything else. */
+export function Sky(options: SkyOptions) {
+  const built = useBuilt(buildSky, options);
+  return (
+    <mesh geometry={built.body} renderOrder={-1}>
+      <meshBasicMaterial vertexColors side={BackSide} fog={false} depthWrite={false} />
+    </mesh>
+  );
+}
+
 /** A whole street, church and trees as two draw calls. */
 export function Town({ position, rotationY, shadows, ...options }: Placed & TownOptions) {
   const built = useBuilt(buildTown, options);
@@ -117,9 +190,12 @@ export function Ground({ radius = 40, road = 12 }: { radius?: number; road?: num
 export function TownLights({
   mood = "day",
   shadows = false,
+  sun,
 }: {
   mood?: "day" | "evening";
   shadows?: boolean;
+  /** Where the sun shines from, if not the mood's default. */
+  sun?: Vec3;
 }) {
   const evening = mood === "evening";
   return (
@@ -132,7 +208,7 @@ export function TownLights({
         ]}
       />
       <directionalLight
-        position={evening ? [-12, 5, 6] : [8, 14, 10]}
+        position={sun ?? (evening ? [-12, 5, 6] : [8, 14, 10])}
         intensity={evening ? 1.7 : 2.2}
         color={evening ? "#F2B880" : "#FFF6E6"}
         castShadow={shadows}

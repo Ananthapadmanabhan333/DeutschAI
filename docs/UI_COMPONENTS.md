@@ -112,7 +112,8 @@ Built in animation stage 2; the full list is in
 | --- | --- |
 | `three/scene-host.tsx` | `SceneHost({ load, fallback, label, decorative })`: the only way to put 3D on a page. Pass a module-level `load = () => import("./my-scene")` and a still picture (`PhotoPanel`) as `fallback`. |
 | `three/scene-canvas.tsx` | `SceneCanvas`: the canvas inside a scene module; takes the `SceneProps` it was given. |
-| `three/architecture/kit.tsx` | `House`, `Church`, `Station`, `Tree`, `Town`, `Ground`, `TownLights`. |
+| `three/architecture/kit.tsx` | `House`, `Church`, `Station`, `Tree`, `Town`, `Castle`, `Hill`, `Range`, `Clouds`, `Sky`, `Ground`, `TownLights`. |
+| `marketing/landing-hero-scene.tsx` | `LandingHeroScene`: the landing hero; its children are the photo shown first. |
 | `account/motion-sound-settings.tsx` | The 3D level and sound choices in Settings. |
 | `lib/use-count-up.ts` | `useCountUp(value)` for XP and statistics. |
 | `lib/feedback.ts` | `playCue(cue)` after a learner's own action; silent unless sound is on. |
@@ -129,4 +130,5 @@ and milestones), `grammar-vocabulary.test.tsx` (Grammar Academy search and level
 icons), `studio-header.test.tsx` (the practice areas' title block),
 `progress-achievements.test.tsx` (progress overview figures, achievement tiles and medals),
 `animation-foundation.test.tsx` (count-up, `SceneHost` fallbacks, sound, the Motion and sound
-settings). Accessibility is checked with axe in each.
+settings), `landing-hero.test.tsx` (the hero's photo, scene loading, reduced motion, data saver,
+3D off). Accessibility is checked with axe in each.

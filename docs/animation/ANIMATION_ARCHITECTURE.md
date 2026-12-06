@@ -9,7 +9,8 @@ each later stage builds on. Grounded in [TECHNOLOGY_AUDIT.md](TECHNOLOGY_AUDIT.m
    - **CSS** for hovers, entrances, rings and bars.
    - **Motion** (`LazyMotion` with `m`) for layout and presence: question changes, card
      flips, celebrations.
-   - **GSAP** only for the landing page's scroll timeline.
+   - **GSAP** only where a page needs a real timeline. None does yet: the landing scroll
+     (stage 3) is one eased number.
    - **React Three Fiber** only where real 3D teaches something or sets the scene: the landing
      page, the learning world and vocabulary rooms.
 2. **3D never blocks a page.** Every canvas is a `next/dynamic` chunk with `ssr: false`. A
@@ -59,12 +60,40 @@ each later stage builds on. Grounded in [TECHNOLOGY_AUDIT.md](TECHNOLOGY_AUDIT.m
   disposes a canvas after unmount. `SceneCanvas` ignores a loss after unmount; without this,
   turning 3D off and on again left the scene marked as failed (found in the browser check).
 
+## The landing hero (built in stage 3)
+
+| Part | Where | What |
+| --- | --- | --- |
+| Hero wrapper | `apps/web/src/components/marketing/landing-hero-scene.tsx` | `LandingHeroScene`: `SceneHost` with the landing photo as its fallback. The only 3D code in the landing page's own bundle. |
+| Scene | `apps/web/src/components/three/scenes/landing-scene.tsx` | An evening town seen from the end of its main street, the church closing the street and a Burg on a hill behind, under a dusk sky with mountains, fog and clouds. The camera drifts slowly, leans towards the mouse and rises over the roofs towards the castle as the hero scrolls away. Four German words float over what they name: *die Burg*, *die Kirche*, *das Fachwerkhaus*, *die Straße* (the last two only on panels wider than a phone). |
+| Castle | `architecture/geometry.ts` (`buildCastle`) | Curtain wall with battlements and a gatehouse, round corner towers, a keep with a flag and a hall with lit windows. |
+| Landscape | `architecture/landscape.ts` | `buildHill` (flat-topped, roughened, trees on the flanks), `buildRange` (distant mountains), `buildClouds`, `buildSky` (emerald overhead to gold at the horizon, warmest towards the sun). Kit components `Castle`, `Hill`, `Range`, `Clouds`, `Sky`. |
+
+### Decisions made in stage 3
+
+- **No GSAP.** The scroll path is one number (how far the hero has scrolled away, from a
+  passive scroll listener) that the camera eases towards every frame. A timeline library
+  would add weight for nothing; GSAP stays installed for a later page that needs a real
+  timeline.
+- **Data saver keeps the photo.** The 3D chunk is about 250 KB gzipped (three.js and Fiber),
+  too much to download for decoration when the browser asks to save data. `SceneHost` now
+  treats data saver like reduced motion for decorative scenes.
+- **The hero picture is decorative.** The words beside it say what the page offers, so the
+  host is hidden from screen readers and the photo no longer has alt text; the floating
+  words are hidden with it.
+- **Floating words, not 3D text.** The labels are HTML placed over the canvas each frame, so
+  they use the site's fonts and stay sharp. drei's `Text` would fetch a font at run time.
+  The articles are not colour-coded: the app has no gender colours, and a scene is not the
+  place to invent one.
+- **The headline is not animated.** It is the page's largest paint; fading it in would delay
+  the paint that counts. The scene's fade-in is the page's one entrance.
+
 ## Stages and what each adds
 
 | Stage | Adds | Depends on |
 | --- | --- | --- |
 | 2 | **Done.** The shared parts above, with tests for the presets, count-up, quality selection, preferences, sound, `SceneHost` and the architecture builders | the installs in INSTALLATION_PLAN.md |
-| 3 | The landing hero scene: an evening German town with a castle on the hill, a slow camera drift, a scroll-driven camera path and the photo fallback | `SceneHost`, the architecture parts |
+| 3 | **Done.** The landing hero scene: an evening German town with a castle on the hill, a slow camera drift, a scroll-driven camera path, floating German words and the photo fallback | `SceneHost`, the architecture parts |
 | 4 | Dashboard motion: count-up XP, ring fills, streak flame, card hover lift, staggered entrance. CSS and `useCountUp` only, within the 410 KB budget. | presets |
 | 5 | The learning world: five level districts (A1 village, A2 city, B1 cultural, B2 professional, C1 academic), each a scene with lesson hotspots, unlocked from real course progress (`/v1/progress/lessons`) | `SceneHost`, architecture parts, stage 10's level and unlock data |
 | 6 | The gamification UI: XP history, level, quests, achievements, opt-in leaderboard | stage 10's APIs |
