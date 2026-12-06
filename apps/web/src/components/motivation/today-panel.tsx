@@ -12,6 +12,7 @@ import { ProgressRing } from "@deutschai/ui/progress-ring";
 import { Skeleton } from "@deutschai/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { useMotivation } from "@/lib/api/queries";
+import { useCountUp } from "@/lib/use-count-up";
 
 const weekday = new Intl.DateTimeFormat("en", { weekday: "short", timeZone: "UTC" });
 const longDay = new Intl.DateTimeFormat("en", {
@@ -74,7 +75,7 @@ export function TodayPanel({ children }: { children?: ReactNode }) {
         >
           <span className="leading-none">
             <span className="block font-heading text-3xl font-semibold tabular-nums">
-              {today.minutes}/{today.goal_minutes}
+              <FillingCount value={today.minutes} />/{today.goal_minutes}
             </span>
             <span className="mt-1 block text-xs text-muted-foreground">minutes</span>
           </span>
@@ -152,4 +153,9 @@ export function TodayPanel({ children }: { children?: ReactNode }) {
       </div>
     </section>
   );
+}
+
+/** The minutes in the ring's centre, counting up from zero while the ring fills. */
+function FillingCount({ value }: { value: number }) {
+  return <>{useCountUp(value, { from: 0 })}</>;
 }

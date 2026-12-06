@@ -31,9 +31,12 @@ export function useCountUp(
     }
     if (start === target) return;
     let frame = 0;
-    const began = performance.now();
+    // Timed from the first frame's own timestamp: a frame can be stamped before the moment
+    // this effect ran, which made the number dip below `start` for a frame.
+    let began: number | undefined;
     const tick = (now: number) => {
-      const t = Math.min(1, (now - began) / (duration * 1000));
+      began ??= now;
+      const t = Math.min(1, Math.max(0, (now - began) / (duration * 1000)));
       const next = Math.round(start + (target - start) * settle(t));
       shown.current = next;
       setValue(next);

@@ -37,6 +37,7 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | UI 8 | UI redesign: mobile app | **Done, with Playfair Display and Inter; signed-in screens not seen on screen** | see below |
 | UI 9 | UI redesign: integration, accessibility and QA | **Done; the live-API check waits for the local stack** | see below |
 | Anim 1 | 3D, animation and gamification: audit, skills, dependencies | **Done** | see below |
+| Anim 4 | Dashboard motion and interactions | **Done; checked in the browser with sample data, not against the live API** | see below |
 | Anim 3 | 3D landing page | **Done; checked in the browser at desktop and phone sizes, not yet on a phone** | see below |
 | Anim 2 | Animation architecture and reusable components | **Done; 3D checked in the browser, not yet on a phone** | see below |
 
@@ -795,6 +796,63 @@ test; `alembic check` reports no drift.
 **Phase 13, exam preparation environment.** To finish phase 12's content: record the two
 dialogue scripts (two voices each, about 30 seconds), upload them at `/audio` in the admin
 app, check the drafted transcripts and submit them for review.
+
+## Animation stage 4: dashboard motion and interactions
+
+The dashboard now arrives in one staggered sequence, its rings and bars fill, XP counts up
+from what the learner last saw and the streak flame shows whether today is done, on
+`feature/animation` ([animation/ANIMATION_ARCHITECTURE.md](animation/ANIMATION_ARCHITECTURE.md#dashboard-motion-built-in-stage-4)).
+
+### What was built
+
+| Part | Files |
+| --- | --- |
+| CSS motion | `apps/web/src/app/globals.css`: `animate-enter`, `animate-fill-ring`, `animate-fill-bar`, `animate-flicker` and the `hover-lift` utility, all on the token timings |
+| Entrance | `app/(app)/dashboard/page.tsx` with `enterClass` and `enterDelay` in `lib/motion.ts`: six blocks below the greeting, 60 ms apart |
+| Fills | `packages/ui/src/progress-ring.tsx` (every ring fills from empty when it appears); the course bar in "Continue learning"; the minutes in Today's goal count up with the ring |
+| XP and streak | `lib/use-seen-count.ts` and `StreakBadges` in `components/learner/dashboard-cards.tsx`: XP counts up from the last figure this device showed for the account; the flame is lit, waiting or out |
+| Fix | `lib/use-count-up.ts` times a count from its first frame, so the number no longer dips below its start for a frame |
+
+### Checked in the browser
+
+Through a temporary page that rendered the real dashboard with sample data (the API is
+down), at 1280 × 800 and 375 × 812, removed before committing:
+- Sampled every frame after a replay: XP went 1,200 to 1,340 in about 600 ms, the ring filled
+  from empty to 11 of 15 minutes as its centre counted 0 to 11, the course bar grew from
+  nothing, and the six blocks arrived in order and settled by about 650 ms.
+- The flame was filled and flickering for a streak done today, stopped after about 2.7 s, was
+  an outline for a streak waiting for today and grey with none.
+- Hovering the XP pill raised it 2 px; the other pill stayed put.
+- In the compiled CSS every animation, and the lift's movement, sits inside
+  `prefers-reduced-motion: no-preference`.
+- No sideways scrolling on a phone; the layout is unchanged.
+
+### Tests run (6 December 2026)
+
+| Suite | Result |
+| --- | --- |
+| Lint, types and tests, every package (18 turbo tasks) | all passed; web 173 (9 new) |
+| Web production build and bundle budgets | builds; dashboard 405 KB of 410 (was 404), the other pages unchanged |
+| Formatting | clean |
+
+New tests: `components/__tests__/dashboard-motion.test.tsx` covers:
+- XP: shown at once the first time, counting up from the last value seen, never counting
+  down, and accounts kept apart
+- the flame's three states, and flickering only when lit
+- the hover lift on the pills, and screen readers hearing only the final XP
+- a ring starting from its full circumference
+- the minutes counting up with the ring
+- the entrance stagger and its cap
+
+The stage 2 count-up test now checks the timing from the first frame.
+
+### Not verified, and why
+
+- **The live API.** The dashboard was fed sample data; with real data it renders the same
+  components.
+- **Reduced motion in a browser.** The pane cannot emulate it; the compiled CSS and the hook
+  tests show nothing moves, and the stage 2 count-up test covers the jump.
+- **A real phone.** Checked at phone size on this machine only (stage 9).
 
 ## Animation stage 3: 3D landing page
 

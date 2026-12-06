@@ -61,6 +61,16 @@ export function stagger(index: number, step = 0.06): number {
   return Math.min(index, 8) * step;
 }
 
+/**
+ * The CSS entrance for the nth block of a page (`animate-enter` in globals.css): put
+ * `enterClass` on the block and `enterDelay(n)` in its style. One staggered sequence per page.
+ */
+export const enterClass = "motion-safe:animate-enter";
+
+export function enterDelay(index: number): { animationDelay: string } {
+  return { animationDelay: `${Math.round(stagger(index) * 1000)}ms` };
+}
+
 /** The user's reduced-motion setting, read once (for code outside React). */
 export function prefersReducedMotion(): boolean {
   return (

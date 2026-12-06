@@ -10,16 +10,19 @@ measurements.
 JavaScript (gzip) passes its budget. 3D code never counts against it, because it only loads
 in a separate chunk once a scene is about to appear.
 
-| Page | Before stage 1 | After stage 2 | After stage 3 | Budget |
-| --- | --- | --- | --- | --- |
-| Landing (`/`) | 294 KB | 294 KB | 296 KB | 300 KB |
-| Sign-in | 378 KB | 378 KB | 379 KB | 400 KB |
-| Dashboard | 404 KB | 404 KB | 404 KB | 410 KB |
-| Progress | 393 KB | 393 KB | 393 KB | 410 KB |
-| Plans | 397 KB | 397 KB | 398 KB | 410 KB |
+| Page | Before stage 1 | After stage 2 | After stage 3 | After stage 4 | Budget |
+| --- | --- | --- | --- | --- | --- |
+| Landing (`/`) | 294 KB | 294 KB | 296 KB | 296 KB | 300 KB |
+| Sign-in | 378 KB | 378 KB | 379 KB | 379 KB | 400 KB |
+| Dashboard | 404 KB | 404 KB | 404 KB | 405 KB | 410 KB |
+| Progress | 393 KB | 393 KB | 393 KB | 393 KB | 410 KB |
+| Plans | 397 KB | 397 KB | 398 KB | 398 KB | 410 KB |
 
 Stage 3 added `SceneHost` and its helpers to the landing page (2 KB); the 1 KB on sign-in and
 plans is shared code moving between chunks. The landing page now has 4 KB left.
+
+Stage 4's dashboard motion is CSS (keyframes in `globals.css`) plus `useCountUp`,
+`useSeenCount` and the entrance helpers: 1 KB. The dashboard now has 5 KB left.
 
 The landing scene's own chunk, fetched only when the hero is on screen with 3D on, is
 **249 KB gzipped**, nearly all of it three.js and Fiber (Fiber registers every three.js
@@ -65,6 +68,13 @@ glowing parts), town (lit and glowing parts). At the highest detail the whole sc
 the hero is on screen (the camera drifts), and stops when it scrolls away or the tab is
 hidden. Not loaded at all under reduced motion, with data saver on, without WebGL or with 3D
 off.
+
+### Dashboard motion (stage 4)
+
+Measured frame by frame in the browser: the entrance's six blocks finish within about 650 ms
+of the page appearing; the ring, the minutes and the XP count finish at 600 ms; the flame
+stops after about 2.7 s. Every animation is opacity, `translate`, `scale`, `rotate` or the
+ring's `stroke-dashoffset`, so nothing triggers layout.
 
 ## Rules for scenes
 

@@ -88,13 +88,44 @@ each later stage builds on. Grounded in [TECHNOLOGY_AUDIT.md](TECHNOLOGY_AUDIT.m
 - **The headline is not animated.** It is the page's largest paint; fading it in would delay
   the paint that counts. The scene's fade-in is the page's one entrance.
 
+## Dashboard motion (built in stage 4)
+
+All CSS plus two small hooks; nothing loads an animation library.
+
+| Part | Where | What |
+| --- | --- | --- |
+| Entrance | `app/(app)/dashboard/page.tsx`, `enterClass`/`enterDelay` in `lib/motion.ts`, `animate-enter` in `globals.css` | Below the greeting, the level strip, the lesson card, Today's goal, the next steps, the reviews bar and the courses and mistakes arrive in reading order: a fade and 6 px rise, 320 ms each, 60 ms apart. |
+| Ring fill | `packages/ui/src/progress-ring.tsx`, `animate-fill-ring` | Every `ProgressRing` fills from empty when it appears (600 ms) and still eases to a new value later. In Today's goal the minutes in the centre count up from zero with it. |
+| Bar fill | `components/learner/dashboard-cards.tsx`, `animate-fill-bar` | The course progress bar in "Continue learning" grows from its left edge. |
+| XP count-up | `lib/use-seen-count.ts`, `StreakBadges` | The XP pill counts up from the total this device last showed for the account to the new total, so the XP earned since the last visit is visible. The first visit, or a total that has not grown, shows the number at once. Screen readers get the final figure only. |
+| Streak flame | `flameState` in `dashboard-cards.tsx`, `animate-flicker` | Lit (filled, three flickers then still) once today's goal is met; a terracotta outline while a streak waits for today; grey with no streak. |
+| Hover lift | `hover-lift` in `globals.css` | Whole-card links rise 2 px with a deeper shadow under a pointer. On the dashboard: the streak and XP pills. |
+
+### Decisions made in stage 4
+
+- **One entrance per page, below the greeting.** The greeting is the first thing read, so
+  it is still; the blocks under it arrive once, in reading order. Nothing else moves on its
+  own except the flame's three flickers when the streak is safe for the day.
+- **Every animation is `motion-safe:`,** so under reduced motion nothing fades, fills, rises
+  or flickers, and no delay hides content. The lift keeps its shadow there but not the
+  movement. Fills use `backwards`, so they hold no value once done.
+- **XP counts the gain, not from zero.** Counting 1,340 up from nothing on every visit would
+  be noise; counting from the last figure shown says what was earned. The last figure is
+  kept in localStorage per account (`deutschai.seen.xp.<user id>`) and is only a number.
+- **List rows do not lift.** Course and mistake rows sit in a divided list, where lifting
+  one breaks the borders; they keep their background highlight. Recommendations are not
+  whole-card links (their button is), so they do not lift either.
+- **Count-up timing fixed.** `useCountUp` timed itself from `performance.now()` in the
+  effect, but a frame can be stamped earlier, which made the number dip below its start for
+  a frame (caught by this stage's tests). It now times from its first frame.
+
 ## Stages and what each adds
 
 | Stage | Adds | Depends on |
 | --- | --- | --- |
 | 2 | **Done.** The shared parts above, with tests for the presets, count-up, quality selection, preferences, sound, `SceneHost` and the architecture builders | the installs in INSTALLATION_PLAN.md |
 | 3 | **Done.** The landing hero scene: an evening German town with a castle on the hill, a slow camera drift, a scroll-driven camera path, floating German words and the photo fallback | `SceneHost`, the architecture parts |
-| 4 | Dashboard motion: count-up XP, ring fills, streak flame, card hover lift, staggered entrance. CSS and `useCountUp` only, within the 410 KB budget. | presets |
+| 4 | **Done.** Dashboard motion: XP counting up from the last value seen, ring and bar fills, a streak flame with three states, hover lift on card links, one staggered entrance. CSS and two small hooks; the dashboard is at 405 KB of 410. | presets |
 | 5 | The learning world: five level districts (A1 village, A2 city, B1 cultural, B2 professional, C1 academic), each a scene with lesson hotspots, unlocked from real course progress (`/v1/progress/lessons`) | `SceneHost`, architecture parts, stage 10's level and unlock data |
 | 6 | The gamification UI: XP history, level, quests, achievements, opt-in leaderboard | stage 10's APIs |
 | 7 | Vocabulary rooms (kitchen, restaurant, city): selectable objects showing the word, article, plural, meaning, example and audio from `/v1/vocabulary`, with "Study" adding the word to spaced-repetition review | `SceneHost`, the vocabulary API |

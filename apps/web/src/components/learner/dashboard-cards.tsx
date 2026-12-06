@@ -23,18 +23,37 @@ import {
   useCourses,
   useLesson,
   useLessonProgress,
+  useMe,
   useMotivation,
   useReviewStats,
   type CefrLevel,
+  type Motivation,
   type Profile,
   type Progress,
 } from "@/lib/api/queries";
 import { levelNames, levelPhoto } from "@/lib/levels";
+import { useSeenCount } from "@/lib/use-seen-count";
 import { cn } from "@/lib/utils";
+
+/**
+ * How the streak flame looks: lit and flickering once today's goal is met, an unlit outline
+ * while a streak waits for today, grey with no streak.
+ */
+export function flameState(streak: Motivation["streak"]): "lit" | "waiting" | "out" {
+  if (streak.status === "done_today") return "lit";
+  return streak.current > 0 ? "waiting" : "out";
+}
+
+const flameStyles = {
+  lit: "fill-terracotta/25 text-terracotta motion-safe:animate-flicker",
+  waiting: "text-terracotta",
+  out: "text-muted-foreground",
+} as const;
 
 /** The streak and XP, beside the greeting. Both open the achievements page. */
 export function StreakBadges() {
   const motivation = useMotivation();
+  const { data: me } = useMe();
   if (motivation.isPending)
     return (
       <div className="flex gap-2" aria-hidden>
@@ -44,23 +63,41 @@ export function StreakBadges() {
     );
   if (motivation.isError) return null; // the Today card shows the error
   const { streak, xp_total } = motivation.data;
+  const flame = flameState(streak);
   const pill =
-    "inline-flex h-10 items-center gap-2 rounded-full border bg-card px-4 text-sm font-medium shadow-card transition-colors hover:border-input";
+    "hover-lift inline-flex h-10 items-center gap-2 rounded-full border bg-card px-4 text-sm font-medium shadow-card hover:border-input";
   return (
     <ul className="flex flex-wrap gap-2" aria-label="Your streak and XP">
       <li>
         <Link href="/achievements" className={pill}>
-          <FlameIcon className="size-4 text-terracotta" aria-hidden />
+          <FlameIcon
+            data-flame={flame}
+            className={cn("size-4 origin-bottom", flameStyles[flame])}
+            aria-hidden
+          />
           {streak.current}-day streak
         </Link>
       </li>
       <li>
         <Link href="/achievements" className={pill}>
           <ZapIcon className="size-4 text-stamp-foreground dark:text-stamp" aria-hidden />
-          {xp_total.toLocaleString("en")} XP
+          <SeenXp total={xp_total} account={me?.user_id ?? "device"} />
         </Link>
       </li>
     </ul>
+  );
+}
+
+/** Total XP, counting up from what this device last showed, so the gain is visible. */
+function SeenXp({ total, account }: { total: number; account: string }) {
+  const shown = useSeenCount(`xp.${account}`, total);
+  return (
+    <>
+      <span aria-hidden className="tabular-nums">
+        {shown.toLocaleString("en")} XP
+      </span>
+      <span className="sr-only">{total.toLocaleString("en")} XP</span>
+    </>
   );
 }
 
@@ -246,7 +283,7 @@ export function ContinueLearning({ level }: { level: CefrLevel }) {
                 className="h-2 overflow-hidden rounded-full bg-sidebar-accent"
               >
                 <div
-                  className="h-full rounded-full bg-stamp transition-[width] duration-500"
+                  className="h-full origin-left rounded-full bg-stamp transition-[width] duration-500 motion-safe:animate-fill-bar"
                   style={{ width: `${share}%` }}
                 />
               </div>

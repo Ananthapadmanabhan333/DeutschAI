@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { cn } from "./utils";
 
@@ -11,6 +11,9 @@ const tones = {
 /**
  * A circular progress meter ("3 of 5 lessons", "A2, 68%"). The centre holds whatever the
  * screen needs; `label` is what a screen reader hears, so make it a full sentence.
+ *
+ * It fills from empty when it appears (`animate-fill-ring`, defined in the web app's
+ * globals.css; not under reduced motion) and eases to a new value when the value changes.
  */
 export function ProgressRing({
   value,
@@ -66,7 +69,11 @@ export function ProgressRing({
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={circumference * (1 - share)}
-          className={cn("transition-[stroke-dashoffset] duration-700 ease-standard", tones[tone])}
+          style={{ "--ring-empty": circumference.toFixed(2) } as CSSProperties}
+          className={cn(
+            "transition-[stroke-dashoffset] duration-700 ease-standard motion-safe:animate-fill-ring",
+            tones[tone],
+          )}
         />
       </svg>
       {children && (

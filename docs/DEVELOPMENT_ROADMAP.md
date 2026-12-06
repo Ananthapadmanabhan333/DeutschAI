@@ -145,8 +145,8 @@ rewards), interactive vocabulary rooms, and sound and haptics. Plans and decisio
 | 1 | Audit, skill discovery and dependency installation | **Done**: 7 skills and the web 3D and animation packages installed |
 | 2 | Animation architecture and reusable components | **Done**: motion presets, count-up, quality levels, `SceneHost`, the procedural architecture kit, sound cues, a "Motion and sound" setting, mobile presets |
 | 3 | 3D landing page | **Done**: an evening town with a castle on the hill, camera drift and scroll path, floating German words, photo fallback |
-| 4 | Dashboard motion and interactions | Next |
-| 5 | 3D learning world and CEFR progression | |
+| 4 | Dashboard motion and interactions | **Done**: staggered entrance, ring and bar fills, XP counting up from the last value seen, a three-state streak flame, hover lift |
+| 5 | 3D learning world and CEFR progression | Next |
 | 6 | XP, streaks, achievements and quests (UI) | |
 | 7 | Interactive vocabulary environments | |
 | 8 | AI tutor, speaking and listening animation | |
@@ -175,3 +175,9 @@ Decisions recorded in Stage 3 (details in
 - **No GSAP for the landing scroll:** one eased number drives the camera.
 - **Data saver keeps the photo** for decorative scenes; the 3D chunk is about 250 KB.
 - **Floating words are HTML over the canvas,** in the site's fonts, with no gender colours.
+
+Decisions recorded in Stage 4 (details in
+[animation/ANIMATION_ARCHITECTURE.md](animation/ANIMATION_ARCHITECTURE.md#decisions-made-in-stage-4)):
+- **One entrance per page, below a still greeting,** and every animation `motion-safe:`.
+- **XP counts the gain** from the last figure this device showed, not from zero.
+- **Only whole-card links lift;** list rows keep their background highlight.

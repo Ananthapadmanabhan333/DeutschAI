@@ -63,8 +63,6 @@ describe("useCountUp", () => {
       return frames.length;
     });
     vi.stubGlobal("cancelAnimationFrame", vi.fn());
-    let now = 0;
-    vi.spyOn(performance, "now").mockImplementation(() => now);
 
     const { result, rerender } = renderHook(({ target }) => useCountUp(target, { duration: 1 }), {
       initialProps: { target: 100 },
@@ -72,16 +70,13 @@ describe("useCountUp", () => {
     expect(result.current).toBe(100);
 
     rerender({ target: 200 });
-    act(() => {
-      now = 500;
-      frames.shift()!(now);
-    });
+    // The count is timed from its first frame, whatever that frame's timestamp.
+    act(() => frames.shift()!(5000));
+    expect(result.current).toBe(100);
+    act(() => frames.shift()!(5500));
     expect(result.current).toBeGreaterThan(100);
     expect(result.current).toBeLessThan(200);
-    act(() => {
-      now = 1000;
-      frames.shift()!(now);
-    });
+    act(() => frames.shift()!(6000));
     expect(result.current).toBe(200);
   });
 

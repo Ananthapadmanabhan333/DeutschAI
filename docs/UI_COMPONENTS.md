@@ -100,7 +100,8 @@ step), `ErrorState` (what failed, the server's message, Try again, the support r
 | `learning/topic-icon.ts` | `topicIcon(slug)`: an icon for a grammar topic, picked from its slug. |
 | `learning/word-card.tsx` | A word: lemma in Playfair, article, part-of-speech badge, plural, meaning, example; optional actions. |
 
-`ProgressRing` takes `valueText` for what a screen reader says ("8 of 15 minutes").
+`ProgressRing` takes `valueText` for what a screen reader says ("8 of 15 minutes"). It fills
+from empty when it appears (animation stage 4), except under reduced motion.
 `PhotoPanel` takes `decorative` when the photo is mood only.
 
 ## 3D and motion (learner web app)
@@ -116,6 +117,9 @@ Built in animation stage 2; the full list is in
 | `marketing/landing-hero-scene.tsx` | `LandingHeroScene`: the landing hero; its children are the photo shown first. |
 | `account/motion-sound-settings.tsx` | The 3D level and sound choices in Settings. |
 | `lib/use-count-up.ts` | `useCountUp(value)` for XP and statistics. |
+| `lib/use-seen-count.ts` | `useSeenCount(key, value)`: counts up from the value this device last showed for `key` (the dashboard's XP), so the gain is visible; shows the number at once the first time. |
+| `lib/motion.ts` | Besides the Motion presets: `enterClass` and `enterDelay(n)` for a page's one staggered CSS entrance. |
+| CSS in `app/globals.css` | `animate-enter`, `animate-fill-ring`, `animate-fill-bar` (with `origin-left`), `animate-flicker` (with `origin-bottom`), each used as `motion-safe:`; `hover-lift` for a whole-card link. |
 | `lib/feedback.ts` | `playCue(cue)` after a learner's own action; silent unless sound is on. |
 
 ## Tests
@@ -131,4 +135,5 @@ icons), `studio-header.test.tsx` (the practice areas' title block),
 `progress-achievements.test.tsx` (progress overview figures, achievement tiles and medals),
 `animation-foundation.test.tsx` (count-up, `SceneHost` fallbacks, sound, the Motion and sound
 settings), `landing-hero.test.tsx` (the hero's photo, scene loading, reduced motion, data saver,
-3D off). Accessibility is checked with axe in each.
+3D off), `dashboard-motion.test.tsx` (XP counting up from the last value seen, the streak
+flame's states, ring and minute fills, the entrance stagger). Accessibility is checked with axe in each.

@@ -28,6 +28,8 @@ import {
   useReviewStats,
 } from "@/lib/api/queries";
 import { mistakeCategoryLabels } from "@deutschai/domain";
+import { enterClass, enterDelay } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 
 function greeting(hour = new Date().getHours()) {
   if (hour < 12) return "Guten Morgen";
@@ -52,19 +54,30 @@ export default function DashboardPage() {
         </div>
         <StreakBadges />
       </div>
-      <LevelStrip profile={profile} />
+      {/* The page's one entrance: the blocks below the greeting arrive in reading order. */}
+      <div className={enterClass} style={enterDelay(0)}>
+        <LevelStrip profile={profile} />
+      </div>
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-        <ContinueLearning level={level} />
-        <TodayPanel>
-          <TodayChecklist />
-        </TodayPanel>
+        <div className={cn("min-w-0", enterClass)} style={enterDelay(1)}>
+          <ContinueLearning level={level} />
+        </div>
+        <div className={cn("min-w-0", enterClass)} style={enterDelay(2)}>
+          <TodayPanel>
+            <TodayChecklist />
+          </TodayPanel>
+        </div>
       </div>
       <div className="mt-6">
         <ConsentPrompt />
       </div>
-      <NextSteps />
-      <ReviewsDue />
-      <div className="mt-10 grid gap-10 md:grid-cols-2">
+      <div className={enterClass} style={enterDelay(3)}>
+        <NextSteps />
+      </div>
+      <div className={enterClass} style={enterDelay(4)}>
+        <ReviewsDue />
+      </div>
+      <div className={cn("mt-10 grid gap-10 md:grid-cols-2", enterClass)} style={enterDelay(5)}>
         <CoursesForLevel level={profile.target_level ?? undefined} />
         <MistakesToReview />
       </div>
