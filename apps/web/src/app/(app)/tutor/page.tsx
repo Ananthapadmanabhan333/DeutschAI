@@ -13,13 +13,14 @@ import {
 } from "@deutschai/ui/dialog";
 import { ErrorState, errorMessage } from "@deutschai/ui/error-state";
 import { Skeleton } from "@deutschai/ui/skeleton";
-import { MessagesSquareIcon, PenLineIcon, Trash2Icon } from "lucide-react";
+import { BotIcon, MessagesSquareIcon, PenLineIcon, Trash2Icon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { PageHeader } from "@/components/app-shell/page-header";
+import { StudioHeader } from "@/components/app-shell/studio-header";
+import { IconTile } from "@deutschai/ui/icon-tile";
 import { TOOLS } from "@/components/tutor/ask-tutor";
 import { tutorErrorMessage } from "@/components/tutor/answer-view";
 import {
@@ -37,9 +38,10 @@ const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 export default function TutorPage() {
   return (
     <>
-      <PageHeader
-        title="Tutor"
-        description="Practise real conversations with every sentence checked, or ask about grammar, words and translations."
+      <StudioHeader
+        icon={BotIcon}
+        title="AI Tutor"
+        description="Your personal German assistant: practise real conversations with every sentence checked, or ask about grammar, words and translations."
       />
       <TeachingLine />
       <div className="space-y-12">
@@ -72,7 +74,7 @@ function TeachingLine() {
 function Tools() {
   return (
     <section aria-labelledby="tools-heading" className="space-y-4">
-      <h2 id="tools-heading" className="text-xl font-semibold">
+      <h2 id="tools-heading" className="text-2xl font-semibold">
         Ask the tutor
       </h2>
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -80,12 +82,10 @@ function Tools() {
           <li key={tool.name}>
             <Link
               href={`/tutor/ask?tool=${tool.name}`}
-              className="flex h-full flex-col gap-1 rounded-lg border bg-card p-4 transition-colors hover:border-primary/50"
+              className="flex h-full flex-col gap-2 rounded-2xl border bg-card p-5 shadow-card transition-[border-color,box-shadow] hover:border-input hover:shadow-raised"
             >
-              <span className="flex items-center gap-2 font-medium">
-                <PenLineIcon className="size-4 text-primary" aria-hidden />
-                {tool.label}
-              </span>
+              <IconTile icon={PenLineIcon} tone="sage" size="sm" />
+              <span className="font-heading text-lg font-semibold">{tool.label}</span>
               <span className="text-sm text-muted-foreground">{tool.hint}</span>
             </Link>
           </li>
@@ -120,7 +120,7 @@ function Scenarios() {
   return (
     <section aria-labelledby="scenarios-heading" className="space-y-4">
       <div className="space-y-1">
-        <h2 id="scenarios-heading" className="text-xl font-semibold">
+        <h2 id="scenarios-heading" className="text-2xl font-semibold">
           Practise a conversation
         </h2>
         <p className="max-w-prose text-sm text-muted-foreground">
@@ -131,7 +131,7 @@ function Scenarios() {
       {scenarios.isPending ? (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }, (_, i) => (
-            <Skeleton key={i} className="h-40" />
+            <Skeleton key={i} className="h-40 rounded-2xl" />
           ))}
         </div>
       ) : scenarios.isError ? (
@@ -141,9 +141,12 @@ function Scenarios() {
           {scenarios.data.map((scenario) => {
             const above = LEVELS.indexOf(scenario.min_level) > LEVELS.indexOf(level);
             return (
-              <li key={scenario.code} className="flex flex-col gap-3 rounded-lg border bg-card p-4">
+              <li
+                key={scenario.code}
+                className="flex flex-col gap-3 rounded-2xl border bg-card p-5 shadow-card"
+              >
                 <div className="flex-1 space-y-1">
-                  <h3 className="font-semibold">{scenario.title}</h3>
+                  <h3 className="font-heading text-lg font-semibold">{scenario.title}</h3>
                   <p className="text-sm text-muted-foreground">{scenario.summary}</p>
                 </div>
                 <div className="flex items-center justify-between gap-2">
@@ -152,7 +155,7 @@ function Scenarios() {
                   </span>
                   <Button
                     size="sm"
-                    variant="outline"
+                    className="rounded-full px-4"
                     disabled={starting !== null}
                     onClick={() => begin(scenario)}
                     aria-label={`Start: ${scenario.title}`}
@@ -181,7 +184,7 @@ function RecentConversations() {
 
   return (
     <section aria-labelledby="recent-heading" className="space-y-4">
-      <h2 id="recent-heading" className="text-xl font-semibold">
+      <h2 id="recent-heading" className="text-2xl font-semibold">
         Your conversations
       </h2>
       {conversations.isPending ? (
@@ -193,7 +196,7 @@ function RecentConversations() {
           Nothing yet. Start a conversation or ask the tutor something, and it will be kept here.
         </p>
       ) : (
-        <ul className="max-w-3xl divide-y rounded-lg border bg-card">
+        <ul className="max-w-3xl divide-y rounded-2xl border bg-card shadow-card">
           {items.map((conversation) => (
             <li key={conversation.id} className="flex items-center gap-3 px-4 py-3">
               <MessagesSquareIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />

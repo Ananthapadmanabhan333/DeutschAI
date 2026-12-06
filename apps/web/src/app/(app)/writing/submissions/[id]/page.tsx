@@ -2,6 +2,7 @@
 
 import { formatRelative, mistakeCategoryLabels } from "@deutschai/domain";
 import { Button } from "@deutschai/ui/button";
+import { ProgressRing } from "@deutschai/ui/progress-ring";
 import {
   Dialog,
   DialogClose,
@@ -88,17 +89,26 @@ function Result({ data }: { data: WritingSubmission }) {
       <div className="max-w-3xl space-y-10">
         <section
           aria-labelledby="score-heading"
-          className="space-y-3 rounded-xl border bg-card p-5"
+          className="space-y-3 rounded-2xl border bg-card p-6 shadow-card"
         >
           <h2 id="score-heading" className="sr-only">
             Score
           </h2>
-          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <ProgressRing
+              value={data.score.percent}
+              size={84}
+              thickness={7}
+              tone="stamp"
+              label="Score"
+              valueText={`${data.score.points} of ${data.score.max_points} points, ${data.score.percent}%`}
+            >
+              <span className="text-base font-semibold tabular-nums">{data.score.percent}%</span>
+            </ProgressRing>
             <p className="font-heading text-4xl font-semibold tabular-nums">
               {data.score.points}
               <span className="text-xl text-muted-foreground">/{data.score.max_points}</span>
             </p>
-            <p className="text-muted-foreground">{data.score.percent}%</p>
             {delta !== null && (
               <p
                 className={cn(
@@ -133,21 +143,21 @@ function Result({ data }: { data: WritingSubmission }) {
         </section>
 
         <section aria-labelledby="criteria-heading" className="space-y-3">
-          <h2 id="criteria-heading" className="text-xl font-semibold">
+          <h2 id="criteria-heading" className="text-2xl font-semibold">
             Scores by criterion
           </h2>
-          <ul className="divide-y rounded-lg border bg-card">
+          <ul className="divide-y rounded-2xl border bg-card shadow-card">
             {data.criteria.map((c) => (
-              <li key={c.id} className="space-y-1.5 px-4 py-3">
+              <li key={c.id} className="space-y-1.5 px-5 py-4">
                 <div className="flex items-baseline justify-between gap-3">
                   <p className="font-medium">{c.name}</p>
-                  <p className="tabular-nums">
+                  <p className="font-heading text-lg font-semibold tabular-nums">
                     {c.score}/{c.max}
                   </p>
                 </div>
-                <div className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
+                <div className="h-2 overflow-hidden rounded-full bg-secondary" aria-hidden>
                   <div
-                    className="h-full rounded-full bg-primary"
+                    className="h-full rounded-full bg-stamp"
                     style={{ width: `${(100 * c.score) / c.max}%` }}
                   />
                 </div>
@@ -158,7 +168,7 @@ function Result({ data }: { data: WritingSubmission }) {
           </ul>
           <ul className="flex flex-wrap gap-2 text-sm" aria-label="By assessment category">
             {Object.entries(data.categories).map(([category, percent]) => (
-              <li key={category} className="rounded-full border px-3 py-1">
+              <li key={category} className="rounded-full border bg-card px-3 py-1 shadow-card">
                 {ASSESSMENT_LABELS[category] ?? category}: {percent}%
               </li>
             ))}
@@ -167,7 +177,7 @@ function Result({ data }: { data: WritingSubmission }) {
 
         {data.content_points.length > 0 && (
           <section aria-labelledby="points-heading" className="space-y-3">
-            <h2 id="points-heading" className="text-xl font-semibold">
+            <h2 id="points-heading" className="text-2xl font-semibold">
               Content points
             </h2>
             <ul className="space-y-2">
@@ -197,10 +207,10 @@ function Result({ data }: { data: WritingSubmission }) {
         )}
 
         <section aria-labelledby="corrected-heading" className="space-y-3">
-          <h2 id="corrected-heading" className="text-xl font-semibold">
+          <h2 id="corrected-heading" className="text-2xl font-semibold">
             Your text, corrected
           </h2>
-          <div className="rounded-lg border bg-card p-4">
+          <div className="rounded-2xl border bg-card p-5 shadow-card">
             <MarkedSentence original={data.text} corrected={data.corrected_text} />
           </div>
           {data.errors.length > 0 && (
@@ -226,7 +236,7 @@ function Result({ data }: { data: WritingSubmission }) {
         </section>
 
         <section aria-labelledby="improved-heading" className="space-y-3">
-          <h2 id="improved-heading" className="text-xl font-semibold">
+          <h2 id="improved-heading" className="text-2xl font-semibold">
             A stronger version
           </h2>
           <p className="text-sm text-muted-foreground">
@@ -235,7 +245,7 @@ function Result({ data }: { data: WritingSubmission }) {
           </p>
           <p
             lang="de"
-            className="whitespace-pre-wrap rounded-lg border bg-card p-4 leading-relaxed"
+            className="whitespace-pre-wrap rounded-2xl border bg-card p-5 shadow-card leading-relaxed"
           >
             {data.improved_text}
           </p>
@@ -264,7 +274,7 @@ function Result({ data }: { data: WritingSubmission }) {
 
         <PracticeList items={data.exercises} heading="h2" />
 
-        <details className="rounded-lg border bg-card p-4 text-sm">
+        <details className="rounded-2xl border bg-card p-5 shadow-card text-sm">
           <summary className="cursor-pointer font-medium">Your original text</summary>
           <p lang="de" className="mt-3 whitespace-pre-wrap">
             {data.text}

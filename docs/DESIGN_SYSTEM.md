@@ -210,6 +210,35 @@ Built in UI phase 4, from reference screens 08 and 09.
     the example appear, with rating pills: Again (terracotta), Hard, Good (emerald) and Easy.
   - Keyboard shortcuts and the der, die, das cards work as before.
 
+## Tutor, speaking, listening and writing
+
+Built in UI phase 5, from reference screens 10–13. The four practice areas open with a shared
+`StudioHeader`: an icon tile, the title in Playfair ("AI Tutor", "Speaking Lab", "Listening
+Lab", "Writing Studio") and one sentence.
+
+- **AI Tutor:**
+  - Tool and scenario cards with icons and Playfair titles.
+  - In a conversation, the tutor's messages sit beside an emerald avatar in white bubbles; the
+    learner's sit on the right in soft terracotta. Corrections appear in a card under the
+    message.
+  - A pill-shaped composer with the microphone and a round send button, and the scenario
+    details in a card.
+- **Speaking Lab:**
+  - Cards for sets and tasks, Playfair statistics, and the feedback in cards, with the model
+    answer on sage.
+  - The reference's pronunciation, fluency, grammar and vocabulary percentages are left out:
+    the API scores speaking tasks with a transcript, fluency figures and written feedback,
+    not per-skill percentages, so drawing those bars would invent numbers.
+- **Listening Lab:**
+  - Lesson cards, and the listening estimate on sage.
+  - The player is a pill with a round emerald play button, the position slider, the time and
+    the speed.
+- **Writing Studio:**
+  - Task cards; on the task page, the editor is a large white card and the brief is an
+    **Aufgabe** (task) card.
+  - The result shows a gold score ring with the points, and gold bars for each criterion.
+    These are real rubric scores from the API.
+
 ### Photography
 
 Photos of German places carry the editorial look. They live in `apps/web/public/photos`;

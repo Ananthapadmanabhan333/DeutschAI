@@ -55,7 +55,7 @@ export default function SentenceSetPage() {
             : `Pronunciation, ${set.data.level}`
         }
       />
-      <p className="mb-8 max-w-prose rounded-lg border bg-card px-4 py-3 text-sm">
+      <p className="mb-8 max-w-prose rounded-2xl border bg-card px-5 py-4 shadow-card text-sm">
         {set.data.focus}
       </p>
       {consent.data.processing ? (
@@ -132,7 +132,7 @@ function SentenceCard({
     },
   });
   return (
-    <div className="space-y-6 rounded-lg border bg-card p-5">
+    <div className="space-y-6 rounded-2xl border bg-card p-5 shadow-card">
       <div className="space-y-3">
         {shown ? (
           <p lang="de" className="text-2xl leading-snug font-medium">

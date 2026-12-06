@@ -31,6 +31,7 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | UI 2 | UI redesign: landing, sign-in and sign-up, onboarding | **Done (with photos); placement test needs backend work** | see below |
 | UI 3 | UI redesign: dashboard, course catalogue and page, lesson workspace | **Done; checked with sample data, not yet against the live API** | see below |
 | UI 4 | UI redesign: Grammar Academy, Vocabulary Studio, flashcards | **Done; checked with sample data, not yet against the live API** | see below |
+| UI 5 | UI redesign: AI Tutor, Speaking Lab, Listening Lab, Writing Studio | **Done; checked with sample data, not yet against the live API** | see below |
 
 Phases 3–5 are committed as `4b7b561` on `feature/core-platform-learning-engine`; phase 6 is on
 `feature/ai-service-layer`, branched from it, phase 7 on `feature/ai-tutor`, branched from
@@ -787,6 +788,51 @@ test; `alembic check` reports no drift.
 **Phase 13, exam preparation environment.** To finish phase 12's content: record the two
 dialogue scripts (two voices each, about 30 seconds), upload them at `/audio` in the admin
 app, check the drafted transcripts and submit them for review.
+
+## UI phase 5: tutor, speaking, listening and writing
+
+The fifth UI redesign phase ([DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md#ui-redesign)), on
+`feature/ui-redesign`, compared with screens 10–13 of the reference. No backend changes, and no
+change to how conversations stream, recordings upload or texts are scored.
+
+### What was built
+
+- **Shared title block:** `StudioHeader`, used by AI Tutor, Speaking Lab, Listening Lab and
+  Writing Studio.
+- **AI Tutor:**
+  - Tool and scenario cards.
+  - Conversation bubbles: the tutor beside an emerald avatar, the learner on the right in soft
+    terracotta, with corrections in a card under the message.
+  - A pill composer with a round send button, and the scenario details in a card.
+- **Speaking Lab:** the card style throughout, statistics in Playfair, and the model answer on
+  sage.
+- **Listening Lab:** lesson cards, and a player in a pill with a round emerald play button.
+- **Writing Studio:**
+  - Task cards.
+  - On the task page, a large editor card and the brief as an "Aufgabe" (task) card.
+  - On the result page, a gold score ring and gold bars for each criterion.
+
+### Tests run (6 December 2026)
+
+| Suite | Result |
+| --- | --- |
+| Web tests (1 new: the shared title block, with axe; the tutor, speech, listening and writing suites pass unchanged), lint, types | 117 passed; clean |
+| Web production build and bundle budgets | builds; all within budget |
+| Browser at 1280×900 and 375×812 | tutor hub, a role-play conversation with a correction, a writing result and the listening hub, through temporary pages fed with sample data (removed afterwards); no sideways scrolling on phones |
+
+Found and fixed while checking: Playfair set the "%" in the score ring oddly, so the label is
+now in Inter.
+
+### Known issues and limits
+
+- **Not checked against the live API.** Docker Desktop still fails to start, so pages were
+  checked with sample data only.
+- **Speaking score bars left out.** The reference shows pronunciation, fluency, grammar and
+  vocabulary percentages for speaking. The API doesn't produce these, so they would be
+  invented numbers. Writing's criterion bars are real scores and are shown.
+- **Not restyled yet:** the speaking recorder, the sentence-by-sentence pronunciation results
+  and the tutor's question-and-answer view (`ask-tutor.tsx`). They have the new card style but
+  no closer work; phase 9's QA pass will revisit them.
 
 ## UI phase 4: grammar, vocabulary and flashcards
 

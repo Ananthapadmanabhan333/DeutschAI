@@ -5,7 +5,7 @@ import { Button } from "@deutschai/ui/button";
 import { Spinner } from "@deutschai/ui/spinner";
 import { Textarea } from "@deutschai/ui/textarea";
 import { useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2Icon, ChevronDownIcon, SendIcon, SquareIcon } from "lucide-react";
+import { BotIcon, CheckCircle2Icon, ChevronDownIcon, SendIcon, SquareIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { browserEventStream } from "@/lib/api/client";
@@ -147,8 +147,12 @@ export function RolePlay({
             ),
           )}
           {streaming !== null && (
-            <li className="max-w-[85%]">
-              <div className="rounded-lg rounded-tl-sm border bg-card px-4 py-3" lang="de">
+            <li className="flex max-w-[85%] gap-3">
+              <TutorAvatar />
+              <div
+                className="min-w-0 rounded-2xl rounded-tl-md border bg-card px-4 py-3 shadow-card"
+                lang="de"
+              >
                 {streaming ? (
                   <p className="whitespace-pre-wrap">
                     {streaming}
@@ -169,7 +173,7 @@ export function RolePlay({
         </p>
 
         <form
-          className="sticky bottom-0 mt-6 space-y-2 border-t bg-background pt-4 pb-2"
+          className="sticky bottom-0 mt-6 space-y-2 bg-background/95 pt-4 pb-2 backdrop-blur-sm"
           onSubmit={(event) => {
             event.preventDefault();
             void send();
@@ -183,7 +187,7 @@ export function RolePlay({
           <label htmlFor="tutor-message" className="sr-only">
             Your message in German
           </label>
-          <div className="flex items-end gap-2">
+          <div className="flex items-end gap-2 rounded-3xl border bg-card p-2 shadow-card focus-within:border-ring">
             <Textarea
               id="tutor-message"
               ref={composer}
@@ -193,7 +197,7 @@ export function RolePlay({
               value={draft}
               disabled={sending}
               placeholder="Antworte auf Deutsch …"
-              className="max-h-48 resize-none"
+              className="max-h-48 min-h-11 resize-none border-0 bg-transparent shadow-none focus-visible:ring-0"
               onChange={(event) => setDraft(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
@@ -214,13 +218,20 @@ export function RolePlay({
                 type="button"
                 variant="outline"
                 size="icon"
+                className="rounded-full"
                 aria-label="Stop the reply"
                 onClick={() => abort.current?.abort()}
               >
                 <SquareIcon aria-hidden />
               </Button>
             ) : (
-              <Button type="submit" size="icon" aria-label="Send" disabled={!draft.trim()}>
+              <Button
+                type="submit"
+                size="icon"
+                className="rounded-full"
+                aria-label="Send"
+                disabled={!draft.trim()}
+              >
                 <SendIcon aria-hidden />
               </Button>
             )}
@@ -252,19 +263,34 @@ export function RolePlay({
 
 function TutorTurn({ message }: { message: TutorMessage }) {
   return (
-    <li className="max-w-[85%] space-y-1">
-      <div className="rounded-lg rounded-tl-sm border bg-card px-4 py-3">
-        <p className="whitespace-pre-wrap" lang="de">
-          {message.content}
-        </p>
-      </div>
-      <div className="flex flex-wrap items-center gap-3">
-        <ListenButton text={message.content.slice(0, 400)} />
-        {message.ai_generated && (
-          <AiNote model={message.model} report={{ feature: "tutor", sourceId: message.id }} />
-        )}
+    <li className="flex max-w-[85%] gap-3">
+      <TutorAvatar />
+      <div className="min-w-0 space-y-1">
+        <div className="rounded-2xl rounded-tl-md border bg-card px-4 py-3 shadow-card">
+          <p className="whitespace-pre-wrap" lang="de">
+            {message.content}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <ListenButton text={message.content.slice(0, 400)} />
+          {message.ai_generated && (
+            <AiNote model={message.model} report={{ feature: "tutor", sourceId: message.id }} />
+          )}
+        </div>
       </div>
     </li>
+  );
+}
+
+/** The tutor's mark beside its messages. */
+export function TutorAvatar() {
+  return (
+    <span
+      className="mt-1 grid size-9 shrink-0 place-items-center rounded-full bg-sidebar text-sidebar-foreground shadow-card"
+      aria-hidden
+    >
+      <BotIcon className="size-4.5" />
+    </span>
   );
 }
 
@@ -281,7 +307,7 @@ function LearnerTurn({
   const correction = feedback?.correction;
   return (
     <li className="ml-auto flex max-w-[85%] flex-col items-end gap-1.5">
-      <div className="rounded-lg rounded-tr-sm bg-primary/10 px-4 py-3">
+      <div className="rounded-2xl rounded-tr-md bg-terracotta/10 px-4 py-3">
         <p className="whitespace-pre-wrap" lang="de">
           {message.content}
         </p>
@@ -293,7 +319,7 @@ function LearnerTurn({
             Correct German
           </p>
         ) : (
-          <div className="w-full rounded-lg border border-destructive/25 bg-card px-4 py-3 text-left">
+          <div className="w-full rounded-2xl border border-destructive/25 bg-card px-4 py-3 text-left shadow-card">
             <p className="sr-only">Correction:</p>
             <MarkedSentence original={message.content} corrected={correction.corrected} />
             <Button
@@ -346,7 +372,10 @@ function ScenarioPanel({
 }) {
   if (!scenario) return null;
   return (
-    <aside className="space-y-6 lg:sticky lg:top-6 lg:self-start" aria-label="About this scenario">
+    <aside
+      className="space-y-6 rounded-2xl border bg-card p-5 shadow-card lg:sticky lg:top-24 lg:self-start"
+      aria-label="About this scenario"
+    >
       <section className="space-y-2">
         <h2 className="text-base font-semibold">What you practise</h2>
         <ul className="list-disc space-y-1 pl-5 text-sm">
@@ -373,7 +402,7 @@ function ScenarioPanel({
             <li key={phrase.german}>
               <button
                 type="button"
-                className="w-full rounded-md border bg-card px-3 py-2 text-left text-sm hover:border-primary/50 hover:bg-primary/5"
+                className="w-full rounded-xl border bg-background px-3 py-2 text-left text-sm hover:border-primary/50 hover:bg-secondary/60"
                 onClick={() => onPhrase(phrase.german.replace(/\s*…\s*$/, " "))}
               >
                 <span lang="de" className="block font-medium">

@@ -5,7 +5,7 @@ import { Skeleton } from "@deutschai/ui/skeleton";
 import { CheckCircle2Icon, HeadphonesIcon } from "lucide-react";
 import Link from "next/link";
 
-import { PageHeader } from "@/components/app-shell/page-header";
+import { StudioHeader } from "@/components/app-shell/studio-header";
 import { type ListeningLesson, useInsights, useListeningLessons } from "@/lib/api/queries";
 
 function minutes(ms: number) {
@@ -23,12 +23,13 @@ export default function ListeningPage() {
   }
   return (
     <>
-      <PageHeader
-        title="Listening"
-        description="Recordings by native speakers: listen at your own speed, write what you hear, answer questions, and shadow the sentences."
+      <StudioHeader
+        icon={HeadphonesIcon}
+        title="Listening Lab"
+        description="Improve your listening with recordings by native speakers: listen at your own speed, write what you hear, answer questions, and shadow the sentences."
       />
       {skill && (
-        <p className="mb-8 max-w-prose rounded-lg border bg-card px-4 py-3 text-sm">
+        <p className="mb-8 max-w-prose rounded-2xl border bg-secondary/50 px-5 py-4 text-sm">
           {skill.estimate_percent !== null
             ? `Your listening: an estimated ${skill.estimate_percent}% from ${skill.answers} answers. `
             : `${skill.answers} listening answers so far; a few more are needed for an estimate. `}
@@ -47,7 +48,7 @@ export default function ListeningPage() {
         <div className="space-y-10">
           {[...byLevel.entries()].map(([level, items]) => (
             <section key={level} aria-labelledby={`level-${level}`} className="space-y-3">
-              <h2 id={`level-${level}`} className="text-xl font-semibold">
+              <h2 id={`level-${level}`} className="text-2xl font-semibold">
                 {level}
               </h2>
               <ul className="grid gap-3 sm:grid-cols-2">
@@ -55,14 +56,14 @@ export default function ListeningPage() {
                   <li key={lesson.lesson_id}>
                     <Link
                       href={`/lessons/${lesson.lesson_id}`}
-                      className="flex h-full flex-col gap-1.5 rounded-lg border bg-card p-4 hover:border-primary/50"
+                      className="flex h-full flex-col gap-1.5 rounded-2xl border bg-card p-5 shadow-card transition-[border-color,box-shadow] hover:border-input hover:shadow-raised"
                     >
                       <span className="text-xs font-medium text-muted-foreground">
                         {lesson.course_title} · {lesson.recordings}{" "}
                         {lesson.recordings === 1 ? "recording" : "recordings"},{" "}
                         {minutes(lesson.duration_ms)}
                       </span>
-                      <span className="font-semibold">{lesson.title}</span>
+                      <span className="font-heading text-lg font-semibold">{lesson.title}</span>
                       {lesson.objective && (
                         <span className="text-sm text-muted-foreground">{lesson.objective}</span>
                       )}

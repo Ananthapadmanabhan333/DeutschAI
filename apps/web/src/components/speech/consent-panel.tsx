@@ -18,7 +18,7 @@ export function ConsentPanel({ consent }: { consent: SpeechConsent }) {
   return (
     <section
       aria-labelledby="consent-heading"
-      className="max-w-prose space-y-4 rounded-lg border bg-card p-5"
+      className="max-w-prose space-y-4 rounded-2xl border bg-card p-5 shadow-card"
     >
       <h2 id="consent-heading" className="text-lg font-semibold">
         {given ? "Your voice settings" : "Before you start speaking"}

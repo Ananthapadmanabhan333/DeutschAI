@@ -145,8 +145,9 @@ function Editor({
                   <label
                     key={t.value}
                     className={cn(
-                      "cursor-pointer rounded-md border px-3 py-1.5 text-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring",
-                      freeType === t.value && "border-primary bg-primary/10",
+                      "cursor-pointer rounded-full border bg-card px-4 py-1.5 text-sm shadow-card has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring",
+                      freeType === t.value &&
+                        "border-primary bg-secondary text-secondary-foreground",
                     )}
                   >
                     <input
@@ -173,7 +174,7 @@ function Editor({
             disabled={busy}
             spellCheck={false}
             aria-describedby={countId}
-            className="resize-y text-base leading-relaxed"
+            className="min-h-80 resize-y rounded-2xl bg-card p-5 text-base leading-relaxed shadow-card"
             onChange={(event) => setText(event.target.value)}
           />
           <p
@@ -192,7 +193,12 @@ function Editor({
             </p>
           )}
           <div className="flex flex-wrap items-center gap-3">
-            <Button type="submit" size="lg" disabled={busy || words < 5}>
+            <Button
+              type="submit"
+              size="lg"
+              className="rounded-full px-6"
+              disabled={busy || words < 5}
+            >
               {busy && <Spinner className="size-4" />}
               {busy ? "Scoring your text…" : "Submit for feedback"}
             </Button>
@@ -208,10 +214,13 @@ function Editor({
           </p>
         </form>
 
-        <aside className="space-y-5 lg:sticky lg:top-6 lg:self-start" aria-label="The task">
+        <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start" aria-label="The task">
           {task && (
-            <section className="space-y-3 rounded-lg border bg-card p-4">
-              <h2 className="text-base font-semibold">Task</h2>
+            <section className="space-y-3 rounded-2xl border bg-secondary/50 p-5">
+              <h2 className="font-sans text-base font-semibold">
+                <span lang="de">Aufgabe</span>{" "}
+                <span className="font-normal text-muted-foreground">(task)</span>
+              </h2>
               <p lang="de">{task.prompt_de}</p>
               {task.content_points.length > 0 && (
                 <>

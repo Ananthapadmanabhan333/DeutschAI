@@ -41,7 +41,10 @@ export default function SpeakingTaskPage() {
       </Link>
       <PageHeader title={t.title} description={`${t.level}. ${t.instructions}`} />
       <div className="max-w-2xl space-y-8">
-        <section aria-labelledby="task-heading" className="space-y-4 rounded-lg border bg-card p-5">
+        <section
+          aria-labelledby="task-heading"
+          className="space-y-4 rounded-2xl border bg-card p-5 shadow-card"
+        >
           <h2 id="task-heading" className="sr-only">
             The task
           </h2>

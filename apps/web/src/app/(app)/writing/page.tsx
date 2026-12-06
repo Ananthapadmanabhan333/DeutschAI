@@ -3,11 +3,11 @@
 import { formatRelative } from "@deutschai/domain";
 import { ErrorState } from "@deutschai/ui/error-state";
 import { Skeleton } from "@deutschai/ui/skeleton";
-import { FileTextIcon } from "lucide-react";
+import { FileTextIcon, NotebookPenIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
-import { PageHeader } from "@/components/app-shell/page-header";
+import { StudioHeader } from "@/components/app-shell/studio-header";
 import { EXAM_LABELS } from "@/components/writing/labels";
 import { useWritingHistory, useWritingTasks, type WritingTask } from "@/lib/api/queries";
 import { cn } from "@/lib/utils";
@@ -28,11 +28,12 @@ export default function WritingPage() {
   const shown = (tasks.data ?? []).filter((t) => filter === "all" || t.exam === filter);
   return (
     <>
-      <PageHeader
-        title="Writing"
-        description="Write a text and get it scored on a rubric, with corrections, a better version and exercises for what to practise next."
+      <StudioHeader
+        icon={NotebookPenIcon}
+        title="Writing Studio"
+        description="Write in German and get AI feedback: a score on a rubric, corrections, a better version and exercises for what to practise next."
       />
-      <p className="mb-8 max-w-prose rounded-lg border border-dashed px-4 py-3 text-sm text-muted-foreground">
+      <p className="mb-8 max-w-prose rounded-2xl border border-dashed px-5 py-4 text-sm text-muted-foreground">
         Scores are practice scores given by AI on DeutschAI&apos;s own rubrics. The exam-style tasks
         and rubrics are modelled on each exam&apos;s writing part but are not official, and no
         examiner has validated the scoring yet. They are not exam results and don&apos;t predict
@@ -40,7 +41,7 @@ export default function WritingPage() {
       </p>
       <div className="space-y-12">
         <section aria-labelledby="tasks-heading" className="space-y-4">
-          <h2 id="tasks-heading" className="text-xl font-semibold">
+          <h2 id="tasks-heading" className="text-2xl font-semibold">
             Choose a task
           </h2>
           <div
@@ -89,7 +90,7 @@ export default function WritingPage() {
                   <li key={task.id}>
                     <Link
                       href={`/writing/${task.id}`}
-                      className="flex h-full flex-col gap-2 rounded-lg border bg-card p-4 hover:border-primary/50"
+                      className="flex h-full flex-col gap-2 rounded-2xl border bg-card p-5 shadow-card transition-[border-color,box-shadow] hover:border-input hover:shadow-raised"
                     >
                       <span className="text-xs font-medium text-muted-foreground">
                         {EXAM_LABELS[task.exam]}, {task.level}, {task.min_words}–{task.max_words}{" "}
@@ -117,7 +118,7 @@ function History() {
   const items = history.data?.items ?? [];
   return (
     <section aria-labelledby="history-heading" className="max-w-3xl space-y-3">
-      <h2 id="history-heading" className="text-xl font-semibold">
+      <h2 id="history-heading" className="text-2xl font-semibold">
         Your texts
       </h2>
       {history.isPending ? (
@@ -129,7 +130,7 @@ function History() {
           Nothing yet. Your scored texts are kept here so you can see how you improve.
         </p>
       ) : (
-        <ul className="divide-y rounded-lg border bg-card">
+        <ul className="divide-y rounded-2xl border bg-card shadow-card">
           {items.map((item) => (
             <li key={item.id}>
               <Link

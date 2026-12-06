@@ -201,7 +201,7 @@ function Words({ audio }: { audio: LessonAudio }) {
   const add = useAddCards();
   const ids = audio.vocabulary.map((w) => w.id);
   return (
-    <details className="rounded-lg border bg-card px-4 py-3">
+    <details className="rounded-2xl border bg-card px-5 py-4 shadow-card">
       <summary className="cursor-pointer font-medium">
         Words in this recording ({audio.vocabulary.length})
       </summary>

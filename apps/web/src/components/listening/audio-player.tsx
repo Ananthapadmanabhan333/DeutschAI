@@ -155,16 +155,22 @@ export function AudioPlayer({
           report({ ended: true, positionMs: Math.round(total) });
         }}
       />
-      <div className="flex flex-wrap items-center gap-2">
+      <div
+        className={cn(
+          "flex flex-wrap items-center gap-2",
+          !compact && "rounded-3xl border bg-card px-3 py-2.5 shadow-card",
+        )}
+      >
         <Button
           type="button"
-          size={compact ? "sm" : "default"}
+          size={compact ? "sm" : "icon-lg"}
           variant={compact ? "outline" : "default"}
+          className={cn(!compact && "size-12 rounded-full [&_svg]:size-5")}
           aria-label={playing ? `Pause: ${label}` : `Play: ${label}`}
           onClick={() => (playing ? audio.current?.pause() : play())}
         >
           {playing ? <PauseIcon aria-hidden /> : <PlayIcon aria-hidden />}
-          {compact ? (playing ? "Pause" : "Listen") : playing ? "Pause" : "Play"}
+          {compact && (playing ? "Pause" : "Listen")}
         </Button>
         {!compact && (
           <Button

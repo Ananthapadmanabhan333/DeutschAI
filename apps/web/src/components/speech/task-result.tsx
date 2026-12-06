@@ -21,7 +21,7 @@ export function TaskResult({ attempt }: { attempt: SpeechAttempt }) {
         <h2 id="transcript-heading" className="text-lg font-semibold">
           What the recogniser heard
         </h2>
-        <p lang="de" className="rounded-lg border bg-card px-4 py-3 leading-relaxed">
+        <p lang="de" className="rounded-2xl border bg-card px-5 py-4 shadow-card leading-relaxed">
           {attempt.transcript
             ? attempt.transcript.split(/(\s+)/).map((part, i) => {
                 const bare = part.replace(/[^\p{L}\p{N}'’-]/gu, "").toLowerCase();
@@ -111,7 +111,10 @@ export function TaskResult({ attempt }: { attempt: SpeechAttempt }) {
               </h2>
               <ul className="space-y-3">
                 {f.corrections.map((c, i) => (
-                  <li key={i} className="space-y-1 rounded-lg border bg-card px-4 py-3">
+                  <li
+                    key={i}
+                    className="space-y-1 rounded-2xl border bg-card px-5 py-4 shadow-card"
+                  >
                     <p lang="de">
                       <del className="text-destructive">{c.wrong}</del> →{" "}
                       <ins className="font-medium text-success no-underline">{c.right}</ins>
@@ -166,7 +169,7 @@ export function TaskResult({ attempt }: { attempt: SpeechAttempt }) {
             <h2 id="better-heading" className="text-lg font-semibold">
               A natural answer
             </h2>
-            <p lang="de" className="rounded-lg border bg-card px-4 py-3 leading-relaxed">
+            <p lang="de" className="rounded-2xl bg-secondary/60 px-5 py-4 leading-relaxed">
               {f.better_version}
             </p>
           </section>

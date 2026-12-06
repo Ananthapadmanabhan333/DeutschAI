@@ -118,7 +118,7 @@ function ExerciseRow({ item, number }: { item: TutorExercise; number: number }) 
   }
 
   return (
-    <li className="space-y-2 rounded-lg border bg-card p-4">
+    <li className="space-y-2 rounded-2xl border bg-card p-5 shadow-card">
       <p className="text-sm text-muted-foreground">
         <span className="mr-2 font-semibold text-foreground">{number}.</span>
         {item.instruction}

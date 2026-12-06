@@ -132,7 +132,7 @@ export function AnswerView({ answer, request }: { answer: TutorMessage; request?
     const verified = w.verified[0];
     return (
       <div className="space-y-3">
-        <h3 className="text-xl font-semibold" lang="de">
+        <h3 className="text-2xl font-semibold" lang="de">
           {w.lemma}
         </h3>
         <p>The tutor doesn’t recognise this word, so it gives no meaning for it.</p>
@@ -175,7 +175,7 @@ export function AnswerView({ answer, request }: { answer: TutorMessage; request?
     return (
       <div className="space-y-3">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h3 className="text-xl font-semibold" lang="de">
+          <h3 className="text-2xl font-semibold" lang="de">
             {(verified?.article ?? w.article) ? `${verified?.article ?? w.article} ` : ""}
             {w.lemma}
           </h3>

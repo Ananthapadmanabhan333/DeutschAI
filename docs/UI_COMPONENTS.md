@@ -13,7 +13,8 @@ Import from `@deutschai/ui/<file>`.
 | 2 (done) | PhotoPanel and the illustrated fallback; `mask-wave-left` and `mask-wave-right`; public SiteHeader, SiteFooter, PricingPreview; GoogleSignIn (off by default); ChoiceCard tiles; onboarding stepper |
 | 3 (done) | Dashboard cards (StreakBadges, LevelStrip, ContinueLearning, TodayChecklist); Today's goal ring; course cards and roadmap; lesson outline and `lessonParts`; ProgressRing `valueText`; PhotoPanel `decorative` |
 | 4 (done) | Grammar Academy search and level pills, topic cards and `topicIcon`; topic page with "In short"; Vocabulary Studio pills and WordCard restyle; flashcard card and rating pills |
-| 5–9 | Added as the screens need them; each new component is listed here when it lands |
+| 5 (done) | StudioHeader; tutor avatar, chat bubbles and pill composer; card style across speaking, listening and writing; round play button; writing score ring and gold criterion bars |
+| 6–9 | Added as the screens need them; each new component is listed here when it lands |
 
 ## Actions
 
@@ -89,6 +90,9 @@ step), `ErrorState` (what failed, the server's message, Try again, the support r
 | `lib/levels.ts` | `courseLevels`, `levelNames`, `levelPhoto`. |
 | `app/(app)/courses/page.tsx`, `courses/[id]/page.tsx`, `lessons/[id]/page.tsx` | Catalogue with level pills; course header and roadmap; lesson workspace with outline, Lernziel and completion. |
 
+| `app-shell/studio-header.tsx` | `StudioHeader({ icon, title, description, children })`: the title block of a practice area. |
+| `tutor/role-play.tsx` | Conversation practice: `TutorAvatar`, message bubbles, inline corrections, the composer, the scenario card. |
+| `listening/audio-player.tsx` | Player: round play button (its name says Play or Pause), restart, position, time, speed; `compact` for small spaces. |
 | `learning/topic-icon.ts` | `topicIcon(slug)`: an icon for a grammar topic, picked from its slug. |
 | `learning/word-card.tsx` | A word: lemma in Playfair, article, part-of-speech badge, plural, meaning, example; optional actions. |
 
@@ -104,5 +108,5 @@ states, password field, progress ring), `public-pages.test.tsx` (pricing from th
 its error state, onboarding goal tiles, Google sign-in off by default), `learning-pages.test.tsx`
 (today's tasks, level strip, lesson parts), `motivation.test.tsx` (the Today's goal ring, week
 and milestones), `grammar-vocabulary.test.tsx` (Grammar Academy search and level filter, topic
-icons). Accessibility is
+icons), `studio-header.test.tsx` (the practice areas' title block). Accessibility is
 checked with axe in each.

@@ -6,7 +6,7 @@ import { Skeleton } from "@deutschai/ui/skeleton";
 import { MessagesSquareIcon, MicIcon } from "lucide-react";
 import Link from "next/link";
 
-import { PageHeader } from "@/components/app-shell/page-header";
+import { StudioHeader } from "@/components/app-shell/studio-header";
 import { ConsentPanel } from "@/components/speech/consent-panel";
 import {
   type SentenceSet,
@@ -24,9 +24,10 @@ export default function SpeakingPage() {
   const given = consent.data?.processing ?? false;
   return (
     <>
-      <PageHeader
-        title="Speaking"
-        description="Read and repeat sentences to practise difficult German sounds, answer speaking tasks out loud, and see how clearly you are understood."
+      <StudioHeader
+        icon={MicIcon}
+        title="Speaking Lab"
+        description="Practise speaking with AI feedback: read and repeat sentences for difficult German sounds, answer speaking tasks out loud, and see how clearly you are understood."
       />
       {consent.isPending ? (
         <Skeleton className="h-40 max-w-prose" />
@@ -56,7 +57,7 @@ export default function SpeakingPage() {
         />
         <section aria-labelledby="tasks-heading" className="space-y-4">
           <div className="space-y-1">
-            <h2 id="tasks-heading" className="text-xl font-semibold">
+            <h2 id="tasks-heading" className="text-2xl font-semibold">
               Speaking tasks
             </h2>
             <p className="max-w-prose text-sm text-muted-foreground">
@@ -74,12 +75,12 @@ export default function SpeakingPage() {
                 <li key={t.id}>
                   <Link
                     href={`/speaking/tasks/${t.id}`}
-                    className="flex h-full flex-col gap-1.5 rounded-lg border bg-card p-4 hover:border-primary/50"
+                    className="flex h-full flex-col gap-1.5 rounded-2xl border bg-card p-5 shadow-card transition-[border-color,box-shadow] hover:border-input hover:shadow-raised"
                   >
                     <span className="text-xs font-medium text-muted-foreground">
                       {t.level}, up to {duration(t.max_seconds)}
                     </span>
-                    <span className="font-semibold">{t.title}</span>
+                    <span className="font-heading text-lg font-semibold">{t.title}</span>
                     <span lang="de" className="text-sm text-muted-foreground">
                       {t.prompt_de}
                     </span>
@@ -89,7 +90,7 @@ export default function SpeakingPage() {
               <li>
                 <Link
                   href="/tutor"
-                  className="flex h-full flex-col gap-1.5 rounded-lg border border-dashed bg-card p-4 hover:border-primary/50"
+                  className="flex h-full flex-col gap-1.5 rounded-2xl border border-dashed bg-card p-5 transition-colors hover:border-input"
                 >
                   <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                     <MessagesSquareIcon className="size-3.5" aria-hidden /> Conversation
@@ -133,7 +134,7 @@ function SetSection({
   return (
     <section aria-labelledby={`${id}-heading`} className="space-y-4">
       <div className="space-y-1">
-        <h2 id={`${id}-heading`} className="text-xl font-semibold">
+        <h2 id={`${id}-heading`} className="text-2xl font-semibold">
           {title}
         </h2>
         <p className="max-w-prose text-sm text-muted-foreground">{intro}</p>
@@ -146,12 +147,12 @@ function SetSection({
             <li key={s.id}>
               <Link
                 href={`/speaking/sets/${s.id}`}
-                className="flex h-full flex-col gap-1.5 rounded-lg border bg-card p-4 hover:border-primary/50"
+                className="flex h-full flex-col gap-1.5 rounded-2xl border bg-card p-5 shadow-card transition-[border-color,box-shadow] hover:border-input hover:shadow-raised"
               >
                 <span className="text-xs font-medium text-muted-foreground">
                   {s.level}, {s.sentences.length} sentences
                 </span>
-                <span lang="de" className="font-semibold">
+                <span lang="de" className="font-heading text-lg font-semibold">
                   {s.title}
                 </span>
               </Link>
@@ -170,7 +171,7 @@ function ProgressSection() {
   const items = history.data?.items ?? [];
   return (
     <section aria-labelledby="progress-heading" className="max-w-3xl space-y-4">
-      <h2 id="progress-heading" className="text-xl font-semibold">
+      <h2 id="progress-heading" className="text-2xl font-semibold">
         Your speaking
       </h2>
       {progress.isPending ? (
@@ -208,7 +209,7 @@ function ProgressSection() {
         </p>
       )}
       {items.length > 0 && (
-        <ul className="divide-y rounded-lg border bg-card">
+        <ul className="divide-y rounded-2xl border bg-card shadow-card">
           {items.map((a) => (
             <li key={a.id}>
               <Link
@@ -244,9 +245,9 @@ function duration(seconds: number) {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg border bg-card px-4 py-3">
+    <div className="rounded-2xl border bg-card px-5 py-4 shadow-card">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="text-xl font-semibold tabular-nums">{value}</dd>
+      <dd className="font-heading text-2xl font-semibold tabular-nums">{value}</dd>
     </div>
   );
 }

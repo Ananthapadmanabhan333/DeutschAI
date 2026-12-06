@@ -12,7 +12,7 @@ export function RubricDetails({ id, version }: { id: string; version: number }) 
   const [open, setOpen] = useState(false);
   const rubric = useRubric(id, version, open);
   return (
-    <section className="space-y-2 rounded-lg border bg-card p-4">
+    <section className="space-y-2 rounded-2xl border bg-card p-5 shadow-card">
       <Button
         variant="ghost"
         size="sm"
