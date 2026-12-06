@@ -29,7 +29,10 @@ export function Notes({
 }) {
   if (notes.length === 0) return null;
   return (
-    <section aria-label={title} className="space-y-2 rounded-lg border bg-card p-4 text-sm">
+    <section
+      aria-label={title}
+      className="space-y-2 rounded-2xl border bg-card p-5 shadow-card text-sm"
+    >
       <h2 className="font-semibold">{title}</h2>
       <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
         {notes.map((n) => (

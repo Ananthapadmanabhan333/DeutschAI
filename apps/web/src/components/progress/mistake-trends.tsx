@@ -19,7 +19,7 @@ export function MistakeTrends() {
   return (
     <section aria-labelledby="trends-heading" className="max-w-3xl space-y-3">
       <div className="space-y-1">
-        <h2 id="trends-heading" className="text-xl font-semibold">
+        <h2 id="trends-heading" className="text-2xl font-semibold">
           Your most frequent mistakes
         </h2>
         <p className="text-sm text-muted-foreground">
@@ -27,7 +27,7 @@ export function MistakeTrends() {
           working.
         </p>
       </div>
-      <ul className="divide-y rounded-lg border bg-card">
+      <ul className="divide-y rounded-2xl border bg-card shadow-card">
         {top.map((item) => {
           const trend = trendOf(item.last_14_days ?? 0, item.previous_14_days ?? 0);
           const Icon =

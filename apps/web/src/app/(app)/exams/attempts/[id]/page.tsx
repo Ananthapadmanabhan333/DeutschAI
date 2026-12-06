@@ -93,7 +93,7 @@ export default function AttemptPage() {
         <div className="space-y-10">
           <ResultView attempt={a} onAttempt={setAttempt} />
           <section aria-labelledby="review-heading" className="space-y-4">
-            <h2 id="review-heading" className="text-xl font-semibold">
+            <h2 id="review-heading" className="text-2xl font-semibold">
               Your answers
             </h2>
             {a.blocks.map((b) => (
@@ -155,9 +155,9 @@ function BlockIntro({
   return (
     <section
       aria-labelledby="intro-heading"
-      className="max-w-prose space-y-4 rounded-lg border bg-card p-5"
+      className="max-w-prose space-y-4 rounded-2xl border bg-card p-6 shadow-card"
     >
-      <h2 id="intro-heading" className="text-xl font-semibold">
+      <h2 id="intro-heading" className="text-2xl font-semibold">
         {block.title}: {block.minutes} minutes
       </h2>
       <ul className="list-disc space-y-1 pl-5 text-sm">

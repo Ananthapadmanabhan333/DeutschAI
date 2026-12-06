@@ -62,7 +62,7 @@ export function PlanCard({ plan, blueprints }: { plan: ExamPlan; blueprints: Exa
     <form
       onSubmit={submit}
       aria-labelledby="plan-heading"
-      className="space-y-4 rounded-lg border bg-card p-5"
+      className="space-y-4 rounded-2xl border bg-card p-6 shadow-card"
     >
       <div className="space-y-1">
         <h2 id="plan-heading" className="text-lg font-semibold">
@@ -158,7 +158,7 @@ export function ReadinessPanel({ readiness }: { readiness: ExamReadiness }) {
   return (
     <section aria-labelledby="readiness-heading" className="space-y-3">
       <div className="space-y-1">
-        <h2 id="readiness-heading" className="text-xl font-semibold">
+        <h2 id="readiness-heading" className="text-2xl font-semibold">
           Readiness
         </h2>
         <p className="max-w-prose text-sm text-muted-foreground">
@@ -168,7 +168,7 @@ export function ReadinessPanel({ readiness }: { readiness: ExamReadiness }) {
       </div>
       <ul className="grid gap-3 md:grid-cols-2">
         {readiness.modules.map((m) => (
-          <li key={m.key} className="space-y-3 rounded-lg border bg-card p-4">
+          <li key={m.key} className="space-y-3 rounded-2xl border bg-card p-5 shadow-card">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <h3 className="font-semibold">{m.title}</h3>
@@ -241,7 +241,7 @@ export function PapersList({
 }) {
   return (
     <section aria-labelledby="papers-heading" className="space-y-3">
-      <h2 id="papers-heading" className="text-xl font-semibold">
+      <h2 id="papers-heading" className="text-2xl font-semibold">
         {blueprint.short_name} practice papers
       </h2>
       {papers.length === 0 ? (
@@ -268,7 +268,7 @@ export function PapersList({
             <li key={p.id}>
               <Link
                 href={`/exams/papers/${p.id}`}
-                className="flex h-full flex-col gap-1.5 rounded-lg border bg-card p-4 hover:border-primary/50"
+                className="flex h-full flex-col gap-1.5 rounded-2xl border bg-card p-5 shadow-card hover:border-primary/50"
               >
                 <span className="font-semibold">{p.title}</span>
                 <span className="text-sm text-muted-foreground">
@@ -292,7 +292,7 @@ export function PapersList({
 /** The format: timed parts, modules, parts and pass rules, and what is still unverified. */
 export function FormatDetails({ blueprint }: { blueprint: ExamBlueprint }) {
   return (
-    <details className="group rounded-lg border bg-card p-4">
+    <details className="group rounded-2xl border bg-card p-5 shadow-card">
       <summary className="cursor-pointer font-semibold">
         The {blueprint.short_name} format ({blueprint.total_minutes} minutes)
       </summary>

@@ -25,7 +25,7 @@ export function ExamTrend() {
   return (
     <section aria-labelledby="exam-trend-heading" className="max-w-3xl space-y-3">
       <div className="space-y-1">
-        <h2 id="exam-trend-heading" className="text-xl font-semibold">
+        <h2 id="exam-trend-heading" className="text-2xl font-semibold">
           Mock exams over time
         </h2>
         <p className="text-sm text-muted-foreground">
@@ -36,7 +36,7 @@ export function ExamTrend() {
         const first = rows[0]!.percent!;
         const latest = rows[rows.length - 1]!.percent!;
         return (
-          <article key={exam} className="space-y-2 rounded-xl border bg-card p-5">
+          <article key={exam} className="space-y-2 rounded-2xl border bg-card p-6 shadow-card">
             <h3 className="font-semibold">{exam}</h3>
             <p className="text-sm">
               {rows.length === 1

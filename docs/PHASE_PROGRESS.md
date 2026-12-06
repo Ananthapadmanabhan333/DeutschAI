@@ -32,6 +32,7 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | UI 3 | UI redesign: dashboard, course catalogue and page, lesson workspace | **Done; checked with sample data, not yet against the live API** | see below |
 | UI 4 | UI redesign: Grammar Academy, Vocabulary Studio, flashcards | **Done; checked with sample data, not yet against the live API** | see below |
 | UI 5 | UI redesign: AI Tutor, Speaking Lab, Listening Lab, Writing Studio | **Done; checked with sample data, not yet against the live API** | see below |
+| UI 6 | UI redesign: Examination Centre, progress analytics, achievements | **Done; checked with sample data, not yet against the live API** | see below |
 
 Phases 3–5 are committed as `4b7b561` on `feature/core-platform-learning-engine`; phase 6 is on
 `feature/ai-service-layer`, branched from it, phase 7 on `feature/ai-tutor`, branched from
@@ -788,6 +789,41 @@ test; `alembic check` reports no drift.
 **Phase 13, exam preparation environment.** To finish phase 12's content: record the two
 dialogue scripts (two voices each, about 30 seconds), upload them at `/audio` in the admin
 app, check the drafted transcripts and submit them for review.
+
+## UI phase 6: exams, progress and achievements
+
+The sixth UI redesign phase ([DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md#ui-redesign)), on
+`feature/ui-redesign`, compared with screens 14–16 of the reference. No backend changes.
+
+### What was built
+
+- **Examination Centre:**
+  - An emerald hero for the chosen exam (photo, length, papers, "See the papers"), placed
+    before the plan form.
+  - "Practice by skill" from the exam's real modules.
+  - The card style throughout the exam components.
+- **Your progress:** a new overview row:
+  - A level ring: lessons done against all the lessons up to the target level.
+  - Skill bars.
+  - A seven-day practice-minutes chart, with the daily goal as a line.
+- **Achievements:** streak, XP, lessons and level tiles; earned milestones as gold medals and
+  those still ahead as dashed outlines.
+
+### Tests run (6 December 2026)
+
+| Suite | Result |
+| --- | --- |
+| Web tests (2 new: progress overview figures and chart label, achievement tiles and medals, both with axe), lint, types | 119 passed; clean |
+| Web production build and bundle budgets | builds; all within budget (progress 393 of 410 KB) |
+| Browser at 1280×900 and 375×812 | Examination Centre, the progress overview and achievements, through temporary pages fed with sample data (removed afterwards); no sideways scrolling on phones |
+
+### Known issues and limits
+
+- **Not checked against the live API.** Docker Desktop still fails to start.
+- **No exam tabs.** The reference shows Goethe, telc, TestDaF and ÖSD tabs. The exam is chosen
+  in the plan form, and only Goethe and telc have papers.
+- **No week-on-week change.** The reference shows "+18%" on learning time. The API returns
+  only this week's days, so the chart shows those without a comparison.
 
 ## UI phase 5: tutor, speaking, listening and writing
 

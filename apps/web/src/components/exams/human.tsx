@@ -71,7 +71,10 @@ export function CheckpointCard({
   }
 
   return (
-    <section aria-labelledby="oral-heading" className="space-y-4 rounded-lg border bg-card p-5">
+    <section
+      aria-labelledby="oral-heading"
+      className="space-y-4 rounded-2xl border bg-card p-6 shadow-card"
+    >
       <div className="space-y-1">
         <h2 id="oral-heading" className="text-lg font-semibold">
           Mock oral with a human examiner
@@ -204,7 +207,7 @@ export function ReportResult({
     <section
       id="report"
       aria-labelledby="report-heading"
-      className="space-y-4 rounded-lg border bg-card p-5"
+      className="space-y-4 rounded-2xl border bg-card p-6 shadow-card"
     >
       <div className="space-y-1">
         <h2 id="report-heading" className="text-lg font-semibold">

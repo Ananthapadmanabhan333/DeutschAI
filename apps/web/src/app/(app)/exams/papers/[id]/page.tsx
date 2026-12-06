@@ -74,7 +74,10 @@ export default function PaperPage() {
       />
       <ExamNotice className="mb-8 max-w-prose" />
       <div className="space-y-10">
-        <section aria-labelledby="mock-heading" className="space-y-3 rounded-lg border bg-card p-5">
+        <section
+          aria-labelledby="mock-heading"
+          className="space-y-3 rounded-2xl border bg-card p-6 shadow-card"
+        >
           <h2 id="mock-heading" className="text-lg font-semibold">
             Timed mock exam
           </h2>
@@ -118,7 +121,7 @@ export default function PaperPage() {
 
         <section aria-labelledby="practice-heading" className="space-y-4">
           <div className="space-y-1">
-            <h2 id="practice-heading" className="text-xl font-semibold">
+            <h2 id="practice-heading" className="text-2xl font-semibold">
               Practise one part
             </h2>
             <p className="max-w-prose text-sm text-muted-foreground">
@@ -134,7 +137,7 @@ export default function PaperPage() {
                   <li
                     key={p.key}
                     id={`practice-${m.key}-${p.key}`}
-                    className="flex flex-col justify-between gap-3 rounded-lg border bg-card p-4 target:border-primary"
+                    className="flex flex-col justify-between gap-3 rounded-2xl border bg-card p-5 shadow-card target:border-primary"
                   >
                     <div className="space-y-1">
                       <p className="font-medium">

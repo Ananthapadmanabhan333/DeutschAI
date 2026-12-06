@@ -5,6 +5,7 @@ import { Button } from "@deutschai/ui/button";
 import { ErrorState } from "@deutschai/ui/error-state";
 import { Skeleton } from "@deutschai/ui/skeleton";
 import {
+  ChartColumnIcon,
   CheckIcon,
   MinusIcon,
   SparklesIcon,
@@ -14,7 +15,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
-import { PageHeader } from "@/components/app-shell/page-header";
+import { StudioHeader } from "@/components/app-shell/studio-header";
+import { ProgressOverview } from "@/components/progress/overview";
 import { Recommendations } from "@/components/insights/recommendations";
 import { ExamTrend } from "@/components/progress/exam-trend";
 import { MistakeTrends } from "@/components/progress/mistake-trends";
@@ -42,13 +44,19 @@ export default function ProgressPage() {
   const insights = useInsights();
   return (
     <>
-      <PageHeader
-        title="Progress"
-        description="What DeutschAI knows about your German and what to do next. It is built only from results that were checked: your exercise and practice answers, word reviews and lessons."
+      <StudioHeader
+        icon={ChartColumnIcon}
+        title="Your progress"
+        description="What DeutschAI knows about your German and what to do next, built only from checked results: your exercise and practice answers, word reviews and lessons."
       />
+      {insights.data && (
+        <div className="mb-12">
+          <ProgressOverview data={insights.data} />
+        </div>
+      )}
       <div className="space-y-12">
         <section aria-labelledby="next-heading" className="max-w-3xl space-y-3">
-          <h2 id="next-heading" className="text-xl font-semibold">
+          <h2 id="next-heading" className="text-2xl font-semibold">
             Next for you
           </h2>
           <Recommendations />
@@ -79,7 +87,7 @@ function Model({ data }: { data: LearnerInsights }) {
   return (
     <>
       <section aria-labelledby="forecast-heading" className="max-w-3xl space-y-3">
-        <h2 id="forecast-heading" className="text-xl font-semibold">
+        <h2 id="forecast-heading" className="text-2xl font-semibold">
           Your goal
         </h2>
         <Forecast data={data} />
@@ -102,7 +110,7 @@ function Model({ data }: { data: LearnerInsights }) {
               before.answers ? `${before.correct} of ${before.answers}` : "No answers",
             ],
           ].map(([label, value, hint]) => (
-            <div key={String(label)} className="rounded-lg border bg-card px-4 py-3">
+            <div key={String(label)} className="rounded-2xl border bg-card px-5 py-4 shadow-card">
               <dt className="text-sm text-muted-foreground">{label}</dt>
               <dd className="font-heading text-2xl font-semibold">{value}</dd>
               {hint && <dd className="text-xs text-muted-foreground">{hint}</dd>}
@@ -113,7 +121,7 @@ function Model({ data }: { data: LearnerInsights }) {
 
       <section aria-labelledby="topics-heading" className="max-w-3xl space-y-3">
         <div className="space-y-1">
-          <h2 id="topics-heading" className="text-xl font-semibold">
+          <h2 id="topics-heading" className="text-2xl font-semibold">
             Grammar topics
           </h2>
           <p className="text-sm text-muted-foreground">
@@ -127,7 +135,7 @@ function Model({ data }: { data: LearnerInsights }) {
             practise it; vocabulary drills count towards words and kinds of mistakes instead.
           </p>
         ) : (
-          <ul className="divide-y rounded-lg border bg-card">
+          <ul className="divide-y rounded-2xl border bg-card shadow-card">
             {data.topics.map((topic) => (
               <MasteryRow key={topic.key} item={topic} practise={data.practice_personalised} />
             ))}
@@ -138,14 +146,14 @@ function Model({ data }: { data: LearnerInsights }) {
       {(data.skills ?? []).length > 0 && (
         <section aria-labelledby="skills-heading" className="max-w-3xl space-y-3">
           <div className="space-y-1">
-            <h2 id="skills-heading" className="text-xl font-semibold">
+            <h2 id="skills-heading" className="text-2xl font-semibold">
               Skills
             </h2>
             <p className="text-sm text-muted-foreground">
               From the exercises you answered, by the skill each one practises.
             </p>
           </div>
-          <ul className="divide-y rounded-lg border bg-card">
+          <ul className="divide-y rounded-2xl border bg-card shadow-card">
             {(data.skills ?? []).map((skill) => (
               <MasteryRow key={skill.key} item={skill} practise={false} />
             ))}
@@ -155,10 +163,10 @@ function Model({ data }: { data: LearnerInsights }) {
 
       {data.categories.length > 0 && (
         <section aria-labelledby="categories-heading" className="max-w-3xl space-y-3">
-          <h2 id="categories-heading" className="text-xl font-semibold">
+          <h2 id="categories-heading" className="text-2xl font-semibold">
             Kinds of mistakes
           </h2>
-          <ul className="divide-y rounded-lg border bg-card">
+          <ul className="divide-y rounded-2xl border bg-card shadow-card">
             {data.categories.map((category) => (
               <MasteryRow
                 key={category.key}
@@ -182,7 +190,7 @@ function Model({ data }: { data: LearnerInsights }) {
       )}
 
       <section aria-labelledby="words-heading" className="max-w-3xl space-y-3">
-        <h2 id="words-heading" className="text-xl font-semibold">
+        <h2 id="words-heading" className="text-2xl font-semibold">
           Words
         </h2>
         <p className="text-sm text-muted-foreground">
@@ -191,7 +199,7 @@ function Model({ data }: { data: LearnerInsights }) {
           reviewed yet.
         </p>
         {data.words.weak.length > 0 && (
-          <ul id="weak-words" className="divide-y rounded-lg border bg-card">
+          <ul id="weak-words" className="divide-y rounded-2xl border bg-card shadow-card">
             {data.words.weak.map((word) => (
               <li
                 key={word.vocabulary_item_id}
@@ -215,7 +223,7 @@ function Model({ data }: { data: LearnerInsights }) {
 
       <section
         aria-labelledby="ai-heading"
-        className="max-w-3xl space-y-2 rounded-lg border border-dashed p-4"
+        className="max-w-3xl space-y-2 rounded-2xl border border-dashed p-5"
       >
         <h2 id="ai-heading" className="flex items-center gap-2 text-base font-semibold">
           <SparklesIcon className="size-4" aria-hidden />
@@ -244,7 +252,7 @@ function Forecast({ data }: { data: LearnerInsights }) {
   const f = data.forecast;
   const exam = examLabel(data.goals.target_exam);
   return (
-    <div className="space-y-2 rounded-lg border bg-card p-4">
+    <div className="space-y-2 rounded-2xl border bg-card p-5 shadow-card">
       <p className="font-medium">
         {f.status === "done"
           ? `Every lesson up to ${f.target_level} is done`
@@ -325,7 +333,7 @@ function MasteryRow({
           )}
         </p>
       </div>
-      <div className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden>
+      <div className="h-2 overflow-hidden rounded-full bg-secondary" aria-hidden>
         <div
           className={cn("h-full rounded-full", status.bar)}
           style={{ width: `${estimate ?? 0}%` }}

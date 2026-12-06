@@ -239,6 +239,32 @@ Lab", "Writing Studio") and one sentence.
   - The result shows a gold score ring with the points, and gold bars for each criterion.
     These are real rubric scores from the API.
 
+## Exams, progress and achievements
+
+Built in UI phase 6, from reference screens 14–16.
+
+- **Examination Centre:**
+  - An emerald hero for the exam being prepared for, with the Berlin Cathedral photo, its
+    length and paper count, and "See the papers".
+  - Beside it, "Practice by skill": the exam's real modules (Hören, Lesen, Schreiben,
+    Sprechen), each with an icon and its number of parts.
+  - The plan form, readiness, papers, format details, history, checkpoints and reported
+    results follow in the card style.
+  - The reference's TestDaF and ÖSD tabs are left out: those formats have no papers yet.
+- **Your progress:**
+  - An overview row, all from checked results:
+    - **Level ring:** the current level, with lessons done against all the lessons up to the
+      target level.
+    - **Skill bars:** estimates for listening, speaking, reading and writing, or "Not enough
+      answers".
+    - **Weekly chart:** practice minutes for the last seven days as an area chart, with the
+      daily goal as a gold dashed line.
+  - Recommendations, the week, mistake and mock trends, and the detailed model follow.
+- **Achievements:**
+  - Four tiles: streak, XP, lessons completed and the level reached.
+  - Earned milestones as gold medals with the date; those still ahead as dashed outlines.
+  - The page title is now "Achievements", matching the navigation.
+
 ### Photography
 
 Photos of German places carry the editorial look. They live in `apps/web/public/photos`;

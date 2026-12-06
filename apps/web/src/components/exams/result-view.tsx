@@ -91,7 +91,7 @@ export function ResultView({
       )}
       <div className="grid gap-3 md:grid-cols-2">
         {Object.entries(result.modules).map(([key, m]) => (
-          <div key={key} className="space-y-2 rounded-lg border bg-card p-4">
+          <div key={key} className="space-y-2 rounded-2xl border bg-card p-5 shadow-card">
             <div className="flex items-baseline justify-between gap-2">
               <h3 className="font-semibold">{m.title}</h3>
               <span className="text-xl font-semibold tabular-nums">

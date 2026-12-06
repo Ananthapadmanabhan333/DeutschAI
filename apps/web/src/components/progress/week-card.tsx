@@ -26,7 +26,7 @@ export function WeekCard() {
   );
   return (
     <section id="week" aria-labelledby="week-heading" className="max-w-3xl scroll-mt-24 space-y-3">
-      <h2 id="week-heading" className="text-xl font-semibold">
+      <h2 id="week-heading" className="text-2xl font-semibold">
         Your weeks
       </h2>
       {last.isPending || current.isPending ? (
@@ -41,7 +41,10 @@ export function WeekCard() {
         />
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
-          <article aria-labelledby="this-week" className="space-y-2 rounded-xl border bg-card p-5">
+          <article
+            aria-labelledby="this-week"
+            className="space-y-2 rounded-2xl border bg-card p-6 shadow-card"
+          >
             <h3 id="this-week" className="font-semibold">
               This week so far
             </h3>
@@ -53,7 +56,10 @@ export function WeekCard() {
               </p>
             )}
           </article>
-          <article aria-labelledby="last-week" className="space-y-2 rounded-xl border bg-card p-5">
+          <article
+            aria-labelledby="last-week"
+            className="space-y-2 rounded-2xl border bg-card p-6 shadow-card"
+          >
             <h3 id="last-week" className="font-semibold">
               Last week
             </h3>
