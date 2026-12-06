@@ -150,7 +150,7 @@ rewards), interactive vocabulary rooms, and sound and haptics. Plans and decisio
 | 6 | XP, streaks, achievements and quests (UI) | **Done**: level and rewards, quests, XP history and the opt-in leaderboard on the Achievements page |
 | 7 | Interactive vocabulary environments | **Done**: vocabulary rooms at `/vocabulary/rooms` (kitchen, restaurant, city), an object per published noun with its word and "Study", and a flat plan without 3D; no audio until the API has it |
 | 8 | AI tutor, speaking and listening animation | **Done**: tutor presence and typing, messages rising once, a live speaking waveform, the transcript mark, the exam countdown and the results transition |
-| 9 | Mobile interactions and performance | |
+| 9 | Mobile interactions and performance | **Done**: haptics with a Settings switch, swipe-to-grade flashcards, a 2D learning map sharing the web's unlock rule, preset entrances and fills; no 3D, and phone frame rates and haptics not yet measured on a device |
 | 10 | Backend gamification integration | **Done, before stage 6**: XP ledger, levels, quests, opt-in leaderboard, rewards; integration tests wait for Docker |
 | 11 | Testing, optimisation and final polish | |
 

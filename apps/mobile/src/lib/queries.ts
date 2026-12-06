@@ -1,5 +1,11 @@
 import { unwrap, type components } from "@deutschai/api-client";
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 import { api } from "./api";
 import { useAuth } from "./auth";
@@ -51,6 +57,17 @@ export function useCourse(id: string) {
     queryKey: ["course", id],
     queryFn: () =>
       unwrap(client().GET("/v1/courses/{course_id}", { params: { path: { course_id: id } } })),
+  });
+}
+
+/** Several courses with their lessons, sharing `useCourse`'s cache (the learning map). */
+export function useCourseDetails(ids: string[]) {
+  return useQueries({
+    queries: ids.map((id) => ({
+      queryKey: ["course", id],
+      queryFn: () =>
+        unwrap(client().GET("/v1/courses/{course_id}", { params: { path: { course_id: id } } })),
+    })),
   });
 }
 

@@ -24,6 +24,7 @@ import {
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Linking, Platform, View } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { OfflineBanner } from "@/components/offline-banner";
@@ -121,17 +122,20 @@ export default function RootLayout() {
     PlayfairDisplay_700Bold,
   });
   return (
-    <SafeAreaProvider>
-      <QueryProvider client={queryClient}>
-        <AppThemeProvider>
-          <AuthProvider>
-            <SyncProvider>
-              <ToastProvider>{fontsLoaded || fontError ? <RootNavigator /> : null}</ToastProvider>
-            </SyncProvider>
-          </AuthProvider>
-        </AppThemeProvider>
-      </QueryProvider>
-    </SafeAreaProvider>
+    // Gestures (the review card's swipe) need one root view for the whole app.
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <QueryProvider client={queryClient}>
+          <AppThemeProvider>
+            <AuthProvider>
+              <SyncProvider>
+                <ToastProvider>{fontsLoaded || fontError ? <RootNavigator /> : null}</ToastProvider>
+              </SyncProvider>
+            </AuthProvider>
+          </AppThemeProvider>
+        </QueryProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
 
@@ -240,6 +244,7 @@ function RootNavigator() {
           <Stack.Screen name="course/[id]" options={{ ...header, title: "Course" }} />
           <Stack.Screen name="lesson/[id]" options={{ ...header, title: "Lesson" }} />
           <Stack.Screen name="review" options={{ ...header, title: "" }} />
+          <Stack.Screen name="map" options={{ ...header, title: "Learning map" }} />
           <Stack.Screen name="mistakes" options={{ ...header, title: "" }} />
           <Stack.Screen name="grammar/index" options={{ ...header, title: "Grammar" }} />
           <Stack.Screen name="grammar/[id]" options={{ ...header, title: "Grammar" }} />

@@ -239,6 +239,50 @@ CSS, the existing hooks and one small canvas; nothing loads an animation library
   the celebration uses `animate-enter` directly rather than `animate-in` with a zoom (found in
   the browser check). Dialogs and menus that use `animate-in` are affected too; renaming
   stage 4's keyframe is left to a change that checks each of them.
+## Mobile (built in stage 9)
+The Expo app (`apps/mobile`) gets the same timing, a swipeable review card, haptics and the
+learning map in 2D. Everything follows the phone's Reduce Motion setting through the stage 2
+presets (`ReduceMotion.System`).
+| Map rule, shared | `packages/domain/src/world.ts` | `buildWorld`, `districtSummary`, `districtPlaces`, `OPENS_AT`: the stage 5 rule moved into the shared package, with the web tests ported (`world.test.ts`). The web app still has its own copy in `lib/world.ts`; it can import this one instead. |
+| Entrances and fills | `apps/mobile/src/components/motion/enter.tsx` | `Enter`: a fade and 6 px rise, 320 ms, 60 ms apart in reading order (Reanimated's `FadeInUp` with the preset curve). `ProgressFill`: a bar that fills from empty in 600 ms and eases to new values. |
+| Flashcard swipe | `components/motion/swipe-card.tsx`, `lib/swipe.ts` | The meaning card on the review screen can be swiped once the meaning is shown: right for "Good", left for "Again". It follows the finger with a tilt and a "Good" or "Again" stamp; past the threshold it flies off and is graded, under it it springs back. Grading calls the same `rate()` as the buttons, so online, offline queueing and errors behave the same. The four buttons stay. |
+| Swipe threshold | `lib/swipe.ts` | Graded at 35% of the card's width (at least 96 pt), or by a flick of 900 pt/s over at least 48 pt in the direction it moved. Pure worklets, tested in Node. |
+| Haptics | `lib/haptics.ts` (`expo-haptics`) | `playHaptic`: success after a correct answer, a warning after a wrong one, a light tap when a card is graded or an answer saved for review, success when the server's level rises within 30 s of the learner's own answer (`LevelUpHaptic`, mounted once in the tabs layout). Nothing on a timer. Skipped in the web build. |
+| Setting | `app/settings.tsx`, `lib/app-settings.ts` | "Motion and feel" in Settings: "Vibration" on or off for this phone (on by default), and a note that animations follow Reduce Motion. |
+| Learning map | `app/map.tsx`, `components/world/flat-map.tsx`, `lib/map-path.ts` | Linked from Learn as "Learning map". A flat SVG map (react-native-svg) of the path and the five stops on the emerald panel, the stretch opened so far drawn in gold from A1, and a gold ring that glides to the chosen district. Below it, the district list (the control) and the chosen district's panel: progress, the lock sentence, each course with its progress and a "Start" or "Continue" button to the next lesson. |
+| Review progress | `app/review.tsx` | A bar under "Card 1 of 3" and an entrance for each new card. |
+| Test stand-ins | `apps/mobile/tests/setup.ts` | Jest mocks for Reanimated (every animation ends at once; `__motion.reduce` sets Reduce Motion), worklets and the pan gesture (its config is kept, so tests release real swipes), and `expo-haptics`. |
+### Decisions made in stage 9
+- **No 3D on mobile.** No phone or emulator was available for a device test this stage, so
+  the map is 2D (SVG), as the stage plan allows. A 3D map would need `expo-gl` and a
+  device test of frame rate and memory first.
+- **One rule for both maps.** `buildWorld` moved to `@deutschai/domain` rather than being
+  copied into the mobile app, so the web and phone cannot disagree about what is open.
+- **Swipe has two grades.** Right is "Good" and left is "Again"; "Hard" and "Easy" are only
+  on the buttons. Four swipe directions would be hard to learn and easy to trigger by
+  accident while scrolling, so the gesture is horizontal only and fails on a vertical move.
+- **Swipe only after the meaning is shown,** so a card can't be graded before it is seen,
+  and not while a grade is saving.
+- **Under Reduce Motion the card still follows the finger** (the learner is moving it), but
+  on release it is graded or put back at once: no fly-off, spring or tilt animation.
+- **Haptics are on by default, with a switch.** Sound on the web is off by default because
+  it can surprise people nearby; a short vibration can't, and phones expect it. iOS also
+  silences it when system haptics are off.
+- **A level-up buzzes only after an answer here.** The level comes from
+  `GET /v1/me/motivation`; the first reading is the baseline and a rise only buzzes within
+  30 s of the learner's own answer, so a level earned on another device stays silent.
+- **One entrance per screen.** On the map, choosing a district swaps the panel at once
+  rather than animating it in again. A new review card does enter, because it is a new
+  thing arriving. (Reanimated's web build also holds an entering view at absolute position
+  until its CSS animation ends, which never happens in a hidden tab.)
+- **Map stops are tapped through plain views over the SVG,** not SVG press handlers, which
+  react-native-svg's web build ignores. They are hidden from screen readers and skipped by
+  the keyboard; the list is the control.
+- **Shared values use `.get()` and `.set()`,** which the React Compiler lint accepts
+  (writing `.value` after passing it to a hook fails `expo lint`).
+- **The mobile Jest `testMatch` is relative** (`**/tests/**/*.test.ts?(x)`). The
+  `<rootDir>` form found no tests when the path had a `.claude` folder (worktrees), because
+  the backslash before it was read as an escape.
 
 ## Stages and what each adds
 
@@ -251,7 +295,7 @@ CSS, the existing hooks and one small canvas; nothing loads an animation library
 | 6 | **Done.** The gamification UI on the Achievements page: level and rewards, quests, 30-day XP history, the opt-in leaderboard; a level pill on the dashboard | stage 10's APIs |
 | 7 | **Done.** Vocabulary rooms at `/vocabulary/rooms` (kitchen, restaurant, city): an object for each published noun, showing its article, plural, meaning and example from `/v1/vocabulary`, with "Study" adding it to spaced-repetition review; a flat plan without 3D. No audio: the API has none yet | `SceneHost`, the vocabulary API |
 | 8 | **Done.** Tutor presence (a still halo and typing dots), new messages rising once without re-animating streamed text, a live speaking waveform from the recording's own Web Audio analyser, the transcript mark cross-fading, the exam countdown counting its days once with a phase track, and the results transition with one celebration | presets |
-| 9 | Mobile: Reanimated presets, haptics, a 2D world map, flashcard swipe; 3D only if a device test passes | Expo installs |
+| 9 | **Done.** Mobile: haptics (`expo-haptics`) with a Settings switch, flashcard swipe on the review screen, the 2D learning map with the shared `buildWorld` rule, entrances and progress fills on the presets; no 3D (no device test was possible) | Expo installs |
 | 10 | **Done (before stage 6).** Backend: an XP ledger, levels, quests, an opt-in leaderboard and rewards (below) | — |
 | 11 | Playwright checks (reduced motion, fallback, keyboard), a memory check after leaving scenes, the budgets | everything |
 
