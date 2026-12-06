@@ -32,7 +32,14 @@ import {
 } from "@deutschai/ui/select";
 import { Spinner } from "@deutschai/ui/spinner";
 import { IconTile } from "@deutschai/ui/icon-tile";
-import { CheckIcon, FolderPlusIcon, LanguagesIcon, LayersIcon, PlusIcon } from "lucide-react";
+import {
+  CheckIcon,
+  DoorOpenIcon,
+  FolderPlusIcon,
+  LanguagesIcon,
+  LayersIcon,
+  PlusIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useDeferredValue, useState, type FormEvent } from "react";
@@ -95,6 +102,13 @@ export default function VocabularyPage() {
               {due} due
             </span>
           )}
+        </Link>
+        <Link
+          href="/vocabulary/rooms"
+          className="inline-flex h-10 items-center gap-2 rounded-full border bg-card px-4 text-sm font-medium shadow-card transition-colors hover:border-input"
+        >
+          <DoorOpenIcon className="size-4" aria-hidden />
+          Word rooms
         </Link>
         <div role="tablist" aria-label="Vocabulary" className="flex flex-wrap gap-2">
           {(["search", "collections"] as const).map((t) => (

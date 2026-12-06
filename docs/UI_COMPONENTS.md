@@ -113,6 +113,7 @@ Built in animation stage 2; the full list is in
 | --- | --- |
 | `three/scene-host.tsx` | `SceneHost({ load, fallback, label, decorative, sceneProps })`: the only way to put 3D on a page. Pass a module-level `load = () => import("./my-scene")` and a still picture (`PhotoPanel`) as `fallback`; `sceneProps` carry page state into the scene. |
 | `world/learning-map.tsx` | `LearningMap`: the learning map page body (district list, district panel, the map and its flat fallback). The model is `buildWorld` in `lib/world.ts`. |
+| `rooms/vocabulary-rooms.tsx` | `VocabularyRooms`: the vocabulary rooms page body (room picker, word list, word panel with "Study", the room and its flat plan `rooms/room-fallback.tsx`). The model is `furnishRoom` in `lib/vocab-rooms.ts`; the words come from `useNouns` in `lib/api/room-words.ts`. |
 | `three/scene-canvas.tsx` | `SceneCanvas`: the canvas inside a scene module; takes the `SceneProps` it was given. |
 | `three/architecture/kit.tsx` | `House`, `Church`, `Station`, `Tree`, `Town`, `Castle`, `Hill`, `Range`, `Clouds`, `Sky`, `Ground` (`road={0}` for none), `TownLights`, `Structure` for any built geometry. Builders for the learning map are in `landmarks.ts` and `districts.ts`. |
 | `marketing/landing-hero-scene.tsx` | `LandingHeroScene`: the landing hero; its children are the photo shown first. |
@@ -140,3 +141,8 @@ settings), `landing-hero.test.tsx` (the hero's photo, scene loading, reduced mot
 flame's states, ring and minute fills, the entrance stagger), `learning-map.test.tsx` (the
 district list and its states, the panel's next lesson, a locked district's note, the flat
 map, the scene following the choice). Accessibility is checked with axe in each.
+
+`vocabulary-rooms.test.tsx` (animation stage 7): only published words listed and the note
+about the rest, the word panel from the dictionary, "Study" and "In your reviews", changing
+room and an empty room, the error state, the flat plan, the room following the choice both
+ways, and reduced motion.

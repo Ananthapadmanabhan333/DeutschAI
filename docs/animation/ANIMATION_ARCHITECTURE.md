@@ -155,6 +155,48 @@ own course progress.
 - **At `/courses/map`, not a new navigation item,** so the twelve destinations stay as they
   are and the map belongs to Courses.
 
+## Vocabulary rooms (built in stage 7)
+
+`/vocabulary/rooms`, linked from the Vocabulary Studio ("Word rooms"). Three places whose
+objects are German nouns from the dictionary: *die Küche* (16 objects), *das Restaurant* (15)
+and *die Stadt* (12).
+
+| Part | Where | What |
+| --- | --- | --- |
+| Room model | `apps/web/src/lib/vocab-rooms.ts` | Each room's objects and the lemma each stands for. `furnishRoom` matches them to the published nouns (exact lemma, nouns only, the lowest level when a word is published twice) and counts the objects left out; `missingNote` is the sentence the room shows about them. Nothing about a word is written here. |
+| Words | `apps/web/src/lib/api/room-words.ts` | `useNouns`: every published noun from `/v1/vocabulary`, 100 a page. Its own module, so only the rooms page loads it. |
+| Page | `app/(app)/vocabulary/rooms/page.tsx`, `components/rooms/vocabulary-rooms.tsx` | The room picker, the room's word list and the word panel are the controls. The panel shows the word with its article, level, meaning, plural and example from the API, and "Study" (the existing `POST /v1/review/cards`) or "In your reviews". "Show the whole room" pulls the camera back. |
+| Scene | `components/three/scenes/room-scene.tsx` | The room with only the objects whose word is published. The chosen object glows gold and carries its word in a label; the camera starts over the whole room and glides to an object when one is chosen (cuts under reduced motion); clicking an object chooses it; hovering lights it a little and shows its word. Renders only while the camera moves (`demand`). |
+| Objects and rooms | `architecture/rooms.ts`, `architecture/room-layout.ts` | One builder per object (fridge, cooker, cupboard, shelf, washing machine, clock, table and chairs, lamp, bread, milk, bottle, fruit and eggs; dishes, drinks, cake and menu on a bar; hospital, Bürgeramt, church, pharmacy, doctor's practice, café, market, platform, street clock, postbox, bin, traffic lights) and a shell per room (tiled kitchen, panelled restaurant with its bar, a paved square with houses and trees). The layout is plain numbers without three.js, so the flat plan uses it too. |
+| Flat plan | `components/rooms/room-fallback.tsx` | The room seen from above as an SVG: walls or the square, a dot per object shown, the chosen one gold with its word. Shown first, and kept without WebGL or with 3D off. |
+
+Audio is not shown: `/v1/vocabulary` has no audio or pronunciation field yet. The panel will
+need one when the API adds it.
+
+### Decisions made in stage 7
+
+- **Objects appear only for published words.** A room lists the lemmas it can show; the page
+  draws an object only when the dictionary has that noun, and says how many more will appear
+  ("12 more objects appear here once their words are in the dictionary"). With today's A1
+  and A2 content that leaves out *der Herd*, *die Speisekarte*, *der Teller*, *das Glas*,
+  *die Kirche* and *die Ampel*, which have objects ready.
+- **Every noun is read once,** rather than one search per object. The API's search matches
+  parts of words and meanings, so exact matching would still be needed here, and today's
+  186 nouns are two requests. The cap is 30 pages (3,000 nouns).
+- **The lowest level wins** when a noun is published twice (*Kühlschrank* is in A1 and A2),
+  so the room shows the simplest example.
+- **One mesh per object, not one per room.** About fifteen to twenty draw calls per room, so
+  each object can take its own clicks and glow when chosen; the rooms render only on change,
+  so this costs nothing at rest.
+- **The list is the control, the room is the picture,** as on the learning map: the room is
+  hidden from screen readers and its labels from the tab order; the word list has every
+  object.
+- **Labels catch up after the camera stops.** The label tracker can run before the camera in
+  a frame, so the camera draws two more frames after it settles; without this a label stayed
+  where the first frame put it (found in the browser check).
+- **At `/vocabulary/rooms`, not a navigation item,** linked from the Vocabulary Studio beside
+  Flashcards.
+
 ## Stages and what each adds
 
 | Stage | Adds | Depends on |
@@ -164,7 +206,7 @@ own course progress.
 | 4 | **Done.** Dashboard motion: XP counting up from the last value seen, ring and bar fills, a streak flame with three states, hover lift on card links, one staggered entrance. CSS and two small hooks; the dashboard is at 405 KB of 410. | presets |
 | 5 | **Done.** The learning map at `/courses/map`: five level districts (A1 village, A2 small town, B1 cultural quarter, B2 business district, C1 university) opened by real course progress, each with its courses and next lessons; a flat map without 3D | `SceneHost`, architecture parts; stage 10's level and unlock data will replace the client-side rule |
 | 6 | The gamification UI: XP history, level, quests, achievements, opt-in leaderboard | stage 10's APIs |
-| 7 | Vocabulary rooms (kitchen, restaurant, city): selectable objects showing the word, article, plural, meaning, example and audio from `/v1/vocabulary`, with "Study" adding the word to spaced-repetition review | `SceneHost`, the vocabulary API |
+| 7 | **Done.** Vocabulary rooms at `/vocabulary/rooms` (kitchen, restaurant, city): an object for each published noun, showing its article, plural, meaning and example from `/v1/vocabulary`, with "Study" adding it to spaced-repetition review; a flat plan without 3D. No audio: the API has none yet | `SceneHost`, the vocabulary API |
 | 8 | AI tutor presence, typing and streaming entrances, a live speaking waveform (Web Audio analyser), the exam countdown and the results transition | presets |
 | 9 | Mobile: Reanimated presets, haptics, a 2D world map, flashcard swipe; 3D only if a device test passes | Expo installs |
 | 10 | **Done (before stage 6).** Backend: an XP ledger, levels, quests, an opt-in leaderboard and rewards (below) | — |
