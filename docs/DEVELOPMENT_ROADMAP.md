@@ -146,8 +146,8 @@ rewards), interactive vocabulary rooms, and sound and haptics. Plans and decisio
 | 2 | Animation architecture and reusable components | **Done**: motion presets, count-up, quality levels, `SceneHost`, the procedural architecture kit, sound cues, a "Motion and sound" setting, mobile presets |
 | 3 | 3D landing page | **Done**: an evening town with a castle on the hill, camera drift and scroll path, floating German words, photo fallback |
 | 4 | Dashboard motion and interactions | **Done**: staggered entrance, ring and bar fills, XP counting up from the last value seen, a three-state streak flame, hover lift |
-| 5 | 3D learning world and CEFR progression | Next |
-| 6 | XP, streaks, achievements and quests (UI) | |
+| 5 | 3D learning world and CEFR progression | **Done**: the learning map at `/courses/map`, five districts opened by course progress, with a flat map without 3D |
+| 6 | XP, streaks, achievements and quests (UI) | Next |
 | 7 | Interactive vocabulary environments | |
 | 8 | AI tutor, speaking and listening animation | |
 | 9 | Mobile interactions and performance | |
@@ -181,3 +181,11 @@ Decisions recorded in Stage 4 (details in
 - **One entrance per page, below a still greeting,** and every animation `motion-safe:`.
 - **XP counts the gain** from the last figure this device showed, not from zero.
 - **Only whole-card links lift;** list rows keep their background highlight.
+
+Decisions recorded in Stage 5 (details in
+[animation/ANIMATION_ARCHITECTURE.md](animation/ANIMATION_ARCHITECTURE.md#decisions-made-in-stage-5)):
+- **Districts open from course progress on the client** (current level, or 80% of the level
+  before) until stage 10's server data replaces the rule; no course is withheld.
+- **The district list is the control and the map the picture,** so everything works by
+  keyboard and screen reader.
+- **The map lives at `/courses/map`,** not as a thirteenth navigation item.

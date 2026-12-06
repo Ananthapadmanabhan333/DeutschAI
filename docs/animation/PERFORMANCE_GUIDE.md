@@ -10,19 +10,26 @@ measurements.
 JavaScript (gzip) passes its budget. 3D code never counts against it, because it only loads
 in a separate chunk once a scene is about to appear.
 
-| Page | Before stage 1 | After stage 2 | After stage 3 | After stage 4 | Budget |
-| --- | --- | --- | --- | --- | --- |
-| Landing (`/`) | 294 KB | 294 KB | 296 KB | 296 KB | 300 KB |
-| Sign-in | 378 KB | 378 KB | 379 KB | 379 KB | 400 KB |
-| Dashboard | 404 KB | 404 KB | 404 KB | 405 KB | 410 KB |
-| Progress | 393 KB | 393 KB | 393 KB | 393 KB | 410 KB |
-| Plans | 397 KB | 397 KB | 398 KB | 398 KB | 410 KB |
+| Page | Before stage 1 | After stage 2 | After stage 3 | After stage 4 | After stage 5 | Budget |
+| --- | --- | --- | --- | --- | --- | --- |
+| Landing (`/`) | 294 KB | 294 KB | 296 KB | 296 KB | 296 KB | 300 KB |
+| Sign-in | 378 KB | 378 KB | 379 KB | 379 KB | 378 KB | 400 KB |
+| Dashboard | 404 KB | 404 KB | 404 KB | 405 KB | 405 KB | 410 KB |
+| Progress | 393 KB | 393 KB | 393 KB | 393 KB | 393 KB | 410 KB |
+| Plans | 397 KB | 397 KB | 398 KB | 398 KB | 398 KB | 410 KB |
+| Learning map (`/courses/map`) | | | | | 394 KB | 410 KB |
 
 Stage 3 added `SceneHost` and its helpers to the landing page (2 KB); the 1 KB on sign-in and
 plans is shared code moving between chunks. The landing page now has 4 KB left.
 
 Stage 4's dashboard motion is CSS (keyframes in `globals.css`) plus `useCountUp`,
 `useSeenCount` and the entrance helpers: 1 KB. The dashboard now has 5 KB left.
+
+Stage 5 added the learning map page, now budgeted. `useCourseDetails` (React Query's
+`useQueries`) lives in its own module, `lib/api/course-details.ts`: in `queries.ts` it put
+1 KB on every signed-in page. The map scene's own chunk is 4 KB gzipped; three.js and Fiber
+come from the same 245 KB chunk as the landing hero, fetched only when the map is on screen
+with 3D on.
 
 The landing scene's own chunk, fetched only when the hero is on screen with 3D on, is
 **249 KB gzipped**, nearly all of it three.js and Fiber (Fiber registers every three.js
@@ -75,6 +82,14 @@ Measured frame by frame in the browser: the entrance's six blocks finish within 
 of the page appearing; the ring, the minutes and the XP count finish at 600 ms; the flame
 stops after about 2.7 s. Every animation is opacity, `translate`, `scale`, `rotate` or the
 ring's `stroke-dashoffset`, so nothing triggers layout.
+
+### The learning map (stage 5)
+
+About 60,000 vertices at the low level and 65,000 at the highest (A1's village is the
+largest district at 22,000); a test fails past 150,000, and each district past 30,000. About
+sixteen draw calls: sky, mountains, ground, paths, hill, the ring, and each district's lit
+body and windows (a locked district is one). The frame loop is `demand`: it renders while the
+camera glides and then stops, so an idle map costs nothing.
 
 ## Rules for scenes
 

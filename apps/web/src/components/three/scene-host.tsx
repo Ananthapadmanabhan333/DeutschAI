@@ -33,7 +33,7 @@ export interface SceneProps {
   onError: () => void;
 }
 
-export type SceneModule = { default: ComponentType<SceneProps> };
+export type SceneModule<P extends object = object> = { default: ComponentType<SceneProps & P> };
 
 type Phase = "fallback" | "loading" | "ready" | "failed";
 
@@ -49,16 +49,21 @@ type Phase = "fallback" | "loading" | "ready" | "failed";
  * A `decorative` scene (the default) only sets the mood, so it also keeps the fallback for
  * learners who prefer reduced motion, and when the browser asks to save data. A scene people use to navigate passes
  * `decorative={false}`: it still loads, with camera moves cut and no ambient motion.
+ *
+ * `sceneProps` reach the scene beside `SceneProps`, for a scene that follows the page (the
+ * learning map's selected district).
  */
-export function SceneHost({
+export function SceneHost<P extends object = object>({
   load,
   fallback,
   label,
   decorative = true,
+  sceneProps,
   className,
 }: {
-  load: () => Promise<SceneModule>;
+  load: () => Promise<SceneModule<P>>;
   fallback: ReactNode;
+  sceneProps?: P;
   /** What the picture shows, for screen readers. Leave out when the text beside it says it. */
   label?: string;
   decorative?: boolean;
@@ -134,7 +139,8 @@ export function SceneHost({
           <SceneBoundary onError={onError}>
             <Suspense fallback={null}>
               <SceneMount
-                Scene={lazyScene(load)}
+                Scene={lazyScene(load as () => Promise<SceneModule>)}
+                extra={sceneProps}
                 onGone={onGone}
                 quality={quality}
                 active={onScreen && pageVisible}
@@ -183,10 +189,11 @@ function lazyScene(load: () => Promise<SceneModule>) {
 function SceneMount({
   Scene,
   onGone,
+  extra,
   ...props
-}: SceneProps & { Scene: ComponentType<SceneProps>; onGone: () => void }) {
+}: SceneProps & { Scene: ComponentType<SceneProps>; onGone: () => void; extra?: object }) {
   useEffect(() => onGone, [onGone]);
-  return <Scene {...props} />;
+  return <Scene {...extra} {...props} />;
 }
 
 function noSubscription() {

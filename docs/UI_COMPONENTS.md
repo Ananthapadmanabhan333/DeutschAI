@@ -111,9 +111,10 @@ Built in animation stage 2; the full list is in
 
 | Component | Use |
 | --- | --- |
-| `three/scene-host.tsx` | `SceneHost({ load, fallback, label, decorative })`: the only way to put 3D on a page. Pass a module-level `load = () => import("./my-scene")` and a still picture (`PhotoPanel`) as `fallback`. |
+| `three/scene-host.tsx` | `SceneHost({ load, fallback, label, decorative, sceneProps })`: the only way to put 3D on a page. Pass a module-level `load = () => import("./my-scene")` and a still picture (`PhotoPanel`) as `fallback`; `sceneProps` carry page state into the scene. |
+| `world/learning-map.tsx` | `LearningMap`: the learning map page body (district list, district panel, the map and its flat fallback). The model is `buildWorld` in `lib/world.ts`. |
 | `three/scene-canvas.tsx` | `SceneCanvas`: the canvas inside a scene module; takes the `SceneProps` it was given. |
-| `three/architecture/kit.tsx` | `House`, `Church`, `Station`, `Tree`, `Town`, `Castle`, `Hill`, `Range`, `Clouds`, `Sky`, `Ground`, `TownLights`. |
+| `three/architecture/kit.tsx` | `House`, `Church`, `Station`, `Tree`, `Town`, `Castle`, `Hill`, `Range`, `Clouds`, `Sky`, `Ground` (`road={0}` for none), `TownLights`, `Structure` for any built geometry. Builders for the learning map are in `landmarks.ts` and `districts.ts`. |
 | `marketing/landing-hero-scene.tsx` | `LandingHeroScene`: the landing hero; its children are the photo shown first. |
 | `account/motion-sound-settings.tsx` | The 3D level and sound choices in Settings. |
 | `lib/use-count-up.ts` | `useCountUp(value)` for XP and statistics. |
@@ -136,4 +137,6 @@ icons), `studio-header.test.tsx` (the practice areas' title block),
 `animation-foundation.test.tsx` (count-up, `SceneHost` fallbacks, sound, the Motion and sound
 settings), `landing-hero.test.tsx` (the hero's photo, scene loading, reduced motion, data saver,
 3D off), `dashboard-motion.test.tsx` (XP counting up from the last value seen, the streak
-flame's states, ring and minute fills, the entrance stagger). Accessibility is checked with axe in each.
+flame's states, ring and minute fills, the entrance stagger), `learning-map.test.tsx` (the
+district list and its states, the panel's next lesson, a locked district's note, the flat
+map, the scene following the choice). Accessibility is checked with axe in each.

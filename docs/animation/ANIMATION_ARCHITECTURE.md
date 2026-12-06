@@ -119,6 +119,42 @@ All CSS plus two small hooks; nothing loads an animation library.
   effect, but a frame can be stamped earlier, which made the number dip below its start for
   a frame (caught by this stage's tests). It now times from its first frame.
 
+## The learning map (built in stage 5)
+
+`/courses/map`, linked from the Courses page. One district per level, opened by the learner's
+own course progress.
+
+| Part | Where | What |
+| --- | --- | --- |
+| Map model | `apps/web/src/lib/world.ts` | `buildWorld` turns the published courses, their lessons and the completed lessons (`/v1/courses`, `/v1/progress/lessons`) into five districts: *das Dorf* (A1), *die Kleinstadt* (A2), *das Kulturviertel* (B1), *das Geschäftsviertel* (B2), *die Universität* (C1). Each is `open`, `done` or `locked`, with its courses, lesson counts, the next lesson of each course and, when locked, a sentence saying what opens it. `focus` is the first open district with work left. |
+| Page | `app/(app)/courses/map/page.tsx`, `components/world/learning-map.tsx` | The district list and the chosen district's panel (progress ring, the lock note, each course with its progress and a "Continue: lesson" link) are the controls. The map above them follows the choice. "Show the whole map" pulls the camera back. |
+| Scene | `components/three/scenes/world-scene.tsx` | The five districts on a path, the university on a hill, under the evening sky. The camera starts over the whole map and glides to the chosen district from its own angle; a gold ring marks it; clicking a district or its floating label chooses it. Locked districts are faded into the haze with dark windows. Renders only while the camera moves (`demand`), cuts under reduced motion. |
+| Landmarks | `architecture/landmarks.ts`, `architecture/districts.ts` | `buildMuseum` (steps, six columns, a pediment), `buildOffice` (a tower with glass bands per floor), `buildUniversity` (hall, wings, clock tower), `buildFountain`, `buildPaths`, and `fade` for locked districts. `buildDistrict(level)` merges each district into one lit body and its lit windows. |
+| Flat map | `components/world/map-fallback.tsx` | An SVG of the path and the five stops in their states, shown first and kept without WebGL or with 3D off. |
+| Scene props | `SceneHost`'s new `sceneProps` | Passes the page's state (districts, view, `onSelect`) into a scene. |
+
+### Decisions made in stage 5
+
+- **Unlocks come from course progress, worked out on the client, until stage 10.** Districts
+  up to the learner's current level are open; beyond that, a district opens at 80% of the
+  lessons of the level before it. This only arranges courses the learner can already open
+  in the catalogue, so nothing is withheld and no reward is granted; stage 10's level and
+  unlock data from the server will replace the rule without changing the page.
+- **Locked districts show what opens them, not their lessons.** They can be chosen and
+  looked at, with the sentence that says how many lessons are left; the catalogue still has
+  every course.
+- **The list is the control; the map is the picture.** Every choice can be made from the
+  district list with a keyboard and a screen reader. The map's labels are pointer shortcuts
+  (hidden from assistive technology, out of the tab order), and the 3D container is hidden
+  from screen readers.
+- **A working scene, so it loads under reduced motion** (`decorative={false}`): the camera
+  cuts instead of gliding, and there is no idle motion at all, so nothing renders between
+  choices.
+- **Each district has its own camera angle,** over open ground, so no neighbour stands in
+  front of it; a test checks the camera never stands over another district.
+- **At `/courses/map`, not a new navigation item,** so the twelve destinations stay as they
+  are and the map belongs to Courses.
+
 ## Stages and what each adds
 
 | Stage | Adds | Depends on |
@@ -126,7 +162,7 @@ All CSS plus two small hooks; nothing loads an animation library.
 | 2 | **Done.** The shared parts above, with tests for the presets, count-up, quality selection, preferences, sound, `SceneHost` and the architecture builders | the installs in INSTALLATION_PLAN.md |
 | 3 | **Done.** The landing hero scene: an evening German town with a castle on the hill, a slow camera drift, a scroll-driven camera path, floating German words and the photo fallback | `SceneHost`, the architecture parts |
 | 4 | **Done.** Dashboard motion: XP counting up from the last value seen, ring and bar fills, a streak flame with three states, hover lift on card links, one staggered entrance. CSS and two small hooks; the dashboard is at 405 KB of 410. | presets |
-| 5 | The learning world: five level districts (A1 village, A2 city, B1 cultural, B2 professional, C1 academic), each a scene with lesson hotspots, unlocked from real course progress (`/v1/progress/lessons`) | `SceneHost`, architecture parts, stage 10's level and unlock data |
+| 5 | **Done.** The learning map at `/courses/map`: five level districts (A1 village, A2 small town, B1 cultural quarter, B2 business district, C1 university) opened by real course progress, each with its courses and next lessons; a flat map without 3D | `SceneHost`, architecture parts; stage 10's level and unlock data will replace the client-side rule |
 | 6 | The gamification UI: XP history, level, quests, achievements, opt-in leaderboard | stage 10's APIs |
 | 7 | Vocabulary rooms (kitchen, restaurant, city): selectable objects showing the word, article, plural, meaning, example and audio from `/v1/vocabulary`, with "Study" adding the word to spaced-repetition review | `SceneHost`, the vocabulary API |
 | 8 | AI tutor presence, typing and streaming entrances, a live speaking waveform (Web Audio analyser), the exam countdown and the results transition | presets |

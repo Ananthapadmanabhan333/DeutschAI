@@ -167,7 +167,7 @@ export function Town({ position, rotationY, shadows, ...options }: Placed & Town
   return <Structure built={built} position={position} rotationY={rotationY} shadows={shadows} />;
 }
 
-/** Meadow with a road down the middle, below the town. */
+/** Meadow with a road down the middle, below the town (`road={0}` for none). */
 export function Ground({ radius = 40, road = 12 }: { radius?: number; road?: number }) {
   return (
     <group>
@@ -175,10 +175,12 @@ export function Ground({ radius = 40, road = 12 }: { radius?: number; road?: num
         <circleGeometry args={[radius, 48]} />
         <meshStandardMaterial color={archPalette.ground} roughness={1} />
       </mesh>
-      <mesh rotation-x={-Math.PI / 2} position={[0, 0.005, 0]} receiveShadow>
-        <planeGeometry args={[road, 1.9]} />
-        <meshStandardMaterial color={archPalette.road} roughness={1} />
-      </mesh>
+      {road > 0 && (
+        <mesh rotation-x={-Math.PI / 2} position={[0, 0.005, 0]} receiveShadow>
+          <planeGeometry args={[road, 1.9]} />
+          <meshStandardMaterial color={archPalette.road} roughness={1} />
+        </mesh>
+      )}
     </group>
   );
 }

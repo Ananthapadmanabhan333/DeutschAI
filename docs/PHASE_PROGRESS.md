@@ -37,6 +37,7 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | UI 8 | UI redesign: mobile app | **Done, with Playfair Display and Inter; signed-in screens not seen on screen** | see below |
 | UI 9 | UI redesign: integration, accessibility and QA | **Done; the live-API check waits for the local stack** | see below |
 | Anim 1 | 3D, animation and gamification: audit, skills, dependencies | **Done** | see below |
+| Anim 5 | 3D learning world and CEFR progression | **Done; checked in the browser with sample data, not against the live API** | see below |
 | Anim 4 | Dashboard motion and interactions | **Done; checked in the browser with sample data, not against the live API** | see below |
 | Anim 3 | 3D landing page | **Done; checked in the browser at desktop and phone sizes, not yet on a phone** | see below |
 | Anim 2 | Animation architecture and reusable components | **Done; 3D checked in the browser, not yet on a phone** | see below |
@@ -796,6 +797,72 @@ test; `alembic check` reports no drift.
 **Phase 13, exam preparation environment.** To finish phase 12's content: record the two
 dialogue scripts (two voices each, about 30 seconds), upload them at `/audio` in the admin
 app, check the drafted transcripts and submit them for review.
+
+## Animation stage 5: 3D learning world and CEFR progression
+
+The learning map at `/courses/map`, on `feature/animation`
+([animation/ANIMATION_ARCHITECTURE.md](animation/ANIMATION_ARCHITECTURE.md#the-learning-map-built-in-stage-5)).
+Five districts, one per level from the A1 village to the C1 university, opened by the
+learner's real course progress, each listing its courses and the next lesson in each.
+
+### What was built
+
+| Part | Files |
+| --- | --- |
+| Map model | `apps/web/src/lib/world.ts`: districts, their states and what opens a locked one, from courses, lessons and completed lessons |
+| Page | `app/(app)/courses/map/page.tsx`, `components/world/learning-map.tsx`, `components/world/map-fallback.tsx`, `lib/api/course-details.ts`; a "Your map" button on the Courses page |
+| Scene | `components/three/scenes/world-scene.tsx`: districts on a path, camera glides and per-district angles, a ring on the chosen district, clickable labels, locked districts faded |
+| Buildings | `architecture/landmarks.ts` (museum, office tower, university, fountain, paths, `fade`), `architecture/districts.ts` (the five districts and their sites) |
+| Shared parts | `SceneHost` passes `sceneProps` to a scene; the geometry helpers are exported for new builders; `Ground` can leave out its road |
+
+### Checked in the browser
+
+Through a temporary page that rendered the real map with sample data (the API is down), at
+1280 × 800 and 375 × 812, removed before committing. The sample learner was at A2, with A1
+finished, A2 at 5 of 6 lessons and B1 at 2 of 8:
+- The map loaded, started over the whole map and glided to A2, the first district with work
+  left; the list and panel matched (A1 finished, A2 and B1 open, B2 and C1 locked).
+- Choosing each district from the list moved the camera there; clicking B2's label on the
+  map chose it, and its panel said "Opens after 5 more lessons in B1 (80% of its 8 lessons)".
+- Locked districts stood faded with dark windows.
+- On a phone the districts became a row of five and the labels showed only the level; no
+  sideways scrolling.
+- With 3D turned off, the flat map showed the path and the stops, A2 ringed.
+
+The check led to four fixes before committing:
+- Clouds sat below the overview camera and blocked it, so the map has none.
+- The B1 buildings stood in front of the B2 view, so each district got its own camera angle.
+- Labels floated beside their districts, so they now sit above each centre.
+- The mountains loomed over the far districts, so they moved further out.
+
+The camera test then found the A2 view standing over the A1 village, and its angle moved.
+
+### Tests run (6 December 2026)
+
+| Suite | Result |
+| --- | --- |
+| Lint, types and tests, every package (18 turbo tasks) | all passed; web 194 (21 new) |
+| Web production build and bundle budgets | builds; every page as after stage 4; the new map page 394 KB of 410, now budgeted |
+| Map scene chunk | 4 KB gzipped, plus the 245 KB three.js chunk shared with the landing hero |
+| Formatting | clean |
+
+New tests:
+- `lib/world.test.ts`: the five districts, opening by current level and at 80%, the lock
+  sentences, done and focus, courses still loading, the summary sentence.
+- `components/three/world-scene.test.ts`: landmarks on the ground, towers growing with
+  floors, the lit clock, seeding; districts within their vertex budgets, locked fading;
+  a ceiling for the whole map; districts apart; the camera never over a neighbour; the field
+  of view.
+- `components/__tests__/learning-map.test.tsx`: the district list and its states, the next
+  lesson link, a locked district's note without lessons, the flat map without WebGL, and the
+  scene following the choice in both directions.
+
+### Not verified, and why
+
+- **The live API.** Sample data only; the page reads the same endpoints the Courses page uses.
+- **A real phone or a slow laptop.** Checked on this machine only (stage 9 and 11).
+- **Server-side unlocks.** The rule runs on the client until stage 10 provides level and
+  unlock data.
 
 ## Animation stage 4: dashboard motion and interactions
 

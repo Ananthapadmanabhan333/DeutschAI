@@ -12,6 +12,7 @@ const BUDGETS_KB = {
   "dashboard.html": 410,
   "progress.html": 410,
   "plans.html": 410,
+  "courses/map.html": 410, // the learning map; its 3D loads separately
 };
 
 const root = fileURLToPath(new URL("../.next/", import.meta.url));

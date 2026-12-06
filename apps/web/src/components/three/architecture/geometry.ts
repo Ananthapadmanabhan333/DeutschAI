@@ -32,7 +32,7 @@ export interface Built {
 }
 
 export type Vec3 = [number, number, number];
-type Target = "body" | "glow";
+export type Target = "body" | "glow";
 
 /** Collects painted parts and merges them into a lit `body` and an unlit `glow` geometry. */
 export class Parts {
@@ -100,7 +100,7 @@ function merge(parts: BufferGeometry[]): BufferGeometry | null {
   return merged;
 }
 
-function triangle(a: Vec3, b: Vec3, c: Vec3): BufferGeometry {
+export function triangle(a: Vec3, b: Vec3, c: Vec3): BufferGeometry {
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new Float32BufferAttribute([...a, ...b, ...c], 3));
   geometry.computeVertexNormals();
@@ -112,7 +112,7 @@ function triangle(a: Vec3, b: Vec3, c: Vec3): BufferGeometry {
  * walls of height `base`. The two slopes are thin slabs with an overhang; the gable ends
  * are filled in the wall colour.
  */
-function gableRoof(
+export function gableRoof(
   parts: Parts,
   {
     width,
@@ -154,14 +154,14 @@ function gableRoof(
   parts.add(triangle([-x, base, -half], [-x, base, half], [-x, base + rise, 0]), wall);
 }
 
-type Face = "front" | "back" | "right" | "left";
+export type Face = "front" | "back" | "right" | "left";
 
 /**
  * Places a box flat on one wall of a `width` × `depth` footprint. `u` runs along the wall
  * (left to right seen from outside), `y` is the height, `size` is [along, up, out], and
  * `tilt` turns the box within the wall (for braces).
  */
-function onWall(
+export function onWall(
   parts: Parts,
   footprint: { width: number; depth: number },
   face: Face,
@@ -188,7 +188,7 @@ function wallLength(footprint: { width: number; depth: number }, face: Face): nu
 }
 
 /** Evenly spaced positions along a wall, `spacing` apart at most. */
-function slots(length: number, spacing: number): number[] {
+export function slots(length: number, spacing: number): number[] {
   const count = Math.max(1, Math.floor(length / spacing));
   const step = length / count;
   return Array.from({ length: count }, (_, i) => -length / 2 + step * (i + 0.5));

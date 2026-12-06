@@ -4,7 +4,8 @@ import { EmptyState } from "@deutschai/ui/empty-state";
 import { ErrorState } from "@deutschai/ui/error-state";
 import { Progress } from "@deutschai/ui/progress";
 import { Skeleton } from "@deutschai/ui/skeleton";
-import { BookOpenIcon, CheckCircle2Icon, PenLineIcon } from "lucide-react";
+import { Button } from "@deutschai/ui/button";
+import { BookOpenIcon, CheckCircle2Icon, MapIcon, PenLineIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -30,6 +31,14 @@ export default function CoursesPage() {
       <PageHeader
         title="Courses"
         description="Structured courses for each CEFR level, each preparing you for that level's exams."
+        actions={
+          <Button asChild variant="outline">
+            <Link href="/courses/map">
+              <MapIcon aria-hidden />
+              Your map
+            </Link>
+          </Button>
+        }
       />
       <div role="group" aria-label="Filter by level" className="mb-8 flex flex-wrap gap-2">
         {[null, ...courseLevels].map((l) => (
