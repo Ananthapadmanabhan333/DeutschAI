@@ -179,6 +179,47 @@ test.describe("learning map", () => {
   });
 });
 
+test.describe("vocabulary rooms", () => {
+  test("choose a word from the keyboard; the room follows and Study sends only word IDs", async ({
+    page,
+  }) => {
+    const seen = await mockApi(page, { "POST /v1/review/cards": [] });
+    await page.goto("/vocabulary/rooms");
+    const word = page.getByRole("button", { name: /^der Apfel/ });
+    await expect(word).toBeVisible();
+    await word.focus();
+    await page.keyboard.press("Enter");
+    await expect(word).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByText("Der Apfel ist rot.")).toBeVisible();
+    await expect(page.locator("[data-scene-state]")).toHaveAttribute("data-scene-state", "ready", {
+      timeout: 60_000,
+    });
+    await page.getByRole("button", { name: /^Study/ }).click();
+    await expect.poll(() => seen.some((r) => r.method === "POST")).toBe(true);
+    const post = seen.find((r) => r.method === "POST")!;
+    expect(post.path).toBe("/v1/review/cards");
+    expect(JSON.parse(post.body ?? "{}")).toEqual({ vocabulary_item_ids: ["word-Apfel"] });
+  });
+
+  test("shows the flat plan with 3D off, and still loads under reduced motion", async ({
+    page,
+  }) => {
+    await mockApi(page);
+    await page.addInitScript(() => localStorage.setItem("deutschai.sceneQuality", "off"));
+    await page.goto("/vocabulary/rooms");
+    await expect(page.getByRole("button", { name: /^der Apfel/ })).toBeVisible();
+    expect(await sceneState(page)).toBe("fallback");
+    await expect(page.locator("canvas")).toHaveCount(0);
+
+    await page.addInitScript(() => localStorage.removeItem("deutschai.sceneQuality"));
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.reload();
+    await expect(page.locator("[data-scene-state]")).toHaveAttribute("data-scene-state", "ready", {
+      timeout: 60_000,
+    });
+  });
+});
+
 test.describe("achievements", () => {
   test("joins the leaderboard only when asked, and never sends an XP amount", async ({ page }) => {
     const seen = await mockApi(page, {

@@ -36,16 +36,17 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | UI 7 | UI redesign: plans and billing, settings, the admin app | **Done; checked with sample data, not yet against the live API** | see below |
 | UI 8 | UI redesign: mobile app | **Done, with Playfair Display and Inter; signed-in screens not seen on screen** | see below |
 | UI 9 | UI redesign: integration, accessibility and QA | **Done; the live-API check waits for the local stack** | see below |
-| Anim 9 | Mobile interactions: haptics, flashcard swipe, 2D learning map | **Done; tested in Jest and checked in Expo web with sample data; not run on a phone (no frame rates or haptics measured), no 3D** | see below |
-| Anim 8 | AI tutor, speaking and listening animation, exam countdown and results | **Done; checked in the browser with sample data, a stand-in microphone and a throttled background pane, not against the live API** | see below |
-| Anim 7 | Interactive vocabulary rooms (kitchen, restaurant, city) | **Done; checked in the browser with sample data, not against the live API; no audio (the API has none)** | see below |
 | Anim 1 | 3D, animation and gamification: audit, skills, dependencies | **Done** | see below |
-| Anim 6 | XP, levels, quests and leaderboard screens | **Done; checked in the browser with sample data, not against the live API** | see below |
-| Anim 10 | Backend gamification: XP ledger, levels, quests, opt-in leaderboard, rewards (done before stage 6) | **Done; unit-tested, the integration tests wait for a running database** | see below |
-| Anim 5 | 3D learning world and CEFR progression | **Done; checked in the browser with sample data, not against the live API** | see below |
-| Anim 4 | Dashboard motion and interactions | **Done; checked in the browser with sample data, not against the live API** | see below |
-| Anim 3 | 3D landing page | **Done; checked in the browser at desktop and phone sizes, not yet on a phone** | see below |
 | Anim 2 | Animation architecture and reusable components | **Done; 3D checked in the browser, not yet on a phone** | see below |
+| Anim 3 | 3D landing page | **Done; checked in the browser at desktop and phone sizes, not yet on a phone** | see below |
+| Anim 4 | Dashboard motion and interactions | **Done; checked in the browser with sample data, not against the live API** | see below |
+| Anim 5 | 3D learning world and CEFR progression | **Done; checked in the browser with sample data, not against the live API** | see below |
+| Anim 6 | XP, levels, quests and leaderboard screens | **Done; checked in the browser with sample data, not against the live API** | see below |
+| Anim 7 | Interactive vocabulary rooms (kitchen, restaurant, city) | **Done; checked in the browser with sample data, not against the live API; no audio (the API has none)** | see below |
+| Anim 8 | AI tutor, speaking and listening animation, exam countdown and results | **Done; checked in the browser with sample data, a stand-in microphone and a throttled background pane, not against the live API** | see below |
+| Anim 9 | Mobile interactions: haptics, flashcard swipe, 2D learning map | **Done; tested in Jest and checked in Expo web with sample data; not run on a phone (no frame rates or haptics measured), no 3D** | see below |
+| Anim 10 | Backend gamification: XP ledger, levels, quests, opt-in leaderboard, rewards (done before stage 6) | **Done; unit-tested, the integration tests wait for a running database** | see below |
+| Anim 11 | Testing, optimisation and final polish | **Done; browser checks run on a dev server with a fixture API; not on a phone or against the live API** | see below |
 
 Phases 3–5 are committed as `4b7b561` on `feature/core-platform-learning-engine`; phase 6 is on
 `feature/ai-service-layer`, branched from it, phase 7 on `feature/ai-tutor`, branched from
@@ -802,6 +803,66 @@ test; `alembic check` reports no drift.
 **Phase 13, exam preparation environment.** To finish phase 12's content: record the two
 dialogue scripts (two voices each, about 30 seconds), upload them at `/audio` in the admin
 app, check the drafted transcripts and submit them for review.
+
+## Animation stage 11: testing, optimisation and final polish
+
+The last stage, after stages 7, 8 and 9 were built in parallel sessions and merged into
+`feature/animation` at the user's request (merge commits `da2b750`, `ebbfcb8`, `59f8d58`;
+conflicts were only in the shared docs and in `lib/use-seen-count.ts`, where both new hooks
+were kept).
+
+### What was added
+
+| Part | Files |
+| --- | --- |
+| Browser checks | `apps/web/playwright.config.ts`, `apps/web/e2e/fixtures.ts`, `apps/web/e2e/animation.spec.ts`: Playwright (installed with the user's approval) against a dev server without Supabase, with the API answered from fixtures, so no Docker is needed; WebGL on SwiftShader as on a CI runner |
+| CI | `.github/workflows/ci.yml`: the browser checks run after the budgets, keeping traces on failure |
+| Fixes | `components/three/scene-canvas.tsx` and `scene-host.tsx` (below) |
+| Housekeeping | `.gitignore` for Playwright output; `.prettierignore` for local session worktrees |
+
+The 11 browser checks:
+- the landing hero loads its town, and under reduced motion stays a photo without fetching
+  the 3D code
+- the dashboard's entrance stops under reduced motion with nothing held back by a delay
+- the streak, XP and level pills can be reached by keyboard
+- the learning map can be driven by keyboard, shows its flat map with 3D off, and still loads
+  under reduced motion
+- WebGL contexts are given back, visit after visit, and the heap settles
+- the vocabulary rooms: a word chosen by keyboard, "Study" sending only the word's ID, the
+  flat plan with 3D off, loading under reduced motion
+- the leaderboard joins only when asked, and no request carries an XP amount
+
+### Found and fixed
+
+Next 16 keeps recently visited routes rendered but hidden (React Activity) for instant back
+navigation. Two problems followed for every 3D scene:
+- **A scene shown again stayed on "loading"**, behind its picture: hiding had released the
+  WebGL context, and the revealed canvas never drew again. `SceneHost` now mounts a fresh
+  canvas when shown again and ignores failure reports from the old one.
+- **A hidden route kept its WebGL context and GPU memory.** `SceneCanvas` now releases the
+  renderer whenever its scene is hidden or unmounted.
+
+The memory check confirmed both: every context made was released, and the map came back
+ready on each of four visits.
+
+### Tests run (7 December 2026), on the merged branch
+
+| Suite | Result |
+| --- | --- |
+| Lint, types and tests (18 turbo tasks) | all passed: web 237, mobile 85, domain 94, design tokens 73, admin 28, API client 14, logger 6 |
+| Browser checks (Playwright) | 11 passed |
+| Web build and budgets | all within budget: landing 296/300, sign-in 378/400, dashboard 406/410 (1 KB more after the merge), progress 393, plans 398, learning map 394, achievements 393, vocabulary rooms 392 (each of 410) |
+| Backend | 484 unit tests passed with the CI environment variables set; ruff and strict mypy clean; integration tests not run (no PostgreSQL here) |
+| Formatting | clean, apart from the git-ignored `apps/mobile/expo-env.d.ts` |
+
+### Not verified, and why
+
+- **A real phone.** Frame rates, haptics and touch were not measured on a device.
+- **The live API and the database.** Docker isn't running; the stage 10 integration tests and
+  migration 0018 wait for it.
+- **The dashboard hydration warning.** The greeting ("Guten Morgen") is worked out from the
+  clock on the server and again in the browser, which can differ; seen in the browser checks,
+  harmless, and older than this programme.
 
 ## Animation stage 9: mobile interactions
 

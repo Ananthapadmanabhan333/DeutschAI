@@ -297,7 +297,7 @@ presets (`ReduceMotion.System`).
 | 8 | **Done.** Tutor presence (a still halo and typing dots), new messages rising once without re-animating streamed text, a live speaking waveform from the recording's own Web Audio analyser, the transcript mark cross-fading, the exam countdown counting its days once with a phase track, and the results transition with one celebration | presets |
 | 9 | **Done.** Mobile: haptics (`expo-haptics`) with a Settings switch, flashcard swipe on the review screen, the 2D learning map with the shared `buildWorld` rule, entrances and progress fills on the presets; no 3D (no device test was possible) | Expo installs |
 | 10 | **Done (before stage 6).** Backend: an XP ledger, levels, quests, an opt-in leaderboard and rewards (below) | — |
-| 11 | Playwright checks (reduced motion, fallback, keyboard), a memory check after leaving scenes, the budgets | everything |
+| 11 | **Done.** 11 Playwright checks (reduced motion, fallbacks, keyboard, WebGL contexts and heap after leaving scenes, no XP sent), run in CI; every budget held; two fixes for scenes on routes Next keeps hidden (see the stage 11 entry in PHASE_PROGRESS.md) | everything |
 
 ## Gamification screens (built in stage 6)
 

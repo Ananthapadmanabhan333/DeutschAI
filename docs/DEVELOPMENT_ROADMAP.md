@@ -152,7 +152,7 @@ rewards), interactive vocabulary rooms, and sound and haptics. Plans and decisio
 | 8 | AI tutor, speaking and listening animation | **Done**: tutor presence and typing, messages rising once, a live speaking waveform, the transcript mark, the exam countdown and the results transition |
 | 9 | Mobile interactions and performance | **Done**: haptics with a Settings switch, swipe-to-grade flashcards, a 2D learning map sharing the web's unlock rule, preset entrances and fills; no 3D, and phone frame rates and haptics not yet measured on a device |
 | 10 | Backend gamification integration | **Done, before stage 6**: XP ledger, levels, quests, opt-in leaderboard, rewards; integration tests wait for Docker |
-| 11 | Testing, optimisation and final polish | |
+| 11 | Testing, optimisation and final polish | **Done**: Playwright checks in CI, budgets held, 3D fixed for back navigation and hidden routes |
 
 Decisions recorded in Stage 1:
 - **3D only in lazy chunks:** the landing page and dashboard have 6 KB of budget left.

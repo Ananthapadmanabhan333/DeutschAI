@@ -102,6 +102,20 @@ jobs:
           NEXT_PUBLIC_API_URL: http://localhost:8000
       - name: Web JavaScript budgets
         run: pnpm --filter @deutschai/web check:bundle
+      # Animation checks in a real browser (stage 11): reduced motion, 3D fallbacks, keyboard,
+      # WebGL contexts released. A dev server with a fixture API; no database needed.
+      - name: Browser for the animation checks
+        run: pnpm --filter @deutschai/web exec playwright install --with-deps chromium
+      - name: Animation checks (Playwright)
+        run: pnpm --filter @deutschai/web test:e2e
+        env:
+          CI: "true"
+      - name: Keep the Playwright traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces
+          path: apps/web/test-results
 
   mobile:
     name: Mobile (lint, types, tests, bundle)

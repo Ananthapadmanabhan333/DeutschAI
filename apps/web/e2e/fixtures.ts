@@ -131,6 +131,28 @@ export const fixtures: Record<string, unknown> = {
     next_cursor: null,
   },
   "/v1/me/achievements": [],
+  "/v1/vocabulary": {
+    items: [
+      ["Kühlschrank", "der", "fridge", "Kühlschränke", "Die Milch ist im Kühlschrank."],
+      ["Tisch", "der", "table", "Tische", null],
+      ["Milch", "die", "milk", null, null],
+      ["Apfel", "der", "apple", "Äpfel", "Der Apfel ist rot."],
+      ["Tasse", "die", "cup", "Tassen", null],
+      ["Messer", "das", "knife", "Messer", null],
+    ].map(([lemma, article, english, plural, example]) => ({
+      id: `word-${lemma}`,
+      lemma,
+      article,
+      plural,
+      part_of_speech: "noun",
+      cefr_level: "A1",
+      translations: { en: english },
+      example_de: example,
+      example_translations: example ? { en: `(${english})` } : {},
+    })),
+    next_cursor: null,
+  },
+  "/v1/review/cards": [],
   "/v1/me/xp": {
     xp_total: 1340,
     xp_today: 40,

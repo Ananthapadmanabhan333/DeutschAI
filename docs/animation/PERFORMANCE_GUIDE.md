@@ -136,4 +136,7 @@ mesh so it can be clicked and lit; the frame loop is `demand`, so an idle room c
 - Frame time on an average Android phone and a low-end laptop: no device has been tested
   yet (stage 9 and stage 11). The landing hero renders every frame while on screen; if a
   phone struggles, the low level should render it at 30 frames a second.
-- Memory after entering and leaving scenes repeatedly (stage 11, Playwright).
+- ~~Memory after entering and leaving scenes repeatedly~~: measured in stage 11 by
+  `e2e/animation.spec.ts`. Every WebGL context is released after leaving the learning map,
+  four visits in a row, and the heap settles. Two fixes made this true: hidden routes now
+  release their renderer, and revealed ones mount a fresh canvas.
