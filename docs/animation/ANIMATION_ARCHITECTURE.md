@@ -163,12 +163,37 @@ own course progress.
 | 3 | **Done.** The landing hero scene: an evening German town with a castle on the hill, a slow camera drift, a scroll-driven camera path, floating German words and the photo fallback | `SceneHost`, the architecture parts |
 | 4 | **Done.** Dashboard motion: XP counting up from the last value seen, ring and bar fills, a streak flame with three states, hover lift on card links, one staggered entrance. CSS and two small hooks; the dashboard is at 405 KB of 410. | presets |
 | 5 | **Done.** The learning map at `/courses/map`: five level districts (A1 village, A2 small town, B1 cultural quarter, B2 business district, C1 university) opened by real course progress, each with its courses and next lessons; a flat map without 3D | `SceneHost`, architecture parts; stage 10's level and unlock data will replace the client-side rule |
-| 6 | The gamification UI: XP history, level, quests, achievements, opt-in leaderboard | stage 10's APIs |
+| 6 | **Done.** The gamification UI on the Achievements page: level and rewards, quests, 30-day XP history, the opt-in leaderboard; a level pill on the dashboard | stage 10's APIs |
 | 7 | Vocabulary rooms (kitchen, restaurant, city): selectable objects showing the word, article, plural, meaning, example and audio from `/v1/vocabulary`, with "Study" adding the word to spaced-repetition review | `SceneHost`, the vocabulary API |
 | 8 | AI tutor presence, typing and streaming entrances, a live speaking waveform (Web Audio analyser), the exam countdown and the results transition | presets |
 | 9 | Mobile: Reanimated presets, haptics, a 2D world map, flashcard swipe; 3D only if a device test passes | Expo installs |
 | 10 | **Done (before stage 6).** Backend: an XP ledger, levels, quests, an opt-in leaderboard and rewards (below) | — |
 | 11 | Playwright checks (reduced motion, fallback, keyboard), a memory check after leaving scenes, the budgets | everything |
+
+## Gamification screens (built in stage 6)
+
+On the Achievements page, from stage 10's API (`lib/api/gamification.ts`, kept out of
+`queries.ts` so other pages don't load it). Nothing is calculated in the browser.
+
+| Part | Where | What |
+| --- | --- | --- |
+| Level card | `components/gamification/level-card.tsx` | The level in a ring filling to the next level, the badge framed by the best frame unlocked (bronze, silver, gold), XP to the next level and today's XP, and the five rewards, locked or unlocked. After a level-up since the last visit the badge arrives with `animate-level-up` (the screen's one celebration) and a status line says "You reached level n" once. |
+| Quests | `components/gamification/quest-board.tsx` | Today's and this week's quests with progress bars, the bonus and a done tick. |
+| XP history | `components/gamification/xp-history.tsx` | A bar a day for 30 days, growing in (`animate-fill-column`), today in gold; a summary sentence and XP by kind of work as the accessible figures. |
+| Leaderboard | `components/gamification/leaderboard-card.tsx` | Until joined: what joining means (a made-up German name, rank and weekly XP only, leave any time) and a join button. Joined: the league by pseudonym, your row even outside the top 20, "New name" and "Leave". |
+| Dashboard | `StreakBadges` | A "Level n" pill beside the streak and XP. |
+
+### Decisions made in stage 6
+
+- **One page for it all.** Achievements already held the streak and milestones. Level,
+  quests, XP history and the board sit there rather than in new navigation; the dashboard
+  gets one level pill (no new data, so no extra weight).
+- **XP level and German level are kept apart in words.** "Level 6" is the XP level; the CEFR
+  tile now says "German level: Elementary".
+- **No sound on a level-up.** It's noticed on page load, not after the learner's own action,
+  so it's visual only (the sound rule from stage 2).
+- **Frames apply themselves.** The best unlocked frame is used; choosing one, and the map
+  lighting rewards, wait until there is somewhere to keep the choice.
 
 ## Gamification on the server (built in stage 10)
 

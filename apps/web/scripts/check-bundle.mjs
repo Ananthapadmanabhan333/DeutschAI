@@ -13,6 +13,7 @@ const BUDGETS_KB = {
   "progress.html": 410,
   "plans.html": 410,
   "courses/map.html": 410, // the learning map; its 3D loads separately
+  "achievements.html": 410, // level, quests, XP history and the leaderboard
 };
 
 const root = fileURLToPath(new URL("../.next/", import.meta.url));

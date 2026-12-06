@@ -100,6 +100,7 @@ describe("streak flame", () => {
     const xp = screen.getByRole("link", { name: "1,234 XP" });
     expect(xp).toHaveClass("hover-lift");
     expect(screen.getByRole("link", { name: "5-day streak" })).toHaveClass("hover-lift");
+    expect(screen.getByRole("link", { name: "Level 5" })).toHaveAttribute("href", "/achievements");
   });
 });
 

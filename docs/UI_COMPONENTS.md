@@ -112,6 +112,7 @@ Built in animation stage 2; the full list is in
 | Component | Use |
 | --- | --- |
 | `three/scene-host.tsx` | `SceneHost({ load, fallback, label, decorative, sceneProps })`: the only way to put 3D on a page. Pass a module-level `load = () => import("./my-scene")` and a still picture (`PhotoPanel`) as `fallback`; `sceneProps` carry page state into the scene. |
+| `gamification/*.tsx` | `LevelCard`, `QuestBoard`, `XpHistory`, `LeaderboardCard` on the Achievements page (stage 6); hooks in `lib/api/gamification.ts`; `useSeenRise` in `lib/use-seen-count.ts` for the level-up moment. |
 | `world/learning-map.tsx` | `LearningMap`: the learning map page body (district list, district panel, the map and its flat fallback). The model is `buildWorld` in `lib/world.ts`. |
 | `three/scene-canvas.tsx` | `SceneCanvas`: the canvas inside a scene module; takes the `SceneProps` it was given. |
 | `three/architecture/kit.tsx` | `House`, `Church`, `Station`, `Tree`, `Town`, `Castle`, `Hill`, `Range`, `Clouds`, `Sky`, `Ground` (`road={0}` for none), `TownLights`, `Structure` for any built geometry. Builders for the learning map are in `landmarks.ts` and `districts.ts`. |

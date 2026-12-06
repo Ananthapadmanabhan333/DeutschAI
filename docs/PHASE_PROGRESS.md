@@ -37,6 +37,7 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | UI 8 | UI redesign: mobile app | **Done, with Playfair Display and Inter; signed-in screens not seen on screen** | see below |
 | UI 9 | UI redesign: integration, accessibility and QA | **Done; the live-API check waits for the local stack** | see below |
 | Anim 1 | 3D, animation and gamification: audit, skills, dependencies | **Done** | see below |
+| Anim 6 | XP, levels, quests and leaderboard screens | **Done; checked in the browser with sample data, not against the live API** | see below |
 | Anim 10 | Backend gamification: XP ledger, levels, quests, opt-in leaderboard, rewards (done before stage 6) | **Done; unit-tested, the integration tests wait for a running database** | see below |
 | Anim 5 | 3D learning world and CEFR progression | **Done; checked in the browser with sample data, not against the live API** | see below |
 | Anim 4 | Dashboard motion and interactions | **Done; checked in the browser with sample data, not against the live API** | see below |
@@ -798,6 +799,62 @@ test; `alembic check` reports no drift.
 **Phase 13, exam preparation environment.** To finish phase 12's content: record the two
 dialogue scripts (two voices each, about 30 seconds), upload them at `/audio` in the admin
 app, check the drafted transcripts and submit them for review.
+
+## Animation stage 6: gamification screens
+
+On the Achievements page, on stage 10's API, on `feature/animation`
+([animation/ANIMATION_ARCHITECTURE.md](animation/ANIMATION_ARCHITECTURE.md#gamification-screens-built-in-stage-6)).
+Stages 7, 8 and 9 were started at the same time in their own sessions and branches, at the
+user's request.
+
+### What was built
+
+| Part | Files |
+| --- | --- |
+| Hooks | `apps/web/src/lib/api/gamification.ts`: XP, quests, leaderboard, join, new name, leave |
+| Screens | `components/gamification/`: level card with rewards and the level-up moment, quest board, 30-day XP history, leaderboard card |
+| Page | `app/(app)/achievements/page.tsx`: tiles (streak, milestones, lessons, German level), then level and quests, XP history, leaderboard and milestones, arriving in one stagger |
+| Dashboard | a "Level n" pill in `StreakBadges` |
+| CSS | `animate-fill-column` and `animate-level-up` in `globals.css` |
+
+### Checked in the browser
+
+Through a temporary page with sample data (the API is down), removed before committing, at
+1280 × 900 and 375 × 812:
+- the level ring with its bronze frame, and "You reached level 6" after a seen level of 5
+- quests with progress bars and done ticks
+- the 30-day chart with today in gold and XP by kind of work
+- the leaderboard before joining (what joining means) and after (pseudonyms, your row
+  highlighted, "New name" and "Leave")
+- no sideways scrolling on a phone
+
+One fix came from it: the leaderboard icon wrapped under its heading on a phone, so it's
+hidden there.
+
+### Tests run (7 December 2026)
+
+| Suite | Result |
+| --- | --- |
+| Lint, types and tests (18 turbo tasks) | all passed; web 202 (8 new) |
+| Build and bundle budgets | every page as before; Achievements 394 KB of a new 410 KB budget |
+
+`components/__tests__/gamification.test.tsx` covers:
+- the level card's ring, XP to next and rewards
+- the level-up shown once
+- the best frame
+- quest progress and done states
+- the XP summary and sources
+- joining only when asked
+- the joined board with your row outside the top, a new name and leaving
+
+The achievements page and dashboard tests were updated.
+
+### Not verified, and why
+
+- **The live API.** Sample data only; the server side is in stage 10, itself not yet run
+  against PostgreSQL.
+- **Choosing a frame, and the map lighting rewards.** Not built: there is nowhere to keep
+  the choice yet.
 
 ## Animation stage 10: backend gamification (done before stage 6)
 

@@ -56,6 +56,17 @@ vi.mock("@/lib/api/queries", async (importOriginal) => ({
   }),
 }));
 
+// The level, quests and leaderboard are covered in gamification.test.tsx; here they load.
+vi.mock("@/lib/api/gamification", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/api/gamification")>()),
+  useXp: () => ({ isPending: true }),
+  useQuests: () => ({ isPending: true }),
+  useLeaderboard: () => ({ isPending: true }),
+  useJoinLeaderboard: () => ({ isPending: false }),
+  useRenameOnLeaderboard: () => ({ isPending: false }),
+  useLeaveLeaderboard: () => ({ isPending: false }),
+}));
+
 const insights = {
   activity: { lessons_completed: 6 },
   forecast: { remaining_lessons: 18, target_level: "B1" },
@@ -79,11 +90,12 @@ describe("ProgressOverview", () => {
 });
 
 describe("AchievementsPage", () => {
-  it("shows streak, XP, lessons and level, then earned and coming milestones", async () => {
+  it("shows streak, milestones, lessons and German level, then earned and coming milestones", async () => {
     const { container } = render(<AchievementsPage />);
     expect(screen.getByText("12-day")).toBeInTheDocument();
-    expect(screen.getByText("3,240")).toBeInTheDocument();
-    expect(screen.getByText("Elementary level")).toBeInTheDocument();
+    expect(screen.getByText("Milestone")).toBeInTheDocument();
+    expect(screen.getByText("German level: Elementary")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Weekly leaderboard" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Earned (1)" })).toBeInTheDocument();
     expect(screen.getByText("First mock")).toBeInTheDocument();
     expect(await axeViolations(container)).toEqual([]);

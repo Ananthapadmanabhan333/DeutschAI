@@ -40,3 +40,18 @@ export function useSeenCount(key: string, value: number): number {
   }, [key, value]);
   return useCountUp(value, { from });
 }
+
+/**
+ * Whether ``value`` has grown since this device last showed it for ``key`` (a level-up since
+ * the last visit). False the first time. Remembers the new value.
+ */
+export function useSeenRise(key: string, value: number): boolean {
+  const [rose] = useState(() => {
+    const seen = readSeen(key);
+    return seen !== null && seen < value;
+  });
+  useEffect(() => {
+    writeSeen(key, value);
+  }, [key, value]);
+  return rose;
+}

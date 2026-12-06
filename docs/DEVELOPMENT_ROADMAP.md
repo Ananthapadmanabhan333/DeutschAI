@@ -147,7 +147,7 @@ rewards), interactive vocabulary rooms, and sound and haptics. Plans and decisio
 | 3 | 3D landing page | **Done**: an evening town with a castle on the hill, camera drift and scroll path, floating German words, photo fallback |
 | 4 | Dashboard motion and interactions | **Done**: staggered entrance, ring and bar fills, XP counting up from the last value seen, a three-state streak flame, hover lift |
 | 5 | 3D learning world and CEFR progression | **Done**: the learning map at `/courses/map`, five districts opened by course progress, with a flat map without 3D |
-| 6 | XP, streaks, achievements and quests (UI) | Next: its APIs are built (stage 10) |
+| 6 | XP, streaks, achievements and quests (UI) | **Done**: level and rewards, quests, XP history and the opt-in leaderboard on the Achievements page |
 | 7 | Interactive vocabulary environments | |
 | 8 | AI tutor, speaking and listening animation | |
 | 9 | Mobile interactions and performance | |

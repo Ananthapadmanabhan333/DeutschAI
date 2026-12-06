@@ -3,16 +3,14 @@
 import { formatDate } from "@deutschai/domain";
 import { ErrorState } from "@deutschai/ui/error-state";
 import { Skeleton } from "@deutschai/ui/skeleton";
-import {
-  AwardIcon,
-  BookOpenIcon,
-  FlameIcon,
-  StarIcon,
-  TrophyIcon,
-  type LucideIcon,
-} from "lucide-react";
+import { AwardIcon, BookOpenIcon, FlameIcon, TrophyIcon, type LucideIcon } from "lucide-react";
 
 import { StudioHeader } from "@/components/app-shell/studio-header";
+import { LeaderboardCard } from "@/components/gamification/leaderboard-card";
+import { LevelCard } from "@/components/gamification/level-card";
+import { QuestBoard } from "@/components/gamification/quest-board";
+import { XpHistory } from "@/components/gamification/xp-history";
+import { useQuests, useXp } from "@/lib/api/gamification";
 import {
   useAchievementCatalogue,
   useEarnedAchievements,
@@ -21,9 +19,14 @@ import {
   useMotivation,
 } from "@/lib/api/queries";
 import { levelNames } from "@/lib/levels";
+import { enterClass, enterDelay } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-/** Milestones (PRD GAM-FR-05): the ones earned, with when, and the ones still ahead. */
+/**
+ * Achievements (PRD GAM-FR-05, animation stage 6): the learner's level and rewards, today's
+ * and this week's quests, the last 30 days of XP, the opt-in weekly leaderboard, and the
+ * milestones earned and still ahead. Every figure comes from the server.
+ */
 export default function AchievementsPage() {
   const catalogue = useAchievementCatalogue();
   const earned = useEarnedAchievements();
@@ -33,26 +36,71 @@ export default function AchievementsPage() {
       <StudioHeader
         icon={TrophyIcon}
         title="Achievements"
-        description="Celebrate your milestones: marks of real progress such as lessons, unit tests, texts and spoken answers, mocks, words you know well, and days you met your goal."
+        description="Your level, quests and milestones: marks of real progress such as lessons, unit tests, texts and spoken answers, mocks, words you know well, and days you met your goal."
       />
-      <StatTiles />
-      {catalogue.isPending || earned.isPending ? (
-        <Skeleton className="h-64 rounded-xl" />
-      ) : failed ? (
-        <ErrorState
-          error={failed}
-          onRetry={() => {
-            void catalogue.refetch();
-            void earned.refetch();
-          }}
-        />
-      ) : (
-        <Milestones
-          all={catalogue.data?.items ?? []}
-          earned={new Map((earned.data ?? []).map((e) => [e.achievement.code, e.awarded_at]))}
-        />
-      )}
+      <div className={enterClass} style={enterDelay(0)}>
+        <StatTiles />
+      </div>
+      <Gamification />
+      <div className={cn("mt-10", enterClass)} style={enterDelay(5)}>
+        {catalogue.isPending || earned.isPending ? (
+          <Skeleton className="h-64 rounded-xl" />
+        ) : failed ? (
+          <ErrorState
+            error={failed}
+            onRetry={() => {
+              void catalogue.refetch();
+              void earned.refetch();
+            }}
+          />
+        ) : (
+          <Milestones
+            all={catalogue.data?.items ?? []}
+            earned={new Map((earned.data ?? []).map((e) => [e.achievement.code, e.awarded_at]))}
+          />
+        )}
+      </div>
     </>
+  );
+}
+
+/** Level, quests, XP history and the leaderboard, each loading on its own. */
+function Gamification() {
+  const xp = useXp();
+  const quests = useQuests();
+  const me = useMe();
+  const account = me.data?.user_id ?? "device";
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className={cn("min-w-0", enterClass)} style={enterDelay(1)}>
+          {xp.isPending ? (
+            <Skeleton className="h-96 rounded-2xl" />
+          ) : xp.isError ? (
+            <ErrorState error={xp.error} onRetry={() => void xp.refetch()} />
+          ) : (
+            <LevelCard xp={xp.data} account={account} />
+          )}
+        </div>
+        <div className={cn("min-w-0", enterClass)} style={enterDelay(2)}>
+          {quests.isPending ? (
+            <Skeleton className="h-96 rounded-2xl" />
+          ) : quests.isError ? (
+            <ErrorState error={quests.error} onRetry={() => void quests.refetch()} />
+          ) : (
+            <QuestBoard quests={quests.data} />
+          )}
+        </div>
+      </div>
+      {xp.data && (
+        <div className={enterClass} style={enterDelay(3)}>
+          <XpHistory days={xp.data.days} />
+        </div>
+      )}
+      <div className={enterClass} style={enterDelay(4)}>
+        <LeaderboardCard />
+      </div>
+    </div>
   );
 }
 
@@ -124,10 +172,11 @@ function Milestones({
   );
 }
 
-/** The four figures at the top: streak, XP, lessons completed and the level reached. */
+/** The four figures at the top: streak, milestones, lessons completed and the CEFR level. */
 function StatTiles() {
   const motivation = useMotivation();
   const progress = useLessonProgress();
+  const earned = useEarnedAchievements();
   const me = useMe();
   const level = me.data?.profile?.current_level ?? null;
   const lessons = progress.data?.items.filter((p) => p.status === "completed").length;
@@ -146,9 +195,9 @@ function StatTiles() {
       iconTone: "text-terracotta",
     },
     {
-      icon: StarIcon,
-      value: motivation.data ? motivation.data.xp_total.toLocaleString("en") : "–",
-      label: "XP",
+      icon: AwardIcon,
+      value: earned.data ? String(earned.data.length) : "–",
+      label: earned.data?.length === 1 ? "Milestone" : "Milestones",
       tone: "bg-stamp/20",
       iconTone: "text-stamp-foreground dark:text-stamp",
     },
@@ -162,13 +211,13 @@ function StatTiles() {
     {
       icon: TrophyIcon,
       value: level ?? "–",
-      label: level ? `${levelNames[level]} level` : "Level not set",
+      label: level ? `German level: ${levelNames[level]}` : "German level not set",
       tone: "bg-stamp/20",
       iconTone: "text-stamp-foreground dark:text-stamp",
     },
   ];
   return (
-    <dl className="mb-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <dl className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
       {tiles.map((t) => (
         <div
           key={t.label}

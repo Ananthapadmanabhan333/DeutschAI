@@ -50,7 +50,7 @@ const flameStyles = {
   out: "text-muted-foreground",
 } as const;
 
-/** The streak and XP, beside the greeting. Both open the achievements page. */
+/** The streak, XP and level, beside the greeting. Each opens the achievements page. */
 export function StreakBadges() {
   const motivation = useMotivation();
   const { data: me } = useMe();
@@ -67,7 +67,7 @@ export function StreakBadges() {
   const pill =
     "hover-lift inline-flex h-10 items-center gap-2 rounded-full border bg-card px-4 text-sm font-medium shadow-card hover:border-input";
   return (
-    <ul className="flex flex-wrap gap-2" aria-label="Your streak and XP">
+    <ul className="flex flex-wrap gap-2" aria-label="Your streak, XP and level">
       <li>
         <Link href="/achievements" className={pill}>
           <FlameIcon
@@ -84,6 +84,19 @@ export function StreakBadges() {
           <SeenXp total={xp_total} account={me?.user_id ?? "device"} />
         </Link>
       </li>
+      {motivation.data.level && (
+        <li>
+          <Link href="/achievements" className={pill}>
+            <span
+              aria-hidden
+              className="grid size-6 place-items-center rounded-full bg-sidebar font-heading text-xs font-semibold text-sidebar-foreground"
+            >
+              {motivation.data.level.level}
+            </span>
+            Level {motivation.data.level.level}
+          </Link>
+        </li>
+      )}
     </ul>
   );
 }

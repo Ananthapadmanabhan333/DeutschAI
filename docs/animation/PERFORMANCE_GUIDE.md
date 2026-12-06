@@ -18,6 +18,7 @@ in a separate chunk once a scene is about to appear.
 | Progress | 393 KB | 393 KB | 393 KB | 393 KB | 393 KB | 410 KB |
 | Plans | 397 KB | 397 KB | 398 KB | 398 KB | 398 KB | 410 KB |
 | Learning map (`/courses/map`) | | | | | 394 KB | 410 KB |
+| Achievements (after stage 6) | | | | | 394 KB | 410 KB |
 
 Stage 3 added `SceneHost` and its helpers to the landing page (2 KB); the 1 KB on sign-in and
 plans is shared code moving between chunks. The landing page now has 4 KB left.
