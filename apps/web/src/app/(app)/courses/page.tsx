@@ -2,90 +2,162 @@
 
 import { EmptyState } from "@deutschai/ui/empty-state";
 import { ErrorState } from "@deutschai/ui/error-state";
-import { BookOpenIcon } from "lucide-react";
+import { Progress } from "@deutschai/ui/progress";
+import { Skeleton } from "@deutschai/ui/skeleton";
+import { BookOpenIcon, CheckCircle2Icon, PenLineIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
 import { PageHeader } from "@/components/app-shell/page-header";
-import { ListSkeleton } from "@/components/learner/list-skeleton";
-import { useCourses, useMe, type CefrLevel } from "@/lib/api/queries";
+import { PhotoPanel } from "@/components/brand/photo-panel";
+import {
+  useCourse,
+  useCourses,
+  useLessonProgress,
+  type CefrLevel,
+  type CourseSummary,
+} from "@/lib/api/queries";
+import { courseLevels, levelNames, levelPhoto } from "@/lib/levels";
 import { cn } from "@/lib/utils";
 
-/** The CEFR ladder this app covers. C2 is beyond the exams learners here prepare for. */
-const LEVELS: CefrLevel[] = ["A1", "A2", "B1", "B2", "C1"];
-
 export default function CoursesPage() {
-  const { data: me } = useMe();
   const [level, setLevel] = useState<CefrLevel | null>(null);
-  const chosen = level ?? me?.profile?.target_level ?? "A1";
-  const courses = useCourses(chosen, 50);
+  const courses = useCourses(level ?? undefined, 50);
+  const covered = new Set(courses.data?.items.map((c) => c.cefr_level));
+  const coming = level === null ? courseLevels.filter((l) => !covered.has(l)) : [];
   return (
     <>
       <PageHeader
         title="Courses"
-        description="Structured courses for each CEFR level, from your first words to C1."
+        description="Structured courses for each CEFR level, each preparing you for that level's exams."
       />
-      <div
-        role="tablist"
-        aria-label="Level"
-        className="mb-6 inline-flex rounded-md border bg-card p-1"
-      >
-        {LEVELS.map((l) => (
+      <div role="group" aria-label="Filter by level" className="mb-8 flex flex-wrap gap-2">
+        {[null, ...courseLevels].map((l) => (
           <button
-            key={l}
-            role="tab"
+            key={l ?? "all"}
             type="button"
-            aria-selected={chosen === l}
+            aria-pressed={level === l}
             onClick={() => setLevel(l)}
             className={cn(
-              "h-9 min-w-12 rounded-sm px-3 font-heading text-sm font-semibold text-muted-foreground hover:text-foreground",
-              chosen === l && "bg-secondary text-secondary-foreground",
+              "h-10 min-w-14 rounded-full border bg-card px-4 text-sm font-medium shadow-card transition-colors hover:border-input",
+              l && "font-heading font-semibold",
+              level === l &&
+                "border-primary bg-primary text-primary-foreground hover:border-primary",
             )}
           >
-            {l}
+            {l ?? "All levels"}
           </button>
         ))}
       </div>
-      <div role="tabpanel" aria-label={`${chosen} courses`}>
+      <div aria-live="polite">
         {courses.isPending ? (
-          <ListSkeleton rows={2} label="Loading courses" />
+          <div className="grid gap-5 md:grid-cols-2" aria-busy="true">
+            <span className="sr-only">Loading courses</span>
+            <Skeleton className="h-52 rounded-2xl" />
+            <Skeleton className="h-52 rounded-2xl" />
+          </div>
         ) : courses.isError ? (
           <ErrorState
             error={courses.error}
             onRetry={() => void courses.refetch()}
             retrying={courses.isFetching}
           />
-        ) : courses.data.items.length === 0 ? (
+        ) : courses.data.items.length === 0 && level ? (
           <EmptyState
             icon={BookOpenIcon}
-            title={`No ${chosen} course yet`}
+            title={`No ${level} course yet`}
             description={
-              chosen === "A1" || chosen === "A2"
+              level === "A1" || level === "A2"
                 ? "Courses appear here once they're reviewed and published."
-                : `${chosen} courses are being written. Start with A1 or A2 in the meantime.`
+                : `There's no ${level} course yet. Start with A1 or A2 in the meantime.`
             }
           />
         ) : (
-          <ul className="grid gap-4 md:grid-cols-2">
+          <ul className="grid gap-5 md:grid-cols-2">
             {courses.data.items.map((course) => (
               <li key={course.id}>
-                <Link
-                  href={`/courses/${course.id}`}
-                  className="flex h-full flex-col gap-2 rounded-xl border bg-card p-5 hover:border-input"
-                >
-                  <span className="font-heading text-sm font-semibold text-muted-foreground">
-                    {course.cefr_level}
-                  </span>
-                  <span className="text-xl font-semibold">{course.title}</span>
-                  {course.description && (
-                    <span className="text-sm text-muted-foreground">{course.description}</span>
-                  )}
-                </Link>
+                <CourseCard course={course} />
+              </li>
+            ))}
+            {coming.map((l) => (
+              <li key={l}>
+                <ComingCard level={l} />
               </li>
             ))}
           </ul>
         )}
       </div>
     </>
+  );
+}
+
+/** A course with its level, what it covers, and the learner's progress through its lessons. */
+function CourseCard({ course }: { course: CourseSummary }) {
+  const detail = useCourse(course.id, true);
+  const progress = useLessonProgress();
+  const lessons = detail.data?.modules.flatMap((m) => m.lessons) ?? [];
+  const completed = new Set(
+    (progress.data?.items ?? []).filter((p) => p.status === "completed").map((p) => p.lesson_id),
+  );
+  const done = lessons.filter((l) => completed.has(l.id)).length;
+  const finished = lessons.length > 0 && done === lessons.length;
+  return (
+    <Link
+      href={`/courses/${course.id}`}
+      className="group relative flex h-full min-h-52 flex-col overflow-hidden rounded-2xl border bg-card p-6 shadow-card transition-[border-color,box-shadow] hover:border-input hover:shadow-raised"
+    >
+      <PhotoPanel
+        photo={levelPhoto(course.cefr_level)}
+        decorative
+        sizes="320px"
+        className="absolute inset-y-0 right-0 w-[48%] bg-transparent [mask-image:linear-gradient(to_left,black_45%,transparent)]"
+      />
+      <div className="relative flex max-w-[62%] flex-1 flex-col">
+        <span className="font-heading text-4xl leading-none font-semibold">
+          {course.cefr_level}
+        </span>
+        <span className="mt-2 font-medium">{levelNames[course.cefr_level]}</span>
+        <span className="mt-1 text-sm text-muted-foreground">{course.title}</span>
+      </div>
+      <div className="relative mt-6 rounded-xl bg-card/90 p-3 backdrop-blur-sm">
+        {detail.isPending ? (
+          <Skeleton className="h-6" />
+        ) : detail.isError ? (
+          <p className="text-sm text-muted-foreground">Lessons didn&apos;t load</p>
+        ) : (
+          <div className="flex items-center gap-3">
+            {finished ? (
+              <CheckCircle2Icon className="size-5 shrink-0 text-success" aria-hidden />
+            ) : (
+              <BookOpenIcon className="size-5 shrink-0 text-primary" aria-hidden />
+            )}
+            <span className="shrink-0 text-sm font-medium">
+              {done > 0 ? `${done} of ${lessons.length} lessons` : `${lessons.length} lessons`}
+            </span>
+            <Progress
+              value={lessons.length ? (done / lessons.length) * 100 : 0}
+              aria-label={`${course.title}: ${done} of ${lessons.length} lessons completed`}
+              className="h-1.5 flex-1"
+            />
+          </div>
+        )}
+      </div>
+    </Link>
+  );
+}
+
+/** A level without a course yet: shown in "All levels" so the ladder is complete. */
+function ComingCard({ level }: { level: CefrLevel }) {
+  return (
+    <div className="flex h-full min-h-52 flex-col rounded-2xl border border-dashed bg-muted/40 p-6">
+      <span className="font-heading text-4xl leading-none font-semibold text-muted-foreground">
+        {level}
+      </span>
+      <span className="mt-2 font-medium">{levelNames[level]}</span>
+      <p className="mt-auto flex items-center gap-2 pt-6 text-sm text-muted-foreground">
+        <PenLineIcon className="size-4" aria-hidden />
+        Not published yet. It appears here once teachers have written and reviewed it.
+      </p>
+    </div>
   );
 }

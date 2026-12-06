@@ -13,11 +13,14 @@ export function PhotoPanel({
   className,
   sizes = "(min-width: 1024px) 50vw, 100vw",
   priority = false,
+  decorative = false,
 }: {
   photo: PhotoKey;
   className?: string;
   sizes?: string;
   priority?: boolean;
+  /** The photo is mood only (the text beside it says what matters): hidden from screen readers. */
+  decorative?: boolean;
 }) {
   const entry = photos[photo];
   return (
@@ -25,7 +28,7 @@ export function PhotoPanel({
       {entry.src ? (
         <Image
           src={entry.src}
-          alt={entry.alt}
+          alt={decorative ? "" : entry.alt}
           fill
           sizes={sizes}
           priority={priority}

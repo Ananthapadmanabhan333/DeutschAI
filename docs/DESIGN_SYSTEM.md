@@ -142,6 +142,47 @@ onboarding.
   level and a check mark when chosen. They stay a radio group: the tile shows the keyboard
   focus, and the step is announced to screen readers.
 
+## Learning pages
+
+Built in UI phase 3, from reference screens 05–07. Each page runs on the existing endpoints;
+nothing is shown that the learner's records don't support.
+
+- **Dashboard:**
+  - The greeting, with streak and XP pills that open Achievements.
+  - A level strip: the current level by name, then the goal (target level with its exam and
+    date, or the route).
+  - **Continue learning:** an emerald card with the course photo, the lesson to open, the
+    course's progress and a gold button. The lesson is the one worked on last, the one after
+    the last completed lesson, or, for a new learner, the first lesson of their level.
+  - **Today's goal:** a ring of today's minutes against the daily goal, and today's tasks.
+    Each task is worked out from the learner's records: a lesson completed today, reviews
+    due, the minutes goal. The streak line, the last seven days, free freezes and "How
+    minutes are counted" sit below. Milestones are still announced once.
+  - Below these: the consent prompt, recommendations or the exam countdown, reviews due,
+    courses for the target level, and mistakes.
+- **Course catalogue:**
+  - "All levels" and level pills.
+  - Course cards: the level in Playfair, its name, the course title, the level's photo fading
+    in from the right, and the learner's lessons done against the total.
+  - In "All levels", levels without a course show as dashed "Not published yet" cards, so the
+    ladder is complete without inventing courses.
+- **Course page:**
+  - An emerald header: level, title, description, chapter, lesson and hour counts, a progress
+    ring and Start or Continue.
+  - "Your roadmap": chapters on a vertical line, a check when done, a gold ring on the current
+    one, each lesson's status and minutes, and "Up next" on the next lesson.
+- **Lesson workspace:**
+  - A sticky outline on the left: "Lesson 2 of 4" in its chapter, then the lesson's parts
+    (Introduction, Words, Explanation, Grammar, Listening, Practice, Finish), with the
+    current part highlighted as you scroll.
+  - A **Lernziel** (learning goal) card with the objective.
+  - Completion is an emerald card with a gold check and Next lesson. The outline marks parts
+    done only when the whole lesson is completed: the API doesn't record parts, so nothing is
+    ticked that hasn't happened.
+- **Level photos** (`lib/levels.ts`): A1 is Neuschwanstein, A2 is Monschau, other levels the
+  Berlin Cathedral. Each level keeps the same photo on the card, the course page and Continue
+  learning, so a course is recognisable wherever it appears.
+
 ### Photography
 
 Photos of German places carry the editorial look. They live in `apps/web/public/photos`;

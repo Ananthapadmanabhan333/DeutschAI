@@ -4,9 +4,13 @@ import { BookOpenIcon, LayersIcon, ListRestartIcon } from "lucide-react";
 import Link from "next/link";
 
 import { PageSkeleton } from "@/components/app-shell/app-shell";
-import { PageHeader } from "@/components/app-shell/page-header";
 import { Recommendations } from "@/components/insights/recommendations";
-import { GoalPanel } from "@/components/learner/goal-panel";
+import {
+  ContinueLearning,
+  LevelStrip,
+  StreakBadges,
+  TodayChecklist,
+} from "@/components/learner/dashboard-cards";
 import { ConsentPrompt } from "@/components/analytics/consent";
 import { ExamCountdown } from "@/components/motivation/exam-countdown";
 import { TodayPanel } from "@/components/motivation/today-panel";
@@ -19,7 +23,6 @@ import { Button } from "@deutschai/ui/button";
 import {
   useCourses,
   useExamPlan,
-  useLessonProgress,
   useMe,
   useMistakeSummary,
   useReviewStats,
@@ -37,30 +40,37 @@ export default function DashboardPage() {
   const profile = me?.profile;
   if (!profile) return <PageSkeleton />; // the shell sends learners without a profile to onboarding
   const name = profile.display_name;
+  const level = profile.current_level ?? profile.target_level ?? "A1";
   return (
     <>
-      <PageHeader
-        title={name ? `${greeting()}, ${name}` : greeting()}
-        description="Here's where you stand and what to do next."
-      />
-      <TodayPanel />
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-semibold sm:text-[2.5rem]">
+            {name ? `${greeting()}, ${name}!` : `${greeting()}!`}
+          </h1>
+          <p className="mt-1.5 text-muted-foreground">Continue your German where you left off.</p>
+        </div>
+        <StreakBadges />
+      </div>
+      <LevelStrip profile={profile} />
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+        <ContinueLearning level={level} />
+        <TodayPanel>
+          <TodayChecklist />
+        </TodayPanel>
+      </div>
       <div className="mt-6">
         <ConsentPrompt />
       </div>
       <NextSteps />
       <ReviewsDue />
-      <div className="mt-8">
-        <GoalPanel profile={profile} />
-      </div>
       <div className="mt-10 grid gap-10 md:grid-cols-2">
         <CoursesForLevel level={profile.target_level ?? undefined} />
         <MistakesToReview />
       </div>
-      <LessonActivity />
     </>
   );
 }
-
 /** With an exam date ahead, the countdown with today's tasks; otherwise the next steps. */
 function NextSteps() {
   const plan = useExamPlan();
@@ -199,32 +209,6 @@ function MistakesToReview() {
             </li>
           ))}
         </ul>
-      )}
-    </Section>
-  );
-}
-
-function LessonActivity() {
-  const progress = useLessonProgress();
-  if (progress.isPending || progress.isError) return null;
-  const items = progress.data.items;
-  const completed = items.filter((p) => p.status === "completed").length;
-  const inProgress = items.length - completed;
-  return (
-    <Section title="Your lessons" className="mt-10">
-      {items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Lessons you start are tracked here.</p>
-      ) : (
-        <dl className="grid max-w-md grid-cols-2 gap-4">
-          <div className="rounded-lg border bg-card px-4 py-3">
-            <dt className="text-sm text-muted-foreground">In progress</dt>
-            <dd className="font-heading text-2xl font-semibold">{inProgress}</dd>
-          </div>
-          <div className="rounded-lg border bg-card px-4 py-3">
-            <dt className="text-sm text-muted-foreground">Completed</dt>
-            <dd className="font-heading text-2xl font-semibold">{completed}</dd>
-          </div>
-        </dl>
       )}
     </Section>
   );

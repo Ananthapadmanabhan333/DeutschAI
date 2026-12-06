@@ -113,8 +113,8 @@ they are; each phase restyles and recomposes screens on the existing endpoints.
 | --- | --- | --- |
 | 1 | Audit, design tokens, typography, app shell and navigation, search, component library | **Done** (see PHASE_PROGRESS.md) |
 | 2 | Landing and public pages, authentication, onboarding (with a placement test) | **Done**, with photos; the placement test needs backend work |
-| 3 | Dashboard, course catalogue and roadmap, course details, lesson workspace and completion | Next |
-| 4 | Grammar Academy, Vocabulary Studio, flashcards and spaced repetition | |
+| 3 | Dashboard, course catalogue and roadmap, course details, lesson workspace and completion | **Done** (checked with sample data; the live check waits for the local stack) |
+| 4 | Grammar Academy, Vocabulary Studio, flashcards and spaced repetition | Next |
 | 5 | AI Tutor, Speaking Lab, Listening Lab, Writing Studio | |
 | 6 | Examination Centre (timed tests, results), progress analytics, achievements | |
 | 7 | Plans and billing, account and settings, the admin app | |

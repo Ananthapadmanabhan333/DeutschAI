@@ -11,7 +11,8 @@ Import from `@deutschai/ui/<file>`.
 | --- | --- |
 | 1 (done) | Tokens and fonts; restyled Button, Card, Badge, Progress; new ProgressRing, IconTile, Stat, Kbd; app shell (emerald column, top bar, search, bottom bar, menu sheet, upgrade panel); Logo |
 | 2 (done) | PhotoPanel and the illustrated fallback; `mask-wave-left` and `mask-wave-right`; public SiteHeader, SiteFooter, PricingPreview; GoogleSignIn (off by default); ChoiceCard tiles; onboarding stepper |
-| 3–9 | Added as the screens need them; each new component is listed here when it lands |
+| 3 (done) | Dashboard cards (StreakBadges, LevelStrip, ContinueLearning, TodayChecklist); Today's goal ring; course cards and roadmap; lesson outline and `lessonParts`; ProgressRing `valueText`; PhotoPanel `decorative` |
+| 4–9 | Added as the screens need them; each new component is listed here when it lands |
 
 ## Actions
 
@@ -77,11 +78,26 @@ step), `ErrorState` (what failed, the server's message, Try again, the support r
 | `profile/choice-card.tsx` | A radio option as a card; with `icon` it becomes a tile with a check mark (onboarding goals). |
 | `onboarding/onboarding-flow.tsx` | The four steps with a numbered stepper; the step is announced and focus moves to its heading. |
 
+## Learning pages (learner web app)
+
+| File | What it is |
+| --- | --- |
+| `learner/dashboard-cards.tsx` | `StreakBadges` (streak and XP pills), `LevelStrip` (current level, goal), `ContinueLearning` (the next lesson, with its course photo and progress; loading, error and empty states), `TodayChecklist` (today's tasks from the learner's records). |
+| `motivation/today-panel.tsx` | "Today's goal": minutes ring, a slot for the checklist, streak, the week, freezes. Announces new milestones. |
+| `learning/lesson-parts.ts` | `lessonParts(blocks)`: groups a lesson's blocks into the outline's parts. |
+| `lib/levels.ts` | `courseLevels`, `levelNames`, `levelPhoto`. |
+| `app/(app)/courses/page.tsx`, `courses/[id]/page.tsx`, `lessons/[id]/page.tsx` | Catalogue with level pills; course header and roadmap; lesson workspace with outline, Lernziel and completion. |
+
+`ProgressRing` takes `valueText` for what a screen reader says ("8 of 15 minutes").
+`PhotoPanel` takes `decorative` when the photo is mood only.
+
 ## Tests
 
 `apps/web/src/components/__tests__`: `nav-items.test.tsx` (the twelve destinations in order,
 current page, owned paths, bottom bar, search matching), `app-search.test.tsx` (keyboard,
 grammar and word results, navigation, accessibility), `design-system.test.tsx` (ladder,
 states, password field, progress ring), `public-pages.test.tsx` (pricing from the catalogue,
-its error state, onboarding goal tiles, Google sign-in off by default). Accessibility is
+its error state, onboarding goal tiles, Google sign-in off by default), `learning-pages.test.tsx`
+(today's tasks, level strip, lesson parts), `motivation.test.tsx` (the Today's goal ring, week
+and milestones). Accessibility is
 checked with axe in each.

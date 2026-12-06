@@ -19,6 +19,7 @@ export function ProgressRing({
   thickness = 8,
   tone = "primary",
   label,
+  valueText,
   children,
   className,
 }: {
@@ -28,6 +29,8 @@ export function ProgressRing({
   thickness?: number;
   tone?: keyof typeof tones;
   label: string;
+  /** How a screen reader says the value, such as "8 of 15 minutes". */
+  valueText?: string;
   children?: ReactNode;
   className?: string;
 }) {
@@ -41,6 +44,7 @@ export function ProgressRing({
       aria-valuemax={max}
       aria-valuenow={value}
       aria-label={label}
+      aria-valuetext={valueText}
       className={cn("relative inline-grid shrink-0 place-items-center", className)}
       style={{ width: size, height: size }}
     >

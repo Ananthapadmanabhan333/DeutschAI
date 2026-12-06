@@ -29,6 +29,7 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | after 20 | Account deletion and source maps | **Built: in-app and support account deletion (with the sign-in user); web and admin source-map upload (not yet run against Sentry); Android source maps not done** | see below |
 | UI 1 | UI redesign: tokens, fonts, app shell, search, components | **Done on web (tokens and fonts also in admin); pages keep their layouts until their phase** | see below |
 | UI 2 | UI redesign: landing, sign-in and sign-up, onboarding | **Done (with photos); placement test needs backend work** | see below |
+| UI 3 | UI redesign: dashboard, course catalogue and page, lesson workspace | **Done; checked with sample data, not yet against the live API** | see below |
 
 Phases 3–5 are committed as `4b7b561` on `feature/core-platform-learning-engine`; phase 6 is on
 `feature/ai-service-layer`, branched from it, phase 7 on `feature/ai-tutor`, branched from
@@ -785,6 +786,65 @@ test; `alembic check` reports no drift.
 **Phase 13, exam preparation environment.** To finish phase 12's content: record the two
 dialogue scripts (two voices each, about 30 seconds), upload them at `/audio` in the admin
 app, check the drafted transcripts and submit them for review.
+
+## UI phase 3: dashboard, courses and lessons
+
+The third UI redesign phase ([DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md#ui-redesign)), on
+`feature/ui-redesign`, compared with screens 05–07 of the reference. No backend changes.
+
+### What was built
+
+- **Dashboard:**
+  - Greeting with streak and XP pills.
+  - A level strip: the current level by name, and the goal.
+  - **Continue learning:** an emerald card with the course photo, the next lesson and the
+    course's progress.
+  - **Today's goal:** a minutes ring, today's tasks worked out from the learner's records,
+    then the streak, the week, freezes and milestones.
+  - Recommendations or the exam countdown, reviews due, courses and mistakes stay below.
+  - The lesson-count tiles went: the same counts are now on the course cards and in Continue
+    learning.
+- **Course catalogue:**
+  - "All levels" and level pills.
+  - Course cards with the level in Playfair, its name, the level photo, and lessons done
+    against the total.
+  - Levels without a course appear as dashed "Not published yet" cards.
+- **Course page:**
+  - An emerald header with chapter, lesson and hour counts, a progress ring and Start or
+    Continue.
+  - A roadmap of chapters on a vertical line, with each lesson's status and "Up next".
+- **Lesson workspace:**
+  - A sticky outline ("Lesson 3 of 4", then the lesson's parts, with the current part
+    following the scroll). It becomes a sideways row on phones.
+  - A Lernziel card for the objective.
+  - An emerald completion card with Next lesson.
+- **Smaller changes:**
+  - `useLesson(id, enabled)`.
+  - `ProgressRing` gains `valueText`.
+  - `PhotoPanel` gains `decorative`.
+  - `lib/levels.ts` adds level names and one photo per level.
+
+### Tests run (6 December 2026)
+
+| Suite | Result |
+| --- | --- |
+| Web tests (4 new: today's tasks, level strip, lesson parts ×2; the Today's goal tests still pass with the ring), lint, types | 114 passed; clean |
+| Web production build and bundle budgets | builds; all within budget (dashboard 404 of 410 KB, landing 294 of 300) |
+| Browser at 1280×900 and 375×812 | dashboard, catalogue, course page and lesson workspace, through temporary pages fed with sample data (removed afterwards) |
+
+Found and fixed while checking:
+- The level was shown twice before course titles, which already start with it.
+- At the end of a lesson the outline didn't mark Finish.
+- On phones the outline took a whole screen, and then made the page scroll sideways.
+
+### Known issues and limits
+
+- **Not checked against the live API.** Docker Desktop shows an error dialog on start and
+  quits, so local Supabase and the API couldn't run. The pages were checked with sample data
+  in the browser and by the component tests, but not with a real signed-in learner.
+- The outline can't tick individual parts: the API records only whole lessons. Parts are
+  ticked once the lesson is completed.
+- The dashboard is 6 KB under its JavaScript budget.
 
 ## UI phase 2: landing, sign-in and onboarding
 
