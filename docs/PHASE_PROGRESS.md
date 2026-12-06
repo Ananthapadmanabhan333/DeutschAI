@@ -37,6 +37,7 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | UI 8 | UI redesign: mobile app | **Done, with Playfair Display and Inter; signed-in screens not seen on screen** | see below |
 | UI 9 | UI redesign: integration, accessibility and QA | **Done; the live-API check waits for the local stack** | see below |
 | Anim 1 | 3D, animation and gamification: audit, skills, dependencies | **Done** | see below |
+| Anim 9 | Mobile interactions: haptics, flashcard swipe, 2D learning map | **Done; tested in Jest and checked in Expo web with sample data; not run on a phone (no frame rates or haptics measured), no 3D** | see below |
 | Anim 10 | Backend gamification: XP ledger, levels, quests, opt-in leaderboard, rewards (done before stage 6) | **Done; unit-tested, the integration tests wait for a running database** | see below |
 | Anim 5 | 3D learning world and CEFR progression | **Done; checked in the browser with sample data, not against the live API** | see below |
 | Anim 4 | Dashboard motion and interactions | **Done; checked in the browser with sample data, not against the live API** | see below |
@@ -798,6 +799,88 @@ test; `alembic check` reports no drift.
 **Phase 13, exam preparation environment.** To finish phase 12's content: record the two
 dialogue scripts (two voices each, about 30 seconds), upload them at `/audio` in the admin
 app, check the drafted transcripts and submit them for review.
+
+## Animation stage 9: mobile interactions
+
+On its own branch from `feature/animation`
+([animation/ANIMATION_ARCHITECTURE.md](animation/ANIMATION_ARCHITECTURE.md#mobile-built-in-stage-9)).
+The Expo app gets haptics after the learner's own actions, swipe-to-grade flashcards, a 2D
+learning map with the same unlock rule as the web map, and entrances and progress fills on
+the stage 2 presets, all following Reduce Motion.
+
+### What was built
+
+| Part | Files |
+| --- | --- |
+| Shared map rule | `packages/domain/src/world.ts` and `world.test.ts` (the stage 5 rule and its tests, moved into the shared package) |
+| Haptics | `apps/mobile/src/lib/haptics.ts`; calls in `app/review.tsx`, `components/learning/quiz-player.tsx`, `components/learning/offline-quiz.tsx`; `LevelUpHaptic` in `app/(tabs)/_layout.tsx`; the "Vibration" switch in `app/settings.tsx` and `lib/app-settings.ts` |
+| Flashcard swipe | `components/motion/swipe-card.tsx`, `lib/swipe.ts`, `app/review.tsx`; `GestureHandlerRootView` in `app/_layout.tsx` |
+| Learning map | `app/map.tsx`, `components/world/flat-map.tsx`, `lib/map-path.ts`, `useCourseDetails` in `lib/queries.ts`; "Learning map" on the Learn tab |
+| Motion parts | `components/motion/enter.tsx` (`Enter`, `ProgressFill`) |
+
+### Approvals and installs
+
+- `expo-haptics` 58.0.8, installed with `expo install` after the user approved it. No other
+  package was added; Reanimated 4.7, gesture-handler 3.3 and react-native-svg 15.16 were
+  already there. Expo and React Native were not changed.
+
+### Checked in Expo web
+
+Through a temporary route that rendered the real map and review screens with sample data in
+a local query cache (the API is down), at 375 × 812, removed before committing. The sample
+learner was at A1 with 13 of 16 A1 lessons done:
+- The map drew the path, the gold stretch from A1 to A2 (A2 open at 81% of A1), the ring on
+  A1 and locks on B1, B2 and C1; the panel listed both A1 courses, one finished, the other
+  with "Continue: Lektion 4".
+- Tapping B2 on the map chose it; its panel showed the lock sentence and "No B2 course yet".
+- The review card showed the meaning, the four buttons and the swipe hint. A short drag
+  moved and tilted the card, which sprang back (the release was logged at 88 pt, under this
+  card's 117 pt threshold).
+
+The check led to three fixes before committing:
+- Reanimated's web build runs only predefined entering animations, so `Enter` uses
+  `FadeInUp` with the preset modifiers instead of a custom worklet.
+- react-native-svg's web build ignores press handlers on SVG groups, so the stops are
+  tapped through plain views laid over them.
+- The district panel no longer re-enters on every choice: one entrance per screen.
+
+Not checked in the browser: grading by a swipe past the threshold. The browser pane was
+hidden, its drag input arrived only partly and its CSS animations didn't run; the Jest tests
+cover it through the real component.
+
+### Tests run (7 December 2026)
+
+| Suite | Result |
+| --- | --- |
+| Lint, types and tests, every package (18 turbo tasks) | all passed; mobile 85 tests in 17 suites (21 new), domain 94 (7 new), web 194 |
+| Formatting | clean |
+
+New tests:
+- `packages/domain/src/world.test.ts`: the web map's seven tests against the shared rule.
+- `apps/mobile/tests/swipe.test.tsx`: the threshold by distance and by flick, direction,
+  progress and tilt; on the review screen, no swipe before the meaning shows, snap-back
+  under the threshold, right for Good and left for Again with the same `answerCard` call as
+  the buttons, the card kept when saving fails, grading under Reduce Motion, one haptic tap
+  per graded card.
+- `apps/mobile/tests/haptics.test.tsx`: the cue for each answer, nothing when turned off or
+  on the web, a level-up only within 30 s of an answer, silence when the app opens and for a
+  level earned elsewhere.
+- `apps/mobile/tests/map.test.tsx`: the path and the gold stretch, the five districts with
+  their states, the next-lesson button, a locked district's sentence without lessons, A2
+  opening at 80% of A1.
+
+The mobile Jest `testMatch` became relative: from a worktree under `.claude` the old pattern
+found no tests and the run still passed.
+
+### Not verified, and why
+
+- **A phone.** No device or emulator was used, so frame rates, the feel of the swipe and the
+  haptics themselves were not measured. Next: an Android dev build on the emulator and a
+  real phone.
+- **3D on mobile.** Not built: the stage plan allows 3D only after a device test passes.
+- **The live API.** Sample data only; the map reads the same endpoints as the Courses tab.
+- **Shared rule on the web.** `apps/web/src/lib/world.ts` is still its own copy; switching it
+  to `@deutschai/domain` is a one-line import change left to the web sessions.
 
 ## Animation stage 10: backend gamification (done before stage 6)
 

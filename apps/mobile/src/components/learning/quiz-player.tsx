@@ -17,6 +17,7 @@ import {
   type AnswerResult,
   type Attempt,
 } from "@/lib/queries";
+import { playHaptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 
 import { QuestionInput } from "./question-input";
@@ -129,6 +130,9 @@ export function QuizPlayer({
       const answer = await answerQuestion(attempt.id, question.id, toApiResponse(question, value));
       setResult(answer);
       setPhase("feedback");
+      playHaptic(
+        answer.is_correct === true ? "correct" : answer.is_correct === null ? "graded" : "wrong",
+      );
       AccessibilityInfo.announceForAccessibility(
         answer.is_correct === true
           ? "Correct"

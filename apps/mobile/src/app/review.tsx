@@ -5,6 +5,8 @@ import { CheckCircle2, Layers, XCircle } from "lucide-react-native";
 import { useCallback, useMemo, useState } from "react";
 import { AccessibilityInfo, Pressable, Text as Span, ScrollView, View } from "react-native";
 
+import { Enter, ProgressFill } from "@/components/motion/enter";
+import { SwipeCard } from "@/components/motion/swipe-card";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { FilterChip } from "@/components/ui/filter-chip";
@@ -21,9 +23,11 @@ import {
   type CardResult,
 } from "@/lib/queries";
 import { useAuth } from "@/lib/auth";
+import { playHaptic } from "@/lib/haptics";
 import { pending } from "@/lib/offline/outbox";
 import { useSync } from "@/lib/offline/sync";
 import { cn } from "@/lib/utils";
+import type { SwipeGrade } from "@/lib/swipe";
 
 type Mode = "all" | "meaning" | "article";
 
@@ -201,19 +205,28 @@ function ReviewSession({ kind }: { kind?: ReviewCard["kind"] }) {
 
   return (
     <View className="gap-3">
-      <Text variant="muted">
-        Card {index + 1} of {cards.length}
-      </Text>
-      {card.kind === "article" ? (
-        <ArticleCard key={card.id} card={card} onDone={advance} />
-      ) : (
-        <MeaningCard key={card.id} card={card} onDone={advance} />
-      )}
+      <View className="gap-2">
+        <Text variant="muted">
+          Card {index + 1} of {cards.length}
+        </Text>
+        <ProgressFill value={index / cards.length} />
+      </View>
+      <Enter key={card.id}>
+        {card.kind === "article" ? (
+          <ArticleCard card={card} onDone={advance} />
+        ) : (
+          <MeaningCard card={card} onDone={advance} />
+        )}
+      </Enter>
     </View>
   );
 }
 
-/** See the German word, recall the meaning, reveal it, then rate how well you remembered. */
+/**
+ * See the German word, recall the meaning, reveal it, then rate how well you remembered: with
+ * the four buttons, or by swiping the card right ("Good") or left ("Again"). Both save the
+ * same way.
+ */
 function MeaningCard({ card, onDone }: { card: ReviewCard; onDone: () => void }) {
   const toast = useToast();
   const [revealed, setRevealed] = useState(false);
@@ -221,80 +234,89 @@ function MeaningCard({ card, onDone }: { card: ReviewCard; onDone: () => void })
   const word = card.word;
   const answer = useAnswerCard();
 
-  async function rate(rating: ReviewRating) {
+  async function rate(rating: ReviewRating): Promise<boolean> {
     setBusy(rating);
+    playHaptic("graded");
     try {
       await answer(card, { rating });
       onDone();
+      return true;
     } catch (e) {
       toast(errorMessage(e), "error");
       setBusy(null);
+      return false;
     }
   }
 
   return (
-    <Card className="gap-5 p-5">
-      <Text variant="muted">What does this mean?</Text>
-      <View className="gap-1">
-        <Text variant="display">
-          {word.article && <Span className="text-muted-foreground">{word.article} </Span>}
-          {word.lemma}
-        </Text>
-        {word.plural && <Text variant="muted">Plural: die {word.plural}</Text>}
-      </View>
-      {!revealed ? (
-        <Button label="Show meaning" onPress={() => setRevealed(true)} />
-      ) : (
-        <View className="gap-5">
-          <View accessibilityLiveRegion="polite" className="gap-1 border-t border-border pt-4">
-            <Text variant="heading">{word.translations.en}</Text>
-            {word.example_de && (
-              <Text variant="muted" className="text-base italic">
-                {word.example_de}
-              </Text>
-            )}
-            {word.example_translations.en && (
-              <Text variant="muted" className="text-base">
-                {word.example_translations.en}
-              </Text>
-            )}
-          </View>
-          <View className="gap-2">
-            <Text variant="label">How well did you remember?</Text>
-            <View className="flex-row flex-wrap gap-2">
-              {reviewRatings.map((r) => (
-                <Pressable
-                  key={r.value}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${r.label}: ${r.hint}`}
-                  accessibilityState={{ disabled: busy !== null, busy: busy === r.value }}
-                  disabled={busy !== null}
-                  onPress={() => void rate(r.value)}
-                  className={cn(
-                    "min-h-14 grow basis-[45%] items-center justify-center rounded-lg border px-3 py-2 active:opacity-80",
-                    r.value === "good" ? "border-primary bg-primary" : "border-input bg-card",
-                    busy !== null && busy !== r.value && "opacity-50",
-                  )}
-                >
-                  <Text
-                    variant="body"
-                    className={cn("font-semibold", r.value === "good" && "text-primary-foreground")}
+    <SwipeCard enabled={revealed && busy === null} onGrade={(grade: SwipeGrade) => rate(grade)}>
+      <Card className="gap-5 p-5">
+        <Text variant="muted">What does this mean?</Text>
+        <View className="gap-1">
+          <Text variant="display">
+            {word.article && <Span className="text-muted-foreground">{word.article} </Span>}
+            {word.lemma}
+          </Text>
+          {word.plural && <Text variant="muted">Plural: die {word.plural}</Text>}
+        </View>
+        {!revealed ? (
+          <Button label="Show meaning" onPress={() => setRevealed(true)} />
+        ) : (
+          <View className="gap-5">
+            <View accessibilityLiveRegion="polite" className="gap-1 border-t border-border pt-4">
+              <Text variant="heading">{word.translations.en}</Text>
+              {word.example_de && (
+                <Text variant="muted" className="text-base italic">
+                  {word.example_de}
+                </Text>
+              )}
+              {word.example_translations.en && (
+                <Text variant="muted" className="text-base">
+                  {word.example_translations.en}
+                </Text>
+              )}
+            </View>
+            <View className="gap-2">
+              <Text variant="label">How well did you remember?</Text>
+              <View className="flex-row flex-wrap gap-2">
+                {reviewRatings.map((r) => (
+                  <Pressable
+                    key={r.value}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${r.label}: ${r.hint}`}
+                    accessibilityState={{ disabled: busy !== null, busy: busy === r.value }}
+                    disabled={busy !== null}
+                    onPress={() => void rate(r.value)}
+                    className={cn(
+                      "min-h-14 grow basis-[45%] items-center justify-center rounded-lg border px-3 py-2 active:opacity-80",
+                      r.value === "good" ? "border-primary bg-primary" : "border-input bg-card",
+                      busy !== null && busy !== r.value && "opacity-50",
+                    )}
                   >
-                    {r.label}
-                  </Text>
-                  <Text
-                    variant="caption"
-                    className={r.value === "good" ? "text-primary-foreground" : undefined}
-                  >
-                    {r.hint}
-                  </Text>
-                </Pressable>
-              ))}
+                    <Text
+                      variant="body"
+                      className={cn(
+                        "font-semibold",
+                        r.value === "good" && "text-primary-foreground",
+                      )}
+                    >
+                      {r.label}
+                    </Text>
+                    <Text
+                      variant="caption"
+                      className={r.value === "good" ? "text-primary-foreground" : undefined}
+                    >
+                      {r.hint}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+              <Text variant="caption">Or swipe the card: right for Good, left for Again.</Text>
             </View>
           </View>
-        </View>
-      )}
-    </Card>
+        )}
+      </Card>
+    </SwipeCard>
   );
 }
 
@@ -313,6 +335,7 @@ function ArticleCard({ card, onDone }: { card: ReviewCard; onDone: () => void })
     try {
       const answer = await answerCard(card, { article });
       setResult(answer);
+      playHaptic(answer.correct ? "correct" : "wrong");
       AccessibilityInfo.announceForAccessibility(
         `${answer.correct ? "Correct" : "Not quite"}: ${answer.correct_article} ${word.lemma}`,
       );

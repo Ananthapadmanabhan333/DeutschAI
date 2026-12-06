@@ -117,3 +117,87 @@ jest.mock("expo-notifications", () => ({
 }));
 
 jest.mock("expo-device", () => ({ isDevice: false }));
+
+// Animation stage 9: haptics are a native module; tests check when they are asked for.
+jest.mock("expo-haptics", () => ({
+  impactAsync: jest.fn(() => Promise.resolve()),
+  notificationAsync: jest.fn(() => Promise.resolve()),
+  ImpactFeedbackStyle: { Light: "light", Medium: "medium", Heavy: "heavy" },
+  NotificationFeedbackType: { Success: "success", Warning: "warning", Error: "error" },
+}));
+
+// Reanimated and worklets start a native runtime on import, which Jest doesn't have. These
+// stand-ins run every animation to its end at once (as Reduce Motion does on a phone), so the
+// screens' logic is tested and the motion itself is checked on a device.
+// `__motion.reduce` sets what `useReducedMotion` returns.
+jest.mock("react-native-reanimated", () => {
+  const React = jest.requireActual<typeof import("react")>("react");
+  const { View } = jest.requireActual<typeof import("react-native")>("react-native");
+  const motion = { reduce: false };
+  function createAnimatedComponent(Component: React.ComponentType<Record<string, unknown>>) {
+    return function Animated({
+      entering: _entering,
+      exiting: _exiting,
+      layout: _layout,
+      animatedProps,
+      ...props
+    }: Record<string, unknown>) {
+      return React.createElement(Component, { ...props, ...(animatedProps as object) });
+    };
+  }
+  const done = (value: unknown, _config?: unknown, callback?: (finished: boolean) => void) => {
+    callback?.(true);
+    return value;
+  };
+  return {
+    __esModule: true,
+    __motion: motion,
+    default: { View: createAnimatedComponent(View), createAnimatedComponent },
+    createAnimatedComponent,
+    useSharedValue: (initial: unknown) =>
+      React.useRef(
+        (() => {
+          const shared = {
+            value: initial,
+            get: () => shared.value,
+            set: (next: unknown) => {
+              shared.value = next;
+            },
+          };
+          return shared;
+        })(),
+      ).current,
+    useAnimatedStyle: (style: () => object) => style(),
+    useAnimatedProps: (props: () => object) => props(),
+    useReducedMotion: () => motion.reduce,
+    withTiming: done,
+    withSpring: done,
+    withDelay: (_delay: number, value: unknown) => value,
+    FadeInUp: (() => {
+      const builder: Record<string, () => unknown> = {};
+      for (const name of ["duration", "delay", "easing", "withInitialValues", "reduceMotion"]) {
+        builder[name] = () => builder;
+      }
+      return builder;
+    })(),
+    ReduceMotion: { System: "system", Always: "always", Never: "never" },
+    Easing: { bezier: (...points: number[]) => ({ points }) },
+  };
+});
+jest.mock("react-native-worklets", () => ({
+  scheduleOnRN: (fn: (...args: unknown[]) => unknown, ...args: unknown[]) => fn(...args),
+}));
+// The pan gesture's config is kept in `__lastPan`, so a test can release a swipe.
+jest.mock("react-native-gesture-handler", () => {
+  const { View } = jest.requireActual<typeof import("react-native")>("react-native");
+  const gestures: { lastPan: Record<string, unknown> | null } = { lastPan: null };
+  return {
+    __gestures: gestures,
+    GestureHandlerRootView: View,
+    GestureDetector: ({ children }: { children: React.ReactNode }) => children,
+    usePanGesture: (config: Record<string, unknown>) => {
+      gestures.lastPan = config;
+      return { config };
+    },
+  };
+});

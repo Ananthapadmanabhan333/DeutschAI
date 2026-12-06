@@ -99,7 +99,10 @@ export default function ProfileScreen() {
           description="Your plan and what you've used"
           onPress={() => router.push("/plan")}
         />
-        <ListRow title="Reminders and data saver" onPress={() => router.push("/settings")} />
+        <ListRow
+          title="Reminders, data saver and vibration"
+          onPress={() => router.push("/settings")}
+        />
         <ListRow
           title="Send feedback"
           description="Tell the team what's broken or missing"

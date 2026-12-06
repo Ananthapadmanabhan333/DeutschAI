@@ -15,6 +15,7 @@ import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import type { OfflineLesson } from "@/lib/offline/downloads";
 import { useSync } from "@/lib/offline/sync";
+import { playHaptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 
 import { QuestionInput } from "./question-input";
@@ -94,6 +95,7 @@ export function OfflineQuiz({
     const response = toApiResponse(question, value);
     const correct = previewScore(question.type, key?.answer ?? null, response);
     setChecked(correct);
+    playHaptic(correct === true ? "correct" : correct === null ? "graded" : "wrong");
     setAnswers((a) => [...a, { question_id: question.id, response }]);
     setEarned((e) => ({
       points: e.points + (correct ? question.points : 0),

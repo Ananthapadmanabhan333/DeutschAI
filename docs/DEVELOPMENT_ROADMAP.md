@@ -150,7 +150,7 @@ rewards), interactive vocabulary rooms, and sound and haptics. Plans and decisio
 | 6 | XP, streaks, achievements and quests (UI) | Next: its APIs are built (stage 10) |
 | 7 | Interactive vocabulary environments | |
 | 8 | AI tutor, speaking and listening animation | |
-| 9 | Mobile interactions and performance | |
+| 9 | Mobile interactions and performance | **Done**: haptics with a Settings switch, swipe-to-grade flashcards, a 2D learning map sharing the web's unlock rule, preset entrances and fills; no 3D, and phone frame rates and haptics not yet measured on a device |
 | 10 | Backend gamification integration | **Done, before stage 6**: XP ledger, levels, quests, opt-in leaderboard, rewards; integration tests wait for Docker |
 | 11 | Testing, optimisation and final polish | |
 

@@ -11,6 +11,7 @@ import type { ColorValue } from "react-native";
 
 import { useAppTheme } from "@/lib/theme";
 import { AnalyticsConsentSync } from "@/components/analytics/consent";
+import { LevelUpHaptic } from "@/lib/haptics";
 
 function tabIcon(Glyph: LucideIcon) {
   return function TabIcon({ color, size }: { color: ColorValue; size: number }) {
@@ -24,6 +25,7 @@ export default function TabsLayout() {
   return (
     <>
       <AnalyticsConsentSync />
+      <LevelUpHaptic />
       <Tabs
         screenOptions={{
           headerShown: false,

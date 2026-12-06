@@ -2,18 +2,20 @@ import { useSyncExternalStore } from "react";
 import { Platform } from "react-native";
 
 /**
- * Device settings that aren't part of the learner's profile (PRD PLT-FR-07): data saver and
- * push opt-in. Stored on the device only.
+ * Device settings that aren't part of the learner's profile (PRD PLT-FR-07): data saver,
+ * push opt-in and haptics (animation stage 9). Stored on the device only.
  */
 export interface AppSettings {
   /** No autoplay; downloads wait for Wi-Fi. */
   dataSaver: boolean;
   /** The learner asked for push notifications on this device. */
   pushOptIn: boolean;
+  /** A short vibration when the learner answers, grades a card or reaches a new level. */
+  haptics: boolean;
 }
 
 const KEY = "deutschai.app-settings";
-const DEFAULTS: AppSettings = { dataSaver: false, pushOptIn: false };
+const DEFAULTS: AppSettings = { dataSaver: false, pushOptIn: false, haptics: true };
 
 interface KeyValue {
   getItemSync(key: string): string | null;

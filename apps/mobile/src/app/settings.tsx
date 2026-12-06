@@ -43,7 +43,7 @@ function Toggle({
   );
 }
 
-/** Notifications and data saver on this device (PRD PLT-FR-06, PLT-FR-07). */
+/** Notifications, data saver and vibration on this device (PRD PLT-FR-06, PLT-FR-07). */
 export default function SettingsScreen() {
   const settings = useAppSettings();
   const [pushNote, setPushNote] = useState<string | null>(null);
@@ -119,6 +119,21 @@ export default function SettingsScreen() {
           value={settings.dataSaver}
           onChange={(on) => updateSettings({ dataSaver: on })}
         />
+      </Card>
+      <Card className="gap-4">
+        <Text variant="subheading">Motion and feel</Text>
+        {Platform.OS !== "web" && (
+          <Toggle
+            label="Vibration"
+            description="A short tap when you check an answer, grade a card or reach a new level. Never on its own."
+            value={settings.haptics}
+            onChange={(on) => updateSettings({ haptics: on })}
+          />
+        )}
+        <Text variant="muted">
+          Animations follow your phone&apos;s Reduce Motion setting: with it on, cards and the map
+          change at once instead of moving.
+        </Text>
       </Card>
       <Text variant="caption">DeutschAI {APP_VERSION}</Text>
     </Screen>

@@ -24,6 +24,11 @@ export default function CoursesScreen() {
       <List>
         <ListRow
           first
+          title="Learning map"
+          description="Five districts, A1 to C1, opened by your progress"
+          onPress={() => router.push("/map")}
+        />
+        <ListRow
           title="Grammar"
           description="Topics with explanations and drills"
           onPress={() => router.push("/grammar")}
