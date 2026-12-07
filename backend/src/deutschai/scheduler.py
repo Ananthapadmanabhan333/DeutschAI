@@ -248,10 +248,13 @@ async def main(argv: list[str] | None = None) -> int:
             # Windows has no signal handlers here: Ctrl+C raises KeyboardInterrupt instead.
             with contextlib.suppress(NotImplementedError):
                 loop.add_signal_handler(sig, stop.set)
+        if redis is None:
+            raise RuntimeError("DEUTSCHAI_REDIS_URL is required to run the scheduler loop")
         await run_forever(ctx, redis, stop)
         return 0
     finally:
-        await redis.aclose()
+        if redis is not None:
+            await redis.aclose()
         await ctx.database.dispose()
 
 

@@ -10,6 +10,7 @@ export const APP_SECTIONS = [
   "/exams",
   "/grammar",
   "/history",
+  "/lab",
   "/lessons",
   "/listening",
   "/mistakes",

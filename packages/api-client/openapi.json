@@ -8513,6 +8513,98 @@
         "title": "GrantOut",
         "type": "object"
       },
+      "GraphEdgeOut": {
+        "properties": {
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "relation": {
+            "enum": [
+              "PREREQUISITE_OF",
+              "GOVERNS_CASE",
+              "CONTRASTS_WITH",
+              "COMMON_MISTAKE_FOR",
+              "TEACHES_VOCAB",
+              "CURRICULUM_LINK"
+            ],
+            "title": "Relation",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "relation",
+          "note"
+        ],
+        "title": "GraphEdgeOut",
+        "type": "object"
+      },
+      "GraphNodeOut": {
+        "properties": {
+          "german_term": {
+            "title": "German Term",
+            "type": "string"
+          },
+          "hop": {
+            "title": "Hop",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "grammar",
+              "vocabulary",
+              "trap",
+              "case",
+              "morphology",
+              "register"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "level": {
+            "title": "Level",
+            "type": "string"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "german_term",
+          "level",
+          "kind",
+          "summary",
+          "score",
+          "hop"
+        ],
+        "title": "GraphNodeOut",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -8912,6 +9004,68 @@
           "access"
         ],
         "title": "InviteRedeemOut",
+        "type": "object"
+      },
+      "KnowledgeGraphOut": {
+        "properties": {
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/GraphEdgeOut"
+            },
+            "title": "Edges",
+            "type": "array"
+          },
+          "grounding_summary": {
+            "title": "Grounding Summary",
+            "type": "string"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/GraphNodeOut"
+            },
+            "title": "Nodes",
+            "type": "array"
+          },
+          "query": {
+            "title": "Query",
+            "type": "string"
+          },
+          "total_grammar_topics_count": {
+            "title": "Total Grammar Topics Count",
+            "type": "integer"
+          },
+          "total_ontology_edges": {
+            "title": "Total Ontology Edges",
+            "type": "integer"
+          },
+          "total_ontology_nodes": {
+            "title": "Total Ontology Nodes",
+            "type": "integer"
+          },
+          "total_vocabulary_count": {
+            "title": "Total Vocabulary Count",
+            "type": "integer"
+          },
+          "vocabulary": {
+            "items": {
+              "$ref": "#/components/schemas/VocabMatchOut"
+            },
+            "title": "Vocabulary",
+            "type": "array"
+          }
+        },
+        "required": [
+          "query",
+          "total_ontology_nodes",
+          "total_ontology_edges",
+          "total_vocabulary_count",
+          "total_grammar_topics_count",
+          "nodes",
+          "edges",
+          "vocabulary",
+          "grounding_summary"
+        ],
+        "title": "KnowledgeGraphOut",
         "type": "object"
       },
       "LeaderboardEntryOut": {
@@ -18516,6 +18670,68 @@
           "translations"
         ],
         "title": "VerifiedWord",
+        "type": "object"
+      },
+      "VocabMatchOut": {
+        "properties": {
+          "article": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Article"
+          },
+          "example_de": {
+            "title": "Example De",
+            "type": "string"
+          },
+          "example_en": {
+            "title": "Example En",
+            "type": "string"
+          },
+          "lemma": {
+            "title": "Lemma",
+            "type": "string"
+          },
+          "level": {
+            "title": "Level",
+            "type": "string"
+          },
+          "meaning": {
+            "title": "Meaning",
+            "type": "string"
+          },
+          "part_of_speech": {
+            "title": "Part Of Speech",
+            "type": "string"
+          },
+          "plural": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plural"
+          }
+        },
+        "required": [
+          "lemma",
+          "article",
+          "plural",
+          "part_of_speech",
+          "level",
+          "meaning",
+          "example_de",
+          "example_en"
+        ],
+        "title": "VocabMatchOut",
         "type": "object"
       },
       "VocabularyCreate": {
@@ -28393,6 +28609,54 @@
           }
         ],
         "summary": "Explain a German word, beside reviewed DeutschAI vocabulary when it exists",
+        "tags": [
+          "ai tutor"
+        ]
+      }
+    },
+    "/v1/ai/tutor/knowledge-graph": {
+      "get": {
+        "operationId": "knowledge_graph_v1_ai_tutor_knowledge_graph_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Q",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeGraphOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Query the German linguistic GraphRAG knowledge graph powering the AI tutor",
         "tags": [
           "ai tutor"
         ]

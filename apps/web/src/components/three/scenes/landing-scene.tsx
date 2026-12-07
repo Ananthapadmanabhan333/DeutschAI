@@ -4,6 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, type RefObject } from "react";
 import { MathUtils, Vector3, type Group, type PerspectiveCamera } from "three";
 
+import { ChimneySmoke, GoldenFireflies, TwilightStars } from "../architecture/ambient-fx";
 import { layoutTown, type TownOptions } from "../architecture/geometry";
 import { Castle, Clouds, Ground, Hill, Range, Sky, Town, TownLights } from "../architecture/kit";
 import { archPalette } from "../architecture/palette";
@@ -217,6 +218,22 @@ function World({ quality, motion }: { quality: Quality; motion: boolean }) {
         litShare={0.5}
       />
       <Town {...townOptions(quality)} shadows={shadows} />
+      <TwilightStars count={detail < 0.5 ? 24 : 44} radius={62} motion={motion} />
+      <GoldenFireflies
+        count={detail < 0.5 ? 14 : 28}
+        center={[0.5, 1.9, -0.5]}
+        spread={[16, 2.8, 12]}
+        motion={motion}
+      />
+      <ChimneySmoke
+        chimneys={[
+          [-2.4, 3.1, -2.5],
+          [1.9, 3.4, -2.8],
+          [-0.4, 3.0, 2.7],
+          [3.2, 3.2, 2.6],
+        ]}
+        motion={motion}
+      />
     </>
   );
 }

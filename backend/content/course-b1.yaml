@@ -1,0 +1,275 @@
+slug: b1-deutsch-fuer-beruf-und-alltag
+title: "B1: Independent German for work and settlement"
+level: B1
+description: "Handle contracts, job interviews, landlords, health insurance and official offices independently in German, with the core B1 grammar (Relativsätze, Passiv, Konjunktiv II, Genitiv and Infinitiv mit zu) for Goethe-Zertifikat B1 and telc Deutsch B1."
+chapters:
+  - title: "Bewerbung und Arbeitsvertrag"
+    description: "Apply for a job, prepare for interviews and understand German employment contracts."
+    lessons:
+      - title: "Understanding a German Arbeitsvertrag"
+        objective: "I can understand probation, salary, holiday and notice clauses and describe nouns with Relativsätze."
+        minutes: 20
+        grammar: [relativsaetze]
+        blocks:
+          - text: |
+              Before signing a German employment contract (Arbeitsvertrag), check four key terms: Probezeit (usually 6 months), Gehalt (gross vs. net), Urlaubsanspruch (at least 20 days full-time), and Kündigungsfrist (notice period).
+              To refer back to a clause or document clearly, German uses relative clauses (Relativsätze), sending the conjugated verb to the end.
+          - example:
+              de: "Das ist der Arbeitsvertrag, den ich gestern unterschrieben habe."
+              en: "That is the employment contract that I signed yesterday."
+              note: "Vertrag is masculine; inside the relative clause it is the Accusative object → den."
+          - example:
+              de: "Die Weiterbildung, die mein Arbeitgeber bezahlt, beginnt im Oktober."
+              en: "The further training that my employer pays for begins in October."
+          - words: [Arbeitsvertrag, Probezeit, Kündigung, Gehalt, Überstunde, Urlaubsanspruch, Weiterbildung, unterschreiben]
+          - grammar: relativsaetze
+        exercise:
+          title: "Check: Arbeitsvertrag und Relativsätze"
+          instructions: "Choose or write the right answer."
+          pass_mark: 70
+          questions:
+            - choice: "Das ist der Arbeitsvertrag, ___ ich gestern bekommen habe."
+              options: ["der", "den", "dem"]
+              answer: "den"
+              category: case
+              explain: "bekommen takes an Accusative object; masculine Accusative relative pronoun is den."
+            - choice: "Die Probezeit, während ___ eine kürzere Frist gilt, dauert sechs Monate."
+              options: ["die", "der", "den"]
+              answer: "der"
+              category: case
+              explain: "während takes Genitive; feminine Genitive relative pronoun is der."
+            - article: "Arbeitsvertrag"
+            - article: "Probezeit"
+
+      - title: "The job interview: Vorstellungsgespräch"
+        objective: "I can talk about my goals and qualifications using Infinitiv mit zu and um ... zu."
+        minutes: 20
+        grammar: [infinitiv-mit-zu]
+        blocks:
+          - text: |
+              In a German Vorstellungsgespräch, interviewers ask about your motivation and experience. Use Infinitiv mit zu (Ich habe vor, ... zu ...) and um ... zu (to state your purpose) to sound structured and confident.
+          - example:
+              de: "Ich habe vor, meine Kenntnisse in der Praxis schnell zu verbessern."
+              en: "I plan to improve my skills quickly in practice."
+          - example:
+              de: "Ich lerne jeden Tag Deutsch, um meine Patienten sicher zu begleiten."
+              en: "I learn German every day in order to support my patients confidently."
+          - words: [Bewerbung, Lebenslauf, Vorstellungsgespräch, Zeugnis, Verantwortung, Entscheidung, vorbereiten, überzeugen]
+          - grammar: infinitiv-mit-zu
+        exercise:
+          title: "Check: Vorstellungsgespräch"
+          instructions: "Choose or write the right answer."
+          pass_mark: 70
+          questions:
+            - choice: "Ich habe mich beworben, ___ auf Ihrer Station zu arbeiten."
+              options: ["um", "damit", "obwohl"]
+              answer: "um"
+              category: verb_position
+              explain: "Same subject expressing purpose takes um ... zu + infinitive."
+            - gap: "Write the zu-infinitive of teilnehmen."
+              text: "Ich plane, im Herbst an einer Fortbildung ___."
+              answers: ["teilzunehmen"]
+              category: verb_position
+              explain: "teilnehmen is separable: teil + zu + nehmen = teilzunehmen."
+            - article: "Bewerbung"
+
+  - title: "Wohnen, Behörden und Verträge"
+    description: "Handle tenancy contracts, health insurance and formal requests politely and accurately."
+    lessons:
+      - title: "Polite requests at the Behörde and with your Vermieter"
+        objective: "I can make polite written and spoken requests using Konjunktiv II."
+        minutes: 20
+        grammar: [konjunktiv-ii-hoeflichkeit]
+        blocks:
+          - text: |
+              When writing to a landlord (Vermieter) or a public authority (Behörde), Konjunktiv II softens requests and sounds professional: Könnten Sie ...?, Wäre es möglich ...?, Ich hätte eine Frage zu ...
+          - example:
+              de: "Könnten Sie mir bitte eine schriftliche Bescheinigung für das Amt schicken?"
+              en: "Could you please send me a written confirmation for the office?"
+          - example:
+              de: "Ich würde den Termin bei der Behörde gern auf nächste Woche verschieben."
+              en: "I would like to move the appointment at the office to next week."
+          - words: [Mietvertrag, Kaution, Nebenkosten, Vermieter, Behörde, Aufenthaltserlaubnis, Antrag, Bescheinigung, beantragen, verschieben]
+          - grammar: konjunktiv-ii-hoeflichkeit
+        exercise:
+          title: "Check: Höfliche Bitten"
+          instructions: "Choose or write the right answer."
+          pass_mark: 70
+          questions:
+            - choice: "___ Sie mir bitte die neue Hausordnung zusenden?"
+              options: ["Könnten", "Konnten", "Können"]
+              answer: "Könnten"
+              category: conjugation
+              explain: "Könnten Sie ...? is the polite Konjunktiv II form."
+            - choice: "Wäre es möglich, den Termin zu ___?"
+              options: ["verschieben", "verschoben", "verschiebt"]
+              answer: "verschieben"
+              category: verb_position
+              explain: "zu is always followed by the infinitive: zu verschieben."
+            - article: "Mietvertrag"
+
+      - title: "How procedures work: Passiv im Alltag"
+        objective: "I can understand and describe official procedures using Passiv im Präsens und Präteritum."
+        minutes: 20
+        grammar: [passiv-praesens-praeteritum, genitiv-grundlagen]
+        blocks:
+          - text: |
+              Letters from German offices, banks and insurers are packed with Passiv and Genitiv: Der Antrag wird geprüft (is reviewed), Die Kaution wurde überwiesen (was transferred), Wegen der Frist ... (because of the deadline).
+          - example:
+              de: "Ihr Antrag wurde vollständig geprüft und heute genehmigt."
+              en: "Your application was thoroughly reviewed and approved today."
+          - example:
+              de: "Der monatliche Beitrag der Krankenkasse wird automatisch abgebucht."
+              en: "The monthly health insurance contribution is debited automatically."
+          - words: [Versicherung, Krankenkasse, Beitrag, Rechnung, Überweisung, Konto, Steuer, Frist, Pflicht, überweisen]
+          - grammar: passiv-praesens-praeteritum
+        exercise:
+          title: "Check: Abläufe im Passiv"
+          instructions: "Choose or write the right answer."
+          pass_mark: 70
+          questions:
+            - choice: "Die Rechnung ___ innerhalb von vierzehn Tagen bezahlt."
+              options: ["wird", "werden", "wurden"]
+              answer: "wird"
+              category: conjugation
+              explain: "Die Rechnung is singular → wird bezahlt."
+            - choice: "Wegen ___ kurzen Frist schicke ich den Antrag noch heute ab."
+              options: ["die", "der", "den"]
+              answer: "der"
+              category: case
+              explain: "wegen takes Genitive; Frist is feminine → wegen der kurzen Frist."
+            - article: "Krankenkasse"
+
+  - title: "Meinungen, Umwelt und Diskussionen"
+    description: "Express nuanced opinions, weigh pros and cons and link contrasting ideas."
+    lessons:
+      - title: "Weighing advantages and disadvantages: obwohl vs. trotzdem"
+        objective: "I can express concessions accurately using obwohl (verb-final) and trotzdem (position 2)."
+        minutes: 20
+        grammar: [obwohl-trotzdem]
+        blocks:
+          - text: |
+              In the B1 speaking and writing exam, you often compare two sides of a topic (e.g., living in a big city vs. a small town, or protecting the environment). Pair Vorteil/Nachteil with einerseits/andererseits, obwohl and trotzdem.
+          - example:
+              de: "Obwohl die Tage im Winter kurz sind, genieße ich das Leben in Deutschland."
+              en: "Although the days are short in winter, I enjoy life in Germany."
+          - example:
+              de: "Die Prüfung ist anspruchsvoll, trotzdem bin ich gut vorbereitet."
+              en: "The exam is demanding; nevertheless I am well prepared."
+          - words: [Meinung, Diskussion, Vorteil, Nachteil, Lösung, Umwelt, Klimawandel, Energie, obwohl, trotzdem, einerseits, andererseits]
+          - grammar: obwohl-trotzdem
+        exercise:
+          title: "Check: Meinungen und Kontraste"
+          instructions: "Choose or write the right answer."
+          pass_mark: 70
+          questions:
+            - choice: "Wir trennen den Müll, ___ es manchmal etwas Zeit kostet."
+              options: ["obwohl", "trotzdem", "deshalb"]
+              answer: "obwohl"
+              category: verb_position
+              explain: "kostet stands at the end → subordinating conjunction obwohl."
+            - choice: "Der Weg ist weit, ___ fahre ich gern mit der Bahn."
+              options: ["obwohl", "trotzdem", "weil"]
+              answer: "trotzdem"
+              category: verb_position
+              explain: "fahre follows immediately in position 2 → connecting adverb trotzdem."
+            - article: "Entscheidung"
+
+  - title: "Prüfungsvorbereitung: Goethe-Zertifikat & telc B1"
+    description: "Master B1 Schreiben (formal & semi-formal emails) and Sprechen (joint planning & presentation)."
+    lessons:
+      - title: "B1 Writing Lab: Semi-formal & formal emails (Schreiben Teil 1–3)"
+        objective: "I can structure a clear B1 email covering all prompt points with polite Konjunktiv II and linking words."
+        minutes: 25
+        grammar: [konjunktiv-ii-hoeflichkeit, infinitiv-mit-zu]
+        blocks:
+          - text: |
+              In Goethe-Zertifikat B1 Schreiben, Teil 1 asks for an informal email (~80 words), Teil 2 for a forum opinion (~80 words), and Teil 3 for a polite formal apology or cancellation (~40 words). Cover EVERY bullet point in the prompt, open with an appropriate salutation (Sehr geehrte Damen und Herren / Liebe ...), and close cleanly (Mit freundlichen Grüßen / Viele Grüße).
+          - example:
+              de: "Sehr geehrte Frau Weber, leider muss ich unseren Termin am Donnerstag kurzfristig absagen. Wäre es möglich, das Treffen auf nächste Woche zu verschieben?"
+              en: "Dear Ms Weber, unfortunately I have to cancel our appointment on Thursday at short notice. Would it be possible to postpone the meeting to next week?"
+          - example:
+              de: "Ich bitte um Ihr Verständnis und freue mich auf eine kurze Rückmeldung."
+              en: "I ask for your understanding and look forward to a brief reply."
+          - words: [absagen, verschieben, vereinbaren, Verständnis, sich entschuldigen, Frist, Behörde, Bescheinigung, erreichen, vorbereiten]
+          - grammar: konjunktiv-ii-hoeflichkeit
+        exercise:
+          title: "Check: B1 Schreiben & Höflichkeit"
+          instructions: "Choose or write the right answer."
+          pass_mark: 70
+          questions:
+            - choice: "___ es möglich, den Termin auf Freitagvormittag zu verschieben?"
+              options: ["Wäre", "War", "Ist geworden"]
+              answer: "Wäre"
+              category: conjugation
+              explain: "Polite formal request uses Konjunktiv II of sein → Wäre es möglich, ... zu + infinitive?"
+            - choice: "Ich habe vor, meine Bewerbungsunterlagen noch heute ___."
+              options: ["abschicken", "abzuschicken", "schicken ab"]
+              answer: "abzuschicken"
+              category: verb_position
+              explain: "With separable verbs, 'zu' goes between the prefix and stem → abzuschicken."
+            - article: "Bescheinigung"
+
+      - title: "B1 Speaking Lab: Joint planning & short presentation (Sprechen Teil 1 & 2)"
+        objective: "I can negotiate plans, make proposals and present a 3-minute structured topic with clear B1 Redemittel."
+        minutes: 25
+        grammar: [relativsaetze, obwohl-trotzdem]
+        blocks:
+          - text: |
+              Goethe B1 Sprechen has three parts: Teil 1 (gemeinsam etwas planen — plan an activity together using Ich schlage vor, dass ... / Wie findest du ...?), Teil 2 (ein Thema präsentieren — 3-minute structured talk covering personal experience, situation in your home country, pros/cons, and conclusion), and Teil 3 (Rückmeldung & Fragen — give constructive feedback to your partner).
+          - example:
+              de: "Ich schlage vor, dass wir die Aufgaben aufteilen, damit wir rechtzeitig fertig werden."
+              en: "I suggest that we split the tasks so that we finish on time."
+          - example:
+              de: "Einerseits spart digitales Lernen viel Zeit, andererseits fehlt manchmal der persönliche Kontakt."
+              en: "On the one hand digital learning saves a lot of time; on the other hand personal contact is sometimes missing."
+          - words: [vorschlagen, vergleichen, empfehlen, überzeugen, beschreiben, Vorteil, Nachteil, Lösung, Zusammenarbeit, bestehen]
+          - grammar: obwohl-trotzdem
+        exercise:
+          title: "Check: B1 Sprechen & Redemittel"
+          instructions: "Choose or write the right answer."
+          pass_mark: 70
+          questions:
+            - choice: "Ich schlage vor, ___ wir uns am Samstag um zehn Uhr am Bahnhof treffen."
+              options: ["dass", "weil", "ob"]
+              answer: "dass"
+              category: verb_position
+              explain: "vorschlagen + dass-clause introduces a concrete proposal with the verb at the end."
+            - choice: "Das ist ein Vorschlag, ___ mir wirklich gut gefällt."
+              options: ["der", "den", "dem"]
+              answer: "der"
+              category: case
+              explain: "der Vorschlag is the subject of gefällt (Nominative masculine) → relative pronoun der."
+            - article: "Zusammenarbeit"
+
+      - title: "Leben in Deutschland: Anmeldung, Finanzen & Einbürgerung (B1)"
+        objective: "I can navigate German municipal paperwork, Warmmiete vs. Kaltmiete, tax returns and naturalisation vocabulary confidently."
+        minutes: 25
+        grammar: [genitiv-grundlagen, passiv-praesens-praeteritum]
+        blocks:
+          - text: |
+              Living in Germany at B1 means handling real everyday administration: registering your address at the Bürgeramt (Meldebescheinigung), comparing Kaltmiete vs. Warmmiete on a rental listing, filing a Steuererklärung, and preparing for naturalisation (Einbürgerung) under the Grundgesetz.
+          - example:
+              de: "Nach dem Umzug wird die Meldebescheinigung direkt beim Bürgeramt ausgestellt."
+              en: "After moving, the address registration certificate is issued directly at the citizens' office."
+          - example:
+              de: "Wegen der hohen Nebenkosten vergleichen wir immer die Warmmiete statt nur der Kaltmiete."
+              en: "Because of the high utility costs we always compare the warm rent instead of only the base rent."
+          - words: [Meldebescheinigung, Einbürgerung, Grundgesetz, Steuererklärung, Gehaltsabrechnung, Warmmiete, Kaltmiete, Deutschlandticket, Krankmeldung, Verlängerung]
+          - grammar: genitiv-grundlagen
+        exercise:
+          title: "Check: Leben in Deutschland (B1)"
+          instructions: "Choose or write the right answer."
+          pass_mark: 70
+          questions:
+            - choice: "Welche Miete enthält bereits Heizung und Nebenkosten?"
+              options: ["die Warmmiete", "die Kaltmiete", "die Kaution"]
+              answer: "die Warmmiete"
+              category: vocabulary
+              explain: "Warmmiete = Kaltmiete + Nebenkosten (utilities & heating)."
+            - choice: "Die Meldebescheinigung ___ vom Bürgeramt ausgestellt."
+              options: ["wird", "hat", "ist geworden"]
+              answer: "wird"
+              category: conjugation
+              explain: "Present passive (Vorgangspassiv): wird + Partizip II (ausgestellt)."
+            - article: "Meldebescheinigung"

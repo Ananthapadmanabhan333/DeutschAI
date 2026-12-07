@@ -3,11 +3,14 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { AuthEditorialPanel } from "@/components/auth/auth-editorial-panel";
 import { SignInForm } from "@/components/auth/sign-in-form";
+import { SignUpForm } from "@/components/auth/sign-up-form";
 import { axeViolations } from "@/test/axe";
 
 const replace = vi.fn();
 const signInWithPassword = vi.fn();
+const signUp = vi.fn();
 let params = new URLSearchParams();
 
 vi.mock("next/navigation", () => ({
@@ -15,7 +18,12 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => params,
 }));
 vi.mock("@/lib/supabase/client", () => ({
-  createSupabaseBrowserClient: () => ({ auth: { signInWithPassword } }),
+  createSupabaseBrowserClient: () => ({ auth: { signInWithPassword, signUp } }),
+}));
+vi.mock("@/components/brand/photo-panel", () => ({
+  PhotoPanel: ({ className }: { className?: string }) => (
+    <div data-testid="photo-panel" className={className} />
+  ),
 }));
 
 async function fill(email: string, password: string) {
@@ -28,6 +36,7 @@ describe("SignInForm", () => {
   beforeEach(() => {
     replace.mockReset();
     signInWithPassword.mockReset();
+    signUp.mockReset();
     params = new URLSearchParams();
   });
 
@@ -53,11 +62,19 @@ describe("SignInForm", () => {
     expect(replace).not.toHaveBeenCalled();
   });
 
+  it("turns thrown network errors into a helpful message instead of raw Failed to fetch", async () => {
+    signInWithPassword.mockRejectedValue(new TypeError("Failed to fetch"));
+    render(<SignInForm />);
+    await fill("anju@example.test", "right-password");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Can't reach the sign-in service");
+    expect(replace).not.toHaveBeenCalled();
+  });
+
   it("returns to the page the learner was trying to open", async () => {
     params = new URLSearchParams({ next: "/mistakes?category=case" });
     signInWithPassword.mockResolvedValue({ error: null });
     render(<SignInForm />);
-    await fill("anju@example.test", "right-password");
+    await fill(" anju@example.test ", "right-password");
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/mistakes?category=case"));
     expect(signInWithPassword).toHaveBeenCalledWith({
       email: "anju@example.test",
@@ -71,5 +88,50 @@ describe("SignInForm", () => {
     render(<SignInForm />);
     await fill("anju@example.test", "right-password");
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/dashboard"));
+  });
+});
+
+describe("SignUpForm", () => {
+  beforeEach(() => {
+    replace.mockReset();
+    signUp.mockReset();
+    params = new URLSearchParams();
+  });
+
+  it("shows the chosen landing-page route and live password strength feedback", async () => {
+    params = new URLSearchParams({ route: "nursing" });
+    const { container } = render(<SignUpForm />);
+    expect(screen.getByText("Nursing recognition")).toBeInTheDocument();
+    expect(screen.getByText("Target B2")).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText("Password"), "Stark1234!Pass");
+    expect(screen.getByText("Strong password.")).toBeInTheDocument();
+    expect(await axeViolations(container)).toEqual([]);
+  });
+
+  it("offers a direct sign-in link when the email already exists", async () => {
+    signUp.mockResolvedValue({
+      data: { user: { identities: [] }, session: null },
+      error: null,
+    });
+    render(<SignUpForm />);
+    await userEvent.type(screen.getByLabelText("Email"), "anju@example.test");
+    await userEvent.type(screen.getByLabelText("Password"), "password123");
+    await userEvent.click(screen.getByRole("button", { name: "Create account" }));
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("An account with this email already exists");
+    expect(screen.getByRole("link", { name: "Sign in instead" })).toHaveAttribute(
+      "href",
+      "/sign-in",
+    );
+  });
+});
+
+describe("AuthEditorialPanel", () => {
+  it("cycles through German phrases interactively with zero accessibility violations", async () => {
+    const { container } = render(<AuthEditorialPanel />);
+    expect(screen.getByText("Termin")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Next word" }));
+    expect(screen.getByText("Anerkennung")).toBeInTheDocument();
+    expect(await axeViolations(container)).toEqual([]);
   });
 });

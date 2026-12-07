@@ -2,12 +2,11 @@
 
 import { useState } from "react";
 
-import { authErrorMessage } from "@deutschai/domain";
 import { Button } from "@deutschai/ui/button";
 import { Spinner } from "@deutschai/ui/spinner";
 
 import { FormAlert } from "./form-alert";
-import { requireSupabase } from "./use-supabase";
+import { explainAuthError, requireSupabase } from "./use-supabase";
 
 /**
  * Google sign-in is off until the project has a Google OAuth client and Supabase's Google
@@ -37,32 +36,35 @@ export function GoogleSignIn({ next }: { next: string }) {
       });
       // On success the browser is already leaving for Google.
       if (authError) {
-        setError(authErrorMessage(authError));
+        setError(explainAuthError(authError));
         setPending(false);
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : authErrorMessage({}));
+      setError(explainAuthError(e));
       setPending(false);
     }
   }
 
   return (
-    <div className="mb-6 space-y-6">
+    <div className="mb-6 space-y-5">
       {error && <FormAlert>{error}</FormAlert>}
       <Button
         type="button"
         variant="outline"
         size="lg"
-        className="w-full"
+        className="h-11 w-full rounded-lg"
         onClick={() => void start()}
         disabled={pending}
       >
         {pending ? <Spinner label="Opening Google" /> : <GoogleMark />}
         Continue with Google
       </Button>
-      <div className="flex items-center gap-3 text-sm text-muted-foreground" aria-hidden>
+      <div
+        className="flex items-center gap-3 text-xs font-medium tracking-wide text-muted-foreground uppercase"
+        aria-hidden
+      >
         <span className="h-px flex-1 bg-border" />
-        or with your email
+        or with email
         <span className="h-px flex-1 bg-border" />
       </div>
     </div>

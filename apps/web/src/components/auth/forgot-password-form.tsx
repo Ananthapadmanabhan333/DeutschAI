@@ -1,21 +1,21 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { MailCheckIcon } from "lucide-react";
+import { ArrowRightIcon, MailCheckIcon, MailIcon } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
 
 import { Button } from "@deutschai/ui/button";
+import { EmptyState } from "@deutschai/ui/empty-state";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@deutschai/ui/form";
 import { Input } from "@deutschai/ui/input";
-import { EmptyState } from "@deutschai/ui/empty-state";
 import { Spinner } from "@deutschai/ui/spinner";
-import { authErrorMessage } from "@deutschai/domain";
 
 import { FormAlert } from "./form-alert";
-import { forgotSchema } from "./schemas";
-import { requireSupabase } from "./use-supabase";
+import { fieldIcon, forgotSchema } from "./schemas";
+import { explainAuthError, requireSupabase } from "./use-supabase";
 
 export function ForgotPasswordForm() {
   const [error, setError] = useState<string | null>(null);
@@ -27,14 +27,18 @@ export function ForgotPasswordForm() {
 
   async function onSubmit({ email }: z.infer<typeof forgotSchema>) {
     setError(null);
+    const trimmedEmail = email.trim();
     try {
-      const { error: authError } = await requireSupabase().auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
-      });
-      if (authError) return setError(authErrorMessage(authError));
-      setSentTo(email);
+      const { error: authError } = await requireSupabase().auth.resetPasswordForEmail(
+        trimmedEmail,
+        {
+          redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
+        },
+      );
+      if (authError) return setError(explainAuthError(authError));
+      setSentTo(trimmedEmail);
     } catch (e) {
-      setError(e instanceof Error ? e.message : authErrorMessage({}));
+      setError(explainAuthError(e));
     }
   }
 
@@ -44,6 +48,24 @@ export function ForgotPasswordForm() {
         icon={MailCheckIcon}
         title="Check your email"
         description={`If ${sentTo} has an account, a link to choose a new password is on its way. The link works once, on this device.`}
+        action={
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setSentTo(null);
+                setError(null);
+              }}
+            >
+              Try another email
+            </Button>
+            <Button asChild size="sm">
+              <Link href="/sign-in">Back to sign in</Link>
+            </Button>
+          </div>
+        }
       />
     );
   }
@@ -59,16 +81,37 @@ export function ForgotPasswordForm() {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Email</FormLabel>
-              <FormControl>
-                <Input type="email" autoComplete="email" inputMode="email" {...field} />
-              </FormControl>
+              <div className="group relative">
+                <MailIcon className={fieldIcon} aria-hidden />
+                <FormControl>
+                  <Input
+                    type="email"
+                    autoComplete="email"
+                    inputMode="email"
+                    placeholder="name@example.com"
+                    className="h-11 rounded-lg pl-10 transition-colors hover:border-foreground/40"
+                    {...field}
+                  />
+                </FormControl>
+              </div>
               <FormMessage />
             </FormItem>
           )}
         />
-        <Button type="submit" size="lg" className="w-full" disabled={submitting}>
+        <Button
+          type="submit"
+          size="lg"
+          className="group h-11 w-full rounded-lg text-[0.9375rem] font-medium"
+          disabled={submitting}
+        >
           {submitting && <Spinner label="Sending" />}
           Send reset link
+          {!submitting && (
+            <ArrowRightIcon
+              className="size-4 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5"
+              aria-hidden
+            />
+          )}
         </Button>
       </form>
     </Form>

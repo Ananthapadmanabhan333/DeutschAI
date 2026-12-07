@@ -1,0 +1,220 @@
+topics:
+  - slug: relativsaetze
+    title: "Relative clauses (Relativsätze)"
+    level: B1
+    summary: "Describe a noun precisely using der, die, das (or denen/dessen/deren) as a relative pronoun — and send the conjugated verb to the very end."
+    explanation: |
+      A relative clause gives extra information about a noun right before it. The relative pronoun chooses its gender and number from the noun it refers to, and its case from its role inside the relative clause.
+
+      Nominative: der, die, das, die (plural)
+      Accusative: den, die, das, die (plural)
+      Dative: dem, der, dem, denen (plural)
+
+      Because a relative clause is a subordinate clause (Nebensatz), the conjugated verb always goes to the end, and a comma separates the relative clause from the main clause.
+    examples:
+      - de: "Das ist der Arbeitsvertrag, den ich gestern unterschrieben habe."
+        en: "That is the employment contract that I signed yesterday."
+        note: "Vertrag is masculine; inside the relative clause it is the direct object (Accusative → den)."
+      - de: "Die Kollegin, mit der ich auf der Station arbeite, kommt aus Kerala."
+        en: "The colleague with whom I work on the ward comes from Kerala."
+        note: "mit always triggers Dative; feminine Dative → der."
+      - de: "Das sind die Unterlagen, die Sie für den Antrag brauchen."
+        en: "Those are the documents that you need for the application."
+    practice:
+      title: "Practice: Relativsätze"
+      questions:
+        - choice: "Das ist der Mietvertrag, ___ wir letzte Woche unterschrieben haben."
+          options: ["der", "den", "dem"]
+          answer: "den"
+          category: case
+          explain: "unterschreiben takes an Accusative object, and Mietvertrag is masculine → den."
+        - choice: "Die Nachbarn, mit ___ wir gut auskommen, helfen uns beim Umzug."
+          options: ["die", "den", "denen"]
+          answer: "denen"
+          category: case
+          explain: "mit takes Dative; the Dative plural relative pronoun is denen."
+        - gap: "Complete the relative pronoun (feminine, Nominative)."
+          text: "Das ist eine Entscheidung, ___ mein Leben verändert hat."
+          answers: ["die"]
+          category: gender
+          explain: "Entscheidung is feminine (die Entscheidung) and the subject of the relative clause → die."
+
+  - slug: passiv-praesens-praeteritum
+    title: "The passive voice (Passiv im Präsens und Präteritum)"
+    level: B1
+    summary: "Use werden + Partizip II when the action matters more than who performs it — essential for workplace, medical and official German."
+    explanation: |
+      German uses the process passive (Vorgangspassiv) whenever the focus is on what happens rather than who does it.
+
+      Present passive: form of werden (wird / werden) in position 2 + Partizip II at the end.
+      Past passive (Präteritum): wurde / wurden + Partizip II at the end.
+
+      If you do want to name the person or institution responsible, use von + Dative (for people/organisations) or durch + Accusative (for means/causes).
+    examples:
+      - de: "Das Gehalt wird am Ende des Monats überwiesen."
+        en: "The salary is transferred at the end of the month."
+      - de: "Der Antrag wurde innerhalb von zwei Wochen geprüft."
+        en: "The application was reviewed within two weeks."
+      - de: "Die Patientin wird von der Ärztin untersucht."
+        en: "The patient is examined by the doctor."
+        note: "von + Dative names the person performing the action."
+    practice:
+      title: "Practice: Passiv"
+      questions:
+        - choice: "Die Rechnung ___ morgen per Überweisung bezahlt."
+          options: ["wird", "werden", "wurden"]
+          answer: "wird"
+          category: conjugation
+          explain: "Die Rechnung is singular, present passive → wird ... bezahlt."
+        - choice: "Alle Zeugnisse ___ gestern an die Behörde geschickt."
+          options: ["wird", "wurde", "wurden"]
+          answer: "wurden"
+          category: conjugation
+          explain: "Alle Zeugnisse is plural, past passive → wurden ... geschickt."
+        - gap: "Complete the present passive auxiliary (singular)."
+          text: "Der Müll ___ in Deutschland genau getrennt."
+          answers: ["wird"]
+          category: conjugation
+          explain: "Der Müll is singular → wird getrennt."
+
+  - slug: konjunktiv-ii-hoeflichkeit
+    title: "Polite requests and wishes (Konjunktiv II)"
+    level: B1
+    summary: "Use könnte, würde, hätte and wäre to sound polite at offices, doctors and workplaces, or to talk about hypothetical situations."
+    explanation: |
+      Konjunktiv II is the everyday tool for politeness and unreal wishes in German.
+
+      Core forms to know by heart:
+      haben → hätte (Ich hätte gern einen Termin.)
+      sein → wäre (Das wäre sehr hilfreich.)
+      können → könnte (Könnten Sie das bitte wiederholen?)
+      sollen → sollte (Du solltest jeden Tag zehn Minuten hören.)
+      Other verbs → würde + infinitive at the end (Ich würde gern in Hamburg arbeiten.)
+    examples:
+      - de: "Könnten Sie mir bitte eine schriftliche Bestätigung schicken?"
+        en: "Could you please send me a written confirmation?"
+      - de: "Ich würde den Termin gern auf Donnerstag verschieben."
+        en: "I would like to move the appointment to Thursday."
+      - de: "Wenn ich mehr Zeit hätte, würde ich noch eine Sprache lernen."
+        en: "If I had more time, I would learn another language."
+    practice:
+      title: "Practice: Konjunktiv II"
+      questions:
+        - choice: "___ Sie mir bitte den Weg zum Bürgeramt beschreiben?"
+          options: ["Können", "Könnten", "Konnten"]
+          answer: "Könnten"
+          category: conjugation
+          explain: "Könnten Sie ...? is the standard polite Konjunktiv II request."
+        - choice: "Wenn ich früher losgefahren ___, hätte ich den Anschluss erreicht."
+          options: ["wäre", "hätte", "würde"]
+          answer: "wäre"
+          category: conjugation
+          explain: "losfahren uses sein in the past, so its Konjunktiv II past uses wäre."
+        - gap: "Fill in the Konjunktiv II form of sein (er/sie/es)."
+          text: "Eine schnelle Antwort ___ sehr hilfreich."
+          answers: ["wäre"]
+          category: conjugation
+          explain: "The Konjunktiv II of sein for es/eine Antwort is wäre."
+
+  - slug: infinitiv-mit-zu
+    title: "Infinitive clauses with zu, um ... zu and ohne ... zu"
+    level: B1
+    summary: "Connect goals, plans and intentions smoothly using zu + infinitive at the end of the clause."
+    explanation: |
+      Many German verbs and expressions (versuchen, planen, anfangen, es ist wichtig, ich habe vor) take an infinitive clause with zu at the end.
+
+      - Simple verbs: zu stands right before the infinitive (zu lernen).
+      - Separable verbs: zu slips between prefix and stem (einzukaufen, teilzunehmen).
+      - Purpose (same subject): um ... zu + infinitive (Ich lerne Deutsch, um in Deutschland zu arbeiten.)
+      - Different subjects: use damit instead of um ... zu.
+    examples:
+      - de: "Es ist sinnvoll, jeden Tag fünfzehn Minuten zu üben."
+        en: "It is sensible to practise for fifteen minutes every day."
+      - de: "Ich habe vor, im Herbst an einem B1-Kurs teilzunehmen."
+        en: "I plan to take part in a B1 course in autumn."
+        note: "Separable verb teilnehmen → teil-zu-nehmen."
+      - de: "Wir trennen unseren Müll, um die Umwelt zu schützen."
+        en: "We separate our waste in order to protect the environment."
+    practice:
+      title: "Practice: Infinitiv mit zu"
+      questions:
+        - choice: "Ich habe vor, morgen früh ___."
+          options: ["zu einkaufen", "einzukaufen", "einkaufen zu"]
+          answer: "einzukaufen"
+          category: verb_position
+          explain: "With separable verbs, zu goes between the prefix and the verb stem: einzukaufen."
+        - choice: "Sie lernt jeden Abend, ___ die Prüfung sicher zu bestehen."
+          options: ["um", "damit", "obwohl"]
+          answer: "um"
+          category: verb_position
+          explain: "Same subject expressing purpose takes um ... zu + infinitive."
+        - gap: "Write the zu-infinitive of vorbereiten."
+          text: "Es lohnt sich, das Gespräch gut ___."
+          answers: ["vorzubereiten"]
+          category: verb_position
+          explain: "vorbereiten is separable: vor + zu + bereiten = vorzubereiten."
+
+  - slug: obwohl-trotzdem
+    title: "Contrast: obwohl vs. trotzdem"
+    level: B1
+    summary: "Express concessions accurately: obwohl sends the verb to the end, while trotzdem keeps the verb in position 2."
+    explanation: |
+      Both obwohl (although) and trotzdem (nevertheless) express a contrast between an expectation and reality, but they have opposite word-order rules:
+
+      - obwohl is a subordinating conjunction → the conjugated verb moves to the end of the clause.
+        Ich gehe spazieren, obwohl es regnet.
+      - trotzdem is a connecting adverb → the conjugated verb stays right after it in position 2.
+        Es regnet, trotzdem gehe ich spazieren.
+    examples:
+      - de: "Ich war nervös, trotzdem habe ich die Prüfung bestanden."
+        en: "I was nervous; nevertheless I passed the exam."
+      - de: "Sie hat die Prüfung bestanden, obwohl sie sehr nervös war."
+        en: "She passed the exam although she was very nervous."
+    practice:
+      title: "Practice: obwohl und trotzdem"
+      questions:
+        - choice: "Der Kurs war anspruchsvoll, ___ habe ich viel gelernt."
+          options: ["obwohl", "trotzdem", "weil"]
+          answer: "trotzdem"
+          category: verb_position
+          explain: "The verb habe is in position 2 directly after the connector → trotzdem."
+        - choice: "Ich fahre mit dem Fahrrad, ___ es leicht regnet."
+          options: ["trotzdem", "obwohl", "deshalb"]
+          answer: "obwohl"
+          category: verb_position
+          explain: "The verb regnet stands at the end of the clause → subordinating conjunction obwohl."
+
+  - slug: genitiv-grundlagen
+    title: "The Genitive case and its prepositions (Genitiv)"
+    level: B1
+    summary: "Show possession and use formal prepositions like wegen, trotz, während and statt with des/der."
+    explanation: |
+      The Genitive answers the question Wessen? (whose?) and is essential for B1/B2 reading, contracts and formal writing.
+
+      Definite articles in the Genitive:
+      Masculine: des (+ -s/-es on the noun: des Vertrages / des Monats)
+      Neuter: des (+ -s/-es on the noun: des Jahres / des Gehalts)
+      Feminine: der (no ending on the noun: der Prüfung)
+      Plural: der (no ending on the noun: der Unterlagen)
+
+      Key Genitive prepositions: wegen (because of), trotz (despite), während (during), (an)statt (instead of).
+    examples:
+      - de: "Wegen der Verspätung habe ich meinen Anschluss verpasst."
+        en: "Because of the delay I missed my connection."
+      - de: "Während der Probezeit gilt eine kürzere Kündigungsfrist."
+        en: "During the probation period a shorter notice period applies."
+      - de: "Am Ende des Monats wird das Gehalt überwiesen."
+        en: "At the end of the month the salary is transferred."
+    practice:
+      title: "Practice: Genitiv"
+      questions:
+        - choice: "Während ___ Probezeit lerne ich alle Abläufe auf der Station kennen."
+          options: ["die", "der", "den"]
+          answer: "der"
+          category: case
+          explain: "Probezeit is feminine; Genitive feminine article is der."
+        - choice: "Trotz ___ starken Verkehrs kamen wir pünktlich an."
+          options: ["des", "dem", "den"]
+          answer: "des"
+          category: case
+          explain: "Verkehr is masculine; Genitive masculine takes des + -s on the noun."

@@ -15,6 +15,7 @@ from deutschai.modules.ai import AI, TaskResult
 from deutschai.modules.ai.outputs import Correction
 from deutschai.modules.billing.public import Meter, UsageMeter
 from deutschai.modules.identity import CurrentUser
+from deutschai.modules.tutor.graph_rag import KnowledgeGraphOut, retrieve_knowledge_graph
 from deutschai.modules.tutor.models import MessageKind, MessageRole
 from deutschai.modules.tutor.repository import TutorRepository
 from deutschai.modules.tutor.scenarios import scenarios
@@ -86,6 +87,21 @@ async def teaching_context(user: CurrentUser, session: DbSession, ai: AI) -> Tea
         level_is_known=prefs.level_is_known,
         explanation_language=prefs.explanation_language,
     )
+
+
+@router.get(
+    "/tutor/knowledge-graph",
+    response_model=KnowledgeGraphOut,
+    summary="Query the German linguistic GraphRAG knowledge graph powering the AI tutor",
+)
+async def knowledge_graph(
+    user: CurrentUser,
+    session: DbSession,
+    ai: AI,
+    q: str = "",
+) -> KnowledgeGraphOut:
+    prefs = await TutorService(session, ai, user.user_id).preferences()
+    return await retrieve_knowledge_graph(session, q, level=prefs.level.value)
 
 
 # --- conversations ---------------------------------------------------------------------------

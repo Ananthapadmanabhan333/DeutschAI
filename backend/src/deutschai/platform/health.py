@@ -13,7 +13,7 @@ from deutschai.platform.redis import ping_redis
 
 router = APIRouter(tags=["platform"])
 log = get_logger("deutschai.health")
-CHECK_TIMEOUT_SECONDS = 2.0
+CHECK_TIMEOUT_SECONDS = 5.0
 
 
 class LiveResponse(BaseModel):
@@ -54,12 +54,14 @@ async def ready(request: Request) -> Any:
             log.warning("health.check_failed", check=name, error_type=type(exc).__name__)
             return name, "unavailable"
 
-    results = await asyncio.gather(
-        check("postgres", request.app.state.database.ping()),
-        check("redis", ping_redis(request.app.state.redis)),
-    )
+    probes = [check("postgres", request.app.state.database.ping())]
+    if request.app.state.redis is not None:
+        probes.append(check("redis", ping_redis(request.app.state.redis)))
+    results = await asyncio.gather(*probes)
     checks = dict(results)
-    healthy = all(value == "ok" for value in checks.values())
+    if request.app.state.redis is None:
+        checks["redis"] = "disabled"
+    healthy = all(value in ("ok", "disabled") for value in checks.values())
     body = ReadyResponse(status="ok" if healthy else "unavailable", checks=checks)
     return JSONResponse(body.model_dump(), status_code=200 if healthy else 503)
 

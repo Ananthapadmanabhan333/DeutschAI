@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from deutschai.modules.ai.catalog import Catalog
 from deutschai.modules.ai.gateway import AIGateway, CallContext, TaskResult
 from deutschai.modules.ai.ledger import DbLedger
-from deutschai.modules.ai.limits import RedisLimits
+from deutschai.modules.ai.limits import MemoryLimits, RedisLimits
 from deutschai.modules.ai.prompts import PromptRegistry
 from deutschai.modules.ai.providers.base import TextModel
 from deutschai.modules.ai.speech import SpeechError, SpeechRecognizer, Transcript, probe_audio
@@ -48,14 +48,14 @@ def build_providers(settings: Settings) -> dict[Provider, TextModel]:
 
 
 def build_gateway(
-    settings: Settings, sessionmaker: async_sessionmaker[AsyncSession], redis: Redis
+    settings: Settings, sessionmaker: async_sessionmaker[AsyncSession], redis: Redis | None
 ) -> AIGateway:
     return AIGateway(
         settings=settings,
         catalog=Catalog.load(),
         prompts=PromptRegistry.load(),
         providers=build_providers(settings),
-        limits=RedisLimits(redis),
+        limits=RedisLimits(redis) if redis is not None else MemoryLimits(),
         ledger=DbLedger(sessionmaker),
     )
 

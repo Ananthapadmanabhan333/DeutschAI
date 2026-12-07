@@ -1,0 +1,204 @@
+slug: b2-deutsch-fuer-pflege-technik-und-beruf
+title: "B2: Professional German for care, engineering and office life"
+level: B2
+description: "Communicate with precision in hospitals, engineering teams and formal correspondence. Master Nominalisierung, Partizipialattribute, Passiversatzformen, Konjunktiv I and N-Deklination for Goethe-Zertifikat B2 and telc Deutsch B2."
+chapters:
+  - title: "Klinik, Übergabe und Patientensicherheit"
+    description: "Conduct structured shift handovers, document vital signs and report clinical facts clearly."
+    lessons:
+      - title: "Shift handover and clinical reporting (Übergabe & Konjunktiv I)"
+        objective: "I can report patient status neutrally with Konjunktiv I and decline N-Deklination nouns like der Patient."
+        minutes: 25
+        grammar: [konjunktiv-i-indirekte-rede, n-deklination]
+        blocks:
+          - text: |
+              During a shift handover (Übergabe) on a German hospital ward, clear, objective reporting saves lives. Use Konjunktiv I (sei, habe) to report what the doctor or patient stated, and remember N-Deklination: der Patient → den/dem/des Patienten.
+          - example:
+              de: "Die Ärztin berichtete, der Zustand des Patienten sei über Nacht stabil geblieben."
+              en: "The doctor reported that the patient's condition had remained stable overnight."
+          - example:
+              de: "Bitte informieren Sie den Patienten über mögliche Nebenwirkungen der Verordnung."
+              en: "Please inform the patient about possible side effects of the prescription."
+          - words: [Anerkennung, Übergabe, Dienstplan, Nebenwirkung, Verordnung, Blutdruck, Patientenakte, Schweigepflicht, Zustand, dokumentieren]
+          - grammar: konjunktiv-i-indirekte-rede
+        exercise:
+          title: "Check: Übergabe im Krankenhaus"
+          instructions: "Choose or write the right answer."
+          pass_mark: 70
+          questions:
+            - choice: "Die Stationsleitung erklärte, der neue Dienstplan ___ ab Montag gültig."
+              options: ["ist", "sei", "seien"]
+              answer: "sei"
+              category: conjugation
+              explain: "Konjunktiv I of sein (3rd person singular) is sei."
+            - choice: "Ich habe dem ___ bereits den Blutdruck gemessen."
+              options: ["Patient", "Patienten", "Patients"]
+              answer: "Patienten"
+              category: case
+              explain: "der Patient takes -en in Dative singular (N-Deklination)."
+            - article: "Anerkennung"
+
+      - title: "Hygiene, standards and passive alternatives"
+        objective: "I can express mandatory rules and technical feasibility using sein + zu and sich lassen."
+        minutes: 25
+        grammar: [passiversatzformen]
+        blocks:
+          - text: |
+              In German clinical guidelines and engineering specs, passive alternatives make procedures crisp and authoritative: Hygienevorschriften sind einzuhalten (must be observed), Fehler lassen sich vermeiden (can be avoided).
+          - example:
+              de: "Die Dosierung ist vor jeder Gabe doppelt zu überprüfen."
+              en: "The dosage must be double-checked before every administration."
+          - example:
+              de: "Durch klare Checklisten lässt sich eine hohe Patientensicherheit gewährleisten."
+              en: "Through clear checklists, high patient safety can be guaranteed."
+          - words: [Hygienevorschrift, Dosierung, Wundversorgung, Notaufnahme, gewährleisten, überprüfen, einhalten, sorgfältig]
+          - grammar: passiversatzformen
+        exercise:
+          title: "Check: Passiversatzformen"
+          instructions: "Choose or write the right answer."
+          pass_mark: 70
+          questions:
+            - choice: "Die Hygienevorschriften ___ von allen Mitarbeitenden strikt einzuhalten."
+              options: ["sind", "lassen", "werden"]
+              answer: "sind"
+              category: conjugation
+              explain: "sein + zu + infinitive expresses obligation; plural subject → sind einzuhalten."
+            - choice: "Viele Missverständnisse ___ sich durch eine klare Übergabe vermeiden."
+              options: ["sind", "lassen", "haben"]
+              answer: "lassen"
+              category: conjugation
+              explain: "sich lassen + infinitive expresses 'can be avoided' → lassen sich vermeiden."
+
+  - title: "Projekte, Verhandlungen und formelle Briefe"
+    description: "Write crisp formal statements, handle claims and present project milestones."
+    lessons:
+      - title: "Nominal style in formal emails and reports"
+        objective: "I can condense clauses into nominal phrases with aufgrund, trotz and bezüglich."
+        minutes: 25
+        grammar: [nominalisierung-verbalisierung, partizipialattribute]
+        blocks:
+          - text: |
+              Professional B2 German condenses verbose clauses into tight noun phrases and participle attributes: Aufgrund der hohen Anforderungen ... (Due to the high requirements ...), die vereinbarten Liefertermine (the agreed delivery dates).
+          - example:
+              de: "Bezüglich Ihrer Reklamation schicken wir Ihnen heute unsere schriftliche Stellungnahme."
+              en: "Regarding your claim we are sending you our written statement today."
+          - example:
+              de: "Trotz eines knappen Projektplans konnten wir alle vereinbarten Termine einhalten."
+              en: "Despite a tight project plan we were able to keep all agreed deadlines."
+          - words: [Schnittstelle, Anforderung, Qualitätssicherung, Besprechung, Protokoll, Stellungnahme, Projektplan, Liefertermin, Reklamation, berücksichtigen, aufgrund, bezüglich]
+          - grammar: nominalisierung-verbalisierung
+        exercise:
+          title: "Check: Formelle Kommunikation"
+          instructions: "Choose or write the right answer."
+          pass_mark: 70
+          questions:
+            - choice: "___ Ihrer Anfrage senden wir Ihnen heute die aktualisierten Unterlagen."
+              options: ["Bezüglich", "Obwohl", "Indem"]
+              answer: "Bezüglich"
+              category: preposition
+              explain: "Bezüglich + Genitiv ('regarding') opens formal correspondence."
+            - choice: "Das heute ___ Protokoll wurde an alle Teilnehmenden verteilt."
+              options: ["verfassende", "verfasste", "verfassen"]
+              answer: "verfasste"
+              category: adjective_ending
+              explain: "Completed/passive action → Partizip II attribute: das verfasste Protokoll."
+            - article: "Stellungnahme"
+
+  - title: "Prüfungstraining: Goethe-Zertifikat B2, telc B2 & Beruf"
+    description: "Write persuasive B2 forum essays & formal complaints, and lead structured workplace debates."
+    lessons:
+      - title: "B2 Writing Lab: Argumentative forum post & formal complaint (Schreiben)"
+        objective: "I can write a balanced 150-word B2 forum post and a tactful formal message using connectors and nominal style."
+        minutes: 25
+        grammar: [nominalisierung-verbalisierung, passiversatzformen]
+        blocks:
+          - text: |
+              In Goethe-Zertifikat B2 Schreiben, Teil 1 asks for a structured forum contribution (~150 words: state your opinion, explain why the topic is widely discussed, propose alternatives, and weigh one advantage/disadvantage). Teil 2 asks for a polite, objective workplace message (~100 words: explain a problem, apologise or propose a concrete solution, and request confirmation).
+          - example:
+              de: "Meines Erachtens trägt eine gezielte Digitalisierung wesentlich dazu bei, das Pflegepersonal im Alltag zu entlasten."
+              en: "In my estimation targeted digitalisation contributes significantly to relieving nursing staff in daily life."
+          - example:
+              de: "Anstatt den Antrag sofort abzulehnen, sollte die Behörde fehlende Nachweise schriftlich anfordern."
+              en: "Instead of rejecting the application immediately, the authority should request missing evidence in writing."
+          - words: [Nachweis, Voraussetzung, Digitalisierung, Datenschutz, Maßnahme, Auswirkung, entlasten, beitragen, ablehnen, genehmigen, sachlich, anstatt]
+          - grammar: nominalisierung-verbalisierung
+        exercise:
+          title: "Check: B2 Schreiben & Argumentation"
+          instructions: "Choose or write the right answer."
+          pass_mark: 70
+          questions:
+            - choice: "___ nur Kritik zu äußern, sollten wir konkrete Maßnahmen vorschlagen."
+              options: ["Anstatt", "Indem", "Obwohl"]
+              answer: "Anstatt"
+              category: verb_position
+              explain: "anstatt ... zu + infinitive expresses 'instead of doing X'."
+            - choice: "Gute Vorbereitung trägt wesentlich zum Erfolg ___."
+              options: ["bei", "auf", "ab"]
+              answer: "bei"
+              category: vocabulary
+              explain: "beitragen zu + Dativ ('to contribute to') is separable → trägt ... bei."
+            - article: "Voraussetzung"
+
+      - title: "B2 Speaking Lab: Structured presentation & compromise debate (Sprechen)"
+        objective: "I can deliver a 4-minute B2 presentation and negotiate a practical compromise in a partner discussion."
+        minutes: 25
+        grammar: [konjunktiv-i-indirekte-rede, partizipialattribute]
+        blocks:
+          - text: |
+              Goethe B2 Sprechen pairs a 4-minute presentation (Teil 1: introduce topic, describe several options, weigh pros/cons, conclude clearly) with a 5-minute partner debate (Teil 2: exchange arguments on a controversial workplace or social question, respond directly to your partner's points, and reach a consensus).
+          - example:
+              de: "Ich möchte insbesondere hervorheben, dass verbindliche Vereinbarungen das Vertrauen im Team stärken."
+              en: "I would especially like to highlight that binding agreements strengthen trust in the team."
+          - example:
+              de: "Ihre Argumentation klingt plausibel; dennoch müssen wir die langfristigen Auswirkungen berücksichtigen."
+              en: "Your line of argument sounds plausible; nevertheless we must take the long-term impacts into account."
+          - words: [Verhandlung, Vereinbarung, Aufstiegschance, Fortbildung, Gleichberechtigung, Nachhaltigkeit, hervorheben, bewältigen, umsetzen, klären, verbindlich, dennoch]
+          - grammar: partizipialattribute
+        exercise:
+          title: "Check: B2 Sprechen & Verhandlung"
+          instructions: "Choose or write the right answer."
+          pass_mark: 70
+          questions:
+            - choice: "Die von beiden Seiten ___ Vereinbarung tritt ab nächstem Monat in Kraft."
+              options: ["getroffene", "treffende", "getroffen"]
+              answer: "getroffene"
+              category: adjective_ending
+              explain: "Completed passive attribute ('the agreement reached by both sides') → Partizip II + -e: die getroffene Vereinbarung."
+            - choice: "Die Verhandlung war schwierig; ___ einigten wir uns auf einen fairen Kompromiss."
+              options: ["dennoch", "obwohl", "indem"]
+              answer: "dennoch"
+              category: verb_position
+              explain: "einigten stands directly after the connector (position 2) → adverb dennoch."
+            - article: "Vereinbarung"
+
+      - title: "Bewerbung, Arbeitszeugnis & Tarifrecht in Deutschland (B2)"
+        objective: "I can interpret German job specs, employer references (Arbeitszeugnis) and works-council communication accurately."
+        minutes: 25
+        grammar: [nominalisierung-verbalisierung, konjunktiv-i-indirekte-rede]
+        blocks:
+          - text: |
+              Navigating a professional career in Germany requires knowing workplace institutions: the Betriebsrat (works council), Tarifvertrag (collective pay agreement), Kündigungsfrist (notice period), and the coded praise of a German Arbeitszeugnis ('stets zu unserer vollsten Zufriedenheit' = top grade!).
+          - example:
+              de: "Die Personalabteilung teilte mit, das Arbeitszeugnis werde bis Ende der Woche übermittelt."
+              en: "The HR department announced that the reference letter would be sent by the end of the week."
+          - example:
+              de: "Aufgrund des neuen Tarifvertrags verbessert sich die Vereinbarkeit von Schichtdienst und Familie."
+              en: "Due to the new collective agreement, the compatibility of shift work and family improves."
+          - words: [Tarifvertrag, Betriebsrat, Einarbeitung, Schichtdienst, Anforderungsprofil, Kündigungsfrist, Arbeitszeugnis, Kompromissbereitschaft, übermitteln, sich einigen]
+          - grammar: konjunktiv-i-indirekte-rede
+        exercise:
+          title: "Check: Berufsleben & Arbeitsrecht (B2)"
+          instructions: "Choose or write the right answer."
+          pass_mark: 70
+          questions:
+            - choice: "Wer vertritt im Unternehmen offiziell die Interessen der Mitarbeitenden?"
+              options: ["der Betriebsrat", "die Kündigungsfrist", "das Anforderungsprofil"]
+              answer: "der Betriebsrat"
+              category: vocabulary
+              explain: "der Betriebsrat is the statutory works council in German companies."
+            - choice: "Der Betriebsrat betonte, man ___ sich rasch auf eine faire Lösung einigen."
+              options: ["könne", "kann", "konnte"]
+              answer: "könne"
+              category: conjugation
+              explain: "Indirect speech in formal reporting uses Konjunktiv I → könne."
+            - article: "Kündigungsfrist"

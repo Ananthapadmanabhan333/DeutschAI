@@ -51,7 +51,7 @@ class Settings(BaseSettings):
     # prepared statements cannot be reused across transactions, so caching is disabled.
     database_uses_transaction_pooler: bool = False
 
-    redis_url: RedisDsn
+    redis_url: RedisDsn | None = None
 
     # Supabase Auth. Production uses asymmetric signing keys verified through JWKS.
     supabase_url: AnyHttpUrl | None = None
@@ -93,7 +93,7 @@ class Settings(BaseSettings):
     s3_region: str = "ap-south-1"
     # Where recordings and audio are kept. "s3" without keys uses AWS's default credentials
     # (the ECS task role); None picks S3 when keys are set, otherwise memory (development).
-    object_store: Literal["memory", "s3"] | None = None
+    object_store: Literal["memory", "s3", "supabase"] | None = None
     s3_access_key_id: str | None = None
     s3_secret_access_key: SecretStr | None = None
     # Server-side encryption header for AWS, for example "AES256" or "aws:kms".

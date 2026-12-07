@@ -1,0 +1,38 @@
+# Dependencies & virtualenvs (installed fresh on Vercel)
+node_modules
+**/node_modules
+backend/.venv
+backend/.cache
+backend/.mypy_cache
+backend/.pytest_cache
+backend/.ruff_cache
+backend/.coverage
+backend/evals-output
+backend/tests
+**/__pycache__
+
+# Local build outputs & dev state
+.next
+**/.next
+.turbo
+**/.turbo
+.local-dev
+.git
+test-results
+playwright-report
+blob-report
+**/*.tsbuildinfo
+
+# Local secrets (Vercel uses project env vars)
+.env
+.env.local
+apps/**/.env.local
+backend/.env
+
+# Heavy or unneeded directories (keep apps/admin & apps/mobile manifests so pnpm-lock.yaml resolves cleanly)
+apps/mobile/android
+apps/mobile/ios
+apps/web/e2e
+apps/web/test-results
+infrastructure
+docs

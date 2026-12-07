@@ -40,8 +40,14 @@ export async function proxy(request: NextRequest) {
       },
     });
     // Validates the JWT and refreshes an expired session before any page renders.
-    const { data } = await client.auth.getClaims();
-    const signedIn = Boolean(data?.claims?.sub);
+    let signedIn = false;
+    try {
+      const { data } = await client.auth.getClaims();
+      signedIn = Boolean(data?.claims?.sub);
+    } catch {
+      // Fail closed if the auth service is temporarily unreachable instead of crashing the route.
+      signedIn = false;
+    }
     const access = routeAccess(request.nextUrl.pathname);
     if (access === "protected" && !signedIn) {
       const url = request.nextUrl.clone();

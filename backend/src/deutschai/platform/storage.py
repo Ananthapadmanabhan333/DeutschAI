@@ -8,6 +8,9 @@ memory.
 import asyncio
 from dataclasses import dataclass
 from typing import Any, Protocol
+from urllib.parse import quote
+
+import httpx
 
 from deutschai.platform.config import Settings
 
@@ -128,7 +131,113 @@ class S3ObjectStore:
         return await asyncio.to_thread(run)
 
 
+class SupabaseObjectStore:
+    """Private object storage over Supabase Storage's REST API using the service role key."""
+
+    def __init__(self, settings: Settings, bucket: str) -> None:
+        if settings.supabase_url is None or settings.supabase_service_role_key is None:
+            raise ValueError("Supabase Storage requires supabase_url and supabase_service_role_key")
+        base = str(settings.supabase_url).rstrip("/")
+        self._base = f"{base}/storage/v1"
+        token = settings.supabase_service_role_key.get_secret_value()
+        self._headers = {
+            "Authorization": f"Bearer {token}",
+            "apikey": token,
+        }
+        self._bucket = bucket
+        self._ready = False
+        self._lock = asyncio.Lock()
+
+    async def _ensure_bucket(self) -> None:
+        if self._ready:
+            return
+        async with self._lock:
+            if self._ready:
+                return
+            async with httpx.AsyncClient(timeout=15) as client:
+                res = await client.get(
+                    f"{self._base}/bucket/{quote(self._bucket, safe='')}",
+                    headers=self._headers,
+                )
+                if res.status_code in (400, 404):
+                    create = await client.post(
+                        f"{self._base}/bucket",
+                        headers={**self._headers, "Content-Type": "application/json"},
+                        json={"id": self._bucket, "name": self._bucket, "public": False},
+                    )
+                    if create.status_code not in (200, 201, 400, 409):
+                        create.raise_for_status()
+                elif res.status_code != 200:
+                    res.raise_for_status()
+            self._ready = True
+
+    def _object_url(self, key: str) -> str:
+        encoded_key = quote(key.lstrip("/"), safe="/")
+        return f"{self._base}/object/{quote(self._bucket, safe='')}/{encoded_key}"
+
+    async def put(self, key: str, data: bytes, content_type: str) -> None:
+        await self._ensure_bucket()
+        async with httpx.AsyncClient(timeout=30) as client:
+            res = await client.post(
+                self._object_url(key),
+                headers={
+                    **self._headers,
+                    "Content-Type": content_type,
+                    "x-upsert": "true",
+                },
+                content=data,
+            )
+            res.raise_for_status()
+
+    async def get(self, key: str) -> StoredObject | None:
+        await self._ensure_bucket()
+        async with httpx.AsyncClient(timeout=30) as client:
+            res = await client.get(self._object_url(key), headers=self._headers)
+            if res.status_code in (400, 404):
+                return None
+            res.raise_for_status()
+            content_type = res.headers.get("content-type") or "application/octet-stream"
+            return StoredObject(res.content, content_type.split(";", 1)[0].strip())
+
+    async def delete(self, key: str) -> None:
+        await self._ensure_bucket()
+        async with httpx.AsyncClient(timeout=15) as client:
+            res = await client.delete(self._object_url(key), headers=self._headers)
+            if res.status_code not in (200, 204, 400, 404):
+                res.raise_for_status()
+
+    async def keys(self, prefix: str) -> list[str]:
+        await self._ensure_bucket()
+        clean = prefix.strip("/")
+        folder = clean.rsplit("/", 1)[0] if "/" in clean else clean
+        async with httpx.AsyncClient(timeout=20) as client:
+            res = await client.post(
+                f"{self._base}/object/list/{quote(self._bucket, safe='')}",
+                headers={**self._headers, "Content-Type": "application/json"},
+                json={"prefix": folder, "limit": 1000, "offset": 0},
+            )
+            if res.status_code in (400, 404):
+                return []
+            res.raise_for_status()
+            items = res.json()
+            out: list[str] = []
+            for item in items:
+                name = item.get("name")
+                if not name:
+                    continue
+                full = f"{folder}/{name}" if folder else name
+                if full.startswith(prefix):
+                    out.append(full)
+            return out
+
+
 def build_object_store(settings: Settings, bucket: str) -> ObjectStore:
     if settings.uses_s3:
         return S3ObjectStore(settings, bucket)
+    if settings.object_store == "supabase" or (
+        settings.object_store is None
+        and settings.supabase_url is not None
+        and settings.supabase_service_role_key is not None
+    ):
+        return SupabaseObjectStore(settings, bucket)
     return MemoryObjectStore()

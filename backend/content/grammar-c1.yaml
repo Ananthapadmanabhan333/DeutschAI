@@ -1,0 +1,121 @@
+topics:
+  - slug: funktionsverbgefuege
+    title: "Noun-verb collocations (Funktionsverbgefüge)"
+    level: C1
+    summary: "Master formal German expressions where a fixed noun + verb carry the meaning: in Betracht ziehen, zur Verfügung stellen, Stellung nehmen."
+    explanation: |
+      In academic papers, TestDaF essays and formal speeches, German often pairs a light verb (ziehen, stellen, üben, treffen, nehmen) with an abstract noun:
+
+      - in Betracht ziehen = erwägen (to consider)
+      - zur Verfügung stellen = bereitstellen (to make available)
+      - in Frage stellen = bezweifeln (to call into question)
+      - Kritik üben an (+ Dativ) = kritisieren (to voice criticism of)
+      - Stellung nehmen zu (+ Dativ) = sich äußern zu (to take a stand on)
+      - eine Entscheidung treffen = entscheiden (to make a decision)
+    examples:
+      - de: "Die Universität stellt allen Studierenden ein modernes Sprachlabor zur Verfügung."
+        en: "The university makes a modern language lab available to all students."
+      - de: "Im Essay sollen Sie begründet zu einer umstrittenen These Stellung nehmen."
+        en: "In the essay you are asked to take a reasoned stand on a controversial thesis."
+    practice:
+      title: "Practice: Funktionsverbgefüge"
+      questions:
+        - choice: "Viele Absolventen ziehen eine Promotion in Deutschland in ___."
+          options: ["Frage", "Betracht", "Verfügung"]
+          answer: "Betracht"
+          category: vocabulary
+          explain: "in Betracht ziehen means 'to take into consideration'."
+        - choice: "Einige Forscher üben ___ an der kleinen Stichprobe."
+          options: ["Kritik", "Stellung", "Einfluss"]
+          answer: "Kritik"
+          category: vocabulary
+          explain: "Kritik üben an + Dative is the fixed collocation for 'to criticise'."
+
+  - slug: kausale-konzessive-praepositionen
+    title: "Academic Genitive prepositions (anhand, hinsichtlich, infolge, ungeachtet)"
+    level: C1
+    summary: "Pack cause, method, perspective and concession cleanly into formal C1 prose."
+    explanation: |
+      C1 writing relies on precise prepositions that almost all govern the Genitive case:
+
+      - anhand + Genitiv (on the basis of / by means of): anhand aktueller Daten
+      - hinsichtlich + Genitiv (with regard to): hinsichtlich der Aussagekraft
+      - infolge + Genitiv (as a result of): infolge intensiver Vorbereitung
+      - ungeachtet + Genitiv (regardless of): ungeachtet anfänglicher Hürden
+      - mittels + Genitiv (by means of): mittels eines strukturierten Verfahrens
+    examples:
+      - de: "Anhand einer großen Stichprobe lässt sich die Hypothese verlässlich prüfen."
+        en: "On the basis of a large sample the hypothesis can be tested reliably."
+      - de: "Ungeachtet des Widerspruchs erreichte die Gruppe einen tragfähigen Konsens."
+        en: "Regardless of the contradiction the group reached a viable consensus."
+    practice:
+      title: "Practice: C1-Präpositionen"
+      questions:
+        - choice: "___ der neuen Daten müssen wir unsere Hypothese einschränken."
+          options: ["Anhand", "Infolgedessen", "Wenngleich"]
+          answer: "Anhand"
+          category: preposition
+          explain: "Anhand + Genitiv means 'on the basis of'."
+        - choice: "___ der Grammatik sind nur noch kleine Nuancen zu verfeinern."
+          options: ["Hinsichtlich", "Mittels", "Infolge"]
+          answer: "Hinsichtlich"
+          category: preposition
+          explain: "Hinsichtlich + Genitiv means 'with regard to'."
+
+  - slug: komplexe-satzgefuege
+    title: "Complex subordination and connectors (wenngleich, infolgedessen, wohingegen)"
+    level: C1
+    summary: "Link contrasting, causal and nuanced academic arguments with exact verb placement."
+    explanation: |
+      At C1 level, knowing whether a connector is a subordinating conjunction (verb-final) or a sentence adverb (verb in position 2) keeps complex sentences crisp and readable:
+
+      Verb-final (Nebensatz): wenngleich (although), wohingegen (whereas), sofern (provided that), insofern als (insofar as).
+      Position 2 (Hauptsatz): infolgedessen (consequently), demzufolge (accordingly), nichtsdestotrotz (nonetheless).
+    examples:
+      - de: "Wenngleich die Fragestellung vielschichtig ist, lässt sie sich systematisch beantworten."
+        en: "Although the research question is multi-layered, it can be answered systematically."
+      - de: "Die Stichprobe war repräsentativ; demzufolge besitzen die Befunde hohe Aussagekraft."
+        en: "The sample was representative; accordingly the findings carry high validity."
+    practice:
+      title: "Practice: Komplexe Satzgefüge"
+      questions:
+        - choice: "Die Methode ist anspruchsvoll; ___ führt sie zu nachhaltigen Ergebnissen."
+          options: ["wenngleich", "nichtsdestotrotz", "wohingegen"]
+          answer: "nichtsdestotrotz"
+          category: verb_position
+          explain: "The verb führt follows immediately in position 2 → adverbial connector nichtsdestotrotz."
+        - choice: "___ die Theorie plausibel klingt, fehlen noch empirische Belege."
+          options: ["Demzufolge", "Infolgedessen", "Wenngleich"]
+          answer: "Wenngleich"
+          category: verb_position
+          explain: "klingt stands at the end of the clause → subordinating conjunction wenngleich."
+
+  - slug: wissenschaftlicher-stil
+    title: "Academic hedging and objective style (Wissenschaftssprache)"
+    level: C1
+    summary: "Present findings, weigh evidence and qualify claims objectively without sounding informal."
+    explanation: |
+      German academic style avoids exaggerated personal claims ("Ich finde das total super") and instead uses precise verbs and hedging structures:
+
+      - Attributing cause: X ist auf Y zurückzuführen. (X can be traced back to Y.)
+      - Qualifying claims: Man muss jedoch einschränken, dass ... (One must qualify, however, that ...)
+      - Drawing conclusions: Aus den Befunden lässt sich schließen, dass ... (From the findings it can be concluded that ...)
+      - Weighing views: Einerseits ..., andererseits ... / Es gilt abzuwägen, inwiefern ...
+    examples:
+      - de: "Der Anstieg ist maßgeblich auf veränderte Rahmenbedingungen zurückzuführen."
+        en: "The increase is largely attributable to changed framework conditions."
+      - de: "Aus diesen Erkenntnissen lässt sich eine plausible Schlussfolgerung ziehen."
+        en: "A plausible conclusion can be drawn from these findings."
+    practice:
+      title: "Practice: Wissenschaftssprache"
+      questions:
+        - choice: "Der Erfolg ist maßgeblich auf tägliche Übung ___."
+          options: ["zurückzuführen", "zurückführen", "zurückgeführt"]
+          answer: "zurückzuführen"
+          category: verb_position
+          explain: "sein + zu + infinitive with separable zurückführen → zurückzuführen."
+        - choice: "Die Grafik ___ den Zusammenhang zwischen Übungszeit und Prüfungsergebnis."
+          options: ["veranschaulicht", "entkräftet", "schränkt"]
+          answer: "veranschaulicht"
+          category: vocabulary
+          explain: "veranschaulichen means 'to illustrate / make visually clear'."

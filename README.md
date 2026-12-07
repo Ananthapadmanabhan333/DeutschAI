@@ -2,18 +2,24 @@
 
 **An AI German exam coach for adults who must prove their German** (Goethe, telc, ÖSD,
 TestDaF), starting with learners in India: nurses, engineers, students and families moving to
-Germany. DeutschAI combines a structured A1–C1 curriculum, an AI tutor, writing, speaking,
-listening and timed mock exams, and motivation that rewards real learning, on the web and on
-Android.
+Germany. DeutschAI combines a structured A1–C1 curriculum, a GraphRAG AI tutor with a 3D
+linguistic knowledge graph, a German Reference & Drill Lab, writing, speaking, listening and
+timed mock exams, and motivation that rewards real learning, on the web and on Android.
 
-> **Status: a working product on a development branch, not yet launched.** Every feature
-> below is built and tested. The newest work is a 3D, animation and gamification programme
-> (11 stages) on `feature/animation`. It has been checked with sample data in a browser and
-> by automated tests, but not yet against a running database or on a real phone. See
-> [Project status](#project-status) for what is verified and what is not.
+**Live deployment:** [https://deutschai-liart.vercel.app](https://deutschai-liart.vercel.app)
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FAnanthapadmanabhan333%2FDeutschAI)
+
+> **Status: deployed live on Vercel (`feature/animation`), pre-commercial beta.** The full
+> web app and FastAPI backend run together on Vercel Services at
+> [deutschai-liart.vercel.app](https://deutschai-liart.vercel.app) backed by Supabase
+> (PostgreSQL, Auth and Storage). Every feature below is built and covered by automated
+> tests; live payments, push delivery, an iOS build and human sign-offs remain before public
+> commercial launch. See [Project status](#project-status) for details.
 
 ## Contents
 
+- [Live deployment (Vercel)](#live-deployment-vercel)
 - [What learners get](#what-learners-get)
 - [What staff get](#what-staff-get)
 - [3D, animation and gamification](#3d-animation-and-gamification)
@@ -34,21 +40,48 @@ Android.
 - [Troubleshooting](#troubleshooting)
 - [Documentation](#documentation)
 
+## Live deployment (Vercel)
+
+DeutschAI is deployed as a single-origin Vercel Services project configured in
+[`vercel.json`](vercel.json) (region `bom1`, Mumbai):
+
+- **Live Web App & API:** [https://deutschai-liart.vercel.app](https://deutschai-liart.vercel.app)
+- **Health check:** [https://deutschai-liart.vercel.app/health/ready](https://deutschai-liart.vercel.app/health/ready)
+- **Routing:** `/v1/*` and `/health/*` route directly to the FastAPI backend
+  (`backend/src/deutschai/vercel_app.py`); all other routes serve the Next.js learner web app
+  (`apps/web`) with `NEXT_PUBLIC_API_SAME_ORIGIN=true`.
+- **Managed services:** Supabase PostgreSQL (transaction pooler), Supabase Auth (ES256 JWKS)
+  and Supabase Storage (`DEUTSCHAI_OBJECT_STORE=supabase`), with Redis optional when
+  `DEUTSCHAI_REDIS_URL` is omitted.
+
+To deploy your own instance:
+
+1. Click **Deploy with Vercel** above (or link this repo with `vercel link` and run
+   `vercel --prod`).
+2. Configure the Vercel project environment variables:
+   - **Backend:** `DEUTSCHAI_ENVIRONMENT=production`, `DEUTSCHAI_DATABASE_URL`,
+     `DEUTSCHAI_DATABASE_USES_TRANSACTION_POOLER=true`, `DEUTSCHAI_SUPABASE_URL`,
+     `DEUTSCHAI_SUPABASE_SERVICE_ROLE_KEY`, `DEUTSCHAI_OBJECT_STORE=supabase`, and optionally
+     `DEUTSCHAI_GEMINI_API_KEY`, `DEUTSCHAI_OPENAI_API_KEY` and `DEUTSCHAI_REDIS_URL`.
+   - **Web:** `NEXT_PUBLIC_API_SAME_ORIGIN=true`, `NEXT_PUBLIC_SUPABASE_URL`, and
+     `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or `NEXT_PUBLIC_SUPABASE_ANON_KEY`).
+
 ## What learners get
 
-| Area                       | What it does                                                                                                                                                                                                                                                          | Details                                                 |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| **Courses**                | An original A1–A2 curriculum (24 lessons, 317 questions, 301 words, 25 grammar topics), a catalogue from A1 to C1, lessons with quizzes scored on the server one question at a time, per-question feedback and lesson completion                                      | [LEARNING_ENGINE.md](docs/LEARNING_ENGINE.md)           |
-| **Grammar and vocabulary** | Grammar Academy, vocabulary search and collections, flashcards and der/die/das reviews on spaced repetition, a record of mistakes by type                                                                                                                             | [LEARNING_ENGINE.md](docs/LEARNING_ENGINE.md)           |
-| **AI tutor**               | Corrections, grammar explanations, translation, word help, practice questions and streamed role plays in ten everyday scenarios; verified live on Gemini                                                                                                              | [TUTOR.md](docs/TUTOR.md)                               |
-| **Writing**                | Texts scored on versioned, clearly unofficial exam-style rubrics, with corrections and a stronger version                                                                                                                                                             | [WRITING.md](docs/WRITING.md)                           |
-| **Speaking**               | Recording, German speech recognition on DeutschAI's own server, a clarity score per word, model sentences read aloud, and AI feedback on spoken answers                                                                                                               | [SPEAKING.md](docs/SPEAKING.md)                         |
-| **Listening**              | Native-speaker recordings at four speeds, transcripts, dictation, comprehension questions and shadowing                                                                                                                                                               | [LISTENING.md](docs/LISTENING.md)                       |
-| **Exams**                  | Timed mock exams in the Goethe A1 and telc A1 formats on original practice papers, practice for each part, readiness per module (labelled as a practice estimate), mock orals with a human examiner                                                                   | [EXAMS.md](docs/EXAMS.md)                               |
-| **Progress**               | What DeutschAI knows about the learner, from checked results only, with explainable recommendations and adaptive practice                                                                                                                                             | [LEARNER_INTELLIGENCE.md](docs/LEARNER_INTELLIGENCE.md) |
-| **Motivation**             | A daily goal in minutes of real work, a streak with free monthly freezes, XP weighted towards producing German, levels, daily and weekly quests, milestones, an exam countdown, gentle reminders with quiet hours, and an opt-in weekly leaderboard under a pseudonym | [MOTIVATION.md](docs/MOTIVATION.md)                     |
-| **Plans and billing**      | Plans with prices, renewal and cancellation terms in one view, usage meters, two-tap cancel, refunds and GST invoices (Razorpay on the web, Google Play through RevenueCat)                                                                                           | [BILLING.md](docs/BILLING.md)                           |
-| **Offline (mobile)**       | Chapter downloads, an event outbox that syncs when back online, data saver                                                                                                                                                                                            | [OFFLINE.md](docs/OFFLINE.md)                           |
+| Area                           | What it does                                                                                                                                                                                                                                                                                                                                                                                                                   | Details                                                 |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| **Courses & Level Study Kits** | An original A1–C1 curriculum (5 full courses, 22 chapters, 43 lessons, 249 course quiz questions, 647 words, 40 grammar topics) with server-scored quizzes and per-question feedback, plus downloadable A1–C1 Level Study Kits (CEFR can-do checklists, Goethe/telc/TestDaF blueprints, Redemittel phrasebanks, graded readers and 4-week plans)                                                                               | [LEARNING_ENGINE.md](docs/LEARNING_ENGINE.md)           |
+| **Grammar, vocabulary & Lab**  | Grammar Academy, vocabulary search and collections, flashcards and der/die/das spaced-repetition reviews, mistake tracking, and the **German Reference & Drill Lab** (`/lab`: der/die/das suffix trainer, 4-case & adjective declension tables, verb conjugator, modal particles tone lab, false friends and idioms)                                                                                                           | [LEARNING_ENGINE.md](docs/LEARNING_ENGINE.md)           |
+| **AI tutor & Knowledge Graph** | Corrections, grammar explanations, translation, word help, sentence building, practice questions and streamed role plays across **14 everyday, workplace, clinical and academic scenarios** (A1–C1); powered by a multi-hop **German Linguistic GraphRAG engine** (`/v1/tutor/knowledge-graph`, 22 ontology nodes, 32 typed edges, 3D constellation explorer) with deterministic offline-safe synthesis when no LLM key is set | [TUTOR.md](docs/TUTOR.md)                               |
+| **Writing**                    | Texts scored on versioned, clearly unofficial exam-style rubrics, with corrections and a stronger version                                                                                                                                                                                                                                                                                                                      | [WRITING.md](docs/WRITING.md)                           |
+| **Speaking**                   | Recording, German speech recognition on DeutschAI's own server, a clarity score per word, model sentences read aloud, and AI feedback on spoken answers                                                                                                                                                                                                                                                                        | [SPEAKING.md](docs/SPEAKING.md)                         |
+| **Listening**                  | Native-speaker recordings at four speeds, transcripts, dictation, comprehension questions and shadowing                                                                                                                                                                                                                                                                                                                        | [LISTENING.md](docs/LISTENING.md)                       |
+| **Exams**                      | Timed mock exams in the Goethe A1 and telc A1 formats on original practice papers, practice for each part, readiness per module (labelled as a practice estimate), mock orals with a human examiner                                                                                                                                                                                                                            | [EXAMS.md](docs/EXAMS.md)                               |
+| **Progress**                   | What DeutschAI knows about the learner, from checked results only, with explainable recommendations and adaptive practice                                                                                                                                                                                                                                                                                                      | [LEARNER_INTELLIGENCE.md](docs/LEARNER_INTELLIGENCE.md) |
+| **Motivation**                 | A daily goal in minutes of real work, a streak with free monthly freezes, XP weighted towards producing German, levels, daily and weekly quests, milestones, an exam countdown, gentle reminders with quiet hours, and an opt-in weekly leaderboard under a pseudonym                                                                                                                                                          | [MOTIVATION.md](docs/MOTIVATION.md)                     |
+| **Plans and billing**          | Plans with prices, renewal and cancellation terms in one view, usage meters, two-tap cancel, refunds and GST invoices (Razorpay on the web, Google Play through RevenueCat)                                                                                                                                                                                                                                                    | [BILLING.md](docs/BILLING.md)                           |
+| **Auth & onboarding**          | Split-screen editorial sign-in, sign-up and password-reset flow with interactive "Wort des Moments" phrase cards, Google OAuth, live password strength feedback, and a fail-closed session proxy                                                                                                                                                                                                                               | [DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md)               |
+| **Offline (mobile)**           | Chapter downloads, an event outbox that syncs when back online, data saver                                                                                                                                                                                                                                                                                                                                                     | [OFFLINE.md](docs/OFFLINE.md)                           |
 
 Nothing is bought to keep a streak, nothing is presented as a loss, and every number shown
 comes from the learner's own checked work (see the ethical-design checklist in
@@ -84,18 +117,19 @@ An 11-stage programme on `feature/animation`
 - Respect reduced motion everywhere.
 - Rewards come only from the server.
 
-| Stage | What it added                                                                                                                                                                                                                               |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1–2   | An audit, the motion presets, `useCountUp`, quality levels, `SceneHost` (the single entry to 3D) and a procedural kit of German architecture built in code (half-timbered houses, a church, a Bahnhof, a castle), with no downloaded models |
-| 3     | A 3D landing hero: an evening town with a castle on the hill, a slow camera drift, a scroll path and floating German words with their articles                                                                                              |
-| 4     | Dashboard motion: a staggered entrance, ring and bar fills, XP counting up from the last visit, a streak flame with three states, hover lift                                                                                                |
-| 5     | A 3D **learning map** at `/courses/map`: five districts (A1 _das Dorf_ to C1 _die Universität_) opened by real course progress, with a flat map when 3D is off                                                                              |
-| 6     | Gamification screens on Achievements: level and rewards, quests, 30-day XP history and the opt-in leaderboard                                                                                                                               |
-| 7     | 3D **vocabulary rooms** at `/vocabulary/rooms` (kitchen, restaurant, city): pick an object to see its noun and add it to reviews                                                                                                            |
-| 8     | Tutor presence and typing, a live speaking waveform, the exam countdown and results transitions                                                                                                                                             |
-| 9     | Mobile: haptics (with a switch to turn them off), swipe-to-grade flashcards, and a 2D learning map                                                                                                                                          |
-| 10    | Server-side gamification: an XP ledger per learner, day and source (upserted, never double-counted), levels, quests granted once per period, and an opt-in leaderboard with generated German pseudonyms (_Mutige Eule 27_)                  |
-| 11    | Playwright browser checks (reduced motion, fallbacks, keyboard use, WebGL contexts released after leaving a scene), run in CI                                                                                                               |
+| Stage | What it added                                                                                                                                                                                                                                                                  |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1–2   | An audit, the motion presets, `useCountUp`, quality levels, `SceneHost` (the single entry to 3D) and a procedural kit of German architecture built in code (half-timbered houses, a church, a Bahnhof, a castle), with no downloaded models                                    |
+| 3     | A 3D landing hero: an evening town with a castle on the hill, a slow camera drift, a scroll path and floating German words with their articles                                                                                                                                 |
+| 4     | Dashboard motion: a staggered entrance, ring and bar fills, XP counting up from the last visit, a streak flame with three states, hover lift                                                                                                                                   |
+| 5     | A 3D **learning map** at `/courses/map`: five districts (A1 _das Dorf_ to C1 _die Universität_) opened by real course progress, with a flat map when 3D is off                                                                                                                 |
+| 6     | Gamification screens on Achievements: level and rewards, quests, 30-day XP history and the opt-in leaderboard                                                                                                                                                                  |
+| 7     | 3D **vocabulary rooms** at `/vocabulary/rooms` (kitchen, restaurant, city): pick an object to see its noun and add it to reviews                                                                                                                                               |
+| 8     | Tutor presence and typing, a live speaking waveform, the exam countdown and results transitions                                                                                                                                                                                |
+| 9     | Mobile: haptics (with a switch to turn them off), swipe-to-grade flashcards, and a 2D learning map                                                                                                                                                                             |
+| 10    | Server-side gamification: an XP ledger per learner, day and source (upserted, never double-counted), levels, quests granted once per period, and an opt-in leaderboard with generated German pseudonyms (_Mutige Eule 27_)                                                     |
+| 11    | Playwright browser checks (reduced motion, fallbacks, keyboard use, WebGL contexts released after leaving a scene), run in CI                                                                                                                                                  |
+| 12+   | Interactive **3D Knowledge Graph constellation** (`graph-scene.tsx`) in the AI Tutor showing concentric A1–C1 linguistic rings and multi-hop GraphRAG retrieval pulses, plus procedural ambient effects (`ambient-fx.tsx` — twilight stars and golden fireflies) across scenes |
 
 ## Architecture
 
@@ -104,9 +138,9 @@ An 11-stage programme on `feature/animation`
         \               |               /
          \______ typed API client _____/
                         |
-              FastAPI modular monolith ──── AI gateway ── Gemini / OpenAI
+   Vercel Services (vercel.json) · FastAPI modular monolith ── GraphRAG & AI gateway ── Gemini / OpenAI
                         |
-        PostgreSQL (Supabase) · Redis · object storage
+        PostgreSQL (Supabase) · Redis (optional) · Supabase Storage / S3
 ```
 
 - **One API for every client.** Clients never query the database directly; every table has
@@ -115,10 +149,13 @@ An 11-stage programme on `feature/animation`
 - **A modular monolith.** The backend modules (identity, content, learning, tutor, writing,
   speech, listening, exams, insights, billing, analytics, engagement, ai) talk to each other
   only through their `public.py` (ADR-001).
-- **Supabase for sign-in.** The API verifies its JWTs with the project's public keys.
-- **An AI gateway.** Versioned prompts, structured output, retries, fallback, circuit breakers,
-  rate and spend limits, privacy redaction, and a metadata-only call ledger
-  ([AI_GATEWAY.md](docs/AI_GATEWAY.md)).
+- **Supabase for sign-in and storage.** The API verifies ES256 JWTs via JWKS and supports
+  Supabase Storage (`DEUTSCHAI_OBJECT_STORE=supabase`), S3, or in-memory storage for audio.
+- **GraphRAG & AI gateway.** A 22-node / 32-edge German linguistic knowledge graph hydrated
+  from PostgreSQL backs every tutor tool and role play (including a deterministic fallback
+  when no external LLM key is configured), alongside versioned prompts, structured output,
+  retries, fallback, circuit breakers, rate and spend limits, privacy redaction, and a
+  metadata-only call ledger ([AI_GATEWAY.md](docs/AI_GATEWAY.md)).
 
 More: [SYSTEM_ARCHITECTURE.md](docs/SYSTEM_ARCHITECTURE.md),
 [DATABASE.md](docs/DATABASE.md), [API.md](docs/API.md).
@@ -133,6 +170,8 @@ More: [SYSTEM_ARCHITECTURE.md](docs/SYSTEM_ARCHITECTURE.md),
 │   ├── admin/          Next.js internal admin console (separate deployment)
 │   └── mobile/         Expo (React Native) app: Android first, iOS later
 ├── backend/            FastAPI modular monolith (Python 3.13, uv, SQLAlchemy, Alembic)
+│   ├── content/        Original A1–C1 course, grammar, vocabulary and listening YAML packs
+│   └── src/deutschai/  Modules, GraphRAG tutor engine, and Vercel entrypoint (`vercel_app.py`)
 ├── packages/
 │   ├── api-client/     TypeScript client generated from the backend's OpenAPI schema
 │   ├── design-tokens/  Colour, type, radius and motion tokens; generates the apps' CSS
@@ -140,6 +179,7 @@ More: [SYSTEM_ARCHITECTURE.md](docs/SYSTEM_ARCHITECTURE.md),
 │   ├── logger/         Structured JSON logger shared by web, admin and mobile
 │   ├── ui/             Shared web components (shadcn/ui on the design tokens)
 │   └── tsconfig/       Shared TypeScript compiler settings
+├── scripts/            Local Docker-free dev services (`local_dev_services.py`), sourcemap upload
 ├── infrastructure/
 │   ├── docker/         Docker Compose development environment
 │   ├── supabase/       Supabase CLI local-stack configuration
@@ -147,6 +187,7 @@ More: [SYSTEM_ARCHITECTURE.md](docs/SYSTEM_ARCHITECTURE.md),
 ├── docs/               Research, PRD, architecture, ADRs, database, API, feature docs
 │   └── animation/      The 3D, animation and gamification programme
 ├── .github/workflows/  GitHub Actions CI, AI benchmark, deploy
+├── vercel.json         Vercel Services configuration (Next.js frontend + FastAPI backend)
 ├── package.json        Root scripts (pnpm workspaces + Turborepo)
 └── turbo.json          Task pipeline for the TypeScript workspaces
 ```
@@ -217,6 +258,17 @@ pnpm services:down        # stops everything
 ```
 
 The API container mounts `backend/src`, so code changes reload automatically.
+
+### Without Docker (lightweight local services)
+
+If Docker Desktop is unavailable, you can run a lightweight local in-memory Redis + ES256
+Supabase-compatible Auth server alongside a local or hosted PostgreSQL instance:
+
+```bash
+uv run --directory backend python ../scripts/local_dev_services.py
+```
+
+State is kept under `.local-dev/` (git-ignored). For local development only.
 
 ### Mobile networking
 
@@ -313,11 +365,11 @@ Learners can choose the 3D detail level or turn 3D off in Settings, "Motion and 
 
 ## Configuration reference
 
-| App        | File                     | Key variables                                                                                                                                                                                                                                                                                                               |
-| ---------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Backend    | `backend/.env`           | `DEUTSCHAI_ENVIRONMENT`, `DEUTSCHAI_DATABASE_URL` (`postgresql+asyncpg://`), `DEUTSCHAI_DATABASE_USES_TRANSACTION_POOLER`, `DEUTSCHAI_REDIS_URL`, `DEUTSCHAI_SUPABASE_URL`, `DEUTSCHAI_SUPABASE_JWT_SECRET` (local only), `DEUTSCHAI_CORS_ALLOWED_ORIGINS`, `DEUTSCHAI_LOG_LEVEL`, `DEUTSCHAI_LOG_FORMAT`, AI provider keys |
-| Web, admin | `apps/<app>/.env.local`  | `NEXT_PUBLIC_API_URL`, `API_INTERNAL_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `APP_ENV`, `LOG_LEVEL`, `LOG_FORMAT`                                                                                                                                                                         |
-| Mobile     | `apps/mobile/.env.local` | `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`                                                                                                                                                                                                                                   |
+| App        | File                     | Key variables                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ---------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Backend    | `backend/.env`           | `DEUTSCHAI_ENVIRONMENT`, `DEUTSCHAI_DATABASE_URL` (`postgresql+asyncpg://`), `DEUTSCHAI_DATABASE_USES_TRANSACTION_POOLER`, `DEUTSCHAI_REDIS_URL` (optional), `DEUTSCHAI_SUPABASE_URL`, `DEUTSCHAI_SUPABASE_SERVICE_ROLE_KEY`, `DEUTSCHAI_OBJECT_STORE` (`memory`/`s3`/`supabase`), `DEUTSCHAI_SUPABASE_JWT_SECRET` (local only), `DEUTSCHAI_CORS_ALLOWED_ORIGINS`, `DEUTSCHAI_LOG_LEVEL`, `DEUTSCHAI_LOG_FORMAT`, AI provider keys |
+| Web, admin | `apps/<app>/.env.local`  | `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_API_SAME_ORIGIN`, `API_INTERNAL_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or `NEXT_PUBLIC_SUPABASE_ANON_KEY`), `APP_ENV`, `LOG_LEVEL`, `LOG_FORMAT`                                                                                                                                                                                                            |
+| Mobile     | `apps/mobile/.env.local` | `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`                                                                                                                                                                                                                                                                                                                                          |
 
 Every app validates its configuration at startup. `NEXT_PUBLIC_*` and `EXPO_PUBLIC_*` values
 are bundled into client code: never put secrets in them.
@@ -347,25 +399,28 @@ Commit the regenerated `openapi.json` and `src/schema.d.ts`; CI fails if they ar
 
 ## Project status
 
-**Built and verified by automated tests:**
+**Live & verified:**
 
-- Every feature listed above.
-- On `feature/animation`:
-  - web: 237 component tests and 11 Playwright browser checks
+- **Production deployment on Vercel:** [https://deutschai-liart.vercel.app](https://deutschai-liart.vercel.app)
+  running Next.js (`apps/web`) and FastAPI (`backend`) as Vercel Services with Supabase
+  PostgreSQL, Auth and Storage.
+- **Automated tests on `feature/animation`:**
+  - web: 245 component & unit tests (across 42 files, including Reference Lab, Level Study Kits
+    and auth forms) and 11 Playwright browser checks
   - mobile: 85 tests; shared domain logic: 94 tests
-  - backend: 484 unit tests, with strict mypy clean
+  - backend: 492 unit tests (including GraphRAG ontology & synthesis tests), with Ruff and
+    strict mypy clean across 202 source files
   - every JavaScript budget held
 
 **Not yet verified, or not yet built:**
 
-- **The gamification server code against a database.** Migration 0018 and its integration
-  tests need PostgreSQL running (`pnpm services:up`).
-- **The animation programme with live API data, and on a real phone.** Frame rates, haptics
-  and touch are unmeasured.
+- **The animation programme on a real phone.** Mobile frame rates, haptics and touch are
+  unmeasured on physical hardware.
 - **Live payments.** Razorpay and RevenueCat need accounts and keys.
 - **Push delivery.** It needs Firebase and APNs credentials.
 - **An iOS build.** It needs a Mac or EAS Build.
-- **The first infrastructure apply.** It needs an AWS account.
+- **The first AWS Terraform apply.** Currently hosted on Vercel + Supabase; AWS Terraform
+  configs are validated but unapplied.
 - **Human sign-offs:** a qualified teacher's review of the curriculum, legal review of the
   consent wording, and the product and design leads' ethical-design sign-off.
 

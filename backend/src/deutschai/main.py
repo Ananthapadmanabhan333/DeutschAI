@@ -59,7 +59,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             await app.state.ai.aclose()
             await app.state.speech_recognizer.aclose()
             await app.state.http.aclose()
-            await app.state.redis.aclose()
+            if app.state.redis is not None:
+                await app.state.redis.aclose()
             await app.state.database.dispose()
             log.info("app.stopped")
 

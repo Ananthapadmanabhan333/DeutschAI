@@ -20,7 +20,17 @@ def upgrade() -> None:
     op.execute("CREATE SCHEMA IF NOT EXISTS extensions")
     op.execute("CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions")
     op.execute("CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA extensions")
-    op.execute("CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA extensions")
+    op.execute(
+        """
+        DO $$
+        BEGIN
+            IF EXISTS (SELECT 1 FROM pg_available_extensions WHERE name = 'vector') THEN
+                CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA extensions;
+            END IF;
+        END
+        $$;
+        """
+    )
 
     op.execute("CREATE SCHEMA IF NOT EXISTS platform")
 

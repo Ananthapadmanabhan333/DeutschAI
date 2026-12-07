@@ -658,7 +658,7 @@ async def run(
                 else build_object_store(settings, settings.content_audio_bucket)
             )
             importer = Importer(session, store)
-            chosen = levels or ["a1", "a2"]
+            chosen = levels or ["a1", "a2", "b1", "b2", "c1"]
             # Vocabulary first: grammar drills and lessons refer to words.
             for path in level_files(content_dir, "vocabulary", chosen):
                 await importer.vocabulary(path)
@@ -685,7 +685,10 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--dir", type=Path, default=CONTENT_DIR, help="content directory")
     parser.add_argument(
-        "--level", action="append", choices=["a1", "a2"], help="only these levels (repeatable)"
+        "--level",
+        action="append",
+        choices=["a1", "a2", "b1", "b2", "c1"],
+        help="only these levels (repeatable)",
     )
     parser.add_argument("--check", action="store_true", help="validate everything, then roll back")
     parser.add_argument(

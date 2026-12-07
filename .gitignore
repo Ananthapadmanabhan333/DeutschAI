@@ -52,3 +52,9 @@ backend/.cache/
 test-results/
 playwright-report/
 blob-report/
+
+# Local non-Docker dev stack data (Postgres data dir, local auth store)
+.local-dev/
+
+# Vercel CLI local project link metadata
+.vercel/

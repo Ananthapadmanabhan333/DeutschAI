@@ -8,11 +8,18 @@ import { MathUtils, Vector3, type PerspectiveCamera } from "three";
 import { cn } from "@/lib/utils";
 
 import {
+  GoldenFireflies,
+  JourneyTrain,
+  PathParticles,
+  WaypointBeacon,
+} from "../architecture/ambient-fx";
+import {
   buildDistrict,
   buildMapPaths,
   districtSites,
   HILL_HEIGHT,
   HILL_SITE,
+  pathPoints,
   type MapLevel,
 } from "../architecture/districts";
 import type { Built, Vec3 } from "../architecture/geometry";
@@ -90,11 +97,26 @@ export default function WorldScene({
       <SceneCanvas
         quality={quality}
         active={active}
+        ambient={!reducedMotion}
         camera={{ position: start, fov: 50, near: 0.1, far: 220 }}
         onReady={onReady}
         onError={onError}
       >
         <Landscape quality={quality} />
+        <PathParticles
+          points={pathPoints}
+          count={quality === "low" ? 16 : 28}
+          motion={!reducedMotion}
+        />
+        <JourneyTrain points={pathPoints} motion={!reducedMotion} />
+        <GoldenFireflies
+          count={quality === "low" ? 14 : 30}
+          center={[2, 2.8, -6]}
+          spread={[38, 4.2, 34]}
+          size={0.11}
+          seed={211}
+          motion={!reducedMotion}
+        />
         {districts.map((district) => (
           <DistrictModel
             key={district.level}
@@ -103,7 +125,13 @@ export default function WorldScene({
             onSelect={onSelect}
           />
         ))}
-        {view !== "all" && <Marker level={view} />}
+        {view !== "all" && (
+          <WaypointBeacon
+            position={districtSites[view].centre}
+            radius={view === "C1" ? 5 : 6.4}
+            motion={!reducedMotion}
+          />
+        )}
         <CameraRig view={view} reducedMotion={reducedMotion} />
         <LabelTracker districts={districts} elements={labelElements} />
       </SceneCanvas>
@@ -221,18 +249,6 @@ function DistrictModel({
         shadows={qualitySettings[quality].shadows}
       />
     </group>
-  );
-}
-
-/** A gold ring on the ground round the chosen district. */
-function Marker({ level }: { level: MapLevel }) {
-  const [x, y, z] = districtSites[level].centre;
-  const radius = level === "C1" ? 5 : 6.4;
-  return (
-    <mesh position={[x, y + 0.06, z]} rotation-x={-Math.PI / 2}>
-      <ringGeometry args={[radius - 0.22, radius, 64]} />
-      <meshBasicMaterial color={archPalette.light} transparent opacity={0.85} toneMapped={false} />
-    </mesh>
   );
 }
 

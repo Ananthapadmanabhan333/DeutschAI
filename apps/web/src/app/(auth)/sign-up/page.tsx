@@ -10,8 +10,9 @@ export const metadata: Metadata = { title: "Create account" };
 export default function SignUpPage() {
   return (
     <AuthCard
+      mode="sign-up"
       title="Create your account"
-      description="Free to start. Next, you'll choose your goal and the level you need."
+      description="Free to start. Next, you'll choose your goal and the German level you need."
       footer={
         <>
           Already have an account?{" "}
@@ -27,13 +28,13 @@ export default function SignUpPage() {
       <Suspense>
         <SignUpForm />
       </Suspense>
-      <p className="mt-4 text-sm text-muted-foreground">
-        Before you create an account, read the{" "}
-        <Link href="/terms" className="underline underline-offset-4">
+      <p className="mt-4 text-center text-xs leading-relaxed text-muted-foreground">
+        Before creating an account, read the{" "}
+        <Link href="/terms" className="underline underline-offset-4 hover:text-foreground">
           terms of use
         </Link>{" "}
-        and the{" "}
-        <Link href="/privacy" className="underline underline-offset-4">
+        and{" "}
+        <Link href="/privacy" className="underline underline-offset-4 hover:text-foreground">
           privacy policy
         </Link>
         .

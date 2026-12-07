@@ -23,6 +23,7 @@ import { StudioHeader } from "@/components/app-shell/studio-header";
 import { IconTile } from "@deutschai/ui/icon-tile";
 import { TOOLS } from "@/components/tutor/ask-tutor";
 import { tutorErrorMessage } from "@/components/tutor/answer-view";
+import { KnowledgeGraphPanel } from "@/components/tutor/knowledge-graph-panel";
 import {
   useConversations,
   useDeleteConversation,
@@ -45,6 +46,7 @@ export default function TutorPage() {
       />
       <TeachingLine />
       <div className="space-y-12">
+        <KnowledgeGraphPanel />
         <Tools />
         <Scenarios />
         <RecentConversations />

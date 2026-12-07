@@ -1,24 +1,24 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { LockIcon, MailIcon } from "lucide-react";
+import { ArrowRightIcon, LockIcon, MailIcon, ShieldCheckIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
 
-import { PasswordInput } from "@deutschai/ui/password-input";
 import { Button } from "@deutschai/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@deutschai/ui/form";
 import { Input } from "@deutschai/ui/input";
+import { PasswordInput } from "@deutschai/ui/password-input";
 import { Spinner } from "@deutschai/ui/spinner";
-import { authErrorMessage, safeNextPath } from "@deutschai/domain";
+import { safeNextPath } from "@deutschai/domain";
 
 import { FormAlert } from "./form-alert";
 import { GoogleSignIn } from "./google-button";
 import { fieldIcon, signInSchema } from "./schemas";
-import { requireSupabase } from "./use-supabase";
+import { explainAuthError, requireSupabase } from "./use-supabase";
 
 const LINK_ERRORS: Record<string, string> = {
   link_invalid: "That link has expired or was already used. Sign in, or request a new link.",
@@ -37,12 +37,15 @@ export function SignInForm() {
   async function onSubmit(values: z.infer<typeof signInSchema>) {
     setError(null);
     try {
-      const { error: authError } = await requireSupabase().auth.signInWithPassword(values);
-      if (authError) return setError(authErrorMessage(authError));
+      const { error: authError } = await requireSupabase().auth.signInWithPassword({
+        email: values.email.trim(),
+        password: values.password,
+      });
+      if (authError) return setError(explainAuthError(authError));
       router.replace(next);
       router.refresh();
     } catch (e) {
-      setError(e instanceof Error ? e.message : authErrorMessage({}));
+      setError(explainAuthError(e));
     }
   }
 
@@ -58,14 +61,15 @@ export function SignInForm() {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Email</FormLabel>
-              <div className="relative">
+              <div className="group relative">
                 <MailIcon className={fieldIcon} aria-hidden />
                 <FormControl>
                   <Input
                     type="email"
                     autoComplete="email"
                     inputMode="email"
-                    className="h-11 pl-10"
+                    placeholder="name@example.com"
+                    className="h-11 rounded-lg pl-10 transition-colors hover:border-foreground/40"
                     {...field}
                   />
                 </FormControl>
@@ -79,21 +83,22 @@ export function SignInForm() {
           name="password"
           render={({ field }) => (
             <FormItem>
-              <div className="flex items-baseline justify-between">
+              <div className="flex items-baseline justify-between gap-2">
                 <FormLabel>Password</FormLabel>
                 <Link
                   href="/forgot-password"
-                  className="text-sm text-primary underline-offset-4 hover:underline"
+                  className="text-xs font-medium text-primary underline-offset-4 hover:underline"
                 >
                   Forgot password?
                 </Link>
               </div>
-              <div className="relative">
+              <div className="group relative">
                 <LockIcon className={fieldIcon} aria-hidden />
                 <FormControl>
                   <PasswordInput
                     autoComplete="current-password"
-                    className="h-11 pl-10"
+                    placeholder="Enter your password"
+                    className="h-11 rounded-lg pl-10 transition-colors hover:border-foreground/40"
                     {...field}
                   />
                 </FormControl>
@@ -102,10 +107,25 @@ export function SignInForm() {
             </FormItem>
           )}
         />
-        <Button type="submit" size="lg" className="h-11 w-full" disabled={submitting}>
+        <Button
+          type="submit"
+          size="lg"
+          className="group h-11 w-full rounded-lg text-[0.9375rem] font-medium"
+          disabled={submitting}
+        >
           {submitting && <Spinner label="Signing in" />}
           Sign in
+          {!submitting && (
+            <ArrowRightIcon
+              className="size-4 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5"
+              aria-hidden
+            />
+          )}
         </Button>
+        <p className="flex items-center justify-center gap-1.5 pt-1 text-xs text-muted-foreground">
+          <ShieldCheckIcon className="size-3.5 shrink-0 text-primary" aria-hidden />
+          <span>Stay signed in on this device. Sign out everywhere in Settings.</span>
+        </p>
       </form>
     </Form>
   );

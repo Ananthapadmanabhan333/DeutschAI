@@ -35,6 +35,7 @@ import { IconTile } from "@deutschai/ui/icon-tile";
 import {
   CheckIcon,
   DoorOpenIcon,
+  FlaskConicalIcon,
   FolderPlusIcon,
   LanguagesIcon,
   LayersIcon,
@@ -109,6 +110,13 @@ export default function VocabularyPage() {
         >
           <DoorOpenIcon className="size-4" aria-hidden />
           Word rooms
+        </Link>
+        <Link
+          href="/lab"
+          className="inline-flex h-10 items-center gap-2 rounded-full border bg-card px-4 text-sm font-medium shadow-card transition-colors hover:border-input"
+        >
+          <FlaskConicalIcon className="size-4" aria-hidden />
+          Der/Die/Das &amp; Verb Lab
         </Link>
         <div role="tablist" aria-label="Vocabulary" className="flex flex-wrap gap-2">
           {(["search", "collections"] as const).map((t) => (

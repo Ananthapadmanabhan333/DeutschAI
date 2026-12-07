@@ -2,11 +2,12 @@
 
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
-import { MathUtils, Vector3, type PerspectiveCamera } from "three";
+import { MathUtils, Vector3, type Group, type PerspectiveCamera } from "three";
 
 import type { RoomId } from "@/lib/vocab-rooms";
 import { cn } from "@/lib/utils";
 
+import { RoomDustMotes, SelectionHalo, WarmSteam } from "../architecture/ambient-fx";
 import type { Built, Vec3 } from "../architecture/geometry";
 import { Ground, Range, Sky, Structure, TownLights } from "../architecture/kit";
 import { archPalette } from "../architecture/palette";
@@ -89,6 +90,7 @@ export default function RoomScene({
       <SceneCanvas
         quality={quality}
         active={active}
+        ambient={!reducedMotion}
         camera={{ position: roomLayouts[room].overview.position, fov: 50, near: 0.05, far: 200 }}
         onReady={onReady}
         onError={onError}
@@ -101,6 +103,7 @@ export default function RoomScene({
           objects={objects}
           chosen={chosen}
           hovered={hovered}
+          motion={!reducedMotion}
           onHover={setHovered}
           onSelect={onSelect}
         />
@@ -147,6 +150,7 @@ function RoomContent({
   objects,
   chosen,
   hovered,
+  motion,
   onHover,
   onSelect,
 }: {
@@ -155,12 +159,14 @@ function RoomContent({
   objects: RoomSceneObject[];
   chosen: string | null;
   hovered: string | null;
+  motion: boolean;
   onHover: (key: string | null) => void;
   onSelect: (key: string) => void;
 }) {
   const { shadows, detail } = qualitySettings[quality];
   const shell = useMemo(() => buildRoomShell(room, detail), [room, detail]);
   useDispose(shell);
+  const chosenSpot = chosen ? roomLayouts[room].pieces[chosen] : undefined;
   return (
     <>
       {room === "city" ? (
@@ -187,15 +193,30 @@ function RoomContent({
             shadow-camera-bottom={-5}
             shadow-bias={-0.0005}
           />
+          <RoomDustMotes count={detail < 0.5 ? 12 : 24} motion={motion} />
+          {room === "kitchen" && <WarmSteam origins={[[-2.55, 0.96, -0.3]]} motion={motion} />}
+          {room === "restaurant" && (
+            <WarmSteam
+              origins={[
+                [-1.8, 1.13, -2.15],
+                [-1.25, 1.22, -2.15],
+              ]}
+              motion={motion}
+            />
+          )}
         </>
       )}
       <Structure built={shell} shadows={shadows} />
+      {chosenSpot && (
+        <SelectionHalo position={chosenSpot.at} radius={chosenSpot.radius} motion={motion} />
+      )}
       {objects.map((object) => (
         <Piece
           key={object.key}
           room={room}
           objectKey={object.key}
           lit={object.key === chosen ? "chosen" : object.key === hovered ? "hovered" : null}
+          motion={motion}
           shadows={shadows}
           onHover={onHover}
           onSelect={onSelect}
@@ -222,6 +243,7 @@ function Piece({
   room,
   objectKey,
   lit,
+  motion,
   shadows,
   onHover,
   onSelect,
@@ -229,6 +251,7 @@ function Piece({
   room: RoomId;
   objectKey: string;
   lit: "chosen" | "hovered" | null;
+  motion: boolean;
   shadows: boolean;
   onHover: (key: string | null) => void;
   onSelect: (key: string) => void;
@@ -236,12 +259,31 @@ function Piece({
   const built = useMemo(() => buildRoomObject(room, objectKey), [room, objectKey]);
   useDispose(built);
   const spot = roomLayouts[room].pieces[objectKey]!;
+  const groupRef = useRef<Group>(null);
   const invalidate = useThree((state) => state.invalidate);
   useEffect(() => invalidate(), [lit, invalidate]);
+  useFrame((state, delta) => {
+    if (!groupRef.current) return;
+    const baseY = spot.at[1];
+    const isSmallProp = spot.radius < 0.35;
+    const hoverLift =
+      motion && isSmallProp
+        ? lit === "chosen"
+          ? 0.045 + Math.sin(state.clock.elapsedTime * 2.4) * 0.014
+          : lit === "hovered"
+            ? 0.032
+            : 0
+        : 0;
+    const targetY = baseY + hoverLift;
+    groupRef.current.position.y = motion
+      ? MathUtils.damp(groupRef.current.position.y, targetY, 8, Math.min(delta, 0.1))
+      : baseY;
+  });
   const cursor = (event: ThreeEvent<PointerEvent>, value: string) =>
     (event.nativeEvent.target as HTMLElement | null)?.style.setProperty("cursor", value);
   return (
     <group
+      ref={groupRef}
       position={spot.at}
       rotation-y={spot.rotationY ?? 0}
       onClick={(event) => {

@@ -1,0 +1,161 @@
+topics:
+  - slug: nominalisierung-verbalisierung
+    title: "Nominal style vs. verbal style (Nominalisierung)"
+    level: B2
+    summary: "Turn subordinate clauses into compact prepositional noun phrases for professional emails, reports and B2 exams."
+    explanation: |
+      German workplace and exam texts frequently compress whole clauses into noun phrases using prepositions + Genitive or Dative:
+
+      Verbal (weil): Weil die Nachfrage hoch ist, bieten wir neue Kurse an.
+      Nominal (aufgrund + Genitiv): Aufgrund der hohen Nachfrage bieten wir neue Kurse an.
+
+      Verbal (obwohl): Obwohl der Zeitplan eng ist, halten wir den Liefertermin ein.
+      Nominal (trotz + Genitiv): Trotz des engen Zeitplans halten wir den Liefertermin ein.
+
+      Verbal (während): Während wir den Patienten untersuchen...
+      Nominal (während + Genitiv): Während der Untersuchung des Patienten...
+    examples:
+      - de: "Aufgrund fehlender Unterlagen konnte der Antrag nicht genehmigt werden."
+        en: "Due to missing documents the application could not be approved."
+      - de: "Vor Beginn der Schicht findet eine kurze Übergabe statt."
+        en: "Before the start of the shift a brief handover takes place."
+      - de: "Nach Abschluss der Weiterbildung übernehme ich mehr Verantwortung."
+        en: "After completing the further training I am taking on more responsibility."
+    practice:
+      title: "Practice: Nominalisierung"
+      questions:
+        - choice: "___ der hohen Nachfrage wurden zusätzliche Prüfungstermine eingerichtet."
+          options: ["Weil", "Aufgrund", "Obwohl"]
+          answer: "Aufgrund"
+          category: preposition
+          explain: "Aufgrund is a Genitive preposition followed by a noun phrase (der hohen Nachfrage)."
+        - choice: "___ des engen Zeitplans erreichte das Team alle Ziele."
+          options: ["Trotzdem", "Obwohl", "Trotz"]
+          answer: "Trotz"
+          category: preposition
+          explain: "Trotz takes a Genitive noun phrase (des engen Zeitplans)."
+
+  - slug: partizipialattribute
+    title: "Participle attributes (Partizip I und II als Adjektiv)"
+    level: B2
+    summary: "Compress relative clauses into crisp adjectives before a noun: ein funktionierendes System, der unterschriebene Vertrag."
+    explanation: |
+      Both participles can act as adjectives right before a noun and take normal adjective endings:
+
+      - Partizip I (infinitive + -d): active & ongoing.
+        wachsen → eine wachsende Rolle (a growing role)
+        fehlen → fehlende Unterlagen (missing documents)
+      - Partizip II: passive or completed.
+        unterschreiben → der unterschriebene Vertrag (the signed contract)
+        vereinbaren → die vereinbarten Termine (the agreed deadlines)
+    examples:
+      - de: "Bitte prüfen Sie alle vereinbarten Liefertermine sorgfältig."
+        en: "Please check all agreed delivery dates carefully."
+      - de: "Die Digitalisierung spielt eine wachsende Rolle im Krankenhaus."
+        en: "Digitalisation plays a growing role in the hospital."
+    practice:
+      title: "Practice: Partizipialattribute"
+      questions:
+        - choice: "Der gestern ___ Vertrag liegt bereits in der Personalabteilung."
+          options: ["unterschreibende", "unterschriebene", "unterschreiben"]
+          answer: "unterschriebene"
+          category: adjective_ending
+          explain: "The contract was signed (completed/passive) → Partizip II: unterschriebene."
+        - choice: "Wegen ___ Unterlagen wurde der Bescheid verzögert."
+          options: ["fehlender", "gefehlter", "fehlen"]
+          answer: "fehlender"
+          category: adjective_ending
+          explain: "The documents are currently missing (active) → Partizip I: fehlender."
+
+  - slug: passiversatzformen
+    title: "Passive alternatives (sich lassen, sein + zu, -bar)"
+    level: B2
+    summary: "Express 'can be done' and 'must be done' naturally without overusing werden: lässt sich klären, ist einzuhalten, machbar."
+    explanation: |
+      High-scoring B2 writing and speaking avoid repeating werden in every sentence by using elegant passive alternatives:
+
+      1. sich lassen + infinitive = können + Passiv:
+         Das Problem lässt sich schnell lösen. (= Das Problem kann schnell gelöst werden.)
+      2. sein + zu + infinitive = müssen or können + Passiv:
+         Die Hygienevorschriften sind strikt einzuhalten. (= müssen eingehalten werden.)
+      3. Adjectives ending in -bar or -lich = können + Passiv:
+         Die Lösung ist leicht umsetzbar. (= kann leicht umgesetzt werden.)
+    examples:
+      - de: "Dieses Missverständnis lässt sich im Gespräch schnell klären."
+        en: "This misunderstanding can be resolved quickly in conversation."
+      - de: "Alle Vitalwerte sind direkt in der Patientenakte zu dokumentieren."
+        en: "All vital signs must be documented directly in the patient record."
+    practice:
+      title: "Practice: Passiversatzformen"
+      questions:
+        - choice: "Die neue Schnittstelle ___ sich problemlos in das System integrieren."
+          options: ["lässt", "ist", "wird"]
+          answer: "lässt"
+          category: conjugation
+          explain: "sich lassen + infinitive expresses 'can be integrated' → lässt sich integrieren."
+        - choice: "Die Frist ___ unbedingt einzuhalten."
+          options: ["lässt", "ist", "hat"]
+          answer: "ist"
+          category: conjugation
+          explain: "sein + zu + infinitive expresses obligation → ist einzuhalten."
+
+  - slug: konjunktiv-i-indirekte-rede
+    title: "Reported speech (Konjunktiv I in der indirekten Rede)"
+    level: B2
+    summary: "Report what a colleague, doctor or newspaper said neutrally using sei, habe and verb stem + -e."
+    explanation: |
+      In news reports, meeting minutes (Protokolle) and medical handovers, German uses Konjunktiv I to show you are reporting someone else's words neutrally without claiming them as your own.
+
+      Key 3rd-person singular forms:
+      sein → er/sie/es sei
+      haben → er/sie/es habe
+      können → er/sie/es könne
+      Regular verbs → stem + -e (er sage, sie arbeite, es komme).
+      When Konjunktiv I looks identical to the normal indicative (often in plural), German switches to Konjunktiv II (sie hätten, sie kämen).
+    examples:
+      - de: "Die Ärztin teilte mit, der Zustand des Patienten sei stabil."
+        en: "The doctor reported that the patient's condition was stable."
+      - de: "Im Protokoll steht, die Abteilung habe alle Anforderungen erfüllt."
+        en: "The minutes state that the department has met all requirements."
+    practice:
+      title: "Practice: Konjunktiv I"
+      questions:
+        - choice: "Der Sprecher betonte, die Qualitätssicherung ___ oberste Priorität."
+          options: ["ist", "sei", "wäre"]
+          answer: "sei"
+          category: conjugation
+          explain: "Konjunktiv I of sein (3rd person singular) is sei."
+        - choice: "Die Leitung erklärte, sie ___ den Antrag bereits genehmigt."
+          options: ["hat", "habe", "haben"]
+          answer: "habe"
+          category: conjugation
+          explain: "Konjunktiv I of haben (3rd person singular) is habe."
+
+  - slug: n-deklination
+    title: "The N-declension (N-Deklination)"
+    level: B2
+    summary: "Certain masculine nouns like der Patient, der Kollege and der Kunde add -(e)n in Accusative, Dative and Genitive."
+    explanation: |
+      A high-frequency group of masculine nouns adds -n or -en in every singular case except Nominative (and in the plural):
+
+      - Masculine nouns ending in -e: der Kollege → den/dem/des Kollegen; der Kunde → den Kunden.
+      - Masculine professions/roles ending in -ent, -ant, -ist, -oge: der Patient → den Patienten; der Praktikant → dem Praktikanten; der Spezialist → des Spezialisten.
+      - Plus: der Mensch → den Menschen; der Herr → den Herrn; der Name → den Namen (Genitive: des Namens).
+    examples:
+      - de: "Ich informiere den Patienten über die möglichen Nebenwirkungen."
+        en: "I inform the patient about the possible side effects."
+      - de: "Mit meinem Kollegen habe ich die Übergabe vorbereitet."
+        en: "With my colleague I prepared the handover."
+    practice:
+      title: "Practice: N-Deklination"
+      questions:
+        - choice: "Die Pflegekraft erklärt dem ___ die richtige Dosierung."
+          options: ["Patient", "Patienten", "Patients"]
+          answer: "Patienten"
+          category: case
+          explain: "der Patient belongs to the N-declension: Dative singular is dem Patienten."
+        - choice: "Ich habe heute mit einem neuen ___ gesprochen."
+          options: ["Kollege", "Kollegen", "Kolleges"]
+          answer: "Kollegen"
+          category: case
+          explain: "der Kollege takes -n in Dative singular → einem neuen Kollegen."

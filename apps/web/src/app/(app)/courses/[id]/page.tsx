@@ -16,6 +16,7 @@ import { useParams } from "next/navigation";
 
 import { PageSkeleton } from "@/components/app-shell/app-shell";
 import { PhotoPanel } from "@/components/brand/photo-panel";
+import { LevelStudyKitPanel } from "@/components/learning/level-study-kit";
 import { useCourse, useLessonProgress } from "@/lib/api/queries";
 import { levelNames, levelPhoto } from "@/lib/levels";
 import { cn } from "@/lib/utils";
@@ -209,6 +210,8 @@ export default function CoursePage() {
           );
         })}
       </ol>
+
+      <LevelStudyKitPanel level={data.cefr_level} />
     </>
   );
 }

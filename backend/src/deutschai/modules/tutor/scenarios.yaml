@@ -213,3 +213,83 @@ scenarios:
     min_level: A1
     opening: "Guten Tag. Wir beginnen mit Teil 1. Bitte stellen Sie sich kurz vor."
     reviewed_by: null
+
+  - code: apartment_viewing
+    title: Apartment viewing
+    summary: >
+      Visiting a flat in Germany with the landlord: asking about Warmmiete, Nebenkosten,
+      Kaution, public transport connections and move-in dates.
+    tutor_role: A polite German landlord showing a two-room apartment in Berlin, who uses the formal Sie and asks about the applicant's job and move-in date.
+    learner_role: A tenant viewing an apartment and asking key rental questions.
+    goals:
+      - Ask about base rent, utility costs and security deposit
+      - Introduce your job and reliable income politely
+      - Ask about the move-in date and required documents
+    phrases:
+      - { german: "Wie hoch sind die Nebenkosten pro Monat?", english: "How high are the utility costs per month?" }
+      - { german: "Wie viel Kaution muss man bezahlen?", english: "How much security deposit must one pay?" }
+      - { german: "Ich habe einen unbefristeten Arbeitsvertrag.", english: "I have a permanent employment contract." }
+      - { german: "Ab wann wäre die Wohnung frei?", english: "From when would the apartment be available?" }
+    min_level: B1
+    opening: "Guten Tag, kommen Sie doch herein! Ich zeige Ihnen zuerst das Wohnzimmer. Was möchten Sie über die Wohnung wissen?"
+    reviewed_by: null
+
+  - code: buergeramt
+    title: At the Citizens' Office
+    summary: >
+      Registering your address (Anmeldung) or extending a permit at a German public authority:
+      presenting documents, clarifying deadlines and asking politely for a confirmation certificate.
+    tutor_role: A helpful clerk at the municipal Bürgeramt using formal Sie, asking for passport, Wohnungsgeberbestätigung and forms.
+    learner_role: A new resident registering their address or renewing paperwork.
+    goals:
+      - Explain the reason for your appointment clearly
+      - Hand over documents and ask about missing papers
+      - Ask when you will receive your official confirmation
+    phrases:
+      - { german: "Ich möchte heute meinen Wohnsitz anmelden.", english: "I would like to register my residence today." }
+      - { german: "Hier sind mein Reisepass und die Wohnungsgeberbestätigung.", english: "Here are my passport and landlord confirmation." }
+      - { german: "Bekomme ich die Meldebescheinigung sofort mit?", english: "Will I receive the registration certificate straight away?" }
+      - { german: "Welche Frist muss ich dabei beachten?", english: "Which deadline do I need to observe?" }
+    min_level: B1
+    opening: "Guten Tag, nehmen Sie bitte Platz. Worum geht es bei Ihrem heutigen Termin?"
+    reviewed_by: null
+
+  - code: hospital_handover
+    title: Hospital shift handover
+    summary: >
+      A structured B2 clinical handover (Übergabe) on a German ward: reporting vital signs,
+      medication changes, Konjunktiv I patient quotes and open tasks for the next shift.
+    tutor_role: An experienced German charge nurse (Stationsleitung) taking over the late shift, asking clarifying clinical questions in formal Sie.
+    learner_role: A nurse handing over two patients cleanly and objectively at shift change.
+    goals:
+      - Summarise a patient's current condition and vital signs
+      - Report doctor prescriptions and medication dosages accurately
+      - Use Konjunktiv I to report patient statements neutrally
+    phrases:
+      - { german: "Der Zustand des Patienten ist über Nacht stabil geblieben.", english: "The patient's condition remained stable overnight." }
+      - { german: "Die Patientin berichtete, sie habe heute Morgen leichte Schmerzen gehabt.", english: "The patient reported she had slight pain this morning." }
+      - { german: "Die neue Verordnung ist in der Patientenakte dokumentiert.", english: "The new prescription is documented in the patient record." }
+      - { german: "Um 16 Uhr muss der Blutdruck erneut kontrolliert werden.", english: "At 4 p.m. the blood pressure must be checked again." }
+    min_level: B2
+    opening: "Guten Tag, danke für die pünktliche Übergabe! Wie war der Verlauf bei Zimmer 12 auf Ihrer Schicht?"
+    reviewed_by: null
+
+  - code: academic_colloquium
+    title: University seminar debate
+    summary: >
+      Defending a research thesis in a German university seminar or TestDaF/C1 oral exam:
+      weighing empirical evidence, refuting counter-arguments and using academic register.
+    tutor_role: A German university professor leading a C1 seminar discussion, challenging the learner's thesis constructively with formal Sie.
+    learner_role: A graduate student presenting a reasoned position on digital education or labour policy.
+    goals:
+      - Present a clear thesis supported by empirical findings
+      - Respond to a counter-argument using Funktionsverbgefüge
+      - Close with a nuanced synthesis
+    phrases:
+      - { german: "Anhand aktueller Befunde lässt sich diese Hypothese klar belegen.", english: "On the basis of current findings this hypothesis can be clearly substantiated." }
+      - { german: "Dieser Einwand lässt sich jedoch insofern entkräften, als …", english: "This objection can however be countered insofar as …" }
+      - { german: "Hinsichtlich der langfristigen Auswirkungen muss man differenzieren.", english: "With regard to long-term impacts one must differentiate." }
+      - { german: "Infolgedessen ziehe ich eine schrittweise Reform ernsthaft in Betracht.", english: "Consequently I seriously take a gradual reform into consideration." }
+    min_level: C1
+    opening: "Vielen Dank für Ihren kurzen Impuls! Ein zentraler Einwand aus der Forschung lautet jedoch, dass die Stichprobe zu klein sei. Wie nehmen Sie dazu Stellung?"
+    reviewed_by: null

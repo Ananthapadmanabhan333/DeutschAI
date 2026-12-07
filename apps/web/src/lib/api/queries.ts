@@ -9,7 +9,7 @@ import {
   type QueryClient,
 } from "@tanstack/react-query";
 
-import { browserApi, unwrap } from "./client";
+import { browserApi, browserFetchJson, unwrap } from "./client";
 
 export type Schemas = components["schemas"];
 export type Me = Schemas["MeOut"];
@@ -1230,5 +1230,65 @@ export type ReportIn = Schemas["ReportIn"];
 export function useReportAnswer() {
   return useMutation({
     mutationFn: (body: ReportIn) => unwrap(browserApi().POST("/v1/reports", { body })),
+  });
+}
+
+// --- GraphRAG German Knowledge Graph -----------------------------------------------------------
+
+export interface KnowledgeGraphNode {
+  id: string;
+  label: string;
+  german_term: string;
+  level: string;
+  kind: string;
+  summary: string;
+  score: number;
+  hop: number;
+}
+
+export interface KnowledgeGraphEdge {
+  source: string;
+  target: string;
+  relation: string;
+  note: string;
+}
+
+export interface KnowledgeGraphVocabMatch {
+  lemma: string;
+  article: string | null;
+  plural: string | null;
+  part_of_speech: string;
+  level: string;
+  meaning: string;
+  example_de: string;
+  example_en: string;
+}
+
+export interface KnowledgeGraphResponse {
+  query: string;
+  total_ontology_nodes: number;
+  total_ontology_edges: number;
+  total_vocabulary_count: number;
+  total_grammar_topics_count: number;
+  nodes: KnowledgeGraphNode[];
+  edges: KnowledgeGraphEdge[];
+  vocabulary: KnowledgeGraphVocabMatch[];
+  grounding_summary: string;
+}
+
+export function useKnowledgeGraph(query: string) {
+  return useQuery({
+    queryKey: ["tutor", "knowledge-graph", query],
+    queryFn: ({ signal }) => {
+      const params = new URLSearchParams();
+      if (query.trim()) params.set("q", query.trim());
+      const qs = params.toString();
+      return browserFetchJson<KnowledgeGraphResponse>(
+        `/v1/ai/tutor/knowledge-graph${qs ? `?${qs}` : ""}`,
+        signal,
+      );
+    },
+    staleTime: 2 * 60_000,
+    retry: false,
   });
 }

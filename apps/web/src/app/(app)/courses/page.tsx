@@ -11,6 +11,7 @@ import { useState } from "react";
 
 import { PageHeader } from "@/components/app-shell/page-header";
 import { PhotoPanel } from "@/components/brand/photo-panel";
+import { LevelStudyKitPanel } from "@/components/learning/level-study-kit";
 import {
   useCourse,
   useCourses,
@@ -96,6 +97,12 @@ export default function CoursesPage() {
           </ul>
         )}
       </div>
+
+      <LevelStudyKitPanel
+        key={level ?? "all"}
+        level={level ?? "A1"}
+        allowLevelSwitch={level === null}
+      />
     </>
   );
 }

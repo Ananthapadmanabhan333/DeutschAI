@@ -30,6 +30,10 @@ from deutschai.modules.billing.public import UsageMeter
 from deutschai.modules.content.public import find_words
 from deutschai.modules.identity.public import TeachingPreferences, teaching_preferences
 from deutschai.modules.learning.public import graded_question_texts
+from deutschai.modules.tutor.graph_rag import (
+    synthesize_roleplay_reply,
+    synthesize_tool_with_graph_rag,
+)
 from deutschai.modules.tutor.guard import touches_graded_question, words
 from deutschai.modules.tutor.models import (
     AIConversation,
@@ -265,7 +269,20 @@ class TutorService:
             **(extra_variables or {}),
         }
         # The AI call comes first: if it fails, nothing is stored.
-        result = await self.gateway.run(tool.task, variables, self._ctx(f"tutor.{name}"))
+        # When no external LLM key is configured, the German Knowledge GraphRAG engine answers
+        # directly using our verified A1-C1 curriculum, grammar ontology, and dictionary.
+        try:
+            result = await self.gateway.run(tool.task, variables, self._ctx(f"tutor.{name}"))
+        except AppError as exc:
+            if exc.code != "ai_not_configured":
+                raise
+            result = await synthesize_tool_with_graph_rag(
+                self.session,
+                name,
+                text,
+                level=variables["level"],
+                extra=extra_variables,
+            )
         if result.output is None:  # every tool task has an output model (tasks.yaml)
             raise TypeError(f"{tool.task} returned no structured output")
         payload = result.output.model_dump(mode="json")
@@ -339,23 +356,44 @@ class TutorService:
         stream = self.gateway.stream(
             "tutor.converse", variables, self._ctx("tutor.conversation"), history=history
         )
+        used_graph_rag = False
         # Limits, configuration and the provider's first answer are checked before anything
         # is stored, so a refused or failed turn leaves no trace in the conversation.
         try:
             first = await anext(stream)
         except StopAsyncIteration:  # pragma: no cover - the gateway always yields a result
             raise AppError(status=503, code="ai_unavailable", title="No answer") from None
+        except AppError as exc:
+            if exc.code != "ai_not_configured":
+                raise
+            used_graph_rag = True
+            reply_text, final_res = await synthesize_roleplay_reply(
+                self.session, scenario, text, teaching["level"]
+            )
+
+            async def _local_stream() -> AsyncIterator[str | TaskResult]:
+                yield final_res
+
+            first = reply_text
+            stream = _local_stream()
         message = await self.repo.add_message(conversation.id, MessageRole.USER, text)
         if self.meter:
             await self.meter.record("tutor_message")
         await self.session.commit()
         feedback = None
         if len(words(text)) >= FEEDBACK_MIN_WORDS:
-            feedback = asyncio.create_task(
-                self.gateway.run(
-                    "tutor.correct",
-                    {**teaching, "text": text},
-                    self._ctx("tutor.conversation_feedback"),
+            if used_graph_rag:
+                feedback = asyncio.create_task(
+                    synthesize_tool_with_graph_rag(
+                        self.session, "correct", text, level=teaching["level"]
+                    )
                 )
-            )
+            else:
+                feedback = asyncio.create_task(
+                    self.gateway.run(
+                        "tutor.correct",
+                        {**teaching, "text": text},
+                        self._ctx("tutor.conversation_feedback"),
+                    )
+                )
         return Turn(conversation, message, first, stream, feedback)

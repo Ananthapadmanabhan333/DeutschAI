@@ -4,6 +4,7 @@ import {
   BookOpenIcon,
   ChartNoAxesColumnIncreasingIcon,
   CreditCardIcon,
+  FlaskConicalIcon,
   GraduationCapIcon,
   HeadphonesIcon,
   HistoryIcon,
@@ -79,6 +80,13 @@ export const navItems: readonly NavItem[] = [
 
 /** Your own record of practice, kept one step down from the main list. */
 export const moreNavItems: readonly NavItem[] = [
+  {
+    href: "/lab",
+    label: "Reference Lab",
+    icon: FlaskConicalIcon,
+    keywords:
+      "der die das articles verb conjugator declension cases modal particles idioms false friends",
+  },
   {
     href: "/review",
     label: "Review",

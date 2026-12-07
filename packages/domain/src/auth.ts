@@ -45,7 +45,7 @@ export function safeNextPath(next: string | null | undefined, fallback = "/dashb
 }
 
 export const MIN_PASSWORD = 8;
-const email = z.email("Enter an email address like name@example.com.");
+const email = z.string().trim().pipe(z.email("Enter an email address like name@example.com."));
 const newPassword = z
   .string()
   .min(MIN_PASSWORD, `Use at least ${MIN_PASSWORD} characters.`)

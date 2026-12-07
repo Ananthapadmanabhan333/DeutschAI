@@ -1,0 +1,173 @@
+slug: c1-akademisches-deutsch-und-testdaf
+title: "C1: Academic and fluent German for university and TestDaF"
+level: C1
+description: "Analyse data, weigh controversial theses and write persuasive academic German using Funktionsverbgefüge, C1 Genitive prepositions, complex subordination and objective Wissenschaftssprache."
+chapters:
+  - title: "Argumentation und Wissenschaftssprache"
+    description: "Formulate hypotheses, cite evidence and take a balanced stand in seminars and exams."
+    lessons:
+      - title: "Funktionsverbgefüge and academic phrasing"
+        objective: "I can use high-frequency noun-verb collocations accurately in formal essays and presentations."
+        minutes: 25
+        grammar: [funktionsverbgefuege, wissenschaftlicher-stil]
+        blocks:
+          - text: |
+              In German university seminars and TestDaF/Goethe C1 writing, fixed noun-verb collocations (Funktionsverbgefüge) signal precision and academic register: in Betracht ziehen, zur Verfügung stellen, Stellung nehmen zu, Kritik üben an.
+          - example:
+              de: "Die Autoren nehmen anhand aktueller Befunde differenziert zu der Kontroverse Stellung."
+              en: "On the basis of current findings the authors take a nuanced stand on the controversy."
+          - example:
+              de: "Die Schlussfolgerung lässt sich weitgehend auf die kleine Stichprobe zurückführen."
+              en: "The conclusion can largely be traced back to the small sample."
+          - words: [Schlussfolgerung, Hypothese, Fragestellung, Erkenntnis, Stichprobe, Aussagekraft, Befund, hinterfragen, erläutern, belegen]
+          - grammar: funktionsverbgefuege
+        exercise:
+          title: "Check: Wissenschaftssprache"
+          instructions: "Choose or write the right answer."
+          pass_mark: 70
+          questions:
+            - choice: "Die Hochschule stellt allen Studierenden ein Sprachlabor zur ___."
+              options: ["Betracht", "Verfügung", "Frage"]
+              answer: "Verfügung"
+              category: vocabulary
+              explain: "zur Verfügung stellen means 'to make available'."
+            - choice: "Im Essay sollen Sie begründet zu einer These ___ nehmen."
+              options: ["Kritik", "Stellung", "Einfluss"]
+              answer: "Stellung"
+              category: vocabulary
+              explain: "Stellung nehmen zu means 'to take a stand on'."
+            - article: "Schlussfolgerung"
+
+  - title: "Komplexe Zusammenhänge präzise darstellen"
+    description: "Link nuanced causes, concessions and data interpretations with C1 prepositions and connectors."
+    lessons:
+      - title: "Academic prepositions and complex subordination"
+        objective: "I can combine anhand/hinsichtlich/ungeachtet with wenngleich and infolgedessen effortlessly."
+        minutes: 25
+        grammar: [kausale-konzessive-praepositionen, komplexe-satzgefuege]
+        blocks:
+          - text: |
+              Distinguish subordinating C1 conjunctions (wenngleich, wohingegen → verb at the end) from sentence adverbs (infolgedessen, demzufolge, nichtsdestotrotz → verb in position 2) and Genitive prepositions (anhand, hinsichtlich, infolge, ungeachtet).
+          - example:
+              de: "Wenngleich das Verfahren vielschichtig ist, liefert es zweifellos stichhaltige Erkenntnisse."
+              en: "Although the procedure is multi-layered, it undoubtedly delivers valid insights."
+          - example:
+              de: "Die Nachfrage nach Fachkräften stieg deutlich; infolgedessen wurden neue Programme geschaffen."
+              en: "Demand for skilled workers rose sharply; consequently new programmes were created."
+          - words: [Widerspruch, Wechselwirkung, Rahmenbedingung, Perspektive, Kontroverse, Konsens, abwägen, differenzieren, ausschlaggebend, infolgedessen, wenngleich, anhand, hinsichtlich]
+          - grammar: komplexe-satzgefuege
+        exercise:
+          title: "Check: Komplexe Satzgefüge"
+          instructions: "Choose or write the right answer."
+          pass_mark: 70
+          questions:
+            - choice: "___ anfänglicher Widersprüche einigte sich das Gremium auf einen Konsens."
+              options: ["Ungeachtet", "Wenngleich", "Infolgedessen"]
+              answer: "Ungeachtet"
+              category: preposition
+              explain: "Ungeachtet + Genitiv ('regardless of') precedes a noun phrase."
+            - choice: "Die Analyse war gründlich; ___ blieben einige Fragen offen."
+              options: ["wenngleich", "nichtsdestotrotz", "wohingegen"]
+              answer: "nichtsdestotrotz"
+              category: verb_position
+              explain: "blieben follows immediately in position 2 → sentence adverb nichtsdestotrotz."
+            - article: "Wechselwirkung"
+
+  - title: "Prüfungstraining: TestDaF, DSH & Goethe-Zertifikat C1"
+    description: "Describe statistical charts rigorously, evaluate studies and defend complex theses fluently."
+    lessons:
+      - title: "C1 Data & Chart Description (Grafikbeschreibung für TestDaF & DSH)"
+        objective: "I can summarise survey sources, quantify trends and evaluate statistical validity in precise C1 German."
+        minutes: 30
+        grammar: [kausale-konzessive-praepositionen, wissenschaftlicher-stil]
+        blocks:
+          - text: |
+              Both TestDaF (Schriftlicher & Mündlicher Ausdruck) and DSH require a crisp, objective Grafikbeschreibung before your argumentation. Follow four steps: (1) Title, source, year and unit (Das vorliegende Diagramm veranschaulicht ...), (2) Overall trend, (3) Extremes and key comparisons (wohingegen / im Vergleich zu), and (4) Transition to the main thesis.
+          - example:
+              de: "Das vorliegende Schaubild veranschaulicht anhand einer Stichprobe von tausend Befragten den deutlichen Anstieg digitaler Weiterbildungen."
+              en: "The chart provided illustrates, on the basis of a sample of one thousand respondents, the clear rise in digital continuing education."
+          - example:
+              de: "Während der Anteil in Großstädten sprunghaft stieg, stagnierte er im ländlichen Raum weitgehend."
+              en: "While the share rose sharply in major cities, it largely stagnated in rural areas."
+          - words: [veranschaulichen, heranziehen, aufzeigen, Stichprobe, Aussagekraft, Befund, Quellenangabe, Sachverhalt, weitgehend, maßgeblich, wohingegen, mittels]
+          - grammar: kausale-konzessive-praepositionen
+        exercise:
+          title: "Check: Grafikbeschreibung & Datenanalyse"
+          instructions: "Choose or write the right answer."
+          pass_mark: 70
+          questions:
+            - choice: "___ einer repräsentativen Stichprobe lassen sich verlässliche Trends aufzeigen."
+              options: ["Mittels", "Wohingegen", "Demzufolge"]
+              answer: "Mittels"
+              category: preposition
+              explain: "Mittels + Genitiv ('by means of') precedes a noun phrase."
+            - choice: "Der Trend in Süddeutschland stieg kontinuierlich, ___ er im Norden leicht zurückging."
+              options: ["wohingegen", "infolgedessen", "nichtsdestotrotz"]
+              answer: "wohingegen"
+              category: verb_position
+              explain: "zurückging stands at the end of the clause → contrasting subordinating conjunction wohingegen."
+            - article: "Aussagekraft"
+
+      - title: "C1 Academic Essay & Colloquium (Stellungnahme, Einwände & Synthese)"
+        objective: "I can weigh competing theses, refute counter-arguments with evidence and close with a nuanced synthesis."
+        minutes: 30
+        grammar: [funktionsverbgefuege, komplexe-satzgefuege]
+        blocks:
+          - text: |
+              Top C1 scores (TDN 5 / Goethe C1 'sehr gut') reward structured critical reasoning: state the Fragestellung, present pro/contra arguments supported by empirical evidence (belegen / verweisen auf), qualify sweeping claims (einschränken / entkräften), and synthesise a clear personal verdict without colloquial filler.
+          - example:
+              de: "Dieser Einwand lässt sich jedoch entkräften, indem man die langfristigen Rahmenbedingungen in Betracht zieht."
+              en: "This objection can however be refuted by taking the long-term framework conditions into consideration."
+          - example:
+              de: "Demzufolge ist eine solide Sprachbeherrschung für den Studienerfolg unabdingbar."
+              en: "Accordingly, a solid command of the language is indispensable for academic success."
+          - words: [Fragestellung, Zielsetzung, Kriterium, Relevanz, entkräften, einschränken, verweisen, in Betracht ziehen, in Frage stellen, Stellung nehmen, stichhaltig, unabdingbar, demzufolge]
+          - grammar: funktionsverbgefuege
+        exercise:
+          title: "Check: Akademische Argumentation (C1)"
+          instructions: "Choose or write the right answer."
+          pass_mark: 70
+          questions:
+            - choice: "Niemand stellt die Relevanz guter Quellenangaben in ___."
+              options: ["Frage", "Betracht", "Verfügung"]
+              answer: "Frage"
+              category: vocabulary
+              explain: "in Frage stellen = to call into question."
+            - choice: "Die Befunde sind eindeutig; ___ sollte das Verfahren unverzüglich angepasst werden."
+              options: ["demzufolge", "wenngleich", "ungeachtet"]
+              answer: "demzufolge"
+              category: verb_position
+              explain: "sollte follows immediately in position 2 → consecutive sentence adverb demzufolge."
+            - article: "Kriterium"
+
+      - title: "Empirische Kritik, Korrelation vs. Kausalität & Rhetorik (C1)"
+        objective: "I can critique research methodology, distinguish correlation from causality and employ angesichts/mangels cleanly."
+        minutes: 30
+        grammar: [kausale-konzessive-praepositionen, wissenschaftlicher-stil]
+        blocks:
+          - text: |
+              In German academic writing and C1 seminars, precision separates good essays from outstanding ones: distinguish Korrelation from Kausalität, qualify sweeping claims with relativieren/konstatieren, and condense causal frames using angesichts (+ Genitive, 'in view of') and mangels (+ Genitive, 'for lack of').
+          - example:
+              de: "Angesichts des demografischen Wandels konstatieren zahlreiche Ökonomen einen akuten Handlungsbedarf."
+              en: "In view of demographic change, numerous economists observe an urgent need for action."
+          - example:
+              de: "Mangels ausreichender Daten lässt sich eine eindeutige Kausalität derzeit nicht postulieren."
+              en: "For lack of sufficient data, a clear causality cannot currently be postulated."
+          - words: [Erhebung, Korrelation, Kausalität, Forschungsstand, Methodik, Paradigmenwechsel, Spannungsfeld, Handlungsbedarf, Gegenargument, relativieren, konstatieren, einhergehen, angesichts, mangels]
+          - grammar: wissenschaftlicher-stil
+        exercise:
+          title: "Check: Empirische Kritik (C1)"
+          instructions: "Choose or write the right answer."
+          pass_mark: 70
+          questions:
+            - choice: "___ verlässlicher Vergleichszahlen bleibt die These vorläufig umstritten."
+              options: ["Mangels", "Wenngleich", "Infolgedessen"]
+              answer: "Mangels"
+              category: preposition
+              explain: "Mangels + Genitiv means 'for lack of' and introduces a nominal phrase."
+            - choice: "Ein rascher Paradigmenwechsel geht häufig mit neuem Handlungsbedarf ___."
+              options: ["einher", "auf", "zurück"]
+              answer: "einher"
+              category: vocabulary
+              explain: "einhergehen mit + Dativ ('to go hand in hand with') is separable → geht ... einher."
+            - article: "Kausalität"

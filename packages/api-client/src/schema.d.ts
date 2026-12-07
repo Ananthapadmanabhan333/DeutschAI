@@ -1944,6 +1944,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/ai/tutor/knowledge-graph": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Query the German linguistic GraphRAG knowledge graph powering the AI tutor */
+        get: operations["knowledge_graph_v1_ai_tutor_knowledge_graph_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/ai/tutor/translate": {
         parameters: {
             query?: never;
@@ -6869,6 +6886,42 @@ export interface components {
              */
             starts_at: string;
         };
+        /** GraphEdgeOut */
+        GraphEdgeOut: {
+            /** Note */
+            note: string;
+            /**
+             * Relation
+             * @enum {string}
+             */
+            relation: "PREREQUISITE_OF" | "GOVERNS_CASE" | "CONTRASTS_WITH" | "COMMON_MISTAKE_FOR" | "TEACHES_VOCAB" | "CURRICULUM_LINK";
+            /** Source */
+            source: string;
+            /** Target */
+            target: string;
+        };
+        /** GraphNodeOut */
+        GraphNodeOut: {
+            /** German Term */
+            german_term: string;
+            /** Hop */
+            hop: number;
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "grammar" | "vocabulary" | "trap" | "case" | "morphology" | "register";
+            /** Label */
+            label: string;
+            /** Level */
+            level: string;
+            /** Score */
+            score: number;
+            /** Summary */
+            summary: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -7031,6 +7084,27 @@ export interface components {
              * @constant
              */
             access: "full";
+        };
+        /** KnowledgeGraphOut */
+        KnowledgeGraphOut: {
+            /** Edges */
+            edges: components["schemas"]["GraphEdgeOut"][];
+            /** Grounding Summary */
+            grounding_summary: string;
+            /** Nodes */
+            nodes: components["schemas"]["GraphNodeOut"][];
+            /** Query */
+            query: string;
+            /** Total Grammar Topics Count */
+            total_grammar_topics_count: number;
+            /** Total Ontology Edges */
+            total_ontology_edges: number;
+            /** Total Ontology Nodes */
+            total_ontology_nodes: number;
+            /** Total Vocabulary Count */
+            total_vocabulary_count: number;
+            /** Vocabulary */
+            vocabulary: components["schemas"]["VocabMatchOut"][];
         };
         /** LeaderboardEntryOut */
         LeaderboardEntryOut: {
@@ -10327,6 +10401,25 @@ export interface components {
             translations: {
                 [key: string]: string;
             };
+        };
+        /** VocabMatchOut */
+        VocabMatchOut: {
+            /** Article */
+            article: string | null;
+            /** Example De */
+            example_de: string;
+            /** Example En */
+            example_en: string;
+            /** Lemma */
+            lemma: string;
+            /** Level */
+            level: string;
+            /** Meaning */
+            meaning: string;
+            /** Part Of Speech */
+            part_of_speech: string;
+            /** Plural */
+            plural: string | null;
         };
         /** VocabularyCreate */
         VocabularyCreate: {
@@ -15490,6 +15583,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ToolResultOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    knowledge_graph_v1_ai_tutor_knowledge_graph_get: {
+        parameters: {
+            query?: {
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KnowledgeGraphOut"];
                 };
             };
             /** @description Validation Error */
