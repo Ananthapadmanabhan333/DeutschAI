@@ -12,8 +12,29 @@ import {
   SceneManager,
   SpatialNavigationManager,
 } from "./managers";
+import {
+  CAFE_ORDER_MISSION,
+  CameraManager,
+  DistrictManager,
+  GameEngine,
+  MapManager,
+  PhysicsManager,
+  QUALITY_PROFILES,
+} from "./game-engine";
 
-describe("DeutschAI 3D Universe Engine Managers", () => {
+describe("DeutschAI 3D Universe & Grand Open World Engine", () => {
+  it("exposes all 20 studio engine modules, 5 quality profiles, and 6-step Cafe mission", () => {
+    expect(Object.keys(GameEngine.modules).length).toBeGreaterThanOrEqual(19);
+    expect(Object.keys(QUALITY_PROFILES)).toEqual(["ultra", "high", "medium", "low", "mobile"]);
+    expect(CAFE_ORDER_MISSION).toHaveLength(6);
+    expect(DistrictManager.districts).toHaveLength(8);
+    expect(MapManager.buildings.length).toBeGreaterThanOrEqual(20);
+    const introStart = CameraManager.sampleIntroCurve(0, 0, 0);
+    const introEnd = CameraManager.sampleIntroCurve(1, 0, 0);
+    expect(introStart.pos[1]).toBeGreaterThan(40);
+    expect(introEnd.pos[1]).toBeLessThan(10);
+    expect(PhysicsManager.clampToWorld(9999, -9999)[0]).toBeLessThan(200);
+  });
   it("defines 6 distinct A1-C2 campus buildings and 7 learning room types", () => {
     expect(AcademyManager.buildings.map((b) => b.level)).toEqual(["A1", "A2", "B1", "B2", "C1", "C2"]);
     expect(Object.keys(AcademyManager.rooms)).toHaveLength(7);

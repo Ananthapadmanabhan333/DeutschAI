@@ -34,7 +34,7 @@ const UniversePlayground = dynamic(
 export function PublicWorldHero({ fullscreen = false }: { fullscreen?: boolean }) {
   return (
     <UniversePlayground
-      initialRealm="academy"
+      initialRealm="city"
       embedded={!fullscreen}
       showPublicAuth={fullscreen}
     />

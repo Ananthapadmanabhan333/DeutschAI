@@ -10,5 +10,5 @@ export const metadata: Metadata = {
 
 /** Full-viewport 100% 3D Spatial Universe (`/play` — zero login wall, zero flat 2D chrome). */
 export default function PlayOpenWorldPage() {
-  return <UniversePlaygroundShell initialRealm="academy" showPublicAuth />;
+  return <UniversePlaygroundShell initialRealm="city" showPublicAuth />;
 }

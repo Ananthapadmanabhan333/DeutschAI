@@ -39,7 +39,9 @@ import { cn } from "@/lib/utils";
 
 import { CelebrationBurst3D } from "../architecture/cinematic-fx";
 import type { SceneMood } from "../architecture/palette";
+import { CinemaPostProcessing } from "../cinema-postprocessing";
 import { CityWorld } from "../open-world/city-world";
+import { CameraManager, GameEngine } from "@/lib/universe/game-engine";
 import {
   PlayerAvatar3D,
   type MobileControlInput,
@@ -149,6 +151,8 @@ export default function OpenWorldScene({
   const [weather, setWeather] = useState<WeatherMode>("clear");
   const [ambienceOn, setAmbienceOn] = useState(false);
   const [driving, setDriving] = useState(false);
+  const [introActive, setIntroActive] = useState(() => !reducedMotion && !GameEngine.hasSeenIntro());
+  const introElapsedRef = useRef(0);
   const [nearby, setNearby] = useState<NearbyTarget>(null);
   const [radarState, setRadarState] = useState({
     x: initialPosition[0],
@@ -231,6 +235,12 @@ export default function OpenWorldScene({
         return;
       }
       if (controlsLocked) return;
+      if (introActive && (e.code === "Space" || e.code === "Enter")) {
+        e.preventDefault();
+        GameEngine.markIntroSeen();
+        setIntroActive(false);
+        return;
+      }
       if (e.code === "KeyE") {
         if (nearby?.kind === "npc") {
           setDriving(false);
@@ -247,7 +257,7 @@ export default function OpenWorldScene({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [controlsLocked, nearby, onInteractNpc, onEnterInterior, onOpenMap]);
+  }, [controlsLocked, introActive, nearby, onInteractNpc, onEnterInterior, onOpenMap]);
 
   const triggerNearbyInteraction = () => {
     if (nearby?.kind === "npc") {
@@ -329,7 +339,15 @@ export default function OpenWorldScene({
           driving={driving}
           focusNpc={activeNpc}
           reducedMotion={reducedMotion}
+          introActive={introActive}
+          introElapsedRef={introElapsedRef}
+          onIntroComplete={() => {
+            GameEngine.markIntroSeen();
+            setIntroActive(false);
+          }}
         />
+
+        {quality === "high" && !reducedMotion && <CinemaPostProcessing bloom vignette />}
 
         <WorldTelemetryTracker
           playerRef={playerRef}
@@ -344,6 +362,39 @@ export default function OpenWorldScene({
           onPositionSave={onPositionSave}
         />
       </SceneCanvas>
+
+      {/* GTA-Style Aerial-to-Street Cinematic Intro Overlay */}
+      {introActive && (
+        <div className="pointer-events-none absolute inset-0 z-30 flex flex-col justify-between bg-gradient-to-b from-[#0B0E14]/70 via-transparent to-[#0B0E14]/85 p-5 sm:p-8">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-semibold tracking-[0.26em] text-[#38BDF8] uppercase">
+                DeutschAI · Grand Open World
+              </p>
+              <p className="mt-1 font-heading text-2xl font-semibold text-[#F4F7FB] sm:text-4xl">
+                Willkommen in Berlin
+              </p>
+              <p className="mt-0.5 text-xs text-[#D7B56D]">
+                8 German Districts · 10 AI Residents · 6 CEFR Academy Buildings
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                GameEngine.markIntroSeen();
+                setIntroActive(false);
+              }}
+              className="pointer-events-auto cursor-pointer rounded-full border border-sky-400/50 bg-[#0B0E14]/85 px-4 py-1.5 text-xs font-semibold text-[#F4F7FB] backdrop-blur-md transition-colors hover:bg-sky-500/30"
+            >
+              Skip Intro (Space)
+            </button>
+          </div>
+          <div className="flex items-center justify-between text-[11px] tracking-[0.18em] text-[#9AA7BD] uppercase">
+            <span>Descending to Altstadt &amp; Zentrum…</span>
+            <span>WASD Move · F Drive · E Talk · Esc Pause</span>
+          </div>
+        </div>
+      )}
 
       {/* Subtle cinema lens vignette */}
       <div
@@ -604,6 +655,9 @@ function ThirdPersonCameraRig({
   driving,
   focusNpc,
   reducedMotion,
+  introActive,
+  introElapsedRef,
+  onIntroComplete,
 }: {
   playerRef: RefObject<PlayerTransformState>;
   cameraYawRef: RefObject<number>;
@@ -612,6 +666,9 @@ function ThirdPersonCameraRig({
   driving: boolean;
   focusNpc: WorldNpc | null;
   reducedMotion: boolean;
+  introActive: boolean;
+  introElapsedRef: RefObject<number>;
+  onIntroComplete: () => void;
 }) {
   const initialized = useRef(false);
 
@@ -619,6 +676,20 @@ function ThirdPersonCameraRig({
     const camera = state.camera as PerspectiveCamera;
     const dt = Math.min(rawDelta, 0.08);
     const p = playerRef.current;
+
+    // Scene 2: GTA-V-style aerial-to-street descent into third-person view
+    if (introActive && !reducedMotion) {
+      introElapsedRef.current += dt;
+      const t = Math.min(1, introElapsedRef.current / 4.6);
+      const sample = CameraManager.sampleIntroCurve(t, p.x, p.z);
+      _camPos.set(sample.pos[0], sample.pos[1], sample.pos[2]);
+      _camLook.set(sample.lookAt[0], sample.lookAt[1], sample.lookAt[2]);
+      camera.position.copy(_camPos);
+      camera.lookAt(_camLook);
+      initialized.current = true;
+      if (t >= 1) onIntroComplete();
+      return;
+    }
 
     // Optional Gamepad right-stick camera orbit
     if (typeof navigator !== "undefined" && typeof navigator.getGamepads === "function") {

@@ -3,14 +3,21 @@
 import {
   BotIcon,
   CompassIcon,
+  Gamepad2Icon,
   GlobeIcon,
   GraduationCapIcon,
   HomeIcon,
   ScrollTextIcon,
   Volume2Icon,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+const ImmersiveMenu = dynamic(
+  () => import("@/components/aaa/immersive-menu").then((m) => m.ImmersiveMenu),
+  { ssr: false },
+);
 
 import PublicWorldExperience from "@/components/marketing/public-world-experience";
 import { SceneHost } from "@/components/three/scene-host";
@@ -93,6 +100,19 @@ export function UniversePlayground({
   showPublicAuth?: boolean;
 }) {
   const [realm, setRealm] = useState<PlaygroundRealm>(initialRealm);
+  const [pauseOpen, setPauseOpen] = useState(false);
+
+  useEffect(() => {
+    if (!showPublicAuth) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
+      setPauseOpen((o) => !o);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [showPublicAuth]);
   const [selectedLevel, setSelectedLevel] = useState<CefrLevel>(liveSnapshot?.cefrLevel ?? "A1");
   const [activeCase, setActiveCase] = useState<GrammarCaseId>("nominativ");
   const [vocabEnv, setVocabEnv] = useState<ApartmentVocabObject["environment"]>("apartment");
@@ -187,6 +207,18 @@ export function UniversePlayground({
           </Link>
 
           <div className="holo-dock pointer-events-auto flex h-10 shrink-0 items-center gap-1.5 rounded-full px-2">
+            <button
+              type="button"
+              onClick={() => {
+                AudioManager.playCue("transition");
+                setPauseOpen(true);
+              }}
+              aria-label="Open 10-Section Pause Menu (Esc)"
+              className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-full border border-violet-400/40 bg-violet-500/20 px-2.5 text-[11px] font-semibold text-[#F4F7FB] hover:border-sky-400"
+            >
+              <Gamepad2Icon className="size-3.5 text-[#38BDF8]" aria-hidden />
+              <span className="hidden sm:inline">Menu (Esc)</span>
+            </button>
             <Link
               href="/sign-in"
               className="rounded-full px-2.5 py-1 text-xs font-medium text-[#DCE7F8] hover:bg-white/10"
@@ -368,6 +400,14 @@ export function UniversePlayground({
           );
         })}
       </nav>
+
+      {pauseOpen && (
+        <ImmersiveMenu
+          account={null}
+          onClose={() => setPauseOpen(false)}
+          onNavigateRealm={(nextRealm) => setRealm(nextRealm)}
+        />
+      )}
     </div>
   );
 }
