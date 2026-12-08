@@ -1,365 +1,176 @@
 import {
   ArrowRightIcon,
-  BookOpenIcon,
   BotIcon,
-  CheckIcon,
-  ClipboardCheckIcon,
-  HeadphonesIcon,
-  LayersIcon,
-  MicIcon,
-  PenLineIcon,
-  SparklesIcon,
-  SpellCheckIcon,
-  type LucideIcon,
+  CompassIcon,
+  GraduationCapIcon,
+  ScrollTextIcon,
 } from "lucide-react";
 import Link from "next/link";
 
 import { PublicWorldHero } from "@/components/marketing/public-world-hero";
-import { RouteChooser } from "@/components/marketing/route-chooser";
-import { SiteFooter } from "@/components/marketing/site-footer";
-import { SiteHeader } from "@/components/marketing/site-header";
-import { explanationLanguages } from "@deutschai/domain";
-import { Button } from "@deutschai/ui/button";
-import { IconTile } from "@deutschai/ui/icon-tile";
 
-const highlights: { icon: LucideIcon; value: string; label: string }[] = [
-  { icon: BookOpenIcon, value: "A1 to C1", label: "100% free curriculum" },
-  { icon: BotIcon, value: "3D & AI tutor", label: "GraphRAG + 3D worlds" },
-  { icon: ClipboardCheckIcon, value: "Exam prep", label: "Goethe & telc mocks" },
-];
-
-const practiceAreas: { icon: LucideIcon; title: string; body: string }[] = [
+const QUICK_DESTINATIONS = [
   {
-    icon: BookOpenIcon,
-    title: "Lessons",
-    body: "Short lessons for life and work in Germany, each checked the moment you submit.",
+    href: "/play",
+    icon: CompassIcon,
+    accent: "#38BDF8",
+    title: "3D City & Missions",
+    desc: "Walk or drive across 8 German districts and practice real-world dialogues.",
   },
   {
-    icon: SpellCheckIcon,
-    title: "Grammar",
-    body: "Each rule explained in plain words, with exercises that use it.",
+    href: "/courses",
+    icon: GraduationCapIcon,
+    accent: "#D7B56D",
+    title: "A1–C2 Academy",
+    desc: "71 structured CEFR courses from beginner greetings to C2 mastery.",
   },
   {
-    icon: LayersIcon,
-    title: "Vocabulary",
-    body: "Flashcards that come back just before you would forget them.",
+    href: "/grammar",
+    icon: ScrollTextIcon,
+    accent: "#8B5CF6",
+    title: "Grammar & Vocabulary",
+    desc: "Visual V2 word order, 4 German cases, and interactive 3D room vocabulary.",
   },
   {
+    href: "/tutor",
     icon: BotIcon,
-    title: "AI tutor",
-    body: "Write to it in English or German. It corrects your sentence and says why.",
+    accent: "#A78BFA",
+    title: "AI Tutor & Exams",
+    desc: "Instant German sentence corrections, 4-skill drills, and Goethe/telc mocks.",
   },
-  {
-    icon: MicIcon,
-    title: "Speaking",
-    body: "Answer aloud and get feedback on pronunciation and fluency.",
-  },
-  {
-    icon: HeadphonesIcon,
-    title: "Listening",
-    body: "Recordings at your level, with questions and the transcript afterwards.",
-  },
-  {
-    icon: PenLineIcon,
-    title: "Writing",
-    body: "Emails and short texts marked against the exam's own criteria.",
-  },
-  {
-    icon: ClipboardCheckIcon,
-    title: "Mock exams",
-    body: "Timed papers in the exam's format, scored part by part.",
-  },
-];
-
-const courses = [
-  {
-    level: "A1",
-    name: "German for a new start",
-    body: "Greetings, family, shopping, your flat, your day and a visit to the doctor.",
-    chapters: ["Hallo!", "Zahlen und Familie", "Essen und Einkaufen", "Wohnen", "Mein Tag"],
-  },
-  {
-    level: "A2",
-    name: "German for everyday life and work",
-    body: "Your experiences, your job, your health, your home and dealing with offices.",
-    chapters: ["Erlebnisse", "Arbeit und Beruf", "Gesundheit", "Wohnen und Nachbarn", "Ämter"],
-  },
-];
+] as const;
 
 export default function LandingPage() {
   return (
-    <>
-      <SiteHeader />
-      <main id="main">
-        {/* INSTANT PLAYABLE GTA-INSPIRED 3D GERMAN OPEN-WORLD CITY RIGHT ON THE HOME PAGE */}
-        <section
-          aria-label="Playable 3D Open-World German City"
-          className="mx-auto w-full max-w-7xl px-3 pt-3 pb-10 sm:px-6 sm:pt-4 sm:pb-14"
-        >
-          <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-            <div>
-              <h1 className="text-[2rem] leading-[1.08] font-semibold sm:text-4xl lg:text-5xl">
-                Learn German inside a Living 3D City
-              </h1>
-              <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground sm:text-base">
-                Walk, sprint, drive across 8 German districts, talk to AI residents, and complete
-                real A1–C2 German missions — 100% free, no credit card, instant play below.
-              </p>
-            </div>
-            <div className="flex shrink-0 flex-wrap gap-2">
-              <Button asChild size="sm" className="rounded-full px-5">
-                <Link href="/play">
-                  Play Fullscreen 3D
-                  <ArrowRightIcon aria-hidden />
-                </Link>
-              </Button>
-              <Button asChild size="sm" variant="outline" className="rounded-full px-5">
-                <Link href="/sign-up">Create Free Account</Link>
-              </Button>
-            </div>
-          </div>
-
-          <PublicWorldHero />
-
-          <dl className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
-            {highlights.map((item) => (
-              <div
-                key={item.value}
-                className="flex items-center gap-3 rounded-2xl border bg-card px-4 py-3 shadow-card"
-              >
-                <IconTile icon={item.icon} tone="terracotta" size="md" className="rounded-full" />
-                <div className="flex flex-col-reverse">
-                  <dt className="text-xs text-muted-foreground sm:text-sm">{item.label}</dt>
-                  <dd className="font-heading text-base leading-tight font-semibold sm:text-lg">
-                    {item.value}
-                  </dd>
-                </div>
-              </div>
-            ))}
-          </dl>
-        </section>
-
-        <section
-          id="how-it-works"
-          aria-labelledby="route-title"
-          className="scroll-mt-6 border-y bg-card"
-        >
-          <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-14 sm:gap-10 sm:px-8 sm:py-20 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-start">
-            <div className="lg:sticky lg:top-10">
-              <h2 id="route-title" className="text-2xl font-semibold sm:text-3xl lg:text-4xl">
-                Start from the level your route asks for
-              </h2>
-              <p className="mt-3 max-w-md text-muted-foreground sm:mt-4">
-                Choose why you&apos;re learning German. DeutschAI sets that level as your target,
-                starts from the German you have now and plans each week towards it.
-              </p>
-            </div>
-            <RouteChooser />
-          </div>
-        </section>
-
-        <section
-          id="features"
-          aria-labelledby="features-title"
-          className="mx-auto w-full max-w-6xl scroll-mt-6 px-4 py-14 sm:px-8 sm:py-20"
-        >
-          <h2 id="features-title" className="max-w-2xl text-2xl font-semibold sm:text-3xl lg:text-4xl">
-            Everything you practise, in one place
-          </h2>
-          <p className="mt-3 max-w-xl text-muted-foreground sm:mt-4">
-            Every exercise you get wrong is saved by type, such as noun gender, case or word order,
-            so your reviews come from the mistakes you actually make.
-          </p>
-          <ul className="mt-8 grid gap-4 sm:mt-12 sm:grid-cols-2 lg:grid-cols-4">
-            {practiceAreas.map((area) => (
-              <li key={area.title} className="rounded-xl border bg-card p-5 shadow-card">
-                <IconTile icon={area.icon} tone="sage" />
-                <h3 className="mt-4 font-semibold">{area.title}</h3>
-                <p className="mt-1.5 text-sm text-muted-foreground">{area.body}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section
-          id="levels"
-          aria-labelledby="levels-title"
-          className="scroll-mt-6 border-y bg-muted/50"
-        >
-          <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-8 sm:py-20">
-            <h2 id="levels-title" className="max-w-2xl text-2xl font-semibold sm:text-3xl lg:text-4xl">
-              Courses written for life in Germany
-            </h2>
-            <p className="mt-3 max-w-xl text-muted-foreground sm:mt-4">
-              Each course follows the CEFR level and prepares you for that level&apos;s Goethe and
-              telc exams. B1 follows once our teachers have written and reviewed it.
-            </p>
-            <ul className="mt-8 grid gap-5 sm:mt-12 md:grid-cols-2">
-              {courses.map((course) => (
-                <li
-                  key={course.level}
-                  className="flex flex-col gap-5 rounded-xl border bg-card p-6 shadow-card sm:flex-row"
-                >
-                  <span
-                    className="grid size-20 shrink-0 place-items-center rounded-2xl bg-sidebar font-heading text-3xl font-semibold text-sidebar-foreground"
-                    aria-hidden
-                  >
-                    {course.level}
-                  </span>
-                  <div className="min-w-0">
-                    <h3 className="text-xl font-semibold">
-                      <span className="sr-only">{course.level}: </span>
-                      {course.name}
-                    </h3>
-                    <p className="mt-1.5 text-muted-foreground">{course.body}</p>
-                    <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Some of its chapters">
-                      {course.chapters.map((chapter) => (
-                        <li
-                          key={chapter}
-                          lang="de"
-                          className="rounded-full bg-secondary px-2.5 py-0.5 text-sm text-secondary-foreground"
-                        >
-                          {chapter}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        <section
-          id="exams"
-          aria-labelledby="exams-title"
-          className="mx-auto w-full max-w-6xl scroll-mt-6 px-4 py-14 sm:px-8 sm:py-20"
-        >
-          <div className="grid gap-8 rounded-3xl bg-sidebar p-6 text-sidebar-foreground shadow-raised sm:gap-10 sm:p-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center">
-            <div>
-              <h2 id="exams-title" className="text-2xl font-semibold sm:text-3xl lg:text-4xl">
-                Sit the exam before the exam
-              </h2>
-              <p className="mt-3 max-w-lg text-sidebar-muted-foreground sm:mt-4">
-                Mock papers in the format of the Goethe-Zertifikat and telc Deutsch, timed like the
-                real thing. Reading and listening are scored at once; writing and speaking are
-                marked against the exam&apos;s criteria, so you know which part needs work.
-              </p>
-              <Button asChild variant="stamp" size="lg" className="mt-6 w-full rounded-full px-6 sm:mt-8 sm:w-auto">
-                <Link href="/sign-up">Try a mock exam</Link>
-              </Button>
-            </div>
-            <ul className="grid gap-3" aria-label="Exam parts">
-              {[
-                ["Lesen", "Reading"],
-                ["Hören", "Listening"],
-                ["Schreiben", "Writing"],
-                ["Sprechen", "Speaking"],
-              ].map(([de, en]) => (
-                <li
-                  key={de}
-                  className="flex items-baseline justify-between rounded-xl border border-sidebar-border bg-sidebar-accent/60 px-5 py-3.5"
-                >
-                  <span lang="de" className="font-heading text-xl font-semibold">
-                    {de}
-                  </span>
-                  <span className="text-sm text-sidebar-muted-foreground">{en}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        <section
-          id="free-access"
-          aria-labelledby="free-access-title"
-          className="scroll-mt-6 border-y bg-card"
-        >
-          <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-8 sm:py-20">
-            <div className="grid gap-8 rounded-3xl border bg-background p-6 shadow-card sm:gap-10 sm:p-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center">
-              <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground">
-                  <SparklesIcon className="size-3.5" aria-hidden />
-                  Open Access · Zero Paywalls
-                </span>
-                <h2 id="free-access-title" className="mt-4 text-2xl font-semibold sm:text-3xl lg:text-4xl">
-                  Completely free. Every level, every 3D world.
-                </h2>
-                <p className="mt-3 max-w-xl text-muted-foreground sm:mt-4">
-                  No subscriptions, no paid tiers, and no credit card required. DeutschAI gives
-                  every learner full, unrestricted access to the entire A1–C1 German platform.
-                </p>
-                <div className="mt-6 flex flex-wrap gap-3 sm:mt-7">
-                  <Button asChild size="lg" className="w-full rounded-full px-6 sm:w-auto">
-                    <Link href="/sign-up">
-                      Start learning free
-                      <ArrowRightIcon aria-hidden />
-                    </Link>
-                  </Button>
-                </div>
-              </div>
-              <ul className="grid gap-3 text-sm" aria-label="Included for free">
-                {[
-                  "Full A1–C1 curriculum, quizzes, and downloadable Study Kits",
-                  "Interactive 3D Learning Map, 3D Vocabulary Rooms, and 3D Knowledge Graph",
-                  "GraphRAG AI German Tutor with corrections, role-plays, and drills",
-                  "Speaking, listening, writing feedback, and timed Goethe & telc mock exams",
-                  "German Reference Lab: der/die/das trainer, cases, verbs, and idioms",
-                ].map((item) => (
-                  <li
-                    key={item}
-                    className="flex items-start gap-3 rounded-2xl border bg-card px-4 py-3 shadow-xs"
-                  >
-                    <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
-                      <CheckIcon className="size-3.5" aria-hidden />
-                    </span>
-                    <span className="font-medium text-foreground">{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </section>
-
-        <section
-          aria-labelledby="languages-title"
-          className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-8 sm:py-20"
-        >
-          <h2 id="languages-title" className="max-w-2xl text-2xl font-semibold sm:text-3xl lg:text-4xl">
-            Grammar explained in the language you think in. The German stays German.
-          </h2>
-          <ul
-            className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 sm:mt-10 sm:flex sm:flex-wrap sm:gap-x-10 sm:gap-y-4"
-            aria-label="Explanation languages"
+    <div className="min-h-dvh bg-[#0B0E14] text-[#F4F7FB]">
+      {/* Minimal, Calm Top Bar */}
+      <header className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
+        <Link href="/" className="flex items-center gap-2.5">
+          <span
+            className="grid size-8 place-items-center rounded-full bg-gradient-to-br from-[#38BDF8] via-[#3B82F6] to-[#8B5CF6] text-xs font-bold text-[#0B0E14] shadow-md"
+            aria-hidden
           >
-            {explanationLanguages.map((language) => (
-              <li key={language.id} className="flex min-w-0 flex-col">
-                <span lang={language.id} className="truncate text-2xl font-medium sm:text-4xl">
-                  {language.native}
-                </span>
-                {language.id !== "en" && (
-                  <span className="text-sm text-muted-foreground">{language.label}</span>
-                )}
-              </li>
-            ))}
-          </ul>
+            D
+          </span>
+          <span className="font-heading text-lg font-semibold tracking-tight text-[#F4F7FB]">
+            DeutschAI
+          </span>
+        </Link>
+
+        <nav aria-label="Primary" className="flex items-center gap-2 sm:gap-4">
+          <Link
+            href="/play"
+            className="hidden text-sm font-medium text-[#9AA7BD] transition-colors hover:text-[#F4F7FB] sm:inline"
+          >
+            Fullscreen 3D
+          </Link>
+          <Link
+            href="/courses"
+            className="hidden text-sm font-medium text-[#9AA7BD] transition-colors hover:text-[#F4F7FB] sm:inline"
+          >
+            Courses
+          </Link>
+          <Link
+            href="/sign-in"
+            className="rounded-full px-3 py-1.5 text-sm font-medium text-[#DCE7F8] transition-colors hover:bg-white/10"
+          >
+            Sign in
+          </Link>
+          <Link
+            href="/sign-up"
+            className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#3B82F6] to-[#8B5CF6] px-4 py-1.5 text-sm font-semibold text-white shadow-[0_0_20px_rgba(59,130,246,0.35)] transition-opacity hover:opacity-95"
+          >
+            Start Free
+            <ArrowRightIcon className="size-3.5" aria-hidden />
+          </Link>
+        </nav>
+      </header>
+
+      <main id="main" className="mx-auto w-full max-w-7xl px-4 pb-16 sm:px-6">
+        {/* Clean, Focused Hero Header */}
+        <section aria-label="Interactive 3D German Learning Universe" className="pt-2 pb-10">
+          <div className="mb-5 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div className="max-w-2xl">
+              <h1 className="font-heading text-3xl leading-[1.1] font-semibold tracking-tight text-[#F4F7FB] sm:text-4xl lg:text-[2.75rem]">
+                Learn German in a Living 3D World
+              </h1>
+              <p className="mt-2 text-sm text-[#9AA7BD] sm:text-base">
+                Explore a 3D German city, A1–C2 academy, visual grammar chamber, and AI tutor —
+                completely free.
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+              <Link
+                href="/play"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F7FB] px-4 py-2 text-xs font-semibold text-[#0B0E14] transition-opacity hover:opacity-90 sm:text-sm"
+              >
+                Open Fullscreen 3D
+                <ArrowRightIcon className="size-3.5" aria-hidden />
+              </Link>
+              <Link
+                href="/sign-up"
+                className="inline-flex items-center rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-[#DCE7F8] transition-colors hover:border-sky-400/50 hover:bg-white/10 sm:text-sm"
+              >
+                Save Progress Free
+              </Link>
+            </div>
+          </div>
+
+          {/* Unobstructed Interactive 3D Stage */}
+          <PublicWorldHero />
         </section>
 
-        <section className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-8 sm:pb-20">
-          <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border bg-secondary px-6 py-8 sm:flex-row sm:items-center sm:px-12 sm:py-10">
-            <p className="max-w-lg font-heading text-2xl font-semibold text-secondary-foreground sm:text-3xl">
-              Know your route? Set your goal in two minutes.
-            </p>
-            <Button asChild size="lg" className="w-full rounded-full px-6 sm:w-auto">
-              <Link href="/sign-up">
-                Start learning free
-                <ArrowRightIcon aria-hidden />
-              </Link>
-            </Button>
+        {/* Single Calm Quick-Access Strip */}
+        <section aria-label="Core learning studios" className="border-t border-white/10 pt-10">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {QUICK_DESTINATIONS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.title}
+                  href={item.href}
+                  className="group flex flex-col justify-between rounded-2xl border border-white/10 bg-[#121722] p-5 transition-colors hover:border-sky-400/40 hover:bg-[#151C2B]"
+                >
+                  <div>
+                    <span
+                      className="inline-grid size-9 place-items-center rounded-xl border border-white/10 bg-white/5"
+                      aria-hidden
+                    >
+                      <Icon className="size-4" style={{ color: item.accent }} />
+                    </span>
+                    <h2 className="mt-4 font-heading text-base font-semibold text-[#F4F7FB]">
+                      {item.title}
+                    </h2>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#9AA7BD]">{item.desc}</p>
+                  </div>
+                  <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#38BDF8] group-hover:translate-x-0.5 transition-transform">
+                    Open
+                    <ArrowRightIcon className="size-3" aria-hidden />
+                  </span>
+                </Link>
+              );
+            })}
           </div>
         </section>
       </main>
-      <SiteFooter />
-    </>
+
+      {/* Clean Minimal Footer */}
+      <footer className="border-t border-white/10">
+        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-6 text-xs text-[#9AA7BD] sm:px-6">
+          <p>DeutschAI · 100% Free A1–C2 German Learning Platform</p>
+          <div className="flex items-center gap-5">
+            <Link href="/plans" className="hover:text-[#F4F7FB]">
+              Free Access
+            </Link>
+            <Link href="/privacy" className="hover:text-[#F4F7FB]">
+              Privacy
+            </Link>
+            <Link href="/terms" className="hover:text-[#F4F7FB]">
+              Terms
+            </Link>
+          </div>
+        </div>
+      </footer>
+    </div>
   );
 }

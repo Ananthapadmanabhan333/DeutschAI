@@ -70,7 +70,13 @@ function speakGerman(text: string, rate = 0.94) {
  * Snow weather, customize their 3D avatar, fast-travel via the City Map (M), talk to all 10
  * NPCs, and complete real German language missions & 3D interior challenges on the spot!
  */
-export default function PublicWorldExperience({ fullscreen = false }: { fullscreen?: boolean }) {
+export default function PublicWorldExperience({
+  fullscreen = false,
+  compact = false,
+}: {
+  fullscreen?: boolean;
+  compact?: boolean;
+}) {
   const [save, setSave] = useState<OpenWorldSaveState>(() =>
     typeof window !== "undefined" ? loadOpenWorldSave("guest") : defaultOpenWorldSave(),
   );
@@ -227,85 +233,133 @@ export default function PublicWorldExperience({ fullscreen = false }: { fullscre
   const currentDistrict = districtById(currentDistrictId);
 
   return (
-    <div className={cn("flex flex-col gap-3", fullscreen ? "h-full" : "w-full")}>
-      {/* GTA-Style Top Command Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-sidebar px-3.5 py-2.5 text-sidebar-foreground shadow-raised sm:px-5">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-stamp px-3 py-1 font-heading text-xs font-bold text-stamp-foreground">
-            <CarFrontIcon className="size-3.5" aria-hidden />
-            DEUTSCHAI WORLD · LIVE 3D
-          </span>
-          <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-xs font-semibold text-stamp">
-            <ZapIcon className="size-3.5" aria-hidden />
-            {xp} XP
-          </span>
-          <span className="hidden text-xs text-sidebar-muted-foreground md:inline">
-            Mission: <strong className="text-sidebar-foreground">{activeMission.titleDe}</strong> (
-            {currentDistrict.nameDe})
-          </span>
-        </div>
-
-        <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
+    <div className={cn("relative flex flex-col", compact ? "h-full" : fullscreen ? "h-full gap-3" : "w-full gap-3")}>
+      {/* GTA-Style Top Command Bar (full bar standalone; slim corner pills in compact mode) */}
+      {compact ? (
+        <div className="pointer-events-none absolute top-14 left-3 z-20 flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => setPanel((p) => (p === "map" ? "none" : "map"))}
             className={cn(
-              "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+              "pointer-events-auto inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold backdrop-blur-md transition-colors",
               panel === "map"
-                ? "border-stamp bg-stamp text-stamp-foreground"
-                : "border-white/15 bg-white/10 text-sidebar-foreground hover:bg-white/20",
+                ? "border-sky-400 bg-sky-500/30 text-white"
+                : "border-white/15 bg-[#0B0E14]/80 text-[#DCE7F8] hover:border-sky-400/60",
             )}
           >
-            <MapIcon className="size-3.5" aria-hidden />
+            <MapIcon className="size-3.5 text-[#38BDF8]" aria-hidden />
             Map ({save.discoveredDistricts.length}/8)
           </button>
           <button
             type="button"
             onClick={() => setPanel((p) => (p === "missions" ? "none" : "missions"))}
             className={cn(
-              "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+              "pointer-events-auto inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold backdrop-blur-md transition-colors",
               panel === "missions"
-                ? "border-stamp bg-stamp text-stamp-foreground"
-                : "border-white/15 bg-white/10 text-sidebar-foreground hover:bg-white/20",
+                ? "border-amber-400 bg-amber-500/30 text-white"
+                : "border-white/15 bg-[#0B0E14]/80 text-[#DCE7F8] hover:border-amber-400/60",
             )}
           >
-            <FlagIcon className="size-3.5" aria-hidden />
+            <FlagIcon className="size-3.5 text-[#D7B56D]" aria-hidden />
             Missions ({save.completedMissions.length}/{WORLD_MISSIONS.length})
           </button>
           <button
             type="button"
             onClick={() => setPanel((p) => (p === "avatar" ? "none" : "avatar"))}
             className={cn(
-              "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+              "pointer-events-auto inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold backdrop-blur-md transition-colors",
               panel === "avatar"
-                ? "border-stamp bg-stamp text-stamp-foreground"
-                : "border-white/15 bg-white/10 text-sidebar-foreground hover:bg-white/20",
+                ? "border-violet-400 bg-violet-500/30 text-white"
+                : "border-white/15 bg-[#0B0E14]/80 text-[#DCE7F8] hover:border-violet-400/60",
             )}
           >
-            <UserRoundCogIcon className="size-3.5" aria-hidden />
+            <UserRoundCogIcon className="size-3.5 text-[#A78BFA]" aria-hidden />
             Avatar
           </button>
-          {!fullscreen && (
-            <Link
-              href="/play"
-              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-stamp/50 bg-stamp/15 px-3 py-1.5 text-xs font-semibold text-stamp hover:bg-stamp hover:text-stamp-foreground"
-            >
-              <Maximize2Icon className="size-3.5" aria-hidden />
-              Fullscreen
-            </Link>
-          )}
         </div>
-      </div>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-sidebar px-3.5 py-2.5 text-sidebar-foreground shadow-raised sm:px-5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-stamp px-3 py-1 font-heading text-xs font-bold text-stamp-foreground">
+              <CarFrontIcon className="size-3.5" aria-hidden />
+              DEUTSCHAI WORLD · LIVE 3D
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-xs font-semibold text-stamp">
+              <ZapIcon className="size-3.5" aria-hidden />
+              {xp} XP
+            </span>
+            <span className="hidden text-xs text-sidebar-muted-foreground md:inline">
+              Mission: <strong className="text-sidebar-foreground">{activeMission.titleDe}</strong> (
+              {currentDistrict.nameDe})
+            </span>
+          </div>
+
+          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
+            <button
+              type="button"
+              onClick={() => setPanel((p) => (p === "map" ? "none" : "map"))}
+              className={cn(
+                "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+                panel === "map"
+                  ? "border-stamp bg-stamp text-stamp-foreground"
+                  : "border-white/15 bg-white/10 text-sidebar-foreground hover:bg-white/20",
+              )}
+            >
+              <MapIcon className="size-3.5" aria-hidden />
+              Map ({save.discoveredDistricts.length}/8)
+            </button>
+            <button
+              type="button"
+              onClick={() => setPanel((p) => (p === "missions" ? "none" : "missions"))}
+              className={cn(
+                "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+                panel === "missions"
+                  ? "border-stamp bg-stamp text-stamp-foreground"
+                  : "border-white/15 bg-white/10 text-sidebar-foreground hover:bg-white/20",
+              )}
+            >
+              <FlagIcon className="size-3.5" aria-hidden />
+              Missions ({save.completedMissions.length}/{WORLD_MISSIONS.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setPanel((p) => (p === "avatar" ? "none" : "avatar"))}
+              className={cn(
+                "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+                panel === "avatar"
+                  ? "border-stamp bg-stamp text-stamp-foreground"
+                  : "border-white/15 bg-white/10 text-sidebar-foreground hover:bg-white/20",
+              )}
+            >
+              <UserRoundCogIcon className="size-3.5" aria-hidden />
+              Avatar
+            </button>
+            {!fullscreen && (
+              <Link
+                href="/play"
+                className="inline-flex shrink-0 items-center gap-1 rounded-full border border-stamp/50 bg-stamp/15 px-3 py-1.5 text-xs font-semibold text-stamp hover:bg-stamp hover:text-stamp-foreground"
+              >
+                <Maximize2Icon className="size-3.5" aria-hidden />
+                Fullscreen
+              </Link>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Main Playable 3D Open-World Stage + Instant Interactive Mission Overlay */}
-      <div className={cn("relative w-full", fullscreen ? "min-h-0 flex-1" : "")}>
+      <div className={cn("relative w-full", fullscreen || compact ? "min-h-0 flex-1" : "")}>
         <SceneHost
           load={loadOpenWorldScene}
           decorative={false}
           sceneProps={sceneProps}
           className={cn(
-            "w-full overflow-hidden rounded-3xl border border-white/10 bg-sidebar shadow-raised",
-            fullscreen ? "h-[calc(100dvh-7.5rem)] min-h-[520px]" : "h-[68vh] min-h-[460px] max-h-[720px]",
+            "w-full overflow-hidden bg-[#0B0E14]",
+            compact
+              ? "size-full"
+              : fullscreen
+                ? "h-[calc(100dvh-7.5rem)] min-h-[520px] rounded-3xl border border-white/10 shadow-raised"
+                : "h-[68vh] min-h-[460px] max-h-[720px] rounded-3xl border border-white/10 shadow-raised",
           )}
           fallback={
             <Public2DGameFallback

@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  BookOpenIcon,
   BotIcon,
   CompassIcon,
   Gamepad2Icon,
@@ -9,10 +8,8 @@ import {
   GraduationCapIcon,
   HeadphonesIcon,
   HomeIcon,
-  MicIcon,
   PanelRightCloseIcon,
   PanelRightOpenIcon,
-  PenLineIcon,
   ScrollTextIcon,
   SparklesIcon,
   ZapIcon,
@@ -143,12 +140,9 @@ const NAV_DESTINATIONS: {
   { id: "academy", label: "3D Academy", icon: GraduationCapIcon, color: "#D7B56D" },
   { id: "grammar", label: "3D Grammar", icon: ScrollTextIcon, color: "#8B5CF6" },
   { id: "vocab", label: "3D Apartment", icon: HomeIcon, color: "#3B82F6" },
-  { id: "speaking", label: "Speaking", icon: MicIcon, color: "#38BDF8" },
-  { id: "listening", label: "Listening", icon: HeadphonesIcon, color: "#A78BFA" },
-  { id: "reading", label: "Reading", icon: BookOpenIcon, color: "#D7B56D" },
-  { id: "writing", label: "Writing", icon: PenLineIcon, color: "#38BDF8" },
-  { id: "tutor", label: "3D AI Tutor", icon: BotIcon, color: "#A78BFA" },
-  { id: "globe", label: "3D Globe", icon: GlobeIcon, color: "#D7B56D" },
+  { id: "speaking", label: "4 Skills", icon: HeadphonesIcon, color: "#38BDF8" },
+  { id: "tutor", label: "AI Tutor", icon: BotIcon, color: "#A78BFA" },
+  { id: "globe", label: "Progress", icon: GlobeIcon, color: "#D7B56D" },
 ];
 
 /**
@@ -170,7 +164,8 @@ export function UniversePlayground({
   showPublicAuth?: boolean;
 }) {
   const [destination, setDestination] = useState<StudioDestination>(initialRealm);
-  const [panelOpen, setPanelOpen] = useState(true);
+  // Keep the 3D world 100% open & uncluttered on load; open the Studio drawer on demand
+  const [panelOpen, setPanelOpen] = useState(false);
   const [pauseOpen, setPauseOpen] = useState(false);
 
   const [selectedLevel, setSelectedLevel] = useState<CefrLevel>(liveSnapshot?.cefrLevel ?? "A1");
@@ -294,10 +289,17 @@ export function UniversePlayground({
   const activeSatellite =
     snapshot.satellites.find((s) => s.key === selectedSatKey) ?? snapshot.satellites[0]!;
 
-  const jumpTo = (dest: StudioDestination, contextTopic?: string) => {
+  const jumpTo = (dest: StudioDestination, contextTopic?: string, openDrawer?: boolean) => {
     AudioManager.playCue("transition");
     setDestination(dest);
-    setPanelOpen(true);
+    const shouldOpen =
+      openDrawer ??
+      (dest === "speaking" ||
+        dest === "listening" ||
+        dest === "reading" ||
+        dest === "writing" ||
+        Boolean(contextTopic));
+    if (shouldOpen) setPanelOpen(true);
     if (dest === "grammar" && contextTopic) setGrammarTopicId(contextTopic);
     if (dest === "tutor" && contextTopic) setTutorContext(contextTopic);
   };
@@ -394,7 +396,6 @@ export function UniversePlayground({
             <p className="truncate text-xs font-semibold text-[#F4F7FB]">
               <span className="text-[#38BDF8]">{selectedLevel}</span> · {info.title}
             </p>
-            <p className="hidden truncate text-[10px] text-[#9AA7BD] md:block">{info.purpose}</p>
           </div>
           <span className="hidden items-center gap-1 rounded-full border border-amber-400/35 bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-[#D7B56D] sm:inline-flex">
             <ZapIcon className="size-3" aria-hidden />
@@ -451,8 +452,8 @@ export function UniversePlayground({
       {/* Live 3D Spatial World Stage */}
       <div className="size-full">
         {realm === "city" && (
-          <div className={cn("size-full overflow-y-auto", showPublicAuth ? "px-2 pt-15 pb-20" : "pt-14 pb-20")}>
-            <PublicWorldExperience fullscreen />
+          <div className="size-full">
+            <PublicWorldExperience fullscreen compact />
           </div>
         )}
         {realm === "academy" && (
@@ -591,7 +592,8 @@ export function UniversePlayground({
       >
         {NAV_DESTINATIONS.map((r) => {
           const Icon = r.icon;
-          const active = destination === r.id;
+          const active =
+            destination === r.id || (r.id === "speaking" && isFourSkill);
           return (
             <button
               key={r.id}
