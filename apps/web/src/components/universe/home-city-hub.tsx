@@ -37,10 +37,11 @@ export function HomeCityHub({ profile }: { profile: Profile }) {
 
   return (
     <UniversePlaygroundShell
-      initialRealm="academy"
+      initialRealm="home"
       embedded
       liveSnapshot={liveSnapshot}
       showPublicAuth={false}
+      learnerName={profile.display_name ?? undefined}
     />
   );
 }

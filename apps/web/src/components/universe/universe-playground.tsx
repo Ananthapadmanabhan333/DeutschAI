@@ -1,18 +1,21 @@
 "use client";
 
 import {
+  BarChart3Icon,
+  BellIcon,
   BotIcon,
   CompassIcon,
-  Gamepad2Icon,
   GlobeIcon,
   GraduationCapIcon,
   HeadphonesIcon,
   HomeIcon,
+  LayersIcon,
   PanelRightCloseIcon,
   PanelRightOpenIcon,
   ScrollTextIcon,
+  SettingsIcon,
   SparklesIcon,
-  ZapIcon,
+  StarIcon,
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -21,10 +24,13 @@ import { useEffect, useState } from "react";
 import PublicWorldExperience from "@/components/marketing/public-world-experience";
 import { SceneHost } from "@/components/three/scene-host";
 import type { AcademyCampusSceneProps } from "@/components/three/scenes/academy-campus-scene";
+import type { BerlinPanoramaSceneProps } from "@/components/three/scenes/berlin-panorama-scene";
 import type { GrammarCaseId, GrammarRoomSceneProps } from "@/components/three/scenes/grammar-room-scene";
 import type { ProgressGlobeSceneProps } from "@/components/three/scenes/progress-globe-scene";
 import type { TutorChamberSceneProps } from "@/components/three/scenes/tutor-chamber-scene";
 import type { VocabApartmentSceneProps } from "@/components/three/scenes/vocab-apartment-scene";
+import { AaaHomeOverlay, BerlinPanoramaFallback } from "@/components/universe/aaa-home-overlay";
+import { DailyMissionModal, type DailyMissionSpec } from "@/components/universe/daily-mission-modal";
 import {
   AcademyStudioPanel,
   CityDossierPanel,
@@ -56,40 +62,71 @@ const ImmersiveMenu = dynamic(
   { ssr: false },
 );
 
+const loadBerlinPanorama = () => import("@/components/three/scenes/berlin-panorama-scene");
 const loadCampusScene = () => import("@/components/three/scenes/academy-campus-scene");
 const loadGrammarRoom = () => import("@/components/three/scenes/grammar-room-scene");
 const loadApartmentScene = () => import("@/components/three/scenes/vocab-apartment-scene");
 const loadTutorChamber = () => import("@/components/three/scenes/tutor-chamber-scene");
 const loadProgressGlobe = () => import("@/components/three/scenes/progress-globe-scene");
 
-type PlaygroundRealm = "city" | "academy" | "grammar" | "vocab" | "tutor" | "globe";
+export type PlaygroundRealm = "home" | "city" | "academy" | "grammar" | "vocab" | "tutor" | "globe";
+type ActiveView = "home" | StudioDestination;
+
+const MISSIONS_KEY = "deutschai.completedMissions.v1";
+
+function loadCompletedMissions(): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(MISSIONS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveCompletedMissions(ids: readonly string[]) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(MISSIONS_KEY, JSON.stringify(ids));
+  } catch {
+    // ignore storage errors
+  }
+}
 
 const DESTINATION_INFO: Record<
-  StudioDestination,
+  ActiveView,
   { title: string; purpose: string; nextHint: string; realm: PlaygroundRealm }
 > = {
+  home: {
+    title: "Berlin 3D Home Universe",
+    purpose: "Your cinematic German-learning command center across Berlin.",
+    nextHint: "Pick any 3D destination or start Today's Mission",
+    realm: "home",
+  },
   city: {
-    title: "Home City Hub",
-    purpose: "Explore 8 German districts & inspect each building's real-world learning activities.",
-    nextHint: "Open Café am Markt dossier or drive with F",
+    title: "Practice World · 3D Berlin",
+    purpose: "Walk, drive & practice real-world German across 8 districts.",
+    nextHint: "Talk to Lukas at Café am Markt or drive with F",
     realm: "city",
   },
   academy: {
-    title: "A1–C2 Academy",
+    title: "3D Academy (A1–C2)",
     purpose: "Structured 71-course CEFR curriculum from A1 Beginner to C2 Proficiency.",
-    nextHint: "Select your CEFR building & start a lesson",
+    nextHint: "Select your CEFR pavilion & start a course",
     realm: "academy",
   },
   grammar: {
-    title: "Grammar Academy (18 Categories)",
-    purpose: "Master German cases, articles, verbs & Satzklammer with graded exercises.",
-    nextHint: "Complete a grammar drill to earn verified mastery",
+    title: "3D Grammar Chamber",
+    purpose: "Master German cases, articles, verbs & V2 Satzklammer with graded drills.",
+    nextHint: "Swap V2 blocks or complete a grammar drill",
     realm: "grammar",
   },
   vocab: {
-    title: "Vocabulary Academy",
-    purpose: "Inspect 3D objects & drill 44 CEFR collections with articles, plurals & audio.",
-    nextHint: "Pass 3 article quizzes to raise Vocabulary mastery",
+    title: "3D Vocabulary Apartment",
+    purpose: "Inspect animated 3D objects & drill 44 CEFR collections with audio.",
+    nextHint: "Click objects in the room & pass article quizzes",
     realm: "vocab",
   },
   speaking: {
@@ -100,14 +137,14 @@ const DESTINATION_INFO: Record<
   },
   listening: {
     title: "Listening Lab",
-    purpose: "Train on authentic station announcements & pharmacy dialogues with comprehension checks.",
+    purpose: "Train on authentic station announcements & dialogues with comprehension checks.",
     nextHint: "Play German audio & answer comprehension questions",
     realm: "tutor",
   },
   reading: {
     title: "Reading Library",
     purpose: "Read CEFR German passages with highlighted vocabulary & inference checks.",
-    nextHint: "Read the Berlin apartment text & solve the inference check",
+    nextHint: "Read the Berlin apartment text & solve the check",
     realm: "academy",
   },
   writing: {
@@ -117,56 +154,86 @@ const DESTINATION_INFO: Record<
     realm: "grammar",
   },
   tutor: {
-    title: "5-Mode AI Tutor",
+    title: "3D AI Tutor Studio",
     purpose: "Personal German coach in Learning, Immersion, Grammar, Vocabulary & Exam modes.",
     nextHint: "Write a German sentence to get live corrections",
     realm: "tutor",
   },
   globe: {
-    title: "Learning Progress Globe",
-    purpose: "Track verified skill mastery, missing skills & adaptive next-step recommendations.",
-    nextHint: "Click any skill satellite to see your next milestone",
+    title: "3D Learning Progress Globe",
+    purpose: "Track verified skill mastery, missing skills & adaptive next steps.",
+    nextHint: "Inspect any skill satellite to see your next milestone",
     realm: "globe",
   },
 };
 
-const NAV_DESTINATIONS: {
-  id: StudioDestination;
+const TOP_NAV_ITEMS: readonly {
+  id: ActiveView | "missions" | "progress";
+  label: string;
+  icon: typeof HomeIcon;
+}[] = [
+  { id: "home", label: "Home", icon: HomeIcon },
+  { id: "academy", label: "Academy", icon: GraduationCapIcon },
+  { id: "grammar", label: "Grammar", icon: ScrollTextIcon },
+  { id: "vocab", label: "Vocabulary", icon: LayersIcon },
+  { id: "tutor", label: "AI Tutor", icon: BotIcon },
+  { id: "globe", label: "Globe", icon: GlobeIcon },
+  { id: "missions", label: "Missions", icon: StarIcon },
+  { id: "progress", label: "Progress", icon: BarChart3Icon },
+];
+
+const BOTTOM_DOCK_REALMS: readonly {
+  id: ActiveView;
   label: string;
   icon: typeof CompassIcon;
   color: string;
 }[] = [
-  { id: "city", label: "3D City", icon: CompassIcon, color: "#38BDF8" },
-  { id: "academy", label: "3D Academy", icon: GraduationCapIcon, color: "#D7B56D" },
-  { id: "grammar", label: "3D Grammar", icon: ScrollTextIcon, color: "#8B5CF6" },
-  { id: "vocab", label: "3D Apartment", icon: HomeIcon, color: "#3B82F6" },
-  { id: "speaking", label: "4 Skills", icon: HeadphonesIcon, color: "#38BDF8" },
-  { id: "tutor", label: "AI Tutor", icon: BotIcon, color: "#A78BFA" },
-  { id: "globe", label: "Progress", icon: GlobeIcon, color: "#D7B56D" },
+  { id: "home", label: "Home", icon: HomeIcon, color: "#EAC36F" },
+  { id: "city", label: "Practice World", icon: CompassIcon, color: "#55E5FF" },
+  { id: "academy", label: "Academy", icon: GraduationCapIcon, color: "#EAC36F" },
+  { id: "grammar", label: "Grammar", icon: ScrollTextIcon, color: "#947CFF" },
+  { id: "vocab", label: "Vocabulary", icon: LayersIcon, color: "#35A8FF" },
+  { id: "speaking", label: "4 Skills", icon: HeadphonesIcon, color: "#55E5FF" },
+  { id: "tutor", label: "AI Tutor", icon: BotIcon, color: "#947CFF" },
+  { id: "globe", label: "Globe", icon: GlobeIcon, color: "#EAC36F" },
 ];
 
+const LEVEL_NAMES: Record<CefrLevel, string> = {
+  A1: "Beginner",
+  A2: "Elementary",
+  B1: "Intermediate",
+  B2: "Upper-Int.",
+  C1: "Advanced",
+  C2: "Proficiency",
+};
+
 /**
- * DeutschAI 3.0 — Complete 3D Spatial Learning Experience:
- * Pairs full-viewport 3D environments (City, A1–C2 Campus, Grammar Chamber, Vocabulary Apartment,
- * AI Tutor Sanctuary, Learning Progress Globe) with a Persistent Spatial Orientation Bar
- * (Where am I? What am I learning? What should I do next?) and collapsible interactive
- * learning studio drawers backed by real curriculum & evidence-based mastery tracking.
+ * DeutschAI Ultimate AAA 3D Spatial Universe:
+ * - Opens directly into the cinematic 3D Berlin Sunset-to-Night Panorama matching the AAA
+ *   spatial reference (Brandenburg Gate, Fernsehturm, Spree reflections, floating Sky Globe,
+ *   Top Floating Spatial Nav, Next Lesson pod, Progress Ring, 6 Floating Destinations, Quick
+ *   Access 4 Skills, Real Skills Overview, and playable 5-step Daily Missions).
+ * - Transitions smoothly into every full-viewport 3D realm (Academy, Grammar, Vocabulary,
+ *   AI Tutor, Learning Globe, and walkable/drivable 3D Berlin Practice World).
  */
 export function UniversePlayground({
-  initialRealm = "city",
+  initialRealm = "home",
   embedded = false,
   liveSnapshot,
   showPublicAuth = true,
+  learnerName,
 }: {
   initialRealm?: PlaygroundRealm;
   embedded?: boolean;
   liveSnapshot?: ProgressUniverseSnapshot;
   showPublicAuth?: boolean;
+  learnerName?: string;
 }) {
-  const [destination, setDestination] = useState<StudioDestination>(initialRealm);
-  // Keep the 3D world 100% open & uncluttered on load; open the Studio drawer on demand
+  const [destination, setDestination] = useState<ActiveView>(initialRealm);
   const [panelOpen, setPanelOpen] = useState(false);
   const [pauseOpen, setPauseOpen] = useState(false);
+  const [missionModalId, setMissionModalId] = useState<string | null>(null);
+  const [hoverBiasX, setHoverBiasX] = useState(0);
 
   const [selectedLevel, setSelectedLevel] = useState<CefrLevel>(liveSnapshot?.cefrLevel ?? "A1");
   const [activeCase, setActiveCase] = useState<GrammarCaseId>("nominativ");
@@ -185,6 +252,9 @@ export function UniversePlayground({
   const [selectedSatKey, setSelectedSatKey] = useState<string>("grammar");
 
   const [evidence, setEvidence] = useState<EvidenceMasteryState>(() => loadEvidenceMastery());
+  const [completedMissions, setCompletedMissions] = useState<string[]>(() =>
+    loadCompletedMissions(),
+  );
 
   const updateEvidence = (fn: (prev: EvidenceMasteryState) => EvidenceMasteryState) => {
     setEvidence((prev) => {
@@ -236,17 +306,38 @@ export function UniversePlayground({
     });
   };
 
+  const handleCompleteMission = (mission: DailyMissionSpec) => {
+    if (!completedMissions.includes(mission.id)) {
+      const nextIds = [...completedMissions, mission.id];
+      setCompletedMissions(nextIds);
+      saveCompletedMissions(nextIds);
+      updateEvidence((prev) => ({
+        ...prev,
+        xpEarned: prev.xpEarned + mission.xpReward,
+        completedSkillIds: prev.completedSkillIds.includes(mission.id)
+          ? prev.completedSkillIds
+          : [...prev.completedSkillIds, mission.id],
+        masteredVocabIds: Array.from(
+          new Set([...prev.masteredVocabIds, ...mission.vocab.map((v) => `m-${v.word}`)]),
+        ),
+      }));
+    }
+  };
+
   useEffect(() => {
-    if (!showPublicAuth) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
+      if (missionModalId) {
+        setMissionModalId(null);
+        return;
+      }
       setPauseOpen((o) => !o);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [showPublicAuth]);
+  }, [missionModalId]);
 
   const info = DESTINATION_INFO[destination];
   const realm = info.realm;
@@ -256,15 +347,16 @@ export function UniversePlayground({
     ProgressManager.buildSnapshot({
       currentLevel: selectedLevel,
       targetLevel: "B2",
-      vocabTotal: Math.max(evidence.masteredVocabIds.length, 0),
+      vocabTotal: evidence.masteredVocabIds.length,
       vocabDue: 0,
       unresolvedMistakes: Object.values(evidence.errorCategories).reduce((a, b) => a + b, 0),
     });
 
-  // Blend verified assessment completions into the Progress Globe (never from page visits)
+  // Evidence-based mastery blending (only real completed assessments & missions — never page visits!)
   const snapshot: ProgressUniverseSnapshot = {
     ...baseSnapshot,
     xpTotal: baseSnapshot.xpTotal + evidence.xpEarned,
+    streakDays: Math.max(baseSnapshot.streakDays, completedMissions.length > 0 ? 1 : 0),
     lessonsCompleted:
       baseSnapshot.lessonsCompleted +
       evidence.completedGrammarIds.length +
@@ -282,6 +374,22 @@ export function UniversePlayground({
           percent: Math.min(100, Math.max(s.percent, evidence.masteredVocabIds.length * 10)),
         };
       }
+      if (
+        (s.key === "speaking" || s.key === "listening" || s.key === "reading" || s.key === "writing") &&
+        evidence.completedSkillIds.length > 0
+      ) {
+        return {
+          ...s,
+          percent: Math.min(
+            100,
+            Math.max(
+              s.percent,
+              evidence.completedSkillIds.filter((id) => id.includes(s.key) || id.startsWith("mission-"))
+                .length * 25,
+            ),
+          ),
+        };
+      }
       return s;
     }),
   };
@@ -289,9 +397,19 @@ export function UniversePlayground({
   const activeSatellite =
     snapshot.satellites.find((s) => s.key === selectedSatKey) ?? snapshot.satellites[0]!;
 
-  const jumpTo = (dest: StudioDestination, contextTopic?: string, openDrawer?: boolean) => {
+  const playerLevel = Math.max(1, Math.floor(snapshot.xpTotal / 250) + 1);
+  const xpIntoLevel = snapshot.xpTotal % 250;
+  const xpPercent = Math.min(100, Math.round((xpIntoLevel / 250) * 100));
+  const displayName = learnerName?.trim() || "Explorer";
+  const displayInitial = displayName.charAt(0).toUpperCase();
+
+  const jumpTo = (dest: ActiveView, contextTopic?: string, openDrawer?: boolean) => {
     AudioManager.playCue("transition");
     setDestination(dest);
+    if (dest === "home") {
+      setPanelOpen(false);
+      return;
+    }
     const shouldOpen =
       openDrawer ??
       (dest === "speaking" ||
@@ -299,9 +417,13 @@ export function UniversePlayground({
         dest === "reading" ||
         dest === "writing" ||
         Boolean(contextTopic));
-    if (shouldOpen) setPanelOpen(true);
+    setPanelOpen(shouldOpen);
     if (dest === "grammar" && contextTopic) setGrammarTopicId(contextTopic);
     if (dest === "tutor" && contextTopic) setTutorContext(contextTopic);
+  };
+
+  const panoramaProps: BerlinPanoramaSceneProps = {
+    focusBiasX: hoverBiasX,
   };
 
   const campusProps: AcademyCampusSceneProps = {
@@ -311,10 +433,10 @@ export function UniversePlayground({
       setSelectedLevel(lvl);
     },
     onEnterRoom: (room) => {
-      if (room === "grammar") jumpTo("grammar");
-      else if (room === "vocabulary") jumpTo("vocab");
-      else if (room === "speaking") jumpTo("speaking");
-      else jumpTo("city");
+      if (room === "grammar") jumpTo("grammar", undefined, true);
+      else if (room === "vocabulary") jumpTo("vocab", undefined, true);
+      else if (room === "speaking") jumpTo("speaking", undefined, true);
+      else jumpTo("city", undefined, false);
     },
   };
 
@@ -371,86 +493,191 @@ export function UniversePlayground({
   return (
     <div
       className={cn(
-        "relative w-full overflow-hidden bg-[#0B0E14] text-[#F4F7FB]",
+        "relative w-full overflow-hidden bg-[#080F20] text-[#F5F7FF]",
         embedded
-          ? "h-[calc(100dvh-7.25rem)] min-h-[580px] rounded-3xl border border-sky-400/25 shadow-2xl"
+          ? "h-[calc(100dvh-5.5rem)] min-h-[620px] rounded-3xl border border-[#35A8FF]/25 shadow-2xl"
           : "h-dvh",
       )}
     >
-      {/* Persistent Spatial Orientation Header ("Where am I? What am I learning? What's next?") */}
-      <div
-        className={cn(
-          "pointer-events-none z-30 flex flex-wrap items-center justify-between gap-2 px-3 pt-2.5 sm:px-5",
-          showPublicAuth ? "fixed inset-x-0 top-0" : "absolute inset-x-0 top-0",
-        )}
-      >
-        <div className="holo-dock pointer-events-auto flex min-w-0 items-center gap-2 rounded-full px-3 py-1.5">
-          <Link
-            href="/"
-            className="grid size-6 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#38BDF8] via-[#3B82F6] to-[#8B5CF6] text-[10px] font-bold text-[#0B0E14]"
-            aria-label="DeutschAI Home"
+      {/* TOP FLOATING AAA SPATIAL NAVIGATION BAR (Matches Reference Layout) */}
+      <header className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-center justify-between gap-2 px-3 py-2.5 sm:px-6">
+        {/* Left: DeutschAI Emblem Brand */}
+        <button
+          type="button"
+          onClick={() => jumpTo("home")}
+          className="pointer-events-auto flex shrink-0 cursor-pointer items-center gap-2.5 text-left"
+        >
+          <span
+            aria-hidden
+            className="grid size-9 place-items-center rounded-full border border-[#EAC36F]/70 bg-gradient-to-br from-[#1B2644] via-[#0F172A] to-[#080F20] font-heading text-sm font-bold text-[#EAC36F] shadow-[0_0_16px_rgba(234,195,111,0.35)]"
           >
             D
-          </Link>
-          <div className="min-w-0">
-            <p className="truncate text-xs font-semibold text-[#F4F7FB]">
-              <span className="text-[#38BDF8]">{selectedLevel}</span> · {info.title}
+          </span>
+          <div className="leading-tight">
+            <p className="font-heading text-base font-bold tracking-tight text-[#F5F7FF] sm:text-lg">
+              Deutsch<span className="text-[#EAC36F]">AI</span>
+            </p>
+            <p className="hidden text-[10px] font-medium tracking-wide text-[#9AA7BD] sm:block">
+              Learn · Practice · Speak
             </p>
           </div>
-          <span className="hidden items-center gap-1 rounded-full border border-amber-400/35 bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-[#D7B56D] sm:inline-flex">
-            <ZapIcon className="size-3" aria-hidden />
-            {snapshot.xpTotal} XP
-          </span>
-        </div>
+        </button>
 
-        <div className="holo-dock pointer-events-auto flex shrink-0 items-center gap-1.5 rounded-full px-2 py-1">
+        {/* Center: Floating 3D Glass Spatial Navigation Bar */}
+        <nav
+          aria-label="Primary 3D Spatial Navigation"
+          className="no-scrollbar pointer-events-auto hidden max-w-[60vw] items-center gap-0.5 overflow-x-auto rounded-2xl border border-[#35A8FF]/30 bg-[#080F20]/82 px-1.5 py-1 shadow-[0_10px_32px_rgba(4,8,20,0.68)] backdrop-blur-xl md:flex"
+        >
+          {TOP_NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const isActive =
+              item.id === "missions"
+                ? Boolean(missionModalId)
+                : item.id === "progress"
+                  ? destination === "globe" && panelOpen
+                  : destination === item.id ||
+                    (item.id === "home" && destination === "home");
+
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  if (item.id === "missions") {
+                    AudioManager.playCue("transition");
+                    setMissionModalId("mission-order-coffee");
+                    return;
+                  }
+                  if (item.id === "progress") {
+                    jumpTo("globe", undefined, true);
+                    return;
+                  }
+                  jumpTo(item.id, undefined, item.id === "tutor" ? true : false);
+                }}
+                aria-current={isActive ? "page" : undefined}
+                className={cn(
+                  "relative flex shrink-0 cursor-pointer flex-col items-center gap-0.5 rounded-xl px-3 py-1 text-[10px] font-semibold transition-all",
+                  isActive
+                    ? "bg-gradient-to-b from-[#EAC36F]/30 to-[#EAC36F]/10 text-[#EAC36F] shadow-[inset_0_-2px_0_#EAC36F]"
+                    : "text-[#DCE7F8]/85 hover:bg-white/10 hover:text-[#F5F7FF]",
+                )}
+              >
+                <Icon className="size-3.5" aria-hidden />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Right: Learner Identity HUD + Studio Toggle + Settings */}
+        <div className="pointer-events-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
+          {destination !== "home" && (
+            <button
+              type="button"
+              onClick={() => setPanelOpen((o) => !o)}
+              aria-label={panelOpen ? "Hide Learning Studio" : "Open Learning Studio"}
+              className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-[#35A8FF]/50 bg-[#080F20]/85 px-2.5 text-[11px] font-semibold text-[#55E5FF] backdrop-blur-md hover:bg-[#35A8FF]/20"
+            >
+              {panelOpen ? (
+                <PanelRightCloseIcon className="size-3.5" aria-hidden />
+              ) : (
+                <PanelRightOpenIcon className="size-3.5" aria-hidden />
+              )}
+              <span className="hidden sm:inline">{panelOpen ? "3D Only" : "Open Studio"}</span>
+            </button>
+          )}
+
+          {/* Learner Profile Pill */}
+          <div className="hidden items-center gap-2 rounded-full border border-white/15 bg-[#080F20]/82 py-1 pr-3 pl-1.5 backdrop-blur-xl xl:flex">
+            <span className="grid size-7 place-items-center rounded-full bg-gradient-to-br from-[#35A8FF] to-[#947CFF] text-xs font-bold text-[#080F20]">
+              {displayInitial}
+            </span>
+            <div className="leading-tight">
+              <div className="flex items-center gap-1.5">
+                <span className="max-w-[90px] truncate text-[11px] font-semibold text-[#F5F7FF]">
+                  {displayName}
+                </span>
+                <span className="rounded-full bg-[#EAC36F]/25 px-1.5 py-0.2 text-[9px] font-bold text-[#EAC36F]">
+                  Lv.{playerLevel}
+                </span>
+              </div>
+              <div className="mt-0.5 flex items-center gap-1.5">
+                <span className="text-[9px] text-[#9AA7BD]">
+                  {selectedLevel} · {LEVEL_NAMES[selectedLevel]}
+                </span>
+                <span className="h-1 w-12 overflow-hidden rounded-full bg-white/15">
+                  <span
+                    className="block h-full rounded-full bg-gradient-to-r from-[#35A8FF] to-[#55E5FF]"
+                    style={{ width: `${Math.max(8, xpPercent)}%` }}
+                  />
+                </span>
+                <span className="font-mono text-[9px] text-[#55E5FF]">{snapshot.xpTotal} XP</span>
+              </div>
+            </div>
+          </div>
+
           <button
             type="button"
-            onClick={() => setPanelOpen((o) => !o)}
-            aria-label={panelOpen ? "Hide Learning Studio Panel" : "Open Learning Studio Panel"}
-            className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-full border border-sky-400/40 bg-sky-500/20 px-2.5 text-[11px] font-semibold text-sky-200 hover:bg-sky-500/35"
+            onClick={() => {
+              AudioManager.playCue("transition");
+              setPauseOpen(true);
+            }}
+            aria-label="Settings and Pause Menu (Esc)"
+            className="grid size-8 cursor-pointer place-items-center rounded-full border border-white/15 bg-[#080F20]/82 text-[#DCE7F8] backdrop-blur-md hover:border-[#35A8FF]/60 hover:text-white"
           >
-            {panelOpen ? (
-              <PanelRightCloseIcon className="size-3.5" aria-hidden />
-            ) : (
-              <PanelRightOpenIcon className="size-3.5" aria-hidden />
+            <SettingsIcon className="size-3.5" aria-hidden />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMissionModalId("mission-order-coffee")}
+            aria-label="Daily Missions and Notifications"
+            className="relative grid size-8 cursor-pointer place-items-center rounded-full border border-white/15 bg-[#080F20]/82 text-[#DCE7F8] backdrop-blur-md hover:border-[#EAC36F]/70 hover:text-[#EAC36F]"
+          >
+            <BellIcon className="size-3.5" aria-hidden />
+            {completedMissions.length === 0 && (
+              <span className="absolute -top-0.5 -right-0.5 grid size-3.5 place-items-center rounded-full bg-[#EF4444] text-[8px] font-bold text-white">
+                1
+              </span>
             )}
-            <span className="hidden sm:inline">{panelOpen ? "Hide Studio" : "Open Studio"}</span>
           </button>
 
           {showPublicAuth && (
-            <>
-              <button
-                type="button"
-                onClick={() => {
-                  AudioManager.playCue("transition");
-                  setPauseOpen(true);
-                }}
-                aria-label="Open 10-Section Pause Menu (Esc)"
-                className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-full border border-violet-400/40 bg-violet-500/20 px-2.5 text-[11px] font-semibold text-[#F4F7FB] hover:border-sky-400"
-              >
-                <Gamepad2Icon className="size-3.5 text-[#38BDF8]" aria-hidden />
-                <span className="hidden lg:inline">Menu (Esc)</span>
-              </button>
-              <Link
-                href="/sign-in"
-                className="hidden rounded-full px-2 py-1 text-xs font-medium text-[#DCE7F8] hover:bg-white/10 sm:inline"
-              >
-                Sign in
-              </Link>
-              <Link
-                href="/sign-up"
-                className="rounded-full bg-gradient-to-r from-[#3B82F6] to-[#8B5CF6] px-3 py-1 text-xs font-semibold text-white"
-              >
-                Save Free
-              </Link>
-            </>
+            <Link
+              href="/sign-in"
+              className="shrink-0 rounded-full border border-[#EAC36F]/50 bg-[#EAC36F]/15 px-3 py-1 text-xs font-semibold whitespace-nowrap text-[#EAC36F] backdrop-blur-md hover:bg-[#EAC36F] hover:text-[#080F20]"
+            >
+              Sign in
+            </Link>
           )}
         </div>
-      </div>
+      </header>
 
-      {/* Live 3D Spatial World Stage */}
+      {/* LIVE FULL-VIEWPORT 3D SPATIAL STAGE */}
       <div className="size-full">
+        {realm === "home" && (
+          <div className="relative size-full">
+            <div className="absolute inset-0">
+              <SceneHost
+                load={loadBerlinPanorama}
+                decorative={false}
+                sceneProps={panoramaProps}
+                fallback={<BerlinPanoramaFallback />}
+                className="size-full"
+              />
+            </div>
+            <AaaHomeOverlay
+              level={selectedLevel}
+              snapshot={snapshot}
+              evidence={evidence}
+              completedMissions={completedMissions}
+              onNavigate={(dest, ctx, open) => jumpTo(dest, ctx, open)}
+              onOpenMission={(id) => setMissionModalId(id ?? "mission-order-coffee")}
+              onHoverBias={setHoverBiasX}
+            />
+          </div>
+        )}
+
         {realm === "city" && (
           <div className="size-full">
             <PublicWorldExperience fullscreen compact />
@@ -503,19 +730,19 @@ export function UniversePlayground({
         )}
       </div>
 
-      {/* Floating Spatial Interactive Learning Studio Drawer */}
-      {panelOpen && (
+      {/* FLOATING INTERACTIVE LEARNING STUDIO DRAWER (Opens on demand inside any destination) */}
+      {destination !== "home" && panelOpen && (
         <aside
           aria-label={`${info.title} Learning Studio`}
-          className="holo-pod absolute top-16 right-3 bottom-18 z-20 flex w-[min(26rem,calc(100%-1.5rem))] flex-col overflow-hidden rounded-3xl p-4"
+          className="holo-pod absolute top-16 right-3 bottom-16 z-20 flex w-[min(26rem,calc(100%-1.5rem))] flex-col overflow-hidden rounded-3xl p-4"
         >
           <div className="mb-3 flex items-start justify-between gap-2 border-b border-white/10 pb-2.5">
             <div className="min-w-0">
-              <p className="inline-flex items-center gap-1 text-[10px] font-semibold tracking-[0.16em] text-[#38BDF8] uppercase">
+              <p className="inline-flex items-center gap-1 text-[10px] font-semibold tracking-[0.16em] text-[#55E5FF] uppercase">
                 <SparklesIcon className="size-3" aria-hidden />
                 Interactive Learning Studio
               </p>
-              <h2 className="truncate font-heading text-lg font-semibold text-[#F4F7FB]">
+              <h2 className="truncate font-heading text-lg font-semibold text-[#F5F7FF]">
                 {info.title}
               </h2>
               <p className="text-[11px] text-[#9AA7BD]">Next: {info.nextHint}</p>
@@ -524,19 +751,19 @@ export function UniversePlayground({
               type="button"
               onClick={() => setPanelOpen(false)}
               aria-label="Collapse learning panel"
-              className="rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[10px] font-semibold text-[#9AA7BD] hover:text-white"
+              className="cursor-pointer rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[10px] font-semibold text-[#9AA7BD] hover:text-white"
             >
               3D Only
             </button>
           </div>
 
           <div className="min-h-0 flex-1 overflow-y-auto pr-0.5">
-            {destination === "city" && <CityDossierPanel onJump={jumpTo} />}
+            {destination === "city" && <CityDossierPanel onJump={(d, c) => jumpTo(d, c, true)} />}
             {destination === "academy" && (
               <AcademyStudioPanel
                 level={selectedLevel}
                 onSelectLevel={setSelectedLevel}
-                onJump={jumpTo}
+                onJump={(d, c) => jumpTo(d, c, true)}
               />
             )}
             {destination === "grammar" && (
@@ -544,14 +771,14 @@ export function UniversePlayground({
                 initialTopicId={grammarTopicId}
                 evidence={evidence}
                 onRecordResult={recordAssessment}
-                onAskTutor={(ctx) => jumpTo("tutor", ctx)}
+                onAskTutor={(ctx) => jumpTo("tutor", ctx, true)}
               />
             )}
             {destination === "vocab" && (
               <VocabularyStudioPanel
                 evidence={evidence}
                 onRecordResult={recordAssessment}
-                onAskTutor={(ctx) => jumpTo("tutor", ctx)}
+                onAskTutor={(ctx) => jumpTo("tutor", ctx, true)}
               />
             )}
             {destination === "tutor" && (
@@ -571,7 +798,7 @@ export function UniversePlayground({
               <GlobeDossierPanel
                 satellite={activeSatellite}
                 evidence={evidence}
-                onJump={(d) => jumpTo(d)}
+                onJump={(d) => jumpTo(d, undefined, true)}
               />
             )}
             {isFourSkill && (
@@ -585,39 +812,51 @@ export function UniversePlayground({
         </aside>
       )}
 
-      {/* Floating Bottom-Center Spatial Navigation Orbit (All Learning Studios + 4 Skills) */}
-      <nav
-        aria-label="3D Universe Realms"
-        className="holo-dock no-scrollbar absolute inset-x-2 bottom-2.5 z-30 mx-auto flex w-fit max-w-[calc(100%-1rem)] items-center gap-1 overflow-x-auto rounded-full p-1.5"
-      >
-        {NAV_DESTINATIONS.map((r) => {
-          const Icon = r.icon;
-          const active =
-            destination === r.id || (r.id === "speaking" && isFourSkill);
-          return (
-            <button
-              key={r.id}
-              type="button"
-              onClick={() => jumpTo(r.id)}
-              aria-pressed={active}
-              className={cn(
-                "inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-[11px] font-semibold whitespace-nowrap transition-all sm:h-9 sm:px-3 sm:text-xs",
-                active
-                  ? "bg-gradient-to-r from-[#3B82F6] to-[#8B5CF6] text-white shadow-[0_0_20px_rgba(59,130,246,0.5)]"
-                  : "text-[#9AA7BD] hover:bg-white/10 hover:text-[#F4F7FB]",
-              )}
-            >
-              <Icon
-                className="size-3.5 shrink-0"
-                style={{ color: active ? "#F4F7FB" : r.color }}
-                aria-hidden
-              />
-              <span>{r.label}</span>
-            </button>
-          );
-        })}
-      </nav>
+      {/* SLIM BOTTOM SPATIAL DOCK (Shown inside 3D Destinations for 1-click realm switching) */}
+      {destination !== "home" && (
+        <nav
+          aria-label="3D Universe Realms"
+          className="holo-dock no-scrollbar absolute inset-x-2 bottom-2.5 z-30 mx-auto flex w-fit max-w-[calc(100%-1rem)] items-center gap-1 overflow-x-auto rounded-full p-1.5"
+        >
+          {BOTTOM_DOCK_REALMS.map((r) => {
+            const Icon = r.icon;
+            const active = destination === r.id || (r.id === "speaking" && isFourSkill);
+            return (
+              <button
+                key={r.id}
+                type="button"
+                onClick={() => jumpTo(r.id)}
+                aria-pressed={active}
+                className={cn(
+                  "inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-[11px] font-semibold whitespace-nowrap transition-all sm:h-9 sm:px-3 sm:text-xs",
+                  active
+                    ? "bg-gradient-to-r from-[#35A8FF] to-[#947CFF] text-white shadow-[0_0_20px_rgba(53,168,255,0.45)]"
+                    : "text-[#9AA7BD] hover:bg-white/10 hover:text-[#F5F7FF]",
+                )}
+              >
+                <Icon
+                  className="size-3.5 shrink-0"
+                  style={{ color: active ? "#F5F7FF" : r.color }}
+                  aria-hidden
+                />
+                <span>{r.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+      )}
 
+      {/* PLAYABLE 5-STEP DAILY MISSION MODAL */}
+      {missionModalId && (
+        <DailyMissionModal
+          missionId={missionModalId}
+          completedIds={completedMissions}
+          onCompleteMission={handleCompleteMission}
+          onClose={() => setMissionModalId(null)}
+        />
+      )}
+
+      {/* 10-SECTION AAA PAUSE MENU (Esc / Settings Gear) */}
       {pauseOpen && (
         <ImmersiveMenu
           account={null}
@@ -631,9 +870,9 @@ export function UniversePlayground({
 
 function SpatialLoadingFallback({ title, subtitle }: { title: string; subtitle: string }) {
   return (
-    <div className="flex size-full flex-col items-center justify-center bg-[#0B0E14] p-6 text-center text-[#F4F7FB]">
-      <span className="rounded-full border border-sky-400/40 bg-sky-500/15 px-3 py-1 text-[10px] font-semibold tracking-[0.2em] text-sky-300 uppercase">
-        DeutschAI 3.0 · 3D Universe
+    <div className="flex size-full flex-col items-center justify-center bg-gradient-to-b from-[#080F20] via-[#10182E] to-[#080F20] p-6 text-center text-[#F5F7FF]">
+      <span className="rounded-full border border-[#35A8FF]/40 bg-[#35A8FF]/15 px-3 py-1 text-[10px] font-semibold tracking-[0.2em] text-[#55E5FF] uppercase">
+        DeutschAI · 3D Universe
       </span>
       <p className="mt-3 font-heading text-2xl font-semibold sm:text-3xl">{title}</p>
       <p className="mt-1.5 max-w-md text-xs text-[#9AA7BD]">{subtitle}</p>

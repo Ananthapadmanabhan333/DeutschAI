@@ -2,24 +2,25 @@
 
 import dynamic from "next/dynamic";
 
+import type { PlaygroundRealm } from "@/components/universe/universe-playground";
+
 const UniversePlayground = dynamic(
   () => import("@/components/universe/universe-playground").then((m) => m.UniversePlayground),
   {
     ssr: false,
     loading: () => (
       <div
-        aria-label="Loading DeutschAI 3D Spatial Universe"
-        className="relative flex min-h-[540px] w-full flex-col items-center justify-center overflow-hidden rounded-3xl border border-sky-400/25 bg-[#0B0E14] p-6 text-center text-[#F4F7FB] shadow-2xl sm:min-h-[640px]"
+        aria-label="Loading DeutschAI 3D Berlin Universe"
+        className="relative flex h-dvh w-full flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-[#080F20] via-[#1B1D42] to-[#080F20] p-6 text-center text-[#F5F7FF]"
       >
-        <span className="rounded-full border border-sky-400/40 bg-sky-500/15 px-3 py-1 text-[10px] font-semibold tracking-[0.2em] text-sky-300 uppercase">
-          DeutschAI 3D Spatial Universe
+        <span className="rounded-full border border-[#EAC36F]/45 bg-[#EAC36F]/15 px-3 py-1 text-[10px] font-semibold tracking-[0.2em] text-[#EAC36F] uppercase">
+          DeutschAI · 3D Berlin Universe
         </span>
         <p className="mt-3 font-heading text-2xl font-semibold sm:text-3xl">
-          Loading 6 Interactive 3D German Realms…
+          Entering Berlin 3D Learning World…
         </p>
         <p className="mt-1.5 max-w-md text-xs text-[#9AA7BD]">
-          3D Academy Campus (A1–C2) · 3D German City · 3D Grammar Chamber · 3D Vocabulary
-          Apartment · 3D AI Tutor · 3D Progress Globe
+          Academy (A1–C2) · Grammar · Vocabulary · AI Tutor · Learning Globe · Practice World
         </p>
       </div>
     ),
@@ -29,14 +30,20 @@ const UniversePlayground = dynamic(
 /**
  * Zero-login 3D Spatial Universe Hero mounted directly on `/` (and `/play`):
  * Keeps Three.js cleanly code-split out of `index.html`'s 300 KB gzip budget while opening
- * directly into the full 6-realm 3D interactive spatial interface.
+ * straight into the full-viewport AAA 3D Berlin Home Universe.
  */
-export function PublicWorldHero({ fullscreen = false }: { fullscreen?: boolean }) {
+export function PublicWorldHero({
+  fullscreen = true,
+  initialRealm = "home",
+}: {
+  fullscreen?: boolean;
+  initialRealm?: PlaygroundRealm;
+}) {
   return (
     <UniversePlayground
-      initialRealm="city"
+      initialRealm={initialRealm}
       embedded={!fullscreen}
-      showPublicAuth={fullscreen}
+      showPublicAuth
     />
   );
 }
