@@ -97,44 +97,40 @@ export function SceneCanvas({
 
 /**
  * Zero-network procedural studio IBL environment built purely from Lightformer panels in the
- * classic DeutschAI Deep Forest Emerald & Champagne Gold palette (warm ivory overhead skylight,
- * champagne-gold key bounce, rich emerald rim fill, and soft mint atmospheric ring).
+ * Midnight Charcoal AAA palette (ice-white overhead skylight, champagne-gold key bounce,
+ * electric-blue architectural rim fill, and soft violet horizon ring).
  */
 function ProceduralStudioEnv() {
   return (
     <Environment resolution={128} frames={1} environmentIntensity={0.62}>
-      {/* Overhead warm ivory architectural skylight */}
       <Lightformer
         form="rect"
         intensity={1.85}
-        color="#F5F7F2"
+        color="#F5F7FC"
         scale={[14, 14, 1]}
         position={[0, 10, 0]}
         rotation={[Math.PI / 2, 0, 0]}
       />
-      {/* Champagne-gold warm key bounce */}
       <Lightformer
         form="circle"
-        intensity={2.6}
-        color="#EAC36F"
+        intensity={2.5}
+        color="#E5C47A"
         scale={8}
         position={[9, 5, 8]}
         target={[0, 0, 0]}
       />
-      {/* Rich emerald architectural rim fill */}
       <Lightformer
         form="rect"
         intensity={1.8}
-        color="#10B981"
+        color="#4BA8FF"
         scale={[12, 7, 1]}
         position={[-9, 4, -6]}
         target={[0, 0, 0]}
       />
-      {/* Soft mint atmospheric horizon bounce */}
       <Lightformer
         form="ring"
-        intensity={1.1}
-        color="#5EEAD4"
+        intensity={1.05}
+        color="#8E7BFF"
         scale={11}
         position={[0, -5, 0]}
         rotation={[-Math.PI / 2, 0, 0]}

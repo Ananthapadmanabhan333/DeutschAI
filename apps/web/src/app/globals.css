@@ -180,80 +180,80 @@
  * champagne-gold hairline accents, and tactile 3D flashcard flip primitives.
  */
 :root {
-  --surface-cinematic: #0a1c16;
-  --surface-cinematic-elevated: #132e25;
-  --border-gold-subtle: rgb(234 195 111 / 0.3);
-  --shadow-cinematic: 0 24px 64px -20px rgb(3 12 9 / 0.88), 0 4px 20px -6px rgb(16 185 129 / 0.18);
+  --surface-cinematic: #10141d;
+  --surface-cinematic-elevated: #1a2230;
+  --border-gold-subtle: rgb(229 196 122 / 0.3);
+  --shadow-cinematic: 0 24px 64px -20px rgb(4 8 18 / 0.88), 0 4px 20px -6px rgb(75 168 255 / 0.18);
   --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* DeutschAI Classic Deep Forest Emerald & Champagne Gold 3D Palette */
-  --u-charcoal: #0a1c16;
-  --u-graphite: #132e25;
-  --u-graphite-2: #173c30;
-  --u-electric: #10b981;
-  --u-cyan: #5eead4;
-  --u-violet: #34d399;
-  --u-ice: #f5f7f2;
-  --u-gold: #eac36f;
+  /* DeutschAI Open World AAA Midnight Architectural Palette */
+  --u-charcoal: #10141d;
+  --u-graphite: #1a2230;
+  --u-graphite-2: #222c3e;
+  --u-electric: #4ba8ff;
+  --u-cyan: #58ddf5;
+  --u-violet: #8e7bff;
+  --u-ice: #f5f7fc;
+  --u-gold: #e5c47a;
 }
 
-/* Full-universe Deep Forest Emerald Architectural surface overrides for 3D spatial realms */
+/* Full-universe Midnight Charcoal Architectural surface overrides for 3D spatial realms */
 .universe-shell {
-  --background: #0a1c16;
-  --foreground: #f5f7f2;
-  --card: #132e25;
-  --card-foreground: #f5f7f2;
-  --popover: #16362b;
-  --popover-foreground: #f5f7f2;
-  --primary: #10b981;
-  --primary-foreground: #071712;
-  --secondary: #173c30;
-  --secondary-foreground: #d8f3e8;
-  --muted: #112921;
-  --muted-foreground: #a5c4b8;
-  --accent: #1d4739;
-  --accent-foreground: #f5f7f2;
-  --border: rgb(94 234 212 / 0.18);
-  --input: rgb(94 234 212 / 0.34);
-  --ring: #34d399;
-  --sidebar: #0d211b;
-  --sidebar-foreground: #f5f7f2;
-  --sidebar-muted-foreground: #a5c4b8;
-  --sidebar-accent: #173c30;
-  --sidebar-border: rgb(94 234 212 / 0.16);
-  background-color: #0a1c16;
-  color: #f5f7f2;
+  --background: #10141d;
+  --foreground: #f5f7fc;
+  --card: #1a2230;
+  --card-foreground: #f5f7fc;
+  --popover: #1e2738;
+  --popover-foreground: #f5f7fc;
+  --primary: #4ba8ff;
+  --primary-foreground: #090d14;
+  --secondary: #222c3e;
+  --secondary-foreground: #e2ecff;
+  --muted: #161d29;
+  --muted-foreground: #9ba8be;
+  --accent: #263247;
+  --accent-foreground: #f5f7fc;
+  --border: rgb(148 163 184 / 0.18);
+  --input: rgb(148 163 184 / 0.34);
+  --ring: #58ddf5;
+  --sidebar: #10141d;
+  --sidebar-foreground: #f5f7fc;
+  --sidebar-muted-foreground: #9ba8be;
+  --sidebar-accent: #1a2230;
+  --sidebar-border: rgb(148 163 184 / 0.16);
+  background-color: #10141d;
+  color: #f5f7fc;
 }
 
 .universe-shell.high-contrast {
-  --card: #0e241d;
-  --muted-foreground: #d4ece2;
-  --border: rgb(245 247 242 / 0.42);
+  --card: #141a26;
+  --muted-foreground: #d1dcf0;
+  --border: rgb(245 247 252 / 0.42);
 }
 
 @utility aaa-surface {
-  background: linear-gradient(155deg, #173c30 0%, #102a22 55%, #0a1c16 100%);
-  border: 1px solid rgb(52 211 153 / 0.3);
+  background: linear-gradient(155deg, #1a2230 0%, #141b27 55%, #10141d 100%);
+  border: 1px solid rgb(75 168 255 / 0.28);
   box-shadow: var(--shadow-cinematic);
-  color: #f5f7f2;
+  color: #f5f7fc;
 }
 
 @utility holo-pod {
-  background: linear-gradient(160deg, rgb(20 51 41 / 0.9) 0%, rgb(10 28 22 / 0.94) 100%);
-  border: 1px solid rgb(52 211 153 / 0.32);
+  background: linear-gradient(160deg, rgb(26 34 48 / 0.92) 0%, rgb(16 20 29 / 0.96) 100%);
+  border: 1px solid rgb(75 168 255 / 0.28);
   box-shadow:
     0 20px 50px -22px rgb(0 0 0 / 0.9),
-    inset 0 1px 0 rgb(245 247 242 / 0.08);
+    inset 0 1px 0 rgb(245 247 252 / 0.08);
   backdrop-filter: blur(14px);
-  color: #f5f7f2;
+  color: #f5f7fc;
 }
 
 @utility holo-dock {
-  background: linear-gradient(180deg, rgb(20 51 41 / 0.92) 0%, rgb(10 28 22 / 0.96) 100%);
-  border: 1px solid rgb(52 211 153 / 0.36);
+  background: linear-gradient(180deg, rgb(26 34 48 / 0.92) 0%, rgb(16 20 29 / 0.96) 100%);
+  border: 1px solid rgb(142 123 255 / 0.34);
   box-shadow:
     0 18px 46px -14px rgb(0 0 0 / 0.92),
-    0 0 0 1px rgb(234 195 111 / 0.16);
+    0 0 0 1px rgb(88 221 245 / 0.14);
   backdrop-filter: blur(18px);
 }
 

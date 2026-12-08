@@ -10,31 +10,26 @@ const UniversePlayground = dynamic(
     ssr: false,
     loading: () => (
       <div
-        aria-label="Loading DeutschAI 3D Berlin Universe"
-        className="relative flex h-dvh w-full flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-[#0A1C16] via-[#14372B] to-[#0A1C16] p-6 text-center text-[#F5F7F2]"
+        aria-label="Loading DeutschAI 3D German Open World"
+        className="relative flex h-dvh w-full flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-[#10141D] via-[#151D2B] to-[#10141D] p-6 text-center text-[#F5F7FC]"
       >
-        <span className="rounded-full border border-[#EAC36F]/45 bg-[#EAC36F]/15 px-3 py-1 text-[10px] font-semibold tracking-[0.2em] text-[#EAC36F] uppercase">
-          DeutschAI · 3D Berlin Universe
+        <span className="rounded-full border border-[#4BA8FF]/45 bg-[#4BA8FF]/15 px-3 py-1 text-[10px] font-semibold tracking-[0.2em] text-[#58DDF5] uppercase">
+          DeutschAI · German Open World
         </span>
         <p className="mt-3 font-heading text-2xl font-semibold sm:text-3xl">
-          Entering Berlin 3D Learning World…
+          Entering 3D German City…
         </p>
-        <p className="mt-1.5 max-w-md text-xs text-[#A5C4B8]">
-          Academy (A1–C2) · Grammar · Vocabulary · AI Tutor · Learning Globe · Practice World
+        <p className="mt-1.5 max-w-md text-xs text-[#9BA8BE]">
+          WASD to walk · Shift to sprint · F to drive · E to interact with NPCs & buildings · M for Map
         </p>
       </div>
     ),
   },
 );
 
-/**
- * Zero-login 3D Spatial Universe Hero mounted directly on `/` (and `/play`):
- * Keeps Three.js cleanly code-split out of `index.html`'s 300 KB gzip budget while opening
- * straight into the full-viewport AAA 3D Berlin Home Universe.
- */
 export function PublicWorldHero({
   fullscreen = true,
-  initialRealm = "home",
+  initialRealm = "city",
 }: {
   fullscreen?: boolean;
   initialRealm?: PlaygroundRealm;

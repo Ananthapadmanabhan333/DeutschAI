@@ -37,7 +37,7 @@ export function HomeCityHub({ profile }: { profile: Profile }) {
 
   return (
     <UniversePlaygroundShell
-      initialRealm="home"
+      initialRealm="city"
       embedded
       liveSnapshot={liveSnapshot}
       showPublicAuth={false}

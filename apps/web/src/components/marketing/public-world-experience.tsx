@@ -25,7 +25,9 @@ import { toast } from "sonner";
 
 import { SceneHost } from "@/components/three/scene-host";
 import type { OpenWorldSceneProps } from "@/components/three/scenes/open-world-scene";
+import type { SimulatorSceneProps } from "@/components/three/scenes/simulator-scene";
 import { playCue } from "@/lib/feedback";
+import { analyzeGermanInput } from "@/lib/learning-studios";
 import {
   AVATAR_PRESETS,
   WORLD_BUILDINGS,
@@ -48,6 +50,7 @@ import { simulatorById, type CharacterMood, type SimulatorId } from "@/lib/simul
 import { cn } from "@/lib/utils";
 
 const loadOpenWorldScene = () => import("@/components/three/scenes/open-world-scene");
+const loadSimulatorScene = () => import("@/components/three/scenes/simulator-scene");
 
 type PublicPanel = "none" | "map" | "missions" | "avatar" | "npc" | "interior";
 
@@ -93,6 +96,14 @@ export default function PublicWorldExperience({
   const [drillIdx, setDrillIdx] = useState(0);
   const [drillPick, setDrillPick] = useState<string | null>(null);
   const [npcReplyIdx, setNpcReplyIdx] = useState<number | null>(null);
+  const [freeInput, setFreeInput] = useState("");
+  const [freeReply, setFreeReply] = useState<{
+    userText: string;
+    replyDe: string;
+    explanationEn: string;
+    correction?: string;
+  } | null>(null);
+  const [selectedInteriorObj, setSelectedInteriorObj] = useState<string | null>(null);
 
   const updateSave = useCallback(
     (updater: (prev: OpenWorldSaveState) => OpenWorldSaveState) => {
@@ -141,6 +152,8 @@ export default function PublicWorldExperience({
       playCue("select");
       setActiveNpc(npc);
       setNpcReplyIdx(null);
+      setFreeInput("");
+      setFreeReply(null);
       setActiveNpcMood("speaking");
       setPanel("npc");
       speakGerman(npc.greetingDe);
@@ -421,7 +434,7 @@ export default function PublicWorldExperience({
                   {/* Interactive German Response Choices */}
                   <div className="space-y-2">
                     <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                      Choose your German reply (earns +40 XP & speaks aloud)
+                      Choose a phrase OR write your own German reply
                     </p>
                     {activeNpc.quickPhrases.map((phrase, idx) => {
                       const picked = npcReplyIdx === idx;
@@ -453,6 +466,66 @@ export default function PublicWorldExperience({
                       );
                     })}
                   </div>
+
+                  {/* Free-Response German Input with Live Grammar Correction */}
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const text = freeInput.trim();
+                      if (!text) return;
+                      const res = analyzeGermanInput(text, "learning");
+                      setFreeReply({
+                        userText: text,
+                        replyDe: res.replyDe,
+                        explanationEn: res.feedbackEn,
+                        correction: res.detectedMistake,
+                      });
+                      setFreeInput("");
+                      setActiveNpcMood("speaking");
+                      speakGerman(res.replyDe);
+                      playCue(res.detectedMistake ? "select" : "correct");
+                      setXp((x) => x + 45);
+                      setCelebrationTick((c) => c + 1);
+                      toast.success("+45 XP · German response evaluated!");
+                    }}
+                    className="space-y-2 rounded-2xl border border-[#4BA8FF]/30 bg-[#10141D]/85 p-3"
+                  >
+                    <label
+                      htmlFor="npc-free-german"
+                      className="block text-[11px] font-semibold text-[#58DDF5] uppercase"
+                    >
+                      Free-Response German (Live Mistake Check)
+                    </label>
+                    <div className="flex gap-2">
+                      <input
+                        id="npc-free-german"
+                        type="text"
+                        value={freeInput}
+                        onChange={(e) => setFreeInput(e.target.value)}
+                        placeholder="z.B. Ich hätte gern einen Kaffee, bitte."
+                        className="min-w-0 flex-1 rounded-xl border border-white/15 bg-[#1A2230] px-3 py-2 text-xs text-[#F5F7FC] placeholder:text-[#9BA8BE] focus:border-[#4BA8FF] focus:outline-none"
+                      />
+                      <Button type="submit" size="sm" className="rounded-xl px-3">
+                        Send
+                      </Button>
+                    </div>
+                    {freeReply && (
+                      <div className="space-y-1.5 rounded-xl border border-white/10 bg-[#1A2230] p-2.5 text-xs">
+                        <p className="text-[11px] text-[#9BA8BE]">
+                          You: <span lang="de" className="text-[#F5F7FC]">{freeReply.userText}</span>
+                        </p>
+                        <p lang="de" className="font-semibold text-[#F5F7FC]">
+                          {activeNpc.name}: „{freeReply.replyDe}“
+                        </p>
+                        {freeReply.correction && (
+                          <p className="rounded-lg bg-amber-500/15 px-2 py-1 text-[11px] font-medium text-[#E5C47A]">
+                            Correction: {freeReply.correction}
+                          </p>
+                        )}
+                        <p className="text-[11px] text-[#9BA8BE]">{freeReply.explanationEn}</p>
+                      </div>
+                    )}
+                  </form>
                 </div>
 
                 <div className="flex flex-col gap-2 border-t pt-3">
@@ -501,6 +574,55 @@ export default function PublicWorldExperience({
                     >
                       <XIcon className="size-4" />
                     </Button>
+                  </div>
+
+                  {/* Live Interactive 3D Building Interior Stage */}
+                  <div className="h-44 w-full overflow-hidden rounded-2xl border border-[#4BA8FF]/30 bg-[#10141D]">
+                    <SceneHost<SimulatorSceneProps>
+                      load={loadSimulatorScene}
+                      decorative={false}
+                      sceneProps={{
+                        envId: activeInteriorId,
+                        selectedObjectKey: selectedInteriorObj,
+                        overview: true,
+                        characterMood: drillPick === currentDrill.correct ? "speaking" : "listening",
+                        celebrationTick,
+                        onSelectObject: (key) => {
+                          setSelectedInteriorObj(key);
+                          const obj = interiorEnv.objects.find((o) => o.key === key);
+                          if (obj) speakGerman(`${obj.article} ${obj.noun}`);
+                        },
+                      }}
+                      fallback={
+                        <div className="flex size-full flex-col items-center justify-center bg-[#10141D] p-3 text-center">
+                          <span className="text-[10px] font-semibold tracking-wider text-[#58DDF5] uppercase">
+                            3D Interior · {interiorEnv.titleDe}
+                          </span>
+                          <p className="mt-1 text-xs text-[#9BA8BE]">{interiorEnv.missionTitle}</p>
+                        </div>
+                      }
+                      className="size-full"
+                    />
+                  </div>
+
+                  {/* Contextual Interior Vocabulary */}
+                  <div className="flex flex-wrap gap-1.5">
+                    {interiorEnv.objects.slice(0, 5).map((obj) => (
+                      <button
+                        key={obj.key}
+                        type="button"
+                        onClick={() => {
+                          setSelectedInteriorObj(obj.key);
+                          speakGerman(`${obj.article} ${obj.noun}`);
+                        }}
+                        className="cursor-pointer rounded-full border border-[#4BA8FF]/35 bg-[#10141D]/80 px-2.5 py-1 text-[11px] font-medium text-[#F5F7FC] hover:border-[#58DDF5]"
+                      >
+                        <span lang="de" className="font-semibold text-[#58DDF5]">
+                          {obj.article} {obj.noun}
+                        </span>{" "}
+                        · {obj.english}
+                      </button>
+                    ))}
                   </div>
 
                   <div className="rounded-2xl border bg-muted/40 p-3.5">
@@ -849,16 +971,16 @@ function Public2DGameFallback({
   onEnterInterior: (id: SimulatorId, buildingId: string) => void;
 }) {
   return (
-    <div className="flex h-full flex-col justify-between overflow-y-auto bg-gradient-to-br from-[#0A1C16] via-[#133329] to-[#173C30] px-5 pt-26 pb-20 text-[#F5F7F2]">
+    <div className="flex h-full flex-col justify-between overflow-y-auto bg-gradient-to-br from-[#10141D] via-[#151C2A] to-[#1A2230] px-5 pt-26 pb-20 text-[#F5F7FC]">
       <div>
-        <span className="inline-flex rounded-full border border-[#EAC36F]/45 bg-[#EAC36F]/15 px-3 py-0.5 text-[10px] font-semibold tracking-[0.16em] text-[#EAC36F] uppercase">
-          DeutschAI Open-World City · 8 Districts
+        <span className="inline-flex rounded-full border border-[#4BA8FF]/40 bg-[#4BA8FF]/15 px-3 py-0.5 text-[10px] font-semibold tracking-[0.16em] text-[#58DDF5] uppercase">
+          DeutschAI German Open World · Interactive Districts
         </span>
-        <h2 className="mt-2 font-heading text-2xl font-semibold text-[#F5F7F2]">
-          Explore Germany & Speak with 10 AI Residents
+        <h2 className="mt-2 font-heading text-2xl font-semibold text-[#F5F7FC]">
+          Explore Berlin, Munich & Hamburg · Speak with 10 German NPCs
         </h2>
-        <p className="mt-1 text-xs text-[#A5C4B8]">
-          Click any resident to speak German or step inside an interactive German interior.
+        <p className="mt-1 text-xs text-[#9BA8BE]">
+          Select any district resident for live German conversation or step directly inside a 3D interior.
         </p>
       </div>
       <div className="mt-5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
@@ -868,18 +990,18 @@ function Public2DGameFallback({
           return (
             <div
               key={d.id}
-              className="rounded-2xl border border-[#34D399]/25 bg-[#0D241C]/85 p-3.5 transition-colors hover:border-[#EAC36F]/50"
+              className="rounded-2xl border border-white/10 bg-[#1A2230]/90 p-3.5 transition-colors hover:border-[#4BA8FF]/50"
             >
-              <p lang="de" className="font-heading text-sm font-semibold text-[#F5F7F2]">
-                {d.nameDe} <span className="text-[#EAC36F]">({d.level})</span>
+              <p lang="de" className="font-heading text-sm font-semibold text-[#F5F7FC]">
+                {d.nameDe} <span className="text-[#E5C47A]">({d.level})</span>
               </p>
-              <p className="text-[11px] text-[#A5C4B8]">{d.nameEn}</p>
+              <p className="text-[11px] text-[#9BA8BE]">{d.nameEn}</p>
               <div className="mt-2.5 flex flex-wrap gap-1.5">
                 {npc && (
                   <button
                     type="button"
                     onClick={() => onTalkNpc(npc)}
-                    className="cursor-pointer rounded-full border border-white/15 bg-white/8 px-2.5 py-1 text-[11px] font-medium text-[#D8F3E8] hover:border-[#5EEAD4]/50 hover:bg-white/15"
+                    className="cursor-pointer rounded-full border border-white/15 bg-white/8 px-2.5 py-1 text-[11px] font-medium text-[#E2ECFF] hover:border-[#58DDF5]/60 hover:bg-white/15"
                   >
                     Talk: {npc.name}
                   </button>
@@ -888,7 +1010,7 @@ function Public2DGameFallback({
                   <button
                     type="button"
                     onClick={() => b.interiorId && onEnterInterior(b.interiorId, b.id)}
-                    className="cursor-pointer rounded-full bg-gradient-to-r from-[#EAC36F] to-[#F59E0B] px-2.5 py-1 text-[11px] font-semibold text-[#0A1C16] hover:opacity-95"
+                    className="cursor-pointer rounded-full bg-gradient-to-r from-[#4BA8FF] to-[#8E7BFF] px-2.5 py-1 text-[11px] font-semibold text-white hover:opacity-95"
                   >
                     Enter {b.nameEn}
                   </button>

@@ -1,8 +1,9 @@
 "use client";
 
+import { Html } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef, type RefObject } from "react";
-import { DoubleSide, InstancedMesh, Object3D, type Group, type Mesh } from "three";
+import { AdditiveBlending, DoubleSide, InstancedMesh, Object3D, type Group, type Mesh } from "three";
 
 import {
   WORLD_BUILDINGS,
@@ -115,6 +116,15 @@ export function CityWorld({
       {/* Instanced European boulevard trees & glowing wrought-iron streetlamps */}
       <BoulevardTrees count={detail < 0.5 ? 36 : 64} shadows={shadows} />
       <BoulevardStreetlamps />
+
+      {/* Iconic Sculpted 3D Berlin Landmarks: Brandenburger Tor & Berliner Fernsehturm */}
+      <BerlinLandmarksInCity motion={motion} shadows={shadows} />
+
+      {/* Animated German City Traffic Vehicles gliding along the boulevards */}
+      <AnimatedCityTraffic motion={motion} shadows={shadows} />
+
+      {/* Authentic German Street Signs at key City Centre intersections */}
+      <GermanStreetSigns />
 
       {/* Animated German Straßenbahn tram gliding around the central ring boulevard */}
       <CityTram motion={motion} shadows={shadows} />
@@ -762,5 +772,241 @@ function WeatherParticles({
         depthWrite={false}
       />
     </instancedMesh>
+  );
+}
+
+/**
+ * Iconic 3D Berlin Landmarks integrated directly into the playable Open-World City:
+ * - Sculpted Brandenburger Tor with fluted columns, golden archway uplights & Quadriga crest
+ * - Sculpted Berliner Fernsehturm with faceted geodesic sphere, rotating searchlights & beacon
+ */
+function BerlinLandmarksInCity({ motion, shadows }: { motion: boolean; shadows: boolean }) {
+  const sweepRef = useRef<Group>(null);
+  const beaconRef = useRef<Mesh>(null);
+
+  useFrame((state, delta) => {
+    if (!motion) return;
+    const dt = Math.min(delta, 0.05);
+    if (sweepRef.current) sweepRef.current.rotation.y += dt * 0.75;
+    if (beaconRef.current) {
+      const s = 1 + Math.sin(state.clock.elapsedTime * 3.8) * 0.25;
+      beaconRef.current.scale.setScalar(s);
+    }
+  });
+
+  const cols = [-4.2, -2.55, -0.85, 0.85, 2.55, 4.2];
+
+  return (
+    <group>
+      {/* Brandenburger Tor spanning the Northern Boulevard entrance */}
+      <group position={[0, 0, -17.5]}>
+        <mesh position={[0, 0.25, 0]} receiveShadow={shadows}>
+          <boxGeometry args={[10.8, 0.5, 3.2]} />
+          <meshStandardMaterial color="#232A38" roughness={0.7} />
+        </mesh>
+        {cols.map((cx, i) => (
+          <group key={i} position={[cx, 0, 0]}>
+            <mesh position={[0, 2.9, 0]} castShadow={shadows}>
+              <cylinderGeometry args={[0.32, 0.38, 5.2, 14]} />
+              <meshStandardMaterial
+                color="#D9B674"
+                emissive="#E5C47A"
+                emissiveIntensity={0.32}
+                roughness={0.44}
+              />
+            </mesh>
+            <mesh position={[0, 5.6, 0]}>
+              <boxGeometry args={[0.92, 0.28, 0.92]} />
+              <meshStandardMaterial color="#E5C47A" roughness={0.4} />
+            </mesh>
+          </group>
+        ))}
+        {/* Entablature & Attic */}
+        <mesh position={[0, 6.15, 0]} castShadow={shadows}>
+          <boxGeometry args={[10.5, 0.85, 2.7]} />
+          <meshStandardMaterial
+            color="#D2AA65"
+            emissive="#E5C47A"
+            emissiveIntensity={0.28}
+            roughness={0.42}
+          />
+        </mesh>
+        <mesh position={[0, 6.95, 0]} castShadow={shadows}>
+          <boxGeometry args={[5.6, 0.8, 1.9]} />
+          <meshStandardMaterial color="#C59D5A" roughness={0.45} />
+        </mesh>
+        {/* Golden Quadriga Chariot Crest */}
+        <mesh position={[0, 7.85, 0]}>
+          <boxGeometry args={[2.6, 1.0, 0.95]} />
+          <meshStandardMaterial
+            color="#E5C47A"
+            emissive="#E5C47A"
+            emissiveIntensity={0.75}
+            metalness={0.82}
+            roughness={0.2}
+            toneMapped={false}
+          />
+        </mesh>
+      </group>
+
+      {/* Berliner Fernsehturm rising above the East Centre skyline */}
+      <group position={[17.5, 0, -17.5]}>
+        <mesh position={[0, 12.5, 0]} castShadow={shadows}>
+          <cylinderGeometry args={[0.42, 1.15, 25, 18]} />
+          <meshStandardMaterial color="#2C3648" metalness={0.5} roughness={0.38} />
+        </mesh>
+        <mesh position={[0, 21.5, 0]}>
+          <icosahedronGeometry args={[2.35, 2]} />
+          <meshStandardMaterial
+            color="#DCE7F8"
+            emissive="#4BA8FF"
+            emissiveIntensity={0.55}
+            metalness={0.88}
+            roughness={0.16}
+          />
+        </mesh>
+        <mesh position={[0, 21.5, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[2.45, 0.08, 12, 48]} />
+          <meshBasicMaterial color="#E5C47A" toneMapped={false} />
+        </mesh>
+        <group ref={sweepRef} position={[0, 21.5, 0]}>
+          <mesh position={[5.2, -0.8, 0]} rotation={[0, 0, Math.PI / 2.2]}>
+            <coneGeometry args={[1.3, 9.5, 14, 1, true]} />
+            <meshBasicMaterial
+              color="#58DDF5"
+              transparent
+              opacity={0.11}
+              blending={AdditiveBlending}
+              side={DoubleSide}
+              depthWrite={false}
+            />
+          </mesh>
+          <mesh position={[-5.2, -0.8, 0]} rotation={[0, 0, -Math.PI / 2.2]}>
+            <coneGeometry args={[1.3, 9.5, 14, 1, true]} />
+            <meshBasicMaterial
+              color="#E5C47A"
+              transparent
+              opacity={0.11}
+              blending={AdditiveBlending}
+              side={DoubleSide}
+              depthWrite={false}
+            />
+          </mesh>
+        </group>
+        <mesh position={[0, 29.5, 0]}>
+          <cylinderGeometry args={[0.07, 0.25, 11, 10]} />
+          <meshStandardMaterial color="#E2E8F0" metalness={0.78} roughness={0.22} />
+        </mesh>
+        <mesh ref={beaconRef} position={[0, 35.2, 0]}>
+          <sphereGeometry args={[0.32, 12, 12]} />
+          <meshBasicMaterial color="#FF6B57" toneMapped={false} />
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
+/** 6 Sleek Animated German Traffic Vehicles driving smoothly along the main city boulevards. */
+function AnimatedCityTraffic({ motion, shadows }: { motion: boolean; shadows: boolean }) {
+  const carRefs = useRef<(Group | null)[]>([]);
+  const lanes = useMemo(
+    () => [
+      { axis: "x" as const, fixed: 23.2, dir: 1, speed: 7.5, offset: 0, color: "#1A2230" },
+      { axis: "x" as const, fixed: 19.8, dir: -1, speed: 8.2, offset: 32, color: "#E5C47A" },
+      { axis: "x" as const, fixed: -19.8, dir: 1, speed: 6.8, offset: 16, color: "#334155" },
+      { axis: "z" as const, fixed: 23.2, dir: 1, speed: 7.2, offset: 24, color: "#1E3A5F" },
+      { axis: "z" as const, fixed: -23.2, dir: -1, speed: 8.0, offset: 48, color: "#F5F7FC" },
+      { axis: "z" as const, fixed: -19.8, dir: 1, speed: 6.4, offset: 60, color: "#4BA8FF" },
+    ],
+    [],
+  );
+
+  useFrame((state) => {
+    if (!motion) return;
+    const t = state.clock.elapsedTime;
+    carRefs.current.forEach((grp, idx) => {
+      const lane = lanes[idx];
+      if (!grp || !lane) return;
+      const span = 112;
+      const pos = (((t * lane.speed + lane.offset) % span) - span / 2) * lane.dir;
+      if (lane.axis === "x") {
+        grp.position.set(pos, 0.38, lane.fixed);
+        grp.rotation.y = lane.dir === 1 ? Math.PI / 2 : -Math.PI / 2;
+      } else {
+        grp.position.set(lane.fixed, 0.38, pos);
+        grp.rotation.y = lane.dir === 1 ? 0 : Math.PI;
+      }
+    });
+  });
+
+  return (
+    <group>
+      {lanes.map((lane, idx) => (
+        <group
+          key={idx}
+          ref={(el) => {
+            carRefs.current[idx] = el;
+          }}
+        >
+          <mesh castShadow={shadows}>
+            <boxGeometry args={[1.65, 0.52, 3.5]} />
+            <meshStandardMaterial color={lane.color} metalness={0.68} roughness={0.24} />
+          </mesh>
+          <mesh position={[0, 0.44, -0.2]} castShadow={shadows}>
+            <boxGeometry args={[1.4, 0.42, 1.85]} />
+            <meshStandardMaterial color="#10141D" metalness={0.8} roughness={0.18} />
+          </mesh>
+          {/* Glowing Headlights */}
+          <mesh position={[-0.54, 0.04, 1.77]}>
+            <boxGeometry args={[0.32, 0.14, 0.05]} />
+            <meshBasicMaterial color="#F5F7FC" toneMapped={false} />
+          </mesh>
+          <mesh position={[0.54, 0.04, 1.77]}>
+            <boxGeometry args={[0.32, 0.14, 0.05]} />
+            <meshBasicMaterial color="#F5F7FC" toneMapped={false} />
+          </mesh>
+          {/* Red Taillights */}
+          <mesh position={[-0.54, 0.04, -1.77]}>
+            <boxGeometry args={[0.34, 0.12, 0.05]} />
+            <meshBasicMaterial color="#EF4444" toneMapped={false} />
+          </mesh>
+          <mesh position={[0.54, 0.04, -1.77]}>
+            <boxGeometry args={[0.34, 0.12, 0.05]} />
+            <meshBasicMaterial color="#EF4444" toneMapped={false} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+}
+
+/** Authentic German Street Name Signs mounted at major intersections. */
+function GermanStreetSigns() {
+  const signs: { pos: [number, number, number]; name: string; sub: string }[] = [
+    { pos: [-5.5, 0, -11.5], name: "Unter den Linden", sub: "Brandenburger Tor ↑" },
+    { pos: [6.2, 0, 11.2], name: "Bahnhofsallee", sub: "Hauptbahnhof ↓" },
+    { pos: [14.5, 0, -4.5], name: "Universitätsplatz", sub: "Akademie & Campus →" },
+    { pos: [-14.5, 0, 4.5], name: "Marktplatz", sub: "Café & Einkaufen ←" },
+  ];
+
+  return (
+    <group>
+      {signs.map((s) => (
+        <group key={s.name} position={s.pos}>
+          <mesh position={[0, 1.7, 0]}>
+            <cylinderGeometry args={[0.05, 0.06, 3.4, 8]} />
+            <meshStandardMaterial color="#1A2230" metalness={0.7} roughness={0.3} />
+          </mesh>
+          <Html position={[0, 3.45, 0]} center distanceFactor={22} zIndexRange={[5, 0]}>
+            <div className="pointer-events-none rounded-md border border-[#4BA8FF]/60 bg-[#10141D]/92 px-2 py-0.5 text-center whitespace-nowrap shadow-lg">
+              <p lang="de" className="text-[10px] font-bold text-[#F5F7FC]">
+                {s.name}
+              </p>
+              <p className="text-[8px] font-medium text-[#58DDF5]">{s.sub}</p>
+            </div>
+          </Html>
+        </group>
+      ))}
+    </group>
   );
 }
