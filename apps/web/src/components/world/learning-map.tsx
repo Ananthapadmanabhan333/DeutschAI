@@ -121,7 +121,7 @@ export function LearningMap() {
           load={loadWorldScene}
           decorative={false}
           sceneProps={sceneProps}
-          className="aspect-[4/3] rounded-3xl bg-sidebar shadow-raised lg:aspect-auto lg:h-[560px]"
+          className="aspect-[4/3] min-h-[290px] rounded-3xl bg-sidebar shadow-raised sm:aspect-[16/10] lg:aspect-auto lg:h-[560px]"
           fallback={
             <MapFallback districts={sceneProps.districts} chosen={overview ? null : level} />
           }
@@ -169,13 +169,13 @@ function DistrictList({
               aria-label={districtSummary(d)}
               onClick={() => onChoose(d.level as MapLevel)}
               className={cn(
-                "flex w-full items-center gap-3 rounded-xl border bg-card p-2.5 text-left shadow-card transition-colors hover:border-input max-lg:flex-col max-lg:gap-1 max-lg:px-1",
+                "flex h-full w-full items-center gap-3 rounded-xl border bg-card p-2.5 text-left shadow-card transition-colors hover:border-input max-lg:flex-col max-lg:justify-center max-lg:gap-1.5 max-lg:px-1 max-lg:py-2",
                 isChosen && "border-primary ring-2 ring-primary/25 hover:border-primary",
               )}
             >
               <span
                 className={cn(
-                  "grid size-10 shrink-0 place-items-center rounded-full font-heading font-semibold",
+                  "grid size-9 shrink-0 place-items-center rounded-full font-heading text-sm font-semibold sm:size-10 sm:text-base",
                   d.state === "locked"
                     ? "bg-muted text-muted-foreground"
                     : d.state === "done"
@@ -194,11 +194,11 @@ function DistrictList({
                   {d.lessons > 0 ? `${d.done} of ${d.lessons} lessons` : "No courses yet"}
                 </span>
               </span>
-              <span aria-hidden className="text-muted-foreground">
+              <span aria-hidden className="flex h-4 items-center justify-center text-muted-foreground">
                 {d.state === "locked" ? (
-                  <LockIcon className="size-4" />
+                  <LockIcon className="size-3.5 sm:size-4" />
                 ) : d.state === "done" ? (
-                  <CheckIcon className="size-4 text-primary" />
+                  <CheckIcon className="size-3.5 text-primary sm:size-4" />
                 ) : null}
               </span>
             </button>
@@ -285,10 +285,12 @@ function DistrictPanel({ district }: { district: District }) {
                 />
               )}
               {!locked && course.next && (
-                <Button asChild size="sm" className="mt-3 rounded-full">
-                  <Link href={`/lessons/${course.next.id}`}>
-                    {course.done > 0 ? "Continue" : "Start"}: {course.next.title}
-                    <ArrowRightIcon aria-hidden />
+                <Button asChild size="sm" className="mt-3 max-w-full rounded-full">
+                  <Link href={`/lessons/${course.next.id}`} className="max-w-full">
+                    <span className="truncate">
+                      {course.done > 0 ? "Continue" : "Start"}: {course.next.title}
+                    </span>
+                    <ArrowRightIcon className="shrink-0" aria-hidden />
                   </Link>
                 </Button>
               )}

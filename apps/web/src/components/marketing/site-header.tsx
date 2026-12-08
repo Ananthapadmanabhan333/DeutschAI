@@ -14,7 +14,7 @@ export const landingSections = [
 
 export function SiteHeader() {
   return (
-    <header className="mx-auto flex h-18 w-full max-w-6xl items-center gap-2 px-5 sm:px-8">
+    <header className="mx-auto flex h-16 w-full max-w-6xl items-center gap-2 px-4 sm:h-18 sm:px-8">
       <Logo />
       <nav aria-label="Landing page" className="mx-auto hidden md:block">
         <ul className="flex items-center gap-8">

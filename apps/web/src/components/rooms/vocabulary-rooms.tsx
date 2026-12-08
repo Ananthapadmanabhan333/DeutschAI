@@ -114,7 +114,7 @@ export function VocabularyRooms() {
             load={loadRoomScene}
             decorative={false}
             sceneProps={sceneProps}
-            className="aspect-[4/3] rounded-3xl bg-sidebar shadow-raised lg:aspect-auto lg:h-[560px]"
+            className="aspect-[4/3] min-h-[290px] rounded-3xl bg-sidebar shadow-raised sm:aspect-[16/10] lg:aspect-auto lg:h-[560px]"
             fallback={
               <RoomFallback room={roomId} objects={sceneProps.objects} chosen={chosenKey} />
             }
@@ -171,15 +171,18 @@ export function VocabularyRooms() {
 
 function RoomPicker({ current, onPick }: { current: RoomId; onPick: (id: RoomId) => void }) {
   return (
-    <ul aria-label="Rooms" className="flex flex-wrap gap-2">
+    <ul
+      aria-label="Rooms"
+      className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
+    >
       {rooms.map((room) => (
-        <li key={room.id}>
+        <li key={room.id} className="shrink-0">
           <button
             type="button"
             aria-pressed={room.id === current}
             onClick={() => onPick(room.id)}
             className={cn(
-              "h-10 rounded-full border bg-card px-4 text-sm font-medium shadow-card transition-colors hover:border-input",
+              "h-10 whitespace-nowrap rounded-full border bg-card px-4 text-sm font-medium shadow-card transition-colors hover:border-input",
               room.id === current &&
                 "border-primary bg-secondary text-secondary-foreground hover:border-primary",
             )}

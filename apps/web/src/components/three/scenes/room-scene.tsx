@@ -165,7 +165,7 @@ export default function RoomScene({
   const shown = [label(chosen), hovered !== chosen ? label(hovered) : null];
 
   return (
-    <div ref={rootRef} className="absolute inset-0 cursor-grab active:cursor-grabbing">
+    <div ref={rootRef} className="absolute inset-0 cursor-grab touch-none active:cursor-grabbing">
       <SceneCanvas
         quality={quality}
         active={active}
@@ -216,7 +216,7 @@ export default function RoomScene({
                 <div
                   lang="de"
                   className={cn(
-                    "-translate-x-1/2 -translate-y-full rounded-full border px-3.5 py-1.5 text-sm whitespace-nowrap shadow-raised backdrop-blur-md",
+                    "-translate-x-1/2 -translate-y-full rounded-full border px-2.5 py-1 text-xs whitespace-nowrap shadow-raised backdrop-blur-md sm:px-3.5 sm:py-1.5 sm:text-sm",
                     index === 0
                       ? "border-stamp bg-stamp font-semibold text-stamp-foreground"
                       : "border-white/15 bg-sidebar/88 text-sidebar-foreground",

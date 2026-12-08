@@ -54,12 +54,14 @@ export default function DashboardPage() {
   const level = profile.current_level ?? profile.target_level ?? "A1";
   return (
     <>
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-semibold sm:text-[2.5rem]">
+      <div className="mb-5 flex flex-wrap items-start justify-between gap-3 sm:mb-6 sm:gap-4">
+        <div className="min-w-0">
+          <h1 className="text-2xl leading-tight font-semibold sm:text-[2.5rem]">
             {name ? `${greeting()}, ${name}!` : `${greeting()}!`}
           </h1>
-          <p className="mt-1.5 text-muted-foreground">Continue your German where you left off.</p>
+          <p className="mt-1 text-sm text-muted-foreground sm:mt-1.5 sm:text-base">
+            Continue your German where you left off.
+          </p>
         </div>
         <StreakBadges />
       </div>

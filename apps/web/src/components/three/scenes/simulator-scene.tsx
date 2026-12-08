@@ -242,7 +242,7 @@ export default function SimulatorScene({
   const shadows = qualitySettings[quality].shadows;
 
   return (
-    <div ref={rootRef} className="absolute inset-0 cursor-grab active:cursor-grabbing">
+    <div ref={rootRef} className="absolute inset-0 cursor-grab touch-none active:cursor-grabbing">
       <SceneCanvas
         quality={quality}
         active={active}
@@ -395,7 +395,7 @@ export default function SimulatorScene({
                   onSelectObject(obj.key);
                 }}
                 className={cn(
-                  "pointer-events-auto -translate-x-1/2 -translate-y-full cursor-pointer rounded-full border px-3 py-1 text-xs whitespace-nowrap shadow-raised backdrop-blur-md transition-transform hover:scale-105",
+                  "pointer-events-auto -translate-x-1/2 -translate-y-full cursor-pointer rounded-full border px-2 py-0.5 text-[11px] whitespace-nowrap shadow-raised backdrop-blur-md transition-transform hover:scale-105 sm:px-3 sm:py-1 sm:text-xs",
                   isSelected
                     ? "border-stamp bg-stamp font-semibold text-stamp-foreground"
                     : isHovered
@@ -419,15 +419,15 @@ export default function SimulatorScene({
         })}
       </div>
 
-      {/* Top HUD: AI Character presence + Cinema controls (Camera Presets, Soundscape, Theater) */}
+      {/* Top HUD: AI Character presence + Cinema controls (always single aligned row on mobile) */}
       <div
-        className="pointer-events-none absolute inset-x-3 top-3 flex flex-wrap items-center justify-between gap-2"
+        className="pointer-events-none absolute inset-x-2.5 top-2.5 flex items-center justify-between gap-1.5 sm:inset-x-3 sm:top-3 sm:gap-2"
         aria-hidden
       >
-        <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-sidebar/82 px-3 py-1.5 text-xs text-sidebar-foreground shadow-raised backdrop-blur-md">
+        <div className="inline-flex min-w-0 max-w-[54%] items-center gap-1.5 rounded-full border border-white/15 bg-sidebar/82 px-2.5 py-1 text-[11px] text-sidebar-foreground shadow-raised backdrop-blur-md sm:max-w-none sm:gap-2 sm:px-3 sm:py-1.5 sm:text-xs">
           <span
             className={cn(
-              "size-2 rounded-full",
+              "size-2 shrink-0 rounded-full",
               characterMood === "speaking" || characterMood === "thinking"
                 ? "animate-pulse bg-stamp"
                 : characterMood === "listening"
@@ -437,17 +437,20 @@ export default function SimulatorScene({
                     : "bg-sidebar-muted-foreground",
             )}
           />
-          <span className="font-semibold">{env.character.name}</span>
-          <span className="text-sidebar-muted-foreground">· {MOOD_BADGE[characterMood]}</span>
+          <span className="truncate font-semibold">{env.character.name}</span>
+          <span className="hidden truncate text-sidebar-muted-foreground sm:inline">
+            · {MOOD_BADGE[characterMood]}
+          </span>
         </div>
 
-        <div className="pointer-events-auto flex items-center gap-1.5">
+        <div className="pointer-events-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
           <button
             type="button"
             tabIndex={-1}
             onClick={() => setCameraOverride((m) => (m === "tutor" ? null : "tutor"))}
+            title="Focus on AI Tutor"
             className={cn(
-              "inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1.5 text-[11px] font-medium shadow-raised backdrop-blur-md transition-colors",
+              "inline-flex cursor-pointer items-center gap-1 rounded-full border px-2 py-1.5 text-[11px] font-medium shadow-raised backdrop-blur-md transition-colors sm:px-2.5",
               cameraMode === "tutor"
                 ? "border-stamp bg-stamp text-stamp-foreground"
                 : "border-white/15 bg-sidebar/80 text-sidebar-foreground hover:bg-sidebar",
@@ -461,8 +464,9 @@ export default function SimulatorScene({
               type="button"
               tabIndex={-1}
               onClick={() => setCameraOverride((m) => (m === "cinema" ? null : "cinema"))}
+              title="Toggle Cinema orbit"
               className={cn(
-                "inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1.5 text-[11px] font-medium shadow-raised backdrop-blur-md transition-colors",
+                "inline-flex cursor-pointer items-center gap-1 rounded-full border px-2 py-1.5 text-[11px] font-medium shadow-raised backdrop-blur-md transition-colors sm:px-2.5",
                 cameraMode === "cinema"
                   ? "border-stamp bg-stamp text-stamp-foreground"
                   : "border-white/15 bg-sidebar/80 text-sidebar-foreground hover:bg-sidebar",
@@ -478,7 +482,7 @@ export default function SimulatorScene({
             onClick={toggleSoundscape}
             title={soundscapeOn ? "Mute room ambience" : "Play European room ambience"}
             className={cn(
-              "inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1.5 text-[11px] font-medium shadow-raised backdrop-blur-md transition-colors",
+              "inline-flex cursor-pointer items-center gap-1 rounded-full border px-2 py-1.5 text-[11px] font-medium shadow-raised backdrop-blur-md transition-colors sm:px-2.5",
               soundscapeOn
                 ? "border-stamp bg-stamp text-stamp-foreground"
                 : "border-white/15 bg-sidebar/80 text-sidebar-foreground hover:bg-sidebar",
@@ -509,7 +513,7 @@ export default function SimulatorScene({
 
       {/* Bottom HUD: drag/zoom hint & reset */}
       <div
-        className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center justify-between gap-2"
+        className="pointer-events-none absolute inset-x-2.5 bottom-2.5 flex items-center justify-between gap-2 sm:inset-x-3 sm:bottom-3"
         aria-hidden
       >
         <span className="rounded-full border border-white/12 bg-sidebar/75 px-3 py-1 text-[11px] font-medium text-sidebar-foreground/90 backdrop-blur-md">

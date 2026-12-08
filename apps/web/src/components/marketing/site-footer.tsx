@@ -22,7 +22,7 @@ export function SiteFooter() {
   const credits = creditedPhotos();
   return (
     <footer className="bg-sidebar text-sidebar-foreground">
-      <div className="mx-auto grid w-full max-w-6xl gap-10 px-5 py-14 sm:px-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,2fr)]">
+      <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-12 sm:gap-10 sm:px-8 sm:py-14 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,2fr)]">
         <div className="space-y-4">
           <Logo onDark />
           <p className="max-w-sm text-sm text-sidebar-muted-foreground">
@@ -30,11 +30,17 @@ export function SiteFooter() {
             Goethe-Institut. Always confirm with the authority handling your application.
           </p>
         </div>
-        <nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+        <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 sm:gap-8">
           {groups.map((group) => (
-            <div key={group.title}>
+            <div key={group.title} className={group.title === "Legal" ? "col-span-2 sm:col-span-1" : undefined}>
               <h2 className="font-sans text-sm font-semibold">{group.title}</h2>
-              <ul className="mt-3 space-y-2 text-sm">
+              <ul
+                className={
+                  group.title === "Legal"
+                    ? "mt-3 grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:block sm:space-y-2"
+                    : "mt-3 space-y-2 text-sm"
+                }
+              >
                 {group.links.map((link) => (
                   <li key={link.href}>
                     <Link

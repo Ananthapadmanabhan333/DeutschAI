@@ -205,16 +205,19 @@ export function WorldSimulator({ envId }: { envId: SimulatorId }) {
 
   return (
     <div className="space-y-6">
-      {/* Environment quick switcher */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* Environment quick switcher — single-row horizontal rail on mobile */}
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
         <Link
           href="/courses/map"
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+          className="inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
         >
           <ArrowLeftIcon className="size-4" aria-hidden />
           Back to 3D World Map
         </Link>
-        <nav aria-label="3D Simulator Environments" className="flex flex-wrap gap-1.5">
+        <nav
+          aria-label="3D Simulator Environments"
+          className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
+        >
           {SIMULATOR_ENVIRONMENTS.map((item) => {
             const active = item.id === env.id;
             return (
@@ -223,7 +226,7 @@ export function WorldSimulator({ envId }: { envId: SimulatorId }) {
                 href={`/world/${item.id}`}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                  "shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium transition-colors sm:py-1",
                   active
                     ? "border-primary bg-primary text-primary-foreground"
                     : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground",
@@ -253,8 +256,8 @@ export function WorldSimulator({ envId }: { envId: SimulatorId }) {
             className={cn(
               "rounded-3xl border bg-sidebar shadow-raised transition-[height] duration-300",
               theater
-                ? "aspect-[16/9] lg:aspect-auto lg:h-[680px]"
-                : "aspect-[4/3] lg:aspect-auto lg:h-[600px]",
+                ? "aspect-[16/9] min-h-[300px] lg:aspect-auto lg:h-[680px]"
+                : "aspect-[4/3] min-h-[290px] sm:aspect-[16/10] lg:aspect-auto lg:h-[600px]",
             )}
             fallback={
               <Simulator2DFallback
@@ -311,13 +314,13 @@ export function WorldSimulator({ envId }: { envId: SimulatorId }) {
               aria-selected={tab === "mission"}
               onClick={() => setTab("mission")}
               className={cn(
-                "flex cursor-pointer items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-medium transition-colors sm:text-sm",
+                "flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-2 py-2 text-xs font-medium transition-colors sm:px-2.5 sm:text-sm",
                 tab === "mission"
                   ? "bg-card text-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
-              <MessagesSquareIcon className="size-4 shrink-0" aria-hidden />
+              <MessagesSquareIcon className="size-3.5 shrink-0 sm:size-4" aria-hidden />
               <span>AI Mission</span>
             </button>
             <button
@@ -326,15 +329,19 @@ export function WorldSimulator({ envId }: { envId: SimulatorId }) {
               aria-selected={tab === "drill"}
               onClick={enterDrillMode}
               className={cn(
-                "flex cursor-pointer items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-medium transition-colors sm:text-sm",
+                "flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-2 py-2 text-xs font-medium transition-colors sm:px-2.5 sm:text-sm",
                 tab === "drill"
                   ? "bg-card text-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
-              <GraduationCapIcon className="size-4 shrink-0" aria-hidden />
+              <GraduationCapIcon className="size-3.5 shrink-0 sm:size-4" aria-hidden />
               <span>
-                3D Drill ({solvedDrillIds.size}/{env.drills.length})
+                3D Drill
+                <span className="max-sm:hidden">
+                  {" "}
+                  ({solvedDrillIds.size}/{env.drills.length})
+                </span>
               </span>
             </button>
             <button
@@ -343,13 +350,13 @@ export function WorldSimulator({ envId }: { envId: SimulatorId }) {
               aria-selected={tab === "objects"}
               onClick={() => setTab("objects")}
               className={cn(
-                "flex cursor-pointer items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-medium transition-colors sm:text-sm",
+                "flex cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-2 py-2 text-xs font-medium transition-colors sm:px-2.5 sm:text-sm",
                 tab === "objects"
                   ? "bg-card text-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
-              <BoxIcon className="size-4 shrink-0" aria-hidden />
+              <BoxIcon className="size-3.5 shrink-0 sm:size-4" aria-hidden />
               <span>3D Props</span>
             </button>
           </div>
@@ -357,7 +364,7 @@ export function WorldSimulator({ envId }: { envId: SimulatorId }) {
           {tab === "mission" ? (
             <section
               aria-labelledby="mission-heading"
-              className="flex flex-1 flex-col gap-4 rounded-3xl border bg-card p-5 shadow-card"
+              className="flex flex-1 flex-col gap-4 rounded-3xl border bg-card p-4 shadow-card sm:p-5"
             >
               {activeConversation ? (
                 <>
@@ -496,24 +503,26 @@ export function WorldSimulator({ envId }: { envId: SimulatorId }) {
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-col gap-2.5 sm:flex-row">
                     <Button
                       size="lg"
                       onClick={launchMission}
                       disabled={startConversation.isPending}
-                      className="flex-1 rounded-full"
+                      className="w-full rounded-full sm:flex-1"
                     >
-                      <MessagesSquareIcon className="size-4" aria-hidden />
-                      {startConversation.isPending
-                        ? `Calling ${env.character.name}…`
-                        : `Start live German mission with ${env.character.name}`}
+                      <MessagesSquareIcon className="size-4 shrink-0" aria-hidden />
+                      <span className="truncate">
+                        {startConversation.isPending
+                          ? `Calling ${env.character.name}…`
+                          : `Start live mission with ${env.character.name}`}
+                      </span>
                     </Button>
                     <Button
                       type="button"
                       variant="outline"
                       size="lg"
                       onClick={enterDrillMode}
-                      className="rounded-full"
+                      className="w-full rounded-full sm:w-auto"
                     >
                       <GraduationCapIcon className="size-4" aria-hidden />
                       Try 3D Drill
@@ -567,8 +576,8 @@ export function WorldSimulator({ envId }: { envId: SimulatorId }) {
                   </p>
                 </div>
 
-                {/* Multiple-choice spatial grammar options */}
-                <div className="grid gap-2 sm:grid-cols-3">
+                {/* Multiple-choice spatial grammar options — 3 balanced columns even on phones */}
+                <div className="grid grid-cols-3 gap-2">
                   {currentDrill.options.map((opt) => {
                     const isPicked = drillChoice === opt;
                     const isRight = opt === currentDrill.correct;
@@ -580,7 +589,7 @@ export function WorldSimulator({ envId }: { envId: SimulatorId }) {
                         onClick={() => answerDrill(opt)}
                         lang="de"
                         className={cn(
-                          "cursor-pointer rounded-2xl border px-4 py-3 text-center font-heading text-base font-semibold transition-all disabled:cursor-default",
+                          "cursor-pointer truncate rounded-2xl border px-2 py-3 text-center font-heading text-sm font-semibold transition-all disabled:cursor-default sm:px-4 sm:text-base",
                           !drillAnswered &&
                             "border-border bg-background hover:-translate-y-0.5 hover:border-primary hover:bg-primary/5",
                           drillAnswered &&

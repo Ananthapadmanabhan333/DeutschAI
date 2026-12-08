@@ -37,6 +37,7 @@
   }
   html {
     color-scheme: light;
+    overflow-x: clip;
   }
   html.dark {
     color-scheme: dark;
@@ -44,6 +45,7 @@
   body {
     @apply bg-background text-foreground font-sans antialiased;
     font-feature-settings: "cv11", "ss01"; /* Inter: single-storey a off, open digits */
+    overflow-x: clip;
   }
   /* Titles and display moments are set in Playfair Display; everything else in Inter. */
   h1,
@@ -161,6 +163,15 @@
 .sidebar-scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--sidebar-border) transparent;
+}
+
+/* Clean horizontal pill rails on mobile without ugly scrollbars. */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -82,11 +82,13 @@ export default function DistrictCardScene({
   }, []);
 
   return (
-    <div ref={rootRef} className="absolute inset-0 cursor-grab active:cursor-grabbing">
+    <div ref={rootRef} className="absolute inset-0 cursor-grab touch-pan-y active:cursor-grabbing">
       <SceneCanvas
         quality={quality}
         active={active}
         ambient={motion}
+        cinematic
+        exposure={1.06}
         camera={{ position: meta.camera, fov: 44, near: 0.1, far: 160 }}
         onReady={onReady}
         onError={onError}

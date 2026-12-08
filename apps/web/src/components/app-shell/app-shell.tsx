@@ -86,12 +86,12 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <div className="flex min-w-0 flex-col">
         <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur-md">
-          <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-3 px-4 sm:px-8">
+          <div className="mx-auto flex h-15 w-full max-w-6xl items-center gap-2 px-3.5 sm:h-16 sm:gap-3 sm:px-8">
             <Logo href="/dashboard" className="lg:hidden" />
             <div className="ml-auto flex flex-1 justify-end lg:ml-0 lg:justify-start">
               <AppSearch />
             </div>
-            <div className="flex items-center gap-1.5 lg:ml-auto">
+            <div className="flex items-center gap-1 sm:gap-1.5 lg:ml-auto">
               {account ? (
                 <>
                   <NotificationBell />
@@ -106,7 +106,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <main
           id="main"
-          className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-28 sm:px-8 lg:pt-8 lg:pb-16"
+          className="mx-auto w-full max-w-6xl flex-1 px-3.5 pt-5 pb-28 sm:px-8 sm:pt-6 lg:pt-8 lg:pb-16"
         >
           {/* Pages read route params; Suspense keeps the frame static while they resolve. */}
           <Suspense fallback={<PageSkeleton />}>

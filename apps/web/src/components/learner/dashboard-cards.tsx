@@ -87,7 +87,7 @@ export function StreakBadges() {
   const { streak, xp_total } = motivation.data;
   const flame = flameState(streak);
   const pill =
-    "hover-lift inline-flex h-10 items-center gap-2 rounded-full border bg-card px-4 text-sm font-medium shadow-card hover:border-input";
+    "hover-lift inline-flex h-9 items-center gap-1.5 rounded-full border bg-card px-3 text-xs font-medium shadow-card hover:border-input sm:h-10 sm:gap-2 sm:px-4 sm:text-sm";
   return (
     <ul className="flex flex-wrap gap-2" aria-label="Your streak, XP and level">
       <li>

@@ -189,7 +189,7 @@ export default function GraphScene({
   };
 
   return (
-    <div ref={rootRef} className="absolute inset-0 cursor-grab active:cursor-grabbing">
+    <div ref={rootRef} className="absolute inset-0 cursor-grab touch-none active:cursor-grabbing">
       <SceneCanvas
         quality={quality}
         active={active}
@@ -283,7 +283,7 @@ export default function GraphScene({
                 <span className="font-heading text-[10px] font-bold tracking-wide opacity-80">
                   {node.level}
                 </span>
-                <span lang="de" className="max-w-[140px] truncate">
+                <span lang="de" className="max-w-[105px] truncate sm:max-w-[140px]">
                   {node.german_term}
                 </span>
               </button>

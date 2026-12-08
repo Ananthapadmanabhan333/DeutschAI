@@ -261,7 +261,7 @@ export default function WorldScene({
   const motion = !reducedMotion;
 
   return (
-    <div ref={rootRef} className="absolute inset-0 cursor-grab active:cursor-grabbing">
+    <div ref={rootRef} className="absolute inset-0 cursor-grab touch-none active:cursor-grabbing">
       <SceneCanvas
         quality={quality}
         active={active}
@@ -394,10 +394,10 @@ export default function WorldScene({
 
       {/* Atmosphere switcher & interactive orbit HUD */}
       <div
-        className="pointer-events-none absolute inset-x-3 bottom-3 flex flex-wrap items-center justify-between gap-2"
+        className="pointer-events-none absolute inset-x-2.5 bottom-2.5 flex items-center justify-between gap-1.5 sm:inset-x-3 sm:bottom-3 sm:gap-2"
         aria-hidden
       >
-        <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-white/15 bg-sidebar/75 p-1 shadow-raised backdrop-blur-md">
+        <div className="pointer-events-auto flex items-center gap-0.5 rounded-full border border-white/15 bg-sidebar/75 p-0.5 shadow-raised backdrop-blur-md sm:gap-1 sm:p-1">
           {MOOD_LIST.map(({ id, icon: Icon, label }) => {
             const activeMood = mood === id;
             return (
@@ -407,7 +407,7 @@ export default function WorldScene({
                 tabIndex={-1}
                 onClick={() => setMood(id)}
                 className={cn(
-                  "inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors",
+                  "inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2 py-1 text-[11px] font-medium transition-colors sm:px-2.5",
                   activeMood
                     ? "bg-stamp text-stamp-foreground shadow-sm"
                     : "text-sidebar-foreground/80 hover:bg-white/10 hover:text-sidebar-foreground",
@@ -420,21 +420,21 @@ export default function WorldScene({
           })}
         </div>
 
-        <div className="pointer-events-auto flex items-center gap-1.5">
+        <div className="pointer-events-auto flex items-center gap-1 sm:gap-1.5">
           {motion && (
             <button
               type="button"
               tabIndex={-1}
               onClick={toggleTour}
               className={cn(
-                "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-medium shadow-raised backdrop-blur-md transition-colors",
+                "inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1.5 text-[11px] font-medium shadow-raised backdrop-blur-md transition-colors sm:gap-1.5 sm:px-3",
                 touring
                   ? "border-stamp bg-stamp text-stamp-foreground"
                   : "border-white/15 bg-sidebar/80 text-sidebar-foreground hover:bg-sidebar",
               )}
             >
               <ClapperboardIcon className="size-3" />
-              <span>{touring ? "Stop tour" : "Welt-Tour"}</span>
+              <span>{touring ? "Stop" : "Tour"}</span>
             </button>
           )}
           <button
@@ -443,7 +443,7 @@ export default function WorldScene({
             onClick={toggleAmbience}
             title={ambienceOn ? "Mute alpine ambience" : "Play alpine dusk ambience"}
             className={cn(
-              "inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1.5 text-[11px] font-medium shadow-raised backdrop-blur-md transition-colors",
+              "inline-flex cursor-pointer items-center gap-1 rounded-full border px-2 py-1.5 text-[11px] font-medium shadow-raised backdrop-blur-md transition-colors sm:px-2.5",
               ambienceOn
                 ? "border-stamp bg-stamp text-stamp-foreground"
                 : "border-white/15 bg-sidebar/80 text-sidebar-foreground hover:bg-sidebar",
@@ -456,10 +456,10 @@ export default function WorldScene({
               type="button"
               tabIndex={-1}
               onClick={resetOrbit}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-sidebar/82 px-3 py-1.5 text-[11px] font-medium text-sidebar-foreground shadow-raised backdrop-blur-md hover:bg-sidebar"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/15 bg-sidebar/82 px-2.5 py-1.5 text-[11px] font-medium text-sidebar-foreground shadow-raised backdrop-blur-md hover:bg-sidebar sm:gap-1.5 sm:px-3"
             >
               <RotateCcwIcon className="size-3" />
-              Reset
+              <span className="max-sm:hidden">Reset</span>
             </button>
           ) : (
             <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-sidebar/65 px-3 py-1.5 text-[11px] text-sidebar-foreground/85 backdrop-blur-md max-md:hidden">

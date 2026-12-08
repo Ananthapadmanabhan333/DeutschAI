@@ -92,27 +92,27 @@ export default function LandingPage() {
     <>
       <SiteHeader />
       <main id="main">
-        <section className="mx-auto grid w-full max-w-6xl gap-10 px-5 pt-8 pb-16 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-6 lg:pt-10 lg:pb-24">
+        <section className="mx-auto grid w-full max-w-6xl gap-8 px-4 pt-6 pb-14 sm:gap-10 sm:px-8 sm:pt-8 sm:pb-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-6 lg:pt-10 lg:pb-24">
           <div className="lg:py-10">
-            <h1 className="text-[2.75rem] leading-[1.05] font-semibold sm:text-6xl lg:text-[4.25rem]">
+            <h1 className="text-[2.25rem] leading-[1.08] font-semibold sm:text-5xl lg:text-[4.25rem] lg:leading-[1.05]">
               Learn German with clarity, confidence and joy
             </h1>
-            <p className="mt-6 max-w-[32rem] text-lg text-muted-foreground">
+            <p className="mt-4 max-w-[32rem] text-base leading-relaxed text-muted-foreground sm:mt-6 sm:text-lg">
               Lessons, an AI tutor and exam practice for adults in India working towards the German
               level their visa, job or degree asks for.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild size="lg" className="rounded-full px-6">
+            <div className="mt-6 grid grid-cols-1 gap-3 sm:mt-8 sm:flex sm:flex-wrap">
+              <Button asChild size="lg" className="w-full rounded-full px-6 sm:w-auto">
                 <Link href="/sign-up">
                   Start learning free
                   <ArrowRightIcon aria-hidden />
                 </Link>
               </Button>
-              <Button asChild size="lg" variant="outline" className="rounded-full px-6">
+              <Button asChild size="lg" variant="outline" className="w-full rounded-full px-6 sm:w-auto">
                 <a href="#how-it-works">See how it works</a>
               </Button>
             </div>
-            <dl className="mt-12 grid max-w-xl grid-cols-1 gap-5 sm:grid-cols-3 sm:gap-4">
+            <dl className="mt-8 grid max-w-xl grid-cols-1 gap-4 sm:mt-12 sm:grid-cols-3 sm:gap-4">
               {highlights.map((item) => (
                 <div key={item.value} className="flex items-center gap-3">
                   <IconTile icon={item.icon} tone="terracotta" size="md" className="rounded-full" />
@@ -126,7 +126,7 @@ export default function LandingPage() {
               ))}
             </dl>
           </div>
-          <LandingHeroScene className="aspect-[4/3] rounded-3xl bg-sidebar sm:aspect-[16/10] lg:-mr-8 lg:aspect-[5/6] lg:rounded-l-none lg:rounded-r-[2.5rem] lg:mask-wave-left">
+          <LandingHeroScene className="aspect-[4/3] min-h-[270px] rounded-3xl bg-sidebar sm:aspect-[16/10] lg:-mr-8 lg:aspect-[5/6] lg:rounded-l-none lg:rounded-r-[2.5rem] lg:mask-wave-left">
             <PhotoPanel
               photo="landing"
               priority
@@ -142,12 +142,12 @@ export default function LandingPage() {
           aria-labelledby="route-title"
           className="scroll-mt-6 border-y bg-card"
         >
-          <div className="mx-auto grid w-full max-w-6xl gap-10 px-5 py-20 sm:px-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-start">
+          <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-14 sm:gap-10 sm:px-8 sm:py-20 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-start">
             <div className="lg:sticky lg:top-10">
-              <h2 id="route-title" className="text-4xl font-semibold">
+              <h2 id="route-title" className="text-2xl font-semibold sm:text-3xl lg:text-4xl">
                 Start from the level your route asks for
               </h2>
-              <p className="mt-4 max-w-md text-muted-foreground">
+              <p className="mt-3 max-w-md text-muted-foreground sm:mt-4">
                 Choose why you&apos;re learning German. DeutschAI sets that level as your target,
                 starts from the German you have now and plans each week towards it.
               </p>
@@ -159,16 +159,16 @@ export default function LandingPage() {
         <section
           id="features"
           aria-labelledby="features-title"
-          className="mx-auto w-full max-w-6xl scroll-mt-6 px-5 py-20 sm:px-8"
+          className="mx-auto w-full max-w-6xl scroll-mt-6 px-4 py-14 sm:px-8 sm:py-20"
         >
-          <h2 id="features-title" className="max-w-2xl text-4xl font-semibold">
+          <h2 id="features-title" className="max-w-2xl text-2xl font-semibold sm:text-3xl lg:text-4xl">
             Everything you practise, in one place
           </h2>
-          <p className="mt-4 max-w-xl text-muted-foreground">
+          <p className="mt-3 max-w-xl text-muted-foreground sm:mt-4">
             Every exercise you get wrong is saved by type, such as noun gender, case or word order,
             so your reviews come from the mistakes you actually make.
           </p>
-          <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-8 grid gap-4 sm:mt-12 sm:grid-cols-2 lg:grid-cols-4">
             {practiceAreas.map((area) => (
               <li key={area.title} className="rounded-xl border bg-card p-5 shadow-card">
                 <IconTile icon={area.icon} tone="sage" />
@@ -184,15 +184,15 @@ export default function LandingPage() {
           aria-labelledby="levels-title"
           className="scroll-mt-6 border-y bg-muted/50"
         >
-          <div className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8">
-            <h2 id="levels-title" className="max-w-2xl text-4xl font-semibold">
+          <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-8 sm:py-20">
+            <h2 id="levels-title" className="max-w-2xl text-2xl font-semibold sm:text-3xl lg:text-4xl">
               Courses written for life in Germany
             </h2>
-            <p className="mt-4 max-w-xl text-muted-foreground">
+            <p className="mt-3 max-w-xl text-muted-foreground sm:mt-4">
               Each course follows the CEFR level and prepares you for that level&apos;s Goethe and
               telc exams. B1 follows once our teachers have written and reviewed it.
             </p>
-            <ul className="mt-12 grid gap-5 md:grid-cols-2">
+            <ul className="mt-8 grid gap-5 sm:mt-12 md:grid-cols-2">
               {courses.map((course) => (
                 <li
                   key={course.level}
@@ -231,19 +231,19 @@ export default function LandingPage() {
         <section
           id="exams"
           aria-labelledby="exams-title"
-          className="mx-auto w-full max-w-6xl scroll-mt-6 px-5 py-20 sm:px-8"
+          className="mx-auto w-full max-w-6xl scroll-mt-6 px-4 py-14 sm:px-8 sm:py-20"
         >
-          <div className="grid gap-10 rounded-3xl bg-sidebar p-8 text-sidebar-foreground shadow-raised sm:p-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center">
+          <div className="grid gap-8 rounded-3xl bg-sidebar p-6 text-sidebar-foreground shadow-raised sm:gap-10 sm:p-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center">
             <div>
-              <h2 id="exams-title" className="text-4xl font-semibold">
+              <h2 id="exams-title" className="text-2xl font-semibold sm:text-3xl lg:text-4xl">
                 Sit the exam before the exam
               </h2>
-              <p className="mt-4 max-w-lg text-sidebar-muted-foreground">
+              <p className="mt-3 max-w-lg text-sidebar-muted-foreground sm:mt-4">
                 Mock papers in the format of the Goethe-Zertifikat and telc Deutsch, timed like the
                 real thing. Reading and listening are scored at once; writing and speaking are
                 marked against the exam&apos;s criteria, so you know which part needs work.
               </p>
-              <Button asChild variant="stamp" size="lg" className="mt-8 rounded-full px-6">
+              <Button asChild variant="stamp" size="lg" className="mt-6 w-full rounded-full px-6 sm:mt-8 sm:w-auto">
                 <Link href="/sign-up">Try a mock exam</Link>
               </Button>
             </div>
@@ -273,22 +273,22 @@ export default function LandingPage() {
           aria-labelledby="free-access-title"
           className="scroll-mt-6 border-y bg-card"
         >
-          <div className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8">
-            <div className="grid gap-10 rounded-3xl border bg-background p-8 shadow-card sm:p-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center">
+          <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-8 sm:py-20">
+            <div className="grid gap-8 rounded-3xl border bg-background p-6 shadow-card sm:gap-10 sm:p-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center">
               <div>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground">
                   <SparklesIcon className="size-3.5" aria-hidden />
                   Open Access · Zero Paywalls
                 </span>
-                <h2 id="free-access-title" className="mt-4 text-4xl font-semibold">
+                <h2 id="free-access-title" className="mt-4 text-2xl font-semibold sm:text-3xl lg:text-4xl">
                   Completely free. Every level, every 3D world.
                 </h2>
-                <p className="mt-4 max-w-xl text-muted-foreground">
+                <p className="mt-3 max-w-xl text-muted-foreground sm:mt-4">
                   No subscriptions, no paid tiers, and no credit card required. DeutschAI gives
                   every learner full, unrestricted access to the entire A1–C1 German platform.
                 </p>
-                <div className="mt-7 flex flex-wrap gap-3">
-                  <Button asChild size="lg" className="rounded-full px-6">
+                <div className="mt-6 flex flex-wrap gap-3 sm:mt-7">
+                  <Button asChild size="lg" className="w-full rounded-full px-6 sm:w-auto">
                     <Link href="/sign-up">
                       Start learning free
                       <ArrowRightIcon aria-hidden />
@@ -321,15 +321,18 @@ export default function LandingPage() {
 
         <section
           aria-labelledby="languages-title"
-          className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8"
+          className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-8 sm:py-20"
         >
-          <h2 id="languages-title" className="max-w-2xl text-4xl font-semibold">
+          <h2 id="languages-title" className="max-w-2xl text-2xl font-semibold sm:text-3xl lg:text-4xl">
             Grammar explained in the language you think in. The German stays German.
           </h2>
-          <ul className="mt-10 flex flex-wrap gap-x-10 gap-y-4" aria-label="Explanation languages">
+          <ul
+            className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 sm:mt-10 sm:flex sm:flex-wrap sm:gap-x-10 sm:gap-y-4"
+            aria-label="Explanation languages"
+          >
             {explanationLanguages.map((language) => (
-              <li key={language.id} className="flex flex-col">
-                <span lang={language.id} className="text-3xl font-medium sm:text-4xl">
+              <li key={language.id} className="flex min-w-0 flex-col">
+                <span lang={language.id} className="truncate text-2xl font-medium sm:text-4xl">
                   {language.native}
                 </span>
                 {language.id !== "en" && (
@@ -340,12 +343,12 @@ export default function LandingPage() {
           </ul>
         </section>
 
-        <section className="mx-auto w-full max-w-6xl px-5 pb-20 sm:px-8">
-          <div className="flex flex-wrap items-center justify-between gap-6 rounded-3xl border bg-secondary px-8 py-10 sm:px-12">
-            <p className="max-w-lg font-heading text-3xl font-semibold text-secondary-foreground">
+        <section className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-8 sm:pb-20">
+          <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border bg-secondary px-6 py-8 sm:flex-row sm:items-center sm:px-12 sm:py-10">
+            <p className="max-w-lg font-heading text-2xl font-semibold text-secondary-foreground sm:text-3xl">
               Know your route? Set your goal in two minutes.
             </p>
-            <Button asChild size="lg" className="rounded-full px-6">
+            <Button asChild size="lg" className="w-full rounded-full px-6 sm:w-auto">
               <Link href="/sign-up">
                 Start learning free
                 <ArrowRightIcon aria-hidden />

@@ -317,7 +317,7 @@ export default function LandingScene({
 
   const motion = !reducedMotion;
   return (
-    <div ref={root} className="absolute inset-0 cursor-grab active:cursor-grabbing">
+    <div ref={root} className="absolute inset-0 cursor-grab touch-pan-y active:cursor-grabbing">
       <SceneCanvas
         quality={quality}
         active={active}
@@ -352,28 +352,39 @@ export default function LandingScene({
       {/* Active landmark linguistic & cultural caption card */}
       {focusedLabel && focusedNote && (
         <div
-          className="pointer-events-auto absolute top-3 left-3 max-w-xs rounded-2xl border border-white/15 bg-sidebar/88 p-3.5 text-sidebar-foreground shadow-raised backdrop-blur-md"
+          className="pointer-events-auto absolute inset-x-2.5 top-2.5 rounded-2xl border border-white/15 bg-sidebar/90 p-2.5 text-sidebar-foreground shadow-raised backdrop-blur-md sm:right-auto sm:top-3 sm:left-3 sm:max-w-xs sm:p-3.5"
           aria-hidden
         >
           <div className="flex items-center justify-between gap-2">
-            <span lang="de" className="font-heading text-base font-semibold">
+            <span lang="de" className="font-heading text-sm font-semibold sm:text-base">
               <span className={ARTICLE_TONE[focusedLabel.article]}>{focusedLabel.article}</span>{" "}
               {focusedLabel.noun}
             </span>
-            <button
-              type="button"
-              tabIndex={-1}
-              onClick={() => speakGermanWord(`${focusedLabel.article} ${focusedLabel.noun}`)}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-[11px] font-medium hover:bg-white/20"
-            >
-              <Volume2Icon className="size-3 text-stamp" />
-              Hear
-            </button>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                tabIndex={-1}
+                onClick={() => speakGermanWord(`${focusedLabel.article} ${focusedLabel.noun}`)}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-[11px] font-medium hover:bg-white/20"
+              >
+                <Volume2Icon className="size-3 text-stamp" />
+                Hear
+              </button>
+              <button
+                type="button"
+                tabIndex={-1}
+                onClick={resetView}
+                aria-label="Close caption"
+                className="inline-flex size-5 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/10 text-[11px] hover:bg-white/20"
+              >
+                ×
+              </button>
+            </div>
           </div>
-          <p className="mt-0.5 text-xs text-sidebar-muted-foreground">
+          <p className="mt-0.5 text-[11px] text-sidebar-muted-foreground sm:text-xs">
             {focusedLabel.english} · Plural: <span lang="de">{focusedNote.plural}</span>
           </p>
-          <p className="mt-1.5 text-xs leading-relaxed text-sidebar-foreground/90">
+          <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-sidebar-foreground/90 sm:mt-1.5 sm:line-clamp-none sm:text-xs">
             {focusedNote.note}
           </p>
         </div>
@@ -433,12 +444,12 @@ export default function LandingScene({
         })}
       </div>
 
-      {/* Subtle glassmorphic 3D studio HUD: mood switcher + orbit reset */}
+      {/* Subtle glassmorphic 3D studio HUD: mood switcher + guided tour + ambience */}
       <div
-        className="pointer-events-none absolute inset-x-3 bottom-3 flex flex-wrap items-center justify-between gap-2"
+        className="pointer-events-none absolute inset-x-2.5 bottom-2.5 flex items-center justify-between gap-1.5 sm:inset-x-3 sm:bottom-3 sm:gap-2"
         aria-hidden
       >
-        <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-white/15 bg-sidebar/75 p-1 shadow-raised backdrop-blur-md">
+        <div className="pointer-events-auto flex items-center gap-0.5 rounded-full border border-white/15 bg-sidebar/75 p-0.5 shadow-raised backdrop-blur-md sm:gap-1 sm:p-1">
           {MOOD_LIST.map(({ id, icon: Icon, label }) => {
             const selected = mood === id;
             return (
@@ -448,7 +459,7 @@ export default function LandingScene({
                 tabIndex={-1}
                 onClick={() => setMood(id)}
                 className={cn(
-                  "inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors",
+                  "inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2 py-1 text-[11px] font-medium transition-colors sm:px-2.5",
                   selected
                     ? "bg-stamp text-stamp-foreground shadow-sm"
                     : "text-sidebar-foreground/80 hover:bg-white/10 hover:text-sidebar-foreground",
@@ -461,21 +472,21 @@ export default function LandingScene({
           })}
         </div>
 
-        <div className="pointer-events-auto flex items-center gap-1.5">
+        <div className="pointer-events-auto flex items-center gap-1 sm:gap-1.5">
           {motion && (
             <button
               type="button"
               tabIndex={-1}
               onClick={toggleTour}
               className={cn(
-                "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-medium shadow-raised backdrop-blur-md transition-colors",
+                "inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1.5 text-[11px] font-medium shadow-raised backdrop-blur-md transition-colors sm:gap-1.5 sm:px-3",
                 touring
                   ? "border-stamp bg-stamp text-stamp-foreground"
                   : "border-white/15 bg-sidebar/80 text-sidebar-foreground hover:bg-sidebar",
               )}
             >
               <ClapperboardIcon className="size-3" />
-              <span>{touring ? "Stop tour" : "Kino-Tour"}</span>
+              <span>{touring ? "Stop" : "Tour"}</span>
             </button>
           )}
           <button
@@ -484,7 +495,7 @@ export default function LandingScene({
             onClick={toggleAmbience}
             title={ambienceOn ? "Mute dusk ambience" : "Play German town ambience"}
             className={cn(
-              "inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1.5 text-[11px] font-medium shadow-raised backdrop-blur-md transition-colors",
+              "inline-flex cursor-pointer items-center gap-1 rounded-full border px-2 py-1.5 text-[11px] font-medium shadow-raised backdrop-blur-md transition-colors sm:px-2.5",
               ambienceOn
                 ? "border-stamp bg-stamp text-stamp-foreground"
                 : "border-white/15 bg-sidebar/80 text-sidebar-foreground hover:bg-sidebar",
@@ -497,10 +508,10 @@ export default function LandingScene({
               type="button"
               tabIndex={-1}
               onClick={resetView}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-sidebar/80 px-3 py-1.5 text-[11px] font-medium text-sidebar-foreground shadow-raised backdrop-blur-md transition-colors hover:bg-sidebar"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/15 bg-sidebar/80 px-2.5 py-1.5 text-[11px] font-medium text-sidebar-foreground shadow-raised backdrop-blur-md transition-colors hover:bg-sidebar sm:gap-1.5 sm:px-3"
             >
               <RotateCcwIcon className="size-3" />
-              Reset
+              <span className="max-sm:hidden">Reset</span>
             </button>
           ) : (
             <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-sidebar/65 px-3 py-1.5 text-[11px] text-sidebar-foreground/85 backdrop-blur-md max-md:hidden">
