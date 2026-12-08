@@ -176,7 +176,7 @@ export function UniversePlayground({
   const [selectedLevel, setSelectedLevel] = useState<CefrLevel>(liveSnapshot?.cefrLevel ?? "A1");
   const [activeCase, setActiveCase] = useState<GrammarCaseId>("nominativ");
   const [grammarTopicId, setGrammarTopicId] = useState<string | undefined>(undefined);
-  const [vocabEnv] = useState<ApartmentVocabObject["environment"]>("apartment");
+  const [vocabEnv, setVocabEnv] = useState<ApartmentVocabObject["environment"]>("apartment");
   const vocabObjects = LessonManager.objectsForEnvironment(vocabEnv);
   const [selectedVocabId, setSelectedVocabId] = useState<string>(vocabObjects[0]?.id ?? "tisch");
   const [tutorMode, setTutorMode] = useState<
@@ -328,10 +328,19 @@ export function UniversePlayground({
   const vocabProps: VocabApartmentSceneProps = {
     objects: vocabObjects,
     selectedId: activeVocab.id,
+    activeEnvironment: vocabEnv,
+    onChangeEnvironment: (nextEnv) => {
+      setVocabEnv(nextEnv);
+      const nextList = LessonManager.objectsForEnvironment(nextEnv);
+      if (nextList[0]) setSelectedVocabId(nextList[0].id);
+    },
     onSelectObject: (obj) => {
       AudioManager.playCue("select");
       setSelectedVocabId(obj.id);
       AudioManager.speakGerman(`${obj.article} ${obj.lemma}`);
+    },
+    onQuizResult: (obj, correct) => {
+      recordAssessment("vocab", `3d-${obj.id}`, correct, "article");
     },
   };
 
