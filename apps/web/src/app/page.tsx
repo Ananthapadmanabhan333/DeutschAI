@@ -57,28 +57,28 @@ export default function LandingPage() {
           </span>
         </Link>
 
-        <nav aria-label="Primary" className="flex items-center gap-2 sm:gap-4">
+        <nav aria-label="Primary" className="flex shrink-0 items-center gap-2 sm:gap-4">
           <Link
             href="/play"
-            className="hidden text-sm font-medium text-[#9AA7BD] transition-colors hover:text-[#F4F7FB] sm:inline"
+            className="hidden text-sm font-medium whitespace-nowrap text-[#9AA7BD] transition-colors hover:text-[#F4F7FB] sm:inline"
           >
             Fullscreen 3D
           </Link>
           <Link
             href="/courses"
-            className="hidden text-sm font-medium text-[#9AA7BD] transition-colors hover:text-[#F4F7FB] sm:inline"
+            className="hidden text-sm font-medium whitespace-nowrap text-[#9AA7BD] transition-colors hover:text-[#F4F7FB] sm:inline"
           >
             Courses
           </Link>
           <Link
             href="/sign-in"
-            className="rounded-full px-3 py-1.5 text-sm font-medium text-[#DCE7F8] transition-colors hover:bg-white/10"
+            className="shrink-0 rounded-full px-3 py-1.5 text-sm font-medium whitespace-nowrap text-[#DCE7F8] transition-colors hover:bg-white/10"
           >
             Sign in
           </Link>
           <Link
             href="/sign-up"
-            className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#3B82F6] to-[#8B5CF6] px-4 py-1.5 text-sm font-semibold text-white shadow-[0_0_20px_rgba(59,130,246,0.35)] transition-opacity hover:opacity-95"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-[#3B82F6] to-[#8B5CF6] px-4 py-1.5 text-sm font-semibold whitespace-nowrap text-white shadow-[0_0_20px_rgba(59,130,246,0.35)] transition-opacity hover:opacity-95"
           >
             Start Free
             <ArrowRightIcon className="size-3.5" aria-hidden />

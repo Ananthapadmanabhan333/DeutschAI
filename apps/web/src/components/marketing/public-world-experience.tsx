@@ -849,34 +849,37 @@ function Public2DGameFallback({
   onEnterInterior: (id: SimulatorId, buildingId: string) => void;
 }) {
   return (
-    <div className="flex h-full flex-col justify-between overflow-y-auto bg-gradient-to-br from-[#0D211B] via-[#173C30] to-[#1D4739] p-5 text-sidebar-foreground">
+    <div className="flex h-full flex-col justify-between overflow-y-auto bg-gradient-to-br from-[#0B0E14] via-[#111827] to-[#0E1525] px-5 pt-26 pb-20 text-[#F4F7FB]">
       <div>
-        <span className="inline-flex rounded-full bg-stamp px-3 py-0.5 font-heading text-xs font-bold text-stamp-foreground">
-          DEUTSCHAI OPEN-WORLD CITY · 8 DISTRICTS
+        <span className="inline-flex rounded-full border border-sky-400/35 bg-sky-500/15 px-3 py-0.5 text-[10px] font-semibold tracking-[0.16em] text-[#38BDF8] uppercase">
+          DeutschAI Open-World City · 8 Districts
         </span>
-        <h2 className="mt-2 font-heading text-2xl font-semibold">
+        <h2 className="mt-2 font-heading text-2xl font-semibold text-[#F4F7FB]">
           Explore Germany & Speak with 10 AI Residents
         </h2>
-        <p className="mt-1 text-xs text-sidebar-muted-foreground">
+        <p className="mt-1 text-xs text-[#9AA7BD]">
           Click any resident to speak German or step inside an interactive German interior.
         </p>
       </div>
-      <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
         {WORLD_DISTRICTS.map((d) => {
           const npc = WORLD_NPCS.find((n) => n.districtId === d.id);
           const b = WORLD_BUILDINGS.find((x) => x.districtId === d.id && x.interiorId);
           return (
-            <div key={d.id} className="rounded-2xl border border-white/15 bg-white/8 p-3">
-              <p lang="de" className="font-heading text-sm font-semibold">
-                {d.nameDe} <span className="text-stamp">({d.level})</span>
+            <div
+              key={d.id}
+              className="rounded-2xl border border-white/10 bg-[#151B28]/85 p-3.5 transition-colors hover:border-sky-400/35"
+            >
+              <p lang="de" className="font-heading text-sm font-semibold text-[#F4F7FB]">
+                {d.nameDe} <span className="text-[#D7B56D]">({d.level})</span>
               </p>
-              <p className="text-[11px] text-sidebar-muted-foreground">{d.nameEn}</p>
-              <div className="mt-2 flex flex-wrap gap-1.5">
+              <p className="text-[11px] text-[#9AA7BD]">{d.nameEn}</p>
+              <div className="mt-2.5 flex flex-wrap gap-1.5">
                 {npc && (
                   <button
                     type="button"
                     onClick={() => onTalkNpc(npc)}
-                    className="cursor-pointer rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[11px] hover:bg-white/20"
+                    className="cursor-pointer rounded-full border border-white/15 bg-white/8 px-2.5 py-1 text-[11px] font-medium text-[#DCE7F8] hover:border-sky-400/50 hover:bg-white/15"
                   >
                     Talk: {npc.name}
                   </button>
@@ -885,7 +888,7 @@ function Public2DGameFallback({
                   <button
                     type="button"
                     onClick={() => b.interiorId && onEnterInterior(b.interiorId, b.id)}
-                    className="cursor-pointer rounded-full bg-stamp px-2.5 py-1 text-[11px] font-semibold text-stamp-foreground"
+                    className="cursor-pointer rounded-full bg-gradient-to-r from-[#3B82F6] to-[#8B5CF6] px-2.5 py-1 text-[11px] font-semibold text-white hover:opacity-95"
                   >
                     Enter {b.nameEn}
                   </button>
