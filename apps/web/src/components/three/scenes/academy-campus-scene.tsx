@@ -1,10 +1,11 @@
 "use client";
 
-import { Html } from "@react-three/drei";
+import { Html, Sparkles, Stars } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MathUtils, Vector3, type Group, type Mesh, type MeshBasicMaterial, type MeshStandardMaterial } from "three";
 
+import { CinemaPostProcessing } from "@/components/three/cinema-postprocessing";
 import { SceneCanvas } from "@/components/three/scene-canvas";
 import type { SceneProps } from "@/components/three/scene-host";
 import { CameraController } from "@/components/universe/camera-controller";
@@ -121,11 +122,31 @@ export default function AcademyCampusScene({
           distance={26}
         />
 
-        {/* Illuminated Midnight Plaza */}
+        {/* Illuminated Deep Forest Emerald Plaza */}
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
           <circleGeometry args={[34, 64]} />
-          <meshStandardMaterial color="#0F141F" roughness={0.62} metalness={0.28} />
+          <meshStandardMaterial color="#0D241C" roughness={0.54} metalness={0.35} />
         </mesh>
+
+        <Stars
+          radius={70}
+          depth={35}
+          count={quality === "low" ? 300 : 900}
+          factor={2.4}
+          fade
+          speed={reducedMotion ? 0 : 0.6}
+        />
+
+        {!reducedMotion && (
+          <Sparkles
+            count={quality === "low" ? 35 : 90}
+            scale={[34, 14, 34]}
+            position={[0, 6.5, 0]}
+            size={2.6}
+            speed={0.45}
+            color="#EAC36F"
+          />
+        )}
 
         {/* Animated Orbital Academy Walkway Rings */}
         <AnimatedPlazaRings reducedMotion={reducedMotion} accentColor={focusBuilding.accentColor} />
@@ -166,6 +187,8 @@ export default function AcademyCampusScene({
           minDistance={10}
           maxDistance={34}
         />
+
+        {quality !== "low" && <CinemaPostProcessing bloom vignette />}
       </SceneCanvas>
 
       {/* User-Friendly Bottom-Left 3D Campus Guide & Quick Controls */}

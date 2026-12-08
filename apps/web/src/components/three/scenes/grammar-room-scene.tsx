@@ -1,10 +1,11 @@
 "use client";
 
-import { Html } from "@react-three/drei";
+import { Html, Sparkles, Stars } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MathUtils, Vector3, type Group, type Mesh } from "three";
 
+import { CinemaPostProcessing } from "@/components/three/cinema-postprocessing";
 import { SceneCanvas } from "@/components/three/scene-canvas";
 import type { SceneProps } from "@/components/three/scene-host";
 import { CameraController } from "@/components/universe/camera-controller";
@@ -169,11 +170,31 @@ export default function GrammarRoomScene({
           distance={20}
         />
 
-        {/* Graphite Chamber Floor */}
+        {/* Deep Emerald Architectural Chamber Floor */}
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
           <circleGeometry args={[14, 48]} />
-          <meshStandardMaterial color="#111623" roughness={0.55} metalness={0.35} />
+          <meshStandardMaterial color="#0D241C" roughness={0.5} metalness={0.38} />
         </mesh>
+
+        <Stars
+          radius={55}
+          depth={30}
+          count={quality === "low" ? 250 : 750}
+          factor={2.2}
+          fade
+          speed={reducedMotion ? 0 : 0.55}
+        />
+
+        {!reducedMotion && (
+          <Sparkles
+            count={quality === "low" ? 30 : 75}
+            scale={[18, 9, 16]}
+            position={[0, 4.2, 0]}
+            size={2.3}
+            speed={0.5}
+            color="#5EEAD4"
+          />
+        )}
 
         {/* Animated Concentric Chamber Rings */}
         <ChamberRings accent={focused.color} reducedMotion={reducedMotion} />
@@ -218,6 +239,8 @@ export default function GrammarRoomScene({
           minDistance={7.5}
           maxDistance={20}
         />
+
+        {quality !== "low" && <CinemaPostProcessing bloom vignette />}
       </SceneCanvas>
 
       {/* User-Friendly Bottom-Left 3D Grammar Clarity & Animation Controls */}

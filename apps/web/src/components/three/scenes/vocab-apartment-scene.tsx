@@ -1,10 +1,11 @@
 "use client";
 
-import { Html } from "@react-three/drei";
+import { Html, Sparkles } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MathUtils, type Group, type Mesh, type MeshStandardMaterial } from "three";
 
+import { CinemaPostProcessing } from "@/components/three/cinema-postprocessing";
 import { SceneCanvas } from "@/components/three/scene-canvas";
 import type { SceneProps } from "@/components/three/scene-host";
 import { CameraController } from "@/components/universe/camera-controller";
@@ -116,23 +117,33 @@ export default function VocabApartmentScene({
           />
         )}
 
-        {/* Architectural Apartment Floor, Subtle Rug & Open Cutaway Walls */}
+        {/* Architectural Emerald Apartment Floor, Subtle Rug & Open Cutaway Walls */}
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
           <planeGeometry args={[10, 8]} />
-          <meshStandardMaterial color="#181F2C" roughness={0.68} metalness={0.2} />
+          <meshStandardMaterial color="#102920" roughness={0.62} metalness={0.24} />
         </mesh>
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0.4]}>
           <planeGeometry args={[4.4, 3.0]} />
-          <meshStandardMaterial color="#1F293D" roughness={0.9} metalness={0.05} />
+          <meshStandardMaterial color="#173C30" roughness={0.85} metalness={0.08} />
         </mesh>
         <mesh position={[0, 1.8, -3.1]}>
           <boxGeometry args={[10, 3.6, 0.2]} />
-          <meshStandardMaterial color="#121722" roughness={0.82} />
+          <meshStandardMaterial color="#0D221B" roughness={0.78} />
         </mesh>
         <mesh position={[-3.7, 1.8, 0]}>
           <boxGeometry args={[0.2, 3.6, 6.4]} />
-          <meshStandardMaterial color="#101520" roughness={0.85} />
+          <meshStandardMaterial color="#0B1D17" roughness={0.82} />
         </mesh>
+        {!reducedMotion && (
+          <Sparkles
+            count={quality === "low" ? 20 : 55}
+            scale={[9, 4, 7]}
+            position={[0, 2.0, 0]}
+            size={2.0}
+            speed={0.35}
+            color="#EAC36F"
+          />
+        )}
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, 0]}>
           <ringGeometry args={[4.4, 4.52, 4]} />
           <meshBasicMaterial color={selectedMeta.color} transparent opacity={0.34} />
@@ -165,6 +176,8 @@ export default function VocabApartmentScene({
           minDistance={5}
           maxDistance={15}
         />
+
+        {quality !== "low" && <CinemaPostProcessing bloom vignette />}
       </SceneCanvas>
 
       {/* User-Friendly Bottom-Left 3D Gender Legend, Room Switcher & Object Tour Controls */}

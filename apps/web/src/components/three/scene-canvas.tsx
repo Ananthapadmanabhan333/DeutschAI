@@ -97,17 +97,17 @@ export function SceneCanvas({
 
 /**
  * Zero-network procedural studio IBL environment built purely from Lightformer panels in the
- * DeutschAI 3D Universe palette (ice-white overhead softbox, champagne-gold key bounce,
- * electric-blue cool rim, and violet atmospheric ring). Rendered once to a 128px PMREM cubemap.
+ * classic DeutschAI Deep Forest Emerald & Champagne Gold palette (warm ivory overhead skylight,
+ * champagne-gold key bounce, rich emerald rim fill, and soft mint atmospheric ring).
  */
 function ProceduralStudioEnv() {
   return (
-    <Environment resolution={128} frames={1} environmentIntensity={0.48}>
-      {/* Overhead ice-white architectural skylight */}
+    <Environment resolution={128} frames={1} environmentIntensity={0.62}>
+      {/* Overhead warm ivory architectural skylight */}
       <Lightformer
         form="rect"
-        intensity={1.7}
-        color="#F4F7FB"
+        intensity={1.85}
+        color="#F5F7F2"
         scale={[14, 14, 1]}
         position={[0, 10, 0]}
         rotation={[Math.PI / 2, 0, 0]}
@@ -115,28 +115,28 @@ function ProceduralStudioEnv() {
       {/* Champagne-gold warm key bounce */}
       <Lightformer
         form="circle"
-        intensity={2.2}
-        color="#D7B56D"
-        scale={7}
+        intensity={2.6}
+        color="#EAC36F"
+        scale={8}
         position={[9, 5, 8]}
         target={[0, 0, 0]}
       />
-      {/* Electric-blue architectural rim fill */}
+      {/* Rich emerald architectural rim fill */}
       <Lightformer
         form="rect"
-        intensity={1.5}
-        color="#3B82F6"
-        scale={[10, 6, 1]}
-        position={[-9, 3, -6]}
+        intensity={1.8}
+        color="#10B981"
+        scale={[12, 7, 1]}
+        position={[-9, 4, -6]}
         target={[0, 0, 0]}
       />
-      {/* Subtle violet atmospheric bounce */}
+      {/* Soft mint atmospheric horizon bounce */}
       <Lightformer
         form="ring"
-        intensity={0.9}
-        color="#8B5CF6"
-        scale={10}
-        position={[0, -6, 0]}
+        intensity={1.1}
+        color="#5EEAD4"
+        scale={11}
+        position={[0, -5, 0]}
         rotation={[-Math.PI / 2, 0, 0]}
       />
     </Environment>
