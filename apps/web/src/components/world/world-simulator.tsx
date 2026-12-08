@@ -207,13 +207,24 @@ export function WorldSimulator({ envId }: { envId: SimulatorId }) {
     <div className="space-y-6">
       {/* Environment quick switcher — single-row horizontal rail on mobile */}
       <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
-        <Link
-          href="/courses/map"
-          className="inline-flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeftIcon className="size-4" aria-hidden />
-          Back to 3D World Map
-        </Link>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href="/world/city"
+            className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+          >
+            <ArrowLeftIcon className="size-4" aria-hidden />
+            Back to Open-World City
+          </Link>
+          <span className="text-muted-foreground/40" aria-hidden>
+            ·
+          </span>
+          <Link
+            href="/courses/map"
+            className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+          >
+            A1–C1 Map
+          </Link>
+        </div>
         <nav
           aria-label="3D Simulator Environments"
           className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"

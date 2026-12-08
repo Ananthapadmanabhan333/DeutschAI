@@ -102,10 +102,10 @@ export default function DashboardPage() {
 function WorldsLauncher() {
   const worlds = [
     {
-      href: "/world/cafe",
+      href: "/world/city",
       icon: CompassIcon,
-      title: "3D Café & Simulators",
-      body: "Playable 3D Café, Station, Market, University & Office with AI characters.",
+      title: "3D Open-World City",
+      body: "Walk 8 German districts in third-person 3D with 10 AI NPCs & 6 interiors.",
     },
     {
       href: "/courses/map",

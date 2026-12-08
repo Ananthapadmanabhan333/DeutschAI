@@ -714,6 +714,25 @@ function EnvironmentShell({
           </mesh>
         </group>
       )}
+
+      {envId === "clinic" && (
+        <group>
+          {/* Clinical consultation desk */}
+          <mesh position={[-0.65, 0.44, -0.4]} castShadow={shadows} receiveShadow={shadows}>
+            <boxGeometry args={[1.6, 0.88, 0.72]} />
+            <meshStandardMaterial color="#F2EEE6" roughness={0.55} />
+          </mesh>
+          {/* Architectural terracotta clinic emblem cross on back wall */}
+          <mesh position={[-2.1, 2.35, -2.9]}>
+            <boxGeometry args={[0.16, 0.56, 0.04]} />
+            <meshBasicMaterial color="#B85C38" toneMapped={false} />
+          </mesh>
+          <mesh position={[-2.1, 2.35, -2.9]}>
+            <boxGeometry args={[0.56, 0.16, 0.04]} />
+            <meshBasicMaterial color="#B85C38" toneMapped={false} />
+          </mesh>
+        </group>
+      )}
     </group>
   );
 }
@@ -1111,19 +1130,94 @@ function PropGeometry({
           ))}
         </group>
       );
-    case "plant":
-      return (
-        <group>
-          <mesh position={[0, 0.22, 0]} castShadow={shadows}>
-            <cylinderGeometry args={[0.22, 0.16, 0.44, 10]} />
-            {mat("#B85C38", 0.85)}
+      case "plant":
+        return (
+          <group>
+            <mesh position={[0, 0.22, 0]} castShadow={shadows}>
+              <cylinderGeometry args={[0.22, 0.16, 0.44, 10]} />
+              {mat("#B85C38", 0.85)}
+            </mesh>
+            <mesh position={[0, 0.78, 0]} castShadow={shadows}>
+              <icosahedronGeometry args={[0.36, 1]} />
+              {mat("#2F5D4A", 0.82)}
+            </mesh>
+          </group>
+        );
+      case "monitor":
+        return (
+          <group>
+            <mesh position={[0, 0.28, 0]} castShadow={shadows}>
+              <boxGeometry args={[0.68, 0.46, 0.08]} />
+              {mat("#24312D", 0.45, 0.2)}
+            </mesh>
+            <mesh position={[0, 0.28, 0.046]}>
+              <boxGeometry args={[0.58, 0.36, 0.01]} />
+              <meshBasicMaterial color="#102B23" toneMapped={false} />
+            </mesh>
+            <mesh position={[0, 0.3, 0.055]}>
+              <boxGeometry args={[0.46, 0.035, 0.01]} />
+              <meshBasicMaterial color="#7FCB9C" toneMapped={false} />
+            </mesh>
+            <mesh position={[0, 0.02, 0]}>
+              <cylinderGeometry args={[0.04, 0.08, 0.14, 8]} />
+              {mat("#8F9894", 0.4, 0.4)}
+            </mesh>
+          </group>
+        );
+      case "bed":
+        return (
+          <group>
+            <mesh position={[0, 0.36, 0]} castShadow={shadows} receiveShadow={shadows}>
+              <boxGeometry args={[1.15, 0.24, 1.95]} />
+              {mat("#F7F2E9", 0.75)}
+            </mesh>
+            <mesh position={[0, 0.54, -0.68]} castShadow={shadows}>
+              <boxGeometry args={[0.82, 0.16, 0.36]} />
+              {mat("#DCE7DB", 0.82)}
+            </mesh>
+            <mesh position={[0, 0.15, 0]} castShadow={shadows}>
+              <boxGeometry args={[1.05, 0.24, 1.85]} />
+              {mat("#2C3B36", 0.6, 0.25)}
+            </mesh>
+          </group>
+        );
+      case "chart":
+        return (
+          <group>
+            <mesh position={[0, 0.04, 0]} castShadow={shadows}>
+              <boxGeometry args={[0.3, 0.06, 0.38]} />
+              {mat("#173C30", 0.7)}
+            </mesh>
+            <mesh position={[0, 0.08, 0]}>
+              <boxGeometry args={[0.24, 0.02, 0.3]} />
+              {mat("#F7F2E9", 0.85)}
+            </mesh>
+          </group>
+        );
+      case "medicine":
+        return (
+          <group>
+            <mesh position={[0, 0.42, 0]} castShadow={shadows}>
+              <boxGeometry args={[0.76, 0.84, 0.36]} />
+              {mat("#ECE6DA", 0.6)}
+            </mesh>
+            <mesh position={[0, 0.44, 0.19]}>
+              <boxGeometry args={[0.1, 0.3, 0.02]} />
+              <meshBasicMaterial color="#2F5D4A" toneMapped={false} />
+            </mesh>
+            <mesh position={[0, 0.44, 0.19]}>
+              <boxGeometry args={[0.3, 0.1, 0.02]} />
+              <meshBasicMaterial color="#2F5D4A" toneMapped={false} />
+            </mesh>
+          </group>
+        );
+      case "prescription":
+        return (
+          <mesh position={[0, 0.02, 0]} castShadow={shadows}>
+            <boxGeometry args={[0.26, 0.03, 0.18]} />
+            {mat("#F4D4C6", 0.78)}
           </mesh>
-          <mesh position={[0, 0.78, 0]} castShadow={shadows}>
-            <icosahedronGeometry args={[0.36, 1]} />
-            {mat("#2F5D4A", 0.82)}
-          </mesh>
-        </group>
-      );
+        );
     default:
       return (
         <mesh position={[0, 0.15, 0]} castShadow={shadows}>

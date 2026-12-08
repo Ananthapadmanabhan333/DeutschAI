@@ -10,10 +10,10 @@
 | --- | --- | --- |
 | TypeScript (`pnpm --filter @deutschai/web typecheck`) | Full Next.js 16 web app (`next typegen && tsc --noEmit`) | **PASS** (0 errors) |
 | ESLint (`pnpm --filter @deutschai/web lint`) | `--max-warnings=0` across web app | **PASS** (0 errors, 0 warnings) |
-| Web Unit & Accessibility Tests (Vitest + axe-core) | 44 test files / 249 tests (3D geometry budgets, route-access, simulators + objective evaluation, free access, learning map, rooms, grammar, writing, dashboard, auth) | **PASS** (249/249) |
+| Web Unit & Accessibility Tests (Vitest + axe-core) | 45 test files / 253 tests (Open-World 8-district city & collision solver, 6 interiors, 3D geometry budgets, route-access, free access, learning map, rooms, grammar, writing, dashboard, auth) | **PASS** (253/253) |
 | Mobile Unit Tests (`pnpm --filter @deutschai/mobile exec jest tests/plan.test.tsx`) | Free Open Access mobile alignment | **PASS** |
-| Production Build (`pnpm --filter @deutschai/web build`) | Next.js 16.5 Turbopack static & partial prerender (51/51 routes, including `/world` & `/world/[env]`) | **PASS** |
-| Bundle Budgets (`pnpm --filter @deutschai/web check:bundle`) | `index` 289/300 KB · `sign-in` 383/400 KB · `dashboard` 407/410 KB · `progress` 394/410 KB · `plans` 389/410 KB · `courses/map` 397/410 KB · `achievements` 394/410 KB · `vocabulary/rooms` 394/410 KB | **PASS** (8/8 under gzip cap) |
+| Production Build (`pnpm --filter @deutschai/web build`) | Next.js 16.5 Turbopack static & partial prerender (52/52 routes, including `/world/city` & `/world/[env]`) | **PASS** |
+| Bundle Budgets (`pnpm --filter @deutschai/web check:bundle`) | `index` 289/300 KB · `sign-in` 383/400 KB · `dashboard` 406/410 KB · `progress` 394/410 KB · `plans` 389/410 KB · `courses/map` 397/410 KB · `achievements` 394/410 KB · `vocabulary/rooms` 394/410 KB | **PASS** (8/8 under gzip cap) |
 | Live Vercel Production Deploy (`vercel --prod`) | Vercel Services (Next.js Web + FastAPI Backend) | **READY** |
 
 ## Key Regression Verifications

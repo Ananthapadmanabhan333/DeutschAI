@@ -7,9 +7,9 @@ import {
 } from "./simulators";
 
 describe("3D simulator environments", () => {
-  it("defines all five CEFR interactive German worlds with valid backend scenarios, drills, and culture notes", () => {
+  it("defines all six CEFR interactive German worlds with valid backend scenarios, drills, and culture notes", () => {
     const ids = SIMULATOR_ENVIRONMENTS.map((e) => e.id);
-    expect(ids).toEqual(["cafe", "station", "supermarket", "university", "office"]);
+    expect(ids).toEqual(["cafe", "station", "supermarket", "university", "office", "clinic"]);
 
     const knownBackendScenarios = new Set([
       "restaurant",
@@ -17,6 +17,7 @@ describe("3D simulator environments", () => {
       "shopping",
       "university",
       "job_interview",
+      "hospital_handover",
     ]);
 
     for (const env of SIMULATOR_ENVIRONMENTS) {
