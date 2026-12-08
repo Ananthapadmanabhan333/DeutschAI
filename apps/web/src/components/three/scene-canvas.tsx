@@ -97,44 +97,44 @@ export function SceneCanvas({
 
 /**
  * Zero-network procedural studio IBL environment built purely from Lightformer panels in the
- * DeutschAI palette (warm ivory overhead softbox, champagne-gold golden-hour key bounce, and
- * deep emerald cool fill). Rendered once to a 128px PMREM cubemap on mount.
+ * DeutschAI 3D Universe palette (ice-white overhead softbox, champagne-gold key bounce,
+ * electric-blue cool rim, and violet atmospheric ring). Rendered once to a 128px PMREM cubemap.
  */
 function ProceduralStudioEnv() {
   return (
-    <Environment resolution={128} frames={1} environmentIntensity={0.42}>
-      {/* Overhead warm ivory skylight */}
+    <Environment resolution={128} frames={1} environmentIntensity={0.48}>
+      {/* Overhead ice-white architectural skylight */}
       <Lightformer
         form="rect"
-        intensity={1.6}
-        color="#FFF5E4"
+        intensity={1.7}
+        color="#F4F7FB"
         scale={[14, 14, 1]}
         position={[0, 10, 0]}
         rotation={[Math.PI / 2, 0, 0]}
       />
-      {/* Golden-hour warm key bounce */}
+      {/* Champagne-gold warm key bounce */}
       <Lightformer
         form="circle"
-        intensity={2.4}
-        color="#F6CE8E"
+        intensity={2.2}
+        color="#D7B56D"
         scale={7}
         position={[9, 5, 8]}
         target={[0, 0, 0]}
       />
-      {/* Cool European sage-emerald fill bounce */}
+      {/* Electric-blue architectural rim fill */}
       <Lightformer
         form="rect"
-        intensity={1.1}
-        color="#6EA08E"
+        intensity={1.5}
+        color="#3B82F6"
         scale={[10, 6, 1]}
         position={[-9, 3, -6]}
         target={[0, 0, 0]}
       />
-      {/* Subtle warm terracotta floor bounce */}
+      {/* Subtle violet atmospheric bounce */}
       <Lightformer
         form="ring"
-        intensity={0.65}
-        color="#C98A68"
+        intensity={0.9}
+        color="#8B5CF6"
         scale={10}
         position={[0, -6, 0]}
         rotation={[-Math.PI / 2, 0, 0]}

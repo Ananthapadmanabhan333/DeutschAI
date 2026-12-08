@@ -180,18 +180,81 @@
  * champagne-gold hairline accents, and tactile 3D flashcard flip primitives.
  */
 :root {
-  --surface-cinematic: #0d221b;
-  --surface-cinematic-elevated: #133127;
-  --border-gold-subtle: rgb(215 181 109 / 0.24);
-  --shadow-cinematic: 0 24px 60px -24px rgb(6 18 14 / 0.65), 0 4px 16px -6px rgb(6 18 14 / 0.35);
+  --surface-cinematic: #0b0e14;
+  --surface-cinematic-elevated: #151923;
+  --border-gold-subtle: rgb(215 181 109 / 0.28);
+  --shadow-cinematic: 0 24px 64px -20px rgb(2 6 14 / 0.85), 0 4px 20px -6px rgb(59 130 246 / 0.16);
   --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* DeutschAI 3D Universe Palette */
+  --u-charcoal: #0b0e14;
+  --u-graphite: #151923;
+  --u-graphite-2: #1e2433;
+  --u-electric: #3b82f6;
+  --u-cyan: #38bdf8;
+  --u-violet: #8b5cf6;
+  --u-ice: #f4f7fb;
+  --u-gold: #d7b56d;
+}
+
+/* Full-universe Midnight Architectural surface overrides for 3D spatial realms */
+.universe-shell {
+  --background: #0b0e14;
+  --foreground: #f4f7fb;
+  --card: #151923;
+  --card-foreground: #f4f7fb;
+  --popover: #181e2c;
+  --popover-foreground: #f4f7fb;
+  --primary: #3b82f6;
+  --primary-foreground: #f4f7fb;
+  --secondary: #1e2433;
+  --secondary-foreground: #dbe7ff;
+  --muted: #161b26;
+  --muted-foreground: #9aa7bd;
+  --accent: #222a3c;
+  --accent-foreground: #f4f7fb;
+  --border: rgb(148 163 184 / 0.18);
+  --input: rgb(148 163 184 / 0.34);
+  --ring: #38bdf8;
+  --sidebar: #0e121b;
+  --sidebar-foreground: #f4f7fb;
+  --sidebar-muted-foreground: #9aa7bd;
+  --sidebar-accent: #1b2232;
+  --sidebar-border: rgb(148 163 184 / 0.16);
+  background-color: #0b0e14;
+  color: #f4f7fb;
+}
+
+.universe-shell.high-contrast {
+  --card: #0f131c;
+  --muted-foreground: #d1dcf0;
+  --border: rgb(244 247 251 / 0.42);
 }
 
 @utility aaa-surface {
-  background: linear-gradient(155deg, #173c30 0%, #102b23 58%, #0b1f19 100%);
-  border: 1px solid rgb(215 181 109 / 0.22);
+  background: linear-gradient(155deg, #161c29 0%, #10141f 55%, #0b0e14 100%);
+  border: 1px solid rgb(59 130 246 / 0.28);
   box-shadow: var(--shadow-cinematic);
-  color: #f7f2e9;
+  color: #f4f7fb;
+}
+
+@utility holo-pod {
+  background: linear-gradient(160deg, rgb(21 25 35 / 0.88) 0%, rgb(11 14 20 / 0.92) 100%);
+  border: 1px solid rgb(56 189 248 / 0.28);
+  box-shadow:
+    0 20px 50px -22px rgb(0 0 0 / 0.9),
+    inset 0 1px 0 rgb(244 247 251 / 0.08);
+  backdrop-filter: blur(14px);
+  color: #f4f7fb;
+}
+
+@utility holo-dock {
+  background: linear-gradient(180deg, rgb(21 25 35 / 0.92) 0%, rgb(11 14 20 / 0.96) 100%);
+  border: 1px solid rgb(139 92 246 / 0.34);
+  box-shadow:
+    0 18px 46px -14px rgb(0 0 0 / 0.92),
+    0 0 0 1px rgb(56 189 248 / 0.14);
+  backdrop-filter: blur(18px);
 }
 
 @utility aaa-card {

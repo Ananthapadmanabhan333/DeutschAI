@@ -97,10 +97,10 @@ export function ImmersiveMenu({
       role="dialog"
       aria-modal="true"
       aria-label="DeutschAI Command Menu"
-      className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-[#081712]/96 text-[#F7F2E9] backdrop-blur-xl motion-safe:animate-enter"
+      className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-[#080B12]/96 text-[#F4F7FB] backdrop-blur-xl motion-safe:animate-enter"
     >
       {/* Top Bar: Identity + Close */}
-      <div className="border-b border-stamp/20 bg-[#0D221B]/95 px-4 py-3.5 sm:px-8">
+      <div className="border-b border-sky-400/20 bg-[#0E121B]/95 px-4 py-3.5 sm:px-8">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <span className="aaa-gold-pill rounded-full px-3 py-1 font-heading text-xs font-semibold tracking-[0.18em] uppercase">

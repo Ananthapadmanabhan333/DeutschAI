@@ -12,9 +12,52 @@ import { useState } from "react";
 import { fold } from "@/components/app-shell/app-search";
 import { SentenceBracketLab } from "@/components/learning/sentence-bracket-lab";
 import { topicIcon } from "@/components/learning/topic-icon";
+import { SceneHost } from "@/components/three/scene-host";
+import type { GrammarCaseId, GrammarRoomSceneProps } from "@/components/three/scenes/grammar-room-scene";
 import { useGrammarTopics, type CefrLevel } from "@/lib/api/queries";
 import { levelNames } from "@/lib/levels";
+import { AudioManager } from "@/lib/universe";
 import { cn } from "@/lib/utils";
+
+const loadGrammarRoom = () => import("@/components/three/scenes/grammar-room-scene");
+
+const CASE_INFO: Record<
+  GrammarCaseId,
+  { title: string; role: string; articles: string; exampleDe: string; exampleEn: string; color: string }
+> = {
+  nominativ: {
+    title: "Nominativ",
+    role: "Subject (Who / What acts)",
+    articles: "der · die · das · die (Pl.)",
+    exampleDe: "Der Student lernt im 3D-Raum.",
+    exampleEn: "The student learns in the 3D room.",
+    color: "#38BDF8",
+  },
+  akkusativ: {
+    title: "Akkusativ",
+    role: "Direct Object (Masculine shifts der → den)",
+    articles: "den · die · das · die (Pl.)",
+    exampleDe: "Ich sehe den neuen Lehrer.",
+    exampleEn: "I see the new teacher.",
+    color: "#3B82F6",
+  },
+  dativ: {
+    title: "Dativ",
+    role: "Indirect Object (To / For whom)",
+    articles: "dem · der · dem · den (+n)",
+    exampleDe: "Ich helfe dem Freund bei der Grammatik.",
+    exampleEn: "I help the friend with grammar.",
+    color: "#8B5CF6",
+  },
+  genitiv: {
+    title: "Genitiv",
+    role: "Possession & Formal Relation",
+    articles: "des (+s/es) · der · des (+s/es) · der",
+    exampleDe: "Das Dach des Gebäudes leuchtet golden.",
+    exampleEn: "The roof of the building glows gold.",
+    color: "#D7B56D",
+  },
+};
 
 const GRAMMAR_CATEGORIES = [
   { id: "all", label: "All Categories", terms: [] },
@@ -31,20 +74,13 @@ const GRAMMAR_CATEGORIES = [
   { id: "clauses", label: "Subordinate Clauses", terms: ["clause", "nebensatz", "weil", "dass", "wenn", "obwohl", "relative", "conjunction"] },
 ] as const;
 
-const DIFFICULTY_BY_LEVEL: Record<CefrLevel, string> = {
-  A1: "Foundation",
-  A2: "Core",
-  B1: "Intermediate",
-  B2: "Upper",
-  C1: "Advanced",
-  C2: "Mastery",
-};
-
 export default function GrammarAcademyPage() {
   const topics = useGrammarTopics();
   const [q, setQ] = useState("");
   const [level, setLevel] = useState<CefrLevel | null>(null);
   const [category, setCategory] = useState<string>("all");
+  const [activeCase, setActiveCase] = useState<GrammarCaseId>("nominativ");
+
   const items = topics.data?.items ?? [];
   const levels = [...new Set(items.map((t) => t.cefr_level))].sort() as CefrLevel[];
   const needle = fold(q.trim());
@@ -59,28 +95,80 @@ export default function GrammarAcademyPage() {
     return matchLevel && matchQuery && matchCat;
   });
 
+  const caseSpec = CASE_INFO[activeCase];
+  const sceneProps: GrammarRoomSceneProps = {
+    activeCase,
+    onSelectCase: (c) => {
+      AudioManager.playCue("select");
+      setActiveCase(c);
+    },
+  };
+
   return (
-    <div className="space-y-7">
-      <header className="aaa-surface rounded-3xl p-5 sm:p-7">
-        <div className="flex items-start gap-4">
-          <span className="hidden size-12 shrink-0 place-items-center rounded-2xl bg-stamp/18 text-stamp sm:grid">
-            <SpellCheckIcon className="size-6" aria-hidden />
-          </span>
-          <div className="space-y-2">
-            <span className="aaa-gold-pill inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-[11px] font-semibold tracking-[0.16em] uppercase">
-              <SparklesIcon className="size-3" aria-hidden />
-              Interactive Grammar Explorer · 11 Categories
-            </span>
-            <h1 className="font-heading text-3xl font-semibold text-[#F7F2E9] sm:text-4xl">
-              Grammar Academy
-            </h1>
-            <p className="max-w-2xl text-sm leading-relaxed text-[#DCE7DB]/85">
-              Master German grammar step by step. Filter by CEFR tier or grammatical category,
-              inspect plain-English rules, exceptions and examples, and drill each concept live.
-            </p>
-          </div>
+    <div className="space-y-6">
+      {/* Live 3D Grammar Architecture Room */}
+      <section
+        aria-label="3D Interactive Grammar Chamber"
+        className="relative overflow-hidden rounded-3xl border border-violet-400/30 bg-[#0C0E18] shadow-2xl"
+      >
+        <div className="h-[340px] w-full sm:h-[380px]">
+          <SceneHost
+            load={loadGrammarRoom}
+            decorative={false}
+            sceneProps={sceneProps}
+            fallback={
+              <div className="flex size-full flex-col items-center justify-center bg-[#0C0E18] p-6 text-center text-[#F4F7FB]">
+                <p className="text-xs font-semibold tracking-[0.2em] text-violet-300 uppercase">
+                  3D Grammar Chamber
+                </p>
+                <p className="mt-1 font-heading text-2xl font-semibold">{caseSpec.title}</p>
+              </div>
+            }
+            className="size-full"
+          />
         </div>
-      </header>
+
+        {/* Floating Holographic Case Inspector */}
+        <div className="holo-pod absolute top-4 left-4 z-10 max-w-sm rounded-2xl p-4">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.16em] text-violet-300 uppercase">
+            <SparklesIcon className="size-3" aria-hidden />
+            3D Case Pillar · Click Pillars to Orbit
+          </span>
+          <h1 className="mt-1 font-heading text-2xl font-semibold text-[#F4F7FB]">
+            Grammar Room · <span style={{ color: caseSpec.color }}>{caseSpec.title}</span>
+          </h1>
+          <p className="mt-1 text-xs text-[#9AA7BD]">{caseSpec.role}</p>
+          <p className="mt-2 rounded-lg border border-white/10 bg-black/30 px-2.5 py-1.5 font-mono text-xs text-[#F4F7FB]">
+            {caseSpec.articles}
+          </p>
+          <p lang="de" className="mt-2 text-xs font-medium text-[#D7B56D]">
+            “{caseSpec.exampleDe}”
+          </p>
+          <p className="text-[11px] text-[#9AA7BD]">{caseSpec.exampleEn}</p>
+        </div>
+
+        {/* Floating Case Pillar Selector Buttons */}
+        <div className="holo-dock absolute right-4 bottom-4 z-10 flex flex-wrap gap-1 rounded-full p-1">
+          {(["nominativ", "akkusativ", "dativ", "genitiv"] as const).map((c) => (
+            <button
+              key={c}
+              type="button"
+              onClick={() => {
+                AudioManager.playCue("select");
+                setActiveCase(c);
+              }}
+              className={cn(
+                "rounded-full px-3 py-1 text-xs font-semibold capitalize transition-colors",
+                activeCase === c
+                  ? "bg-violet-500 text-white"
+                  : "text-[#9AA7BD] hover:text-[#F4F7FB]",
+              )}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+      </section>
 
       <SentenceBracketLab />
 
@@ -122,7 +210,7 @@ export default function GrammarAcademyPage() {
           )}
         </div>
 
-        {/* 11 Grammar Category Filters */}
+        {/* 11 Interactive Grammar Category Filters */}
         <div
           role="group"
           aria-label="Filter by grammar category"
@@ -139,8 +227,8 @@ export default function GrammarAcademyPage() {
                 className={cn(
                   "shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors",
                   active
-                    ? "border-stamp bg-sidebar text-stamp shadow-sm"
-                    : "bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground",
+                    ? "border-sky-400/60 bg-sky-500/20 text-[#F4F7FB]"
+                    : "bg-card text-muted-foreground hover:border-sky-400/40 hover:text-foreground",
                 )}
               >
                 {cat.label}
@@ -173,29 +261,20 @@ export default function GrammarAcademyPage() {
         <EmptyState
           icon={SearchIcon}
           title="No topics match"
-          description={
-            q.trim()
-              ? `Nothing matches “${q.trim()}”. Try a German word such as Akkusativ, or clear the category filter.`
-              : `No published topics in ${activeCat.label} for this level yet. Try selecting All Categories.`
-          }
+          description={`Nothing matches “${q.trim() || activeCat.label}”. Try a German word such as Akkusativ, or clear filters.`}
         />
       ) : (
-        <div className="space-y-12" aria-live="polite">
+        <div className="space-y-10" aria-live="polite">
           {levels
             .filter((l) => shown.some((t) => t.cefr_level === l))
             .map((l) => (
               <section key={l} aria-labelledby={`level-${l}`}>
-                <div className="mb-4 flex items-baseline justify-between gap-2">
-                  <h2 id={`level-${l}`} className="text-2xl font-semibold">
-                    {l}{" "}
-                    <span className="font-sans text-base font-normal text-muted-foreground">
-                      {levelNames[l]}
-                    </span>
-                  </h2>
-                  <span className="rounded-full border bg-muted px-2.5 py-0.5 text-[11px] font-semibold text-muted-foreground">
-                    {DIFFICULTY_BY_LEVEL[l]}
+                <h2 id={`level-${l}`} className="mb-4 text-2xl font-semibold">
+                  {l}{" "}
+                  <span className="font-sans text-base font-normal text-muted-foreground">
+                    {levelNames[l]}
                   </span>
-                </div>
+                </h2>
                 <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {shown
                     .filter((t) => t.cefr_level === l)
@@ -203,19 +282,14 @@ export default function GrammarAcademyPage() {
                       <li key={topic.id}>
                         <Link
                           href={`/grammar/${topic.id}`}
-                          className="aaa-card group flex h-full flex-col gap-3 rounded-2xl p-5 hover:border-primary/45 hover:shadow-raised motion-safe:hover:-translate-y-0.5"
+                          className="holo-pod group flex h-full flex-col gap-3 rounded-2xl p-5 transition-all hover:-translate-y-0.5 hover:border-sky-400/60"
                         >
                           <span className="flex items-start justify-between">
                             <IconTile icon={topicIcon(topic.slug)} tone="sage" />
-                            <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
-                              <span className="rounded-full bg-secondary px-2 py-0.5 font-heading text-[11px] font-semibold text-secondary-foreground">
-                                {topic.cefr_level}
-                              </span>
-                              <ChevronRightIcon
-                                className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
-                                aria-hidden
-                              />
-                            </span>
+                            <ChevronRightIcon
+                              className="size-5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-[#38BDF8]"
+                              aria-hidden
+                            />
                           </span>
                           <span className="font-heading text-xl leading-snug font-semibold">
                             {topic.title}

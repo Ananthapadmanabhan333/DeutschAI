@@ -46,6 +46,7 @@ import { useDeferredValue, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { VocabFlashcardDeck } from "@/components/aaa/vocab-flashcard-deck";
+import { VocabApartmentPanel } from "@/components/universe/vocab-apartment-panel";
 import { WordCard } from "@/components/learning/word-card";
 import { ListSkeleton } from "@/components/learner/list-skeleton";
 import {
@@ -116,6 +117,7 @@ export default function VocabularyPage() {
           </div>
         </div>
       </header>
+      <VocabApartmentPanel />
       <div className="mb-8 flex flex-wrap items-center gap-2">
         <Link
           href="/review"

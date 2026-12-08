@@ -18,11 +18,14 @@ import { ApiError } from "@/lib/api/client";
 import { useMe } from "@/lib/api/queries";
 
 import { BottomNav } from "./bottom-nav";
-import { MainNavigation } from "./main-navigation";
 import { NavList } from "./nav-items";
 import { SignOutButton, useSignOut } from "./sign-out-button";
 import { AnalyticsTracker } from "@/components/analytics/analytics-provider";
 import { FeedbackDialog } from "@/components/beta/feedback-dialog";
+import { SpatialNavigationDock } from "@/components/universe/spatial-navigation-dock";
+import { WorldManager } from "@/lib/universe/nav-core";
+import type { UniverseSettings } from "@/lib/universe/types";
+import { cn } from "@/lib/utils";
 
 const ImmersiveMenu = dynamic(
   () => import("@/components/aaa/immersive-menu").then((m) => m.ImmersiveMenu),
@@ -42,6 +45,14 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { signOut } = useSignOut();
   const [menuOpen, setMenuOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
+  const [settings, setSettings] = useState<UniverseSettings>(() => WorldManager.loadSettings());
+  const updateSettings = (patch: Partial<UniverseSettings>) => {
+    setSettings((prev) => {
+      const next = { ...prev, ...patch };
+      WorldManager.saveSettings(next);
+      return next;
+    });
+  };
   const needsOnboarding = me.data && (!me.data.profile || me.data.access === "invite_required");
   const sessionExpired = me.error instanceof ApiError && me.error.status === 401;
 
@@ -96,12 +107,22 @@ export function AppShell({ children }: { children: ReactNode }) {
   // The frame and {children} always render, so every page has a static shell; pages show
   // their own skeletons until the account has loaded.
   return (
-    <div className="flex min-h-dvh flex-col">
-      <MainNavigation account={account} onOpenCommandMenu={() => setCommandOpen(true)} />
+    <div
+      className={cn(
+        "universe-shell flex min-h-dvh flex-col bg-[#0B0E14] text-[#F4F7FB]",
+        settings.highContrast && "high-contrast",
+      )}
+    >
+      <SpatialNavigationDock
+        account={account}
+        settings={settings}
+        onUpdateSettings={updateSettings}
+        onOpenCommandMenu={() => setCommandOpen(true)}
+      />
 
       <main
         id="main"
-        className="mx-auto w-full max-w-7xl flex-1 px-3.5 pt-5 pb-28 sm:px-6 sm:pt-6 lg:px-8 lg:pt-8 lg:pb-16"
+        className="mx-auto w-full max-w-[92rem] flex-1 px-3 pt-17 pb-24 sm:px-5 sm:pt-18 lg:px-6 lg:pb-10"
       >
         {/* Pages read route params; Suspense keeps the frame static while they resolve. */}
         <Suspense fallback={<PageSkeleton />}>
@@ -116,7 +137,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
         <SheetContent
           side="left"
-          className="w-[min(20rem,88vw)] gap-0 border-sidebar-border bg-sidebar p-3 text-sidebar-foreground [&>button]:text-sidebar-foreground"
+          className="w-[min(20rem,88vw)] gap-0 border-white/10 bg-[#0E121B] p-3 text-[#F4F7FB] [&>button]:text-[#F4F7FB]"
         >
           <SheetHeader className="px-3">
             <SheetTitle className="sr-only">Menu</SheetTitle>
@@ -128,7 +149,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </nav>
           <div className="mt-3 space-y-2">
             {account && (
-              <FeedbackDialog className="w-full justify-start text-sidebar-muted-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-foreground" />
+              <FeedbackDialog className="w-full justify-start text-[#9AA7BD] hover:bg-white/10 hover:text-[#F4F7FB]" />
             )}
           </div>
         </SheetContent>

@@ -53,7 +53,7 @@ function Tabs({
   return (
     <nav
       aria-label="Quick"
-      className="fixed inset-x-0 bottom-0 z-30 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+      className="fixed inset-x-2 bottom-2 z-30 rounded-2xl border border-sky-400/25 bg-[#0E121B]/94 pb-[env(safe-area-inset-bottom)] shadow-[0_14px_40px_rgba(0,0,0,0.85)] backdrop-blur-xl lg:hidden"
     >
       <ul className="mx-auto grid max-w-lg grid-cols-5">
         {TABS.map((item) => {

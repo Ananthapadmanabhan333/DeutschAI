@@ -24,6 +24,7 @@ import { IconTile } from "@deutschai/ui/icon-tile";
 import { TOOLS } from "@/components/tutor/ask-tutor";
 import { tutorErrorMessage } from "@/components/tutor/answer-view";
 import { KnowledgeGraphPanel } from "@/components/tutor/knowledge-graph-panel";
+import { TutorChamberPanel } from "@/components/universe/tutor-chamber-panel";
 import {
   useConversations,
   useDeleteConversation,
@@ -45,6 +46,7 @@ export default function TutorPage() {
         description="Your personal German assistant: practise real conversations with every sentence checked, or ask about grammar, words and translations."
       />
       <TeachingLine />
+      <TutorChamberPanel />
       <div className="space-y-12">
         <KnowledgeGraphPanel />
         <Tools />

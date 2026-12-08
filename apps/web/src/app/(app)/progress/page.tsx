@@ -13,9 +13,15 @@ import {
   TrendingUpIcon,
   XIcon,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 
 import { StudioHeader } from "@/components/app-shell/studio-header";
+
+const ProgressGlobePanel = dynamic(
+  () => import("@/components/universe/progress-globe-panel").then((m) => m.ProgressGlobePanel),
+  { ssr: false, loading: () => <Skeleton className="mb-8 h-[420px] rounded-3xl" /> },
+);
 import { ProgressOverview } from "@/components/progress/overview";
 import { Recommendations } from "@/components/insights/recommendations";
 import { ExamTrend } from "@/components/progress/exam-trend";
@@ -49,6 +55,7 @@ export default function ProgressPage() {
         title="Your progress"
         description="What DeutschAI knows about your German and what to do next, built only from checked results: your exercise and practice answers, word reviews and lessons."
       />
+      <ProgressGlobePanel />
       {insights.data && (
         <div className="mb-12">
           <ProgressOverview data={insights.data} />
