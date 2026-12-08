@@ -8,7 +8,7 @@ import { PublicWorldHero } from "@/components/marketing/public-world-hero";
  */
 export default function LandingPage() {
   return (
-    <main id="main" className="h-dvh w-full overflow-hidden bg-[#080F20] text-[#F5F7FF]">
+    <main id="main" className="h-dvh w-full overflow-hidden bg-[#0A1C16] text-[#F5F7F2]">
       <PublicWorldHero fullscreen initialRealm="home" />
     </main>
   );

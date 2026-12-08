@@ -77,8 +77,8 @@ const SIX_DESTINATIONS: readonly DestinationCard[] = [
     id: "vocab",
     title: "Vocabulary",
     subtitle: "Build Your Word Power",
-    accent: "#55E5FF",
-    glow: "rgba(85,229,255,0.35)",
+    accent: "#5EEAD4",
+    glow: "rgba(94,234,212,0.35)",
     biasX: -0.18,
     icon: LayersIcon,
     visual: "vocab",
@@ -87,8 +87,8 @@ const SIX_DESTINATIONS: readonly DestinationCard[] = [
     id: "tutor",
     title: "AI Tutor",
     subtitle: "Your Personal German Teacher",
-    accent: "#947CFF",
-    glow: "rgba(148,124,255,0.38)",
+    accent: "#34D399",
+    glow: "rgba(52,211,153,0.38)",
     biasX: 0.18,
     icon: BotIcon,
     visual: "tutor",
@@ -97,8 +97,8 @@ const SIX_DESTINATIONS: readonly DestinationCard[] = [
     id: "globe",
     title: "Learning Globe",
     subtitle: "Track Skills & Explore Progress",
-    accent: "#35A8FF",
-    glow: "rgba(53,168,255,0.38)",
+    accent: "#10B981",
+    glow: "rgba(16,185,129,0.38)",
     biasX: 0.55,
     icon: GlobeIcon,
     visual: "globe",
@@ -166,7 +166,7 @@ export function AaaHomeOverlay({
       percent: skillPercent("grammar"),
       dest: "grammar",
       icon: ScrollTextIcon,
-      barClass: "from-[#35A8FF] to-[#55E5FF]",
+      barClass: "from-[#10B981] to-[#5EEAD4]",
     },
     {
       key: "listening",
@@ -182,7 +182,7 @@ export function AaaHomeOverlay({
       percent: skillPercent("vocabulary"),
       dest: "vocab",
       icon: LayersIcon,
-      barClass: "from-[#35A8FF] to-[#947CFF]",
+      barClass: "from-[#059669] to-[#34D399]",
     },
     {
       key: "reading",
@@ -198,7 +198,7 @@ export function AaaHomeOverlay({
       percent: skillPercent("speaking"),
       dest: "speaking",
       icon: MicIcon,
-      barClass: "from-[#55E5FF] to-[#EAC36F]",
+      barClass: "from-[#5EEAD4] to-[#EAC36F]",
     },
     {
       key: "writing",
@@ -206,7 +206,7 @@ export function AaaHomeOverlay({
       percent: skillPercent("writing"),
       dest: "writing",
       icon: PenLineIcon,
-      barClass: "from-[#34D399] to-[#55E5FF]",
+      barClass: "from-[#34D399] to-[#5EEAD4]",
     },
   ];
 
@@ -243,7 +243,7 @@ export function AaaHomeOverlay({
 
   return (
     <div className="pointer-events-none relative z-10 flex size-full flex-col justify-between overflow-y-auto px-3 pt-18 pb-3 sm:px-6 sm:pt-20">
-      {/* UPPER ROW: Left Greeting & Next Lesson + Right Live Progress Ring (Center left open for 3D Berlin Skyline!) */}
+      {/* UPPER ROW: Left Greeting & Next Lesson + Right Live Progress Ring */}
       <div className="mx-auto flex w-full max-w-[1380px] flex-col justify-between gap-4 lg:flex-row lg:items-start">
         {/* Left: Welcome Greeting + Next Lesson Card */}
         <div className="pointer-events-auto flex max-w-md flex-col gap-3">
@@ -257,34 +257,34 @@ export function AaaHomeOverlay({
               <span className="h-1/3 w-full bg-[#FFCE00]" />
             </span>
             <div>
-              <h1 className="font-heading text-2xl leading-tight font-semibold tracking-tight text-[#F5F7FF] drop-shadow-[0_2px_16px_rgba(8,15,32,0.9)] sm:text-3xl">
+              <h1 className="font-heading text-2xl leading-tight font-semibold tracking-tight text-[#F5F7F2] drop-shadow-[0_2px_16px_rgba(7,23,18,0.9)] sm:text-3xl">
                 {greeting}
               </h1>
-              <p className="text-xs font-medium text-[#DCE7F8]/90 drop-shadow sm:text-sm">
+              <p className="text-xs font-medium text-[#D8F3E8]/90 drop-shadow sm:text-sm">
                 Ready to master German today?
               </p>
             </div>
           </div>
 
           {/* Translucent Glowing "Your Next Lesson" Pod */}
-          <div className="rounded-2xl border border-[#35A8FF]/45 bg-[#080F20]/76 p-3.5 shadow-[0_12px_40px_rgba(8,15,32,0.65)] backdrop-blur-xl">
+          <div className="rounded-2xl border border-[#34D399]/40 bg-[#0A1C16]/80 p-3.5 shadow-[0_12px_40px_rgba(5,18,14,0.7)] backdrop-blur-xl">
             <div className="flex items-center gap-3">
-              <div className="grid size-12 shrink-0 place-items-center rounded-xl border border-[#55E5FF]/40 bg-gradient-to-br from-[#35A8FF]/30 to-[#947CFF]/30 shadow-inner">
-                <BookOpenIcon className="size-6 text-[#55E5FF]" aria-hidden />
+              <div className="grid size-12 shrink-0 place-items-center rounded-xl border border-[#5EEAD4]/40 bg-gradient-to-br from-[#10B981]/30 to-[#173C30]/70 shadow-inner">
+                <BookOpenIcon className="size-6 text-[#5EEAD4]" aria-hidden />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-[10px] font-semibold tracking-[0.14em] text-[#55E5FF] uppercase">
+                <p className="text-[10px] font-semibold tracking-[0.14em] text-[#5EEAD4] uppercase">
                   Your Next Lesson
                 </p>
-                <p lang="de" className="truncate font-heading text-base font-semibold text-[#F5F7FF]">
+                <p lang="de" className="truncate font-heading text-base font-semibold text-[#F5F7F2]">
                   {nextLesson.title}
                 </p>
-                <p className="text-[11px] text-[#9AA7BD]">{nextLesson.meta}</p>
+                <p className="text-[11px] text-[#A5C4B8]">{nextLesson.meta}</p>
               </div>
               <button
                 type="button"
                 onClick={() => onNavigate(nextLesson.dest, nextLesson.topicId, true)}
-                className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-gradient-to-r from-[#EAC36F] to-[#F59E0B] px-3.5 py-2 text-xs font-bold text-[#080F20] shadow-[0_0_20px_rgba(234,195,111,0.45)] transition-transform hover:scale-105"
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-gradient-to-r from-[#EAC36F] to-[#F59E0B] px-3.5 py-2 text-xs font-bold text-[#0A1C16] shadow-[0_0_20px_rgba(234,195,111,0.45)] transition-transform hover:scale-105"
               >
                 Continue
                 <ArrowRightIcon className="size-3.5" aria-hidden />
@@ -294,13 +294,13 @@ export function AaaHomeOverlay({
         </div>
 
         {/* Right: "Your Progress" Holographic Ring Card */}
-        <div className="pointer-events-auto w-full max-w-xs self-start rounded-2xl border border-[#35A8FF]/40 bg-[#080F20]/76 p-3.5 shadow-[0_12px_40px_rgba(8,15,32,0.65)] backdrop-blur-xl lg:self-auto">
+        <div className="pointer-events-auto w-full max-w-xs self-start rounded-2xl border border-[#34D399]/40 bg-[#0A1C16]/80 p-3.5 shadow-[0_12px_40px_rgba(5,18,14,0.7)] backdrop-blur-xl lg:self-auto">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-semibold text-[#DCE7F8]">Your Progress</p>
+            <p className="text-xs font-semibold text-[#D8F3E8]">Your Progress</p>
             <button
               type="button"
               onClick={() => onNavigate("globe", undefined, true)}
-              className="cursor-pointer text-[10px] font-semibold text-[#55E5FF] hover:underline"
+              className="cursor-pointer text-[10px] font-semibold text-[#5EEAD4] hover:underline"
             >
               Details →
             </button>
@@ -321,29 +321,29 @@ export function AaaHomeOverlay({
                   cy="36"
                   r="30"
                   fill="none"
-                  stroke="url(#deutschaiRing)"
+                  stroke="url(#deutschaiEmeraldRing)"
                   strokeWidth="6"
                   strokeLinecap="round"
                   strokeDasharray={ringCircumference}
                   strokeDashoffset={ringOffset}
                 />
                 <defs>
-                  <linearGradient id="deutschaiRing" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="#35A8FF" />
-                    <stop offset="50%" stopColor="#55E5FF" />
-                    <stop offset="100%" stopColor="#34D399" />
+                  <linearGradient id="deutschaiEmeraldRing" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#10B981" />
+                    <stop offset="55%" stopColor="#5EEAD4" />
+                    <stop offset="100%" stopColor="#EAC36F" />
                   </linearGradient>
                 </defs>
               </svg>
-              <span className="absolute font-heading text-base font-bold text-[#F5F7FF]">
+              <span className="absolute font-heading text-base font-bold text-[#F5F7F2]">
                 {realOverall}%
               </span>
             </div>
 
             <div className="min-w-0 flex-1 space-y-1.5">
               <div>
-                <p className="font-heading text-base font-bold text-[#F5F7FF]">{level}</p>
-                <p className="text-[11px] text-[#9AA7BD]">{levelLabel}</p>
+                <p className="font-heading text-base font-bold text-[#F5F7F2]">{level}</p>
+                <p className="text-[11px] text-[#A5C4B8]">{levelLabel}</p>
               </div>
               <div className="flex items-center gap-1.5 text-xs font-semibold text-[#EAC36F]">
                 <FlameIcon className="size-3.5 text-[#F59E0B]" aria-hidden />
@@ -358,7 +358,7 @@ export function AaaHomeOverlay({
               {skills.slice(0, 4).map((s) => (
                 <span
                   key={s.key}
-                  className="w-2 rounded-t bg-gradient-to-t from-[#35A8FF] to-[#55E5FF]"
+                  className="w-2 rounded-t bg-gradient-to-t from-[#10B981] to-[#5EEAD4]"
                   style={{ height: `${Math.max(18, s.percent)}%` }}
                 />
               ))}
@@ -367,7 +367,7 @@ export function AaaHomeOverlay({
         </div>
       </div>
 
-      {/* LOWER STAGE: 6 Floating 3D Destinations + Bottom Row (Quick Access, Skills, Today's Mission, Gateway) */}
+      {/* LOWER STAGE: 6 Floating 3D Destinations + Bottom Row */}
       <div className="mx-auto mt-auto flex w-full max-w-[1380px] flex-col gap-3 pt-4">
         {/* 6 FLOATING 3D DESTINATION PORTALS */}
         <section aria-label="6 Interactive 3D Learning Destinations" className="pointer-events-auto">
@@ -381,15 +381,13 @@ export function AaaHomeOverlay({
                   onMouseEnter={() => onHoverBias(card.biasX)}
                   onMouseLeave={() => onHoverBias(0)}
                   onClick={() => onNavigate(card.id, undefined, false)}
-                  className="group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-[#35A8FF]/35 bg-[#080F20]/82 text-left shadow-[0_12px_34px_rgba(4,8,20,0.72)] backdrop-blur-xl transition-all duration-200 hover:-translate-y-1 hover:border-[#EAC36F]/80"
+                  className="group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-[#34D399]/35 bg-[#0A1C16]/85 text-left shadow-[0_12px_34px_rgba(4,14,10,0.76)] backdrop-blur-xl transition-all duration-200 hover:-translate-y-1 hover:border-[#EAC36F]/80"
                 >
-                  {/* Bespoke 3D Destination Preview Header */}
                   <DestinationPreviewArtwork kind={card.visual} accent={card.accent} />
 
-                  {/* Floating Emblem Badge */}
                   <div className="relative flex flex-1 flex-col justify-between p-3 pt-4">
                     <span
-                      className="absolute -top-4 left-1/2 grid size-8 -translate-x-1/2 place-items-center rounded-full border bg-[#080F20] shadow-lg"
+                      className="absolute -top-4 left-1/2 grid size-8 -translate-x-1/2 place-items-center rounded-full border bg-[#0A1C16] shadow-lg"
                       style={{ borderColor: card.accent, boxShadow: `0 0 14px ${card.glow}` }}
                       aria-hidden
                     >
@@ -397,16 +395,16 @@ export function AaaHomeOverlay({
                     </span>
 
                     <div className="text-center">
-                      <h2 className="font-heading text-sm font-semibold text-[#F5F7FF] sm:text-base">
+                      <h2 className="font-heading text-sm font-semibold text-[#F5F7F2] sm:text-base">
                         {card.title}
                       </h2>
-                      <p className="mt-0.5 line-clamp-2 text-[10px] leading-snug text-[#9AA7BD] sm:text-[11px]">
+                      <p className="mt-0.5 line-clamp-2 text-[10px] leading-snug text-[#A5C4B8] sm:text-[11px]">
                         {card.subtitle}
                       </p>
                     </div>
 
                     <span
-                      className="mt-2 self-end grid size-6 place-items-center rounded-full border border-[#EAC36F]/70 bg-[#EAC36F]/15 text-[#EAC36F] transition-transform group-hover:translate-x-0.5 group-hover:bg-[#EAC36F] group-hover:text-[#080F20]"
+                      className="mt-2 self-end grid size-6 place-items-center rounded-full border border-[#EAC36F]/70 bg-[#EAC36F]/15 text-[#EAC36F] transition-transform group-hover:translate-x-0.5 group-hover:bg-[#EAC36F] group-hover:text-[#0A1C16]"
                       aria-hidden
                     >
                       <ArrowRightIcon className="size-3.5" />
@@ -418,11 +416,11 @@ export function AaaHomeOverlay({
           </div>
         </section>
 
-        {/* BOTTOM FUNCTIONAL SPATIAL BAR: Quick Access | Skills Overview | Today's Mission | Gateway */}
-        <div className="pointer-events-auto grid gap-2.5 lg:grid-cols-[1.05fr_1.45fr_1.15fr_0.75fr]">
-          {/* 1. Quick Access (Speaking / Listening / Reading / Writing) */}
-          <div className="rounded-2xl border border-[#35A8FF]/35 bg-[#080F20]/82 p-3 backdrop-blur-xl">
-            <p className="text-[11px] font-semibold tracking-wide text-[#DCE7F8]">Quick Access</p>
+        {/* BOTTOM FUNCTIONAL SPATIAL BAR */}
+        <div className="pointer-events-auto grid gap-2.5 lg:grid-cols-[1.05fr_1.45fr_1.2fr_0.75fr]">
+          {/* 1. Quick Access */}
+          <div className="rounded-2xl border border-[#34D399]/35 bg-[#0A1C16]/85 p-3 backdrop-blur-xl">
+            <p className="text-[11px] font-semibold tracking-wide text-[#D8F3E8]">Quick Access</p>
             <div className="mt-2 grid grid-cols-4 gap-1.5">
               {QUICK_SKILLS.map((sk) => {
                 const Icon = sk.icon;
@@ -431,25 +429,25 @@ export function AaaHomeOverlay({
                     key={sk.id}
                     type="button"
                     onClick={() => onNavigate(sk.id, undefined, true)}
-                    className="flex cursor-pointer flex-col items-center gap-1 rounded-xl border border-white/10 bg-[#151C2B]/80 px-1.5 py-2 text-center transition-all hover:border-[#55E5FF]/70 hover:bg-[#35A8FF]/15"
+                    className="flex cursor-pointer flex-col items-center gap-1 rounded-xl border border-white/10 bg-[#132E25]/85 px-1.5 py-2 text-center transition-all hover:border-[#5EEAD4]/70 hover:bg-[#173C30]"
                   >
-                    <span className="grid size-8 place-items-center rounded-full border border-[#35A8FF]/45 bg-[#080F20] text-[#55E5FF]">
+                    <span className="grid size-8 place-items-center rounded-full border border-[#34D399]/45 bg-[#0A1C16] text-[#5EEAD4]">
                       <Icon className="size-4" aria-hidden />
                     </span>
-                    <span className="text-[10px] font-medium text-[#DCE7F8]">{sk.label}</span>
+                    <span className="text-[10px] font-medium text-[#D8F3E8]">{sk.label}</span>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* 2. Your Skills Overview (Real Verified Mastery Bars — Never Fabricated) */}
-          <div className="rounded-2xl border border-[#35A8FF]/35 bg-[#080F20]/82 p-3 backdrop-blur-xl">
+          {/* 2. Your Skills Overview */}
+          <div className="rounded-2xl border border-[#34D399]/35 bg-[#0A1C16]/85 p-3 backdrop-blur-xl">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[11px] font-semibold tracking-wide text-[#DCE7F8]">
+              <p className="text-[11px] font-semibold tracking-wide text-[#D8F3E8]">
                 Your Skills Overview
               </p>
-              <span className="text-[10px] text-[#9AA7BD]">Verified progress</span>
+              <span className="text-[10px] text-[#A5C4B8]">Verified progress</span>
             </div>
             <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1.5">
               {skills.map((s) => {
@@ -461,8 +459,8 @@ export function AaaHomeOverlay({
                     onClick={() => onNavigate(s.dest, undefined, true)}
                     className="group flex cursor-pointer items-center gap-2 text-left"
                   >
-                    <Icon className="size-3.5 shrink-0 text-[#55E5FF]" aria-hidden />
-                    <span className="w-16 shrink-0 truncate text-[11px] font-medium text-[#DCE7F8] group-hover:text-[#F5F7FF]">
+                    <Icon className="size-3.5 shrink-0 text-[#5EEAD4]" aria-hidden />
+                    <span className="w-16 shrink-0 truncate text-[11px] font-medium text-[#D8F3E8] group-hover:text-[#F5F7F2]">
                       {s.label}
                     </span>
                     <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
@@ -471,7 +469,7 @@ export function AaaHomeOverlay({
                         style={{ width: `${Math.max(4, s.percent)}%` }}
                       />
                     </span>
-                    <span className="w-7 shrink-0 text-right font-mono text-[10px] font-bold text-[#F5F7FF]">
+                    <span className="w-7 shrink-0 text-right font-mono text-[10px] font-bold text-[#F5F7F2]">
                       {s.percent}%
                     </span>
                   </button>
@@ -480,13 +478,13 @@ export function AaaHomeOverlay({
             </div>
           </div>
 
-          {/* 3. Today's Mission (Real 5-Step Interactive Mission) */}
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#EAC36F]/45 bg-[#080F20]/84 p-3 backdrop-blur-xl">
+          {/* 3. Today's Mission */}
+          <div className="flex items-center justify-between gap-2.5 rounded-2xl border border-[#EAC36F]/45 bg-[#0A1C16]/88 p-3 backdrop-blur-xl">
             <div className="min-w-0">
               <p className="text-[10px] font-semibold tracking-wider text-[#EAC36F] uppercase">
                 Today&apos;s Mission · Berlin Café
               </p>
-              <p className="mt-0.5 truncate font-heading text-sm font-semibold text-[#F5F7FF]">
+              <p className="mt-0.5 font-heading text-sm leading-tight font-semibold text-[#F5F7F2]">
                 Order a coffee in German
               </p>
               <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#EAC36F]">
@@ -506,7 +504,7 @@ export function AaaHomeOverlay({
             <button
               type="button"
               onClick={() => onOpenMission("mission-order-coffee")}
-              className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-gradient-to-r from-[#EAC36F] to-[#F59E0B] px-3.5 py-2 text-xs font-bold text-[#080F20] shadow-[0_0_18px_rgba(234,195,111,0.4)] transition-transform hover:scale-105"
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-gradient-to-r from-[#EAC36F] to-[#F59E0B] px-3 py-2 text-xs font-bold text-[#0A1C16] shadow-[0_0_18px_rgba(234,195,111,0.4)] transition-transform hover:scale-105"
             >
               Start Mission
               <ArrowRightIcon className="size-3.5" aria-hidden />
@@ -516,18 +514,18 @@ export function AaaHomeOverlay({
           {/* 4. DeutschAI Gateway Badge */}
           <Link
             href="/play"
-            className="hidden flex-col justify-between overflow-hidden rounded-2xl border border-[#35A8FF]/35 bg-gradient-to-br from-[#080F20]/90 via-[#111B33]/90 to-[#1B1F3A]/90 p-3 backdrop-blur-xl transition-colors hover:border-[#EAC36F]/60 lg:flex"
+            className="hidden flex-col justify-between overflow-hidden rounded-2xl border border-[#34D399]/35 bg-gradient-to-br from-[#0A1C16]/92 via-[#132E25]/92 to-[#173C30]/92 p-3 backdrop-blur-xl transition-colors hover:border-[#EAC36F]/60 lg:flex"
           >
             <div className="flex items-start justify-between gap-2">
               <div>
-                <p className="font-heading text-sm font-bold text-[#F5F7FF]">
+                <p className="font-heading text-sm font-bold text-[#F5F7F2]">
                   Deutsch<span className="text-[#EAC36F]">AI</span>
                 </p>
-                <p className="text-[10px] leading-tight text-[#9AA7BD]">
+                <p className="text-[10px] leading-tight text-[#A5C4B8]">
                   Your Gateway to Germany
                 </p>
               </div>
-              <span className="text-[10px] font-bold text-[#55E5FF]">3D ↗</span>
+              <span className="text-[10px] font-bold text-[#5EEAD4]">3D ↗</span>
             </div>
             <div className="mt-2 flex h-1.5 w-full overflow-hidden rounded-full">
               <span className="w-1/3 bg-[#111111]" />
@@ -538,9 +536,9 @@ export function AaaHomeOverlay({
         </div>
 
         {/* ULTRA-SLIM BOTTOM STATUS BAR */}
-        <footer className="pointer-events-auto flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2 text-[11px] text-[#9AA7BD]">
+        <footer className="pointer-events-auto flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2 text-[11px] text-[#A5C4B8]">
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-[#F5F7FF]">
+            <span className="font-semibold text-[#F5F7F2]">
               {level} · {levelLabel}
             </span>
             <span aria-hidden>|</span>
@@ -551,13 +549,13 @@ export function AaaHomeOverlay({
             <span className="hidden sm:inline">100% Free Open Access</span>
           </div>
           <div className="flex items-center gap-4">
-            <span className="hidden font-heading italic text-[#DCE7F8] md:inline">
+            <span className="hidden font-heading italic text-[#D8F3E8] md:inline">
               Lerne Deutsch. Erlebe mehr.
             </span>
-            <Link href="/privacy" className="hover:text-[#F5F7FF]">
+            <Link href="/privacy" className="hover:text-[#F5F7F2]">
               Privacy
             </Link>
-            <Link href="/terms" className="hover:text-[#F5F7FF]">
+            <Link href="/terms" className="hover:text-[#F5F7F2]">
               Terms
             </Link>
           </div>
@@ -568,7 +566,7 @@ export function AaaHomeOverlay({
 }
 
 /**
- * Crisp Architectural & Holographic Preview Art inside each of the 6 Floating 3D Destination Cards.
+ * Crisp Architectural & Holographic Preview Art in Classic Deep Forest Emerald & Champagne Gold.
  */
 function DestinationPreviewArtwork({
   kind,
@@ -579,13 +577,13 @@ function DestinationPreviewArtwork({
 }) {
   if (kind === "academy") {
     return (
-      <div className="relative h-20 w-full overflow-hidden bg-gradient-to-b from-[#1A2648] via-[#1B223B] to-[#080F20]">
+      <div className="relative h-20 w-full overflow-hidden bg-gradient-to-b from-[#1A4738] via-[#133329] to-[#0A1C16]">
         <svg viewBox="0 0 200 80" className="size-full" aria-hidden>
           <circle cx="155" cy="18" r="24" fill="#EAC36F" opacity="0.22" />
-          <polygon points="35,44 100,18 165,44" fill="#2A3452" stroke="#EAC36F" strokeWidth="1.2" />
-          <rect x="44" y="44" width="112" height="32" fill="#18223A" />
+          <polygon points="35,44 100,18 165,44" fill="#1D4739" stroke="#EAC36F" strokeWidth="1.2" />
+          <rect x="44" y="44" width="112" height="32" fill="#122E25" />
           {[58, 76, 94, 112, 130, 146].map((x) => (
-            <rect key={x} x={x} y="47" width="6" height="26" fill="#EAC36F" opacity="0.72" />
+            <rect key={x} x={x} y="47" width="6" height="26" fill="#EAC36F" opacity="0.76" />
           ))}
         </svg>
       </div>
@@ -593,13 +591,13 @@ function DestinationPreviewArtwork({
   }
   if (kind === "grammar") {
     return (
-      <div className="relative h-20 w-full overflow-hidden bg-gradient-to-b from-[#2B204A] via-[#26203E] to-[#080F20]">
+      <div className="relative h-20 w-full overflow-hidden bg-gradient-to-b from-[#1E4537] via-[#153328] to-[#0A1C16]">
         <svg viewBox="0 0 200 80" className="size-full" aria-hidden>
           <ellipse cx="100" cy="68" rx="70" ry="18" fill="#EAC36F" opacity="0.24" />
-          <rect x="42" y="24" width="116" height="8" fill="#EAC36F" opacity="0.9" />
+          <rect x="42" y="24" width="116" height="8" fill="#EAC36F" opacity="0.92" />
           <rect x="74" y="16" width="52" height="8" fill="#D4A662" />
           {[50, 70, 90, 110, 130, 146].map((x) => (
-            <rect key={x} x={x} y="32" width="7" height="40" fill="#EAC36F" opacity="0.78" />
+            <rect key={x} x={x} y="32" width="7" height="40" fill="#EAC36F" opacity="0.8" />
           ))}
         </svg>
       </div>
@@ -607,12 +605,12 @@ function DestinationPreviewArtwork({
   }
   if (kind === "vocab") {
     return (
-      <div className="relative h-20 w-full overflow-hidden bg-gradient-to-b from-[#112A48] via-[#13223A] to-[#080F20]">
+      <div className="relative h-20 w-full overflow-hidden bg-gradient-to-b from-[#144335] via-[#103026] to-[#0A1C16]">
         <div className="flex h-full flex-wrap items-center justify-center gap-1.5 px-3 py-2 text-[10px] font-bold">
-          <span className="rounded-md border border-[#55E5FF]/60 bg-[#35A8FF]/25 px-2 py-0.5 text-[#F5F7FF]">
+          <span className="rounded-md border border-[#5EEAD4]/60 bg-[#10B981]/25 px-2 py-0.5 text-[#F5F7F2]">
             der Tisch
           </span>
-          <span className="rounded-md border border-[#947CFF]/60 bg-[#947CFF]/25 px-2 py-0.5 text-[#F5F7FF]">
+          <span className="rounded-md border border-[#34D399]/60 bg-[#059669]/30 px-2 py-0.5 text-[#F5F7F2]">
             die Lampe
           </span>
           <span className="rounded-md border border-[#EAC36F]/60 bg-[#EAC36F]/25 px-2 py-0.5 text-[#EAC36F]">
@@ -624,35 +622,35 @@ function DestinationPreviewArtwork({
   }
   if (kind === "tutor") {
     return (
-      <div className="relative h-20 w-full overflow-hidden bg-gradient-to-b from-[#1E1F4E] via-[#172548] to-[#080F20]">
+      <div className="relative h-20 w-full overflow-hidden bg-gradient-to-b from-[#164738] via-[#113127] to-[#0A1C16]">
         <svg viewBox="0 0 200 80" className="size-full" aria-hidden>
-          <circle cx="100" cy="40" r="32" fill="#35A8FF" opacity="0.2" />
-          <circle cx="100" cy="40" r="24" fill="none" stroke="#55E5FF" strokeWidth="1.2" strokeDasharray="4 4" />
-          <circle cx="100" cy="30" r="10" fill="#947CFF" opacity="0.88" />
-          <path d="M74 72 C74 52 126 52 126 72" fill="#35A8FF" opacity="0.72" />
+          <circle cx="100" cy="40" r="32" fill="#10B981" opacity="0.22" />
+          <circle cx="100" cy="40" r="24" fill="none" stroke="#5EEAD4" strokeWidth="1.2" strokeDasharray="4 4" />
+          <circle cx="100" cy="30" r="10" fill="#34D399" opacity="0.88" />
+          <path d="M74 72 C74 52 126 52 126 72" fill="#10B981" opacity="0.72" />
         </svg>
       </div>
     );
   }
   if (kind === "globe") {
     return (
-      <div className="relative h-20 w-full overflow-hidden bg-gradient-to-b from-[#0E2448] via-[#111E3A] to-[#080F20]">
+      <div className="relative h-20 w-full overflow-hidden bg-gradient-to-b from-[#124536] via-[#0F2F25] to-[#0A1C16]">
         <svg viewBox="0 0 200 80" className="size-full" aria-hidden>
-          <ellipse cx="100" cy="42" rx="46" ry="12" fill="none" stroke="#55E5FF" strokeWidth="1.2" opacity="0.7" />
-          <circle cx="100" cy="38" r="22" fill="#35A8FF" opacity="0.35" stroke="#55E5FF" strokeWidth="1.4" />
-          <ellipse cx="100" cy="38" rx="10" ry="22" fill="none" stroke="#EAC36F" strokeWidth="1" opacity="0.65" />
-          <line x1="78" y1="38" x2="122" y2="38" stroke="#55E5FF" strokeWidth="1" opacity="0.65" />
+          <ellipse cx="100" cy="42" rx="46" ry="12" fill="none" stroke="#5EEAD4" strokeWidth="1.2" opacity="0.75" />
+          <circle cx="100" cy="38" r="22" fill="#10B981" opacity="0.35" stroke="#5EEAD4" strokeWidth="1.4" />
+          <ellipse cx="100" cy="38" rx="10" ry="22" fill="none" stroke="#EAC36F" strokeWidth="1" opacity="0.7" />
+          <line x1="78" y1="38" x2="122" y2="38" stroke="#5EEAD4" strokeWidth="1" opacity="0.7" />
         </svg>
       </div>
     );
   }
   return (
-    <div className="relative h-20 w-full overflow-hidden bg-gradient-to-b from-[#2B243D] via-[#1B2238] to-[#080F20]">
+    <div className="relative h-20 w-full overflow-hidden bg-gradient-to-b from-[#1D4739] via-[#133228] to-[#0A1C16]">
       <svg viewBox="0 0 200 80" className="size-full" aria-hidden>
         <circle cx="148" cy="20" r="22" fill={accent} opacity="0.24" />
-        <rect x="28" y="34" width="38" height="42" fill="#18223A" stroke="#EAC36F" strokeWidth="0.9" />
-        <rect x="74" y="24" width="48" height="52" fill="#202B48" stroke="#55E5FF" strokeWidth="0.9" />
-        <rect x="130" y="38" width="42" height="38" fill="#18223A" stroke="#EAC36F" strokeWidth="0.9" />
+        <rect x="28" y="34" width="38" height="42" fill="#122E25" stroke="#EAC36F" strokeWidth="0.9" />
+        <rect x="74" y="24" width="48" height="52" fill="#173C30" stroke="#5EEAD4" strokeWidth="0.9" />
+        <rect x="130" y="38" width="42" height="38" fill="#122E25" stroke="#EAC36F" strokeWidth="0.9" />
         <rect x="84" y="34" width="10" height="8" fill="#EAC36F" opacity="0.85" />
         <rect x="102" y="34" width="10" height="8" fill="#EAC36F" opacity="0.85" />
       </svg>
@@ -661,42 +659,40 @@ function DestinationPreviewArtwork({
 }
 
 /**
- * High-craft Berlin Sunset-to-Night Panorama architectural fallback (used during initial stream or
- * non-WebGL browsers) so the Brandenburg Gate, Fernsehturm, Spree reflections & Sky Globe remain visible.
+ * Classic Deep Forest Emerald & Golden Sunset Berlin Panorama architectural fallback.
  */
 export function BerlinPanoramaFallback() {
   return (
     <div
       aria-hidden
-      className="relative size-full overflow-hidden bg-gradient-to-b from-[#080F20] via-[#1E1E4A] to-[#091224]"
+      className="relative size-full overflow-hidden bg-gradient-to-b from-[#0A1C16] via-[#14372B] to-[#081712]"
     >
       {/* Golden Sunset Horizon Glow */}
-      <div className="absolute inset-x-0 top-[24%] h-[34%] bg-[radial-gradient(ellipse_at_45%_65%,rgba(234,195,111,0.48),rgba(194,106,58,0.28)_38%,transparent_72%)]" />
-      {/* Berlin Skyline + Fernsehturm + Brandenburg Gate + Spree River SVG */}
+      <div className="absolute inset-x-0 top-[24%] h-[34%] bg-[radial-gradient(ellipse_at_45%_65%,rgba(234,195,111,0.46),rgba(194,106,58,0.24)_38%,transparent_72%)]" />
       <svg
         viewBox="0 0 1440 800"
         preserveAspectRatio="xMidYMid slice"
         className="absolute inset-0 size-full"
       >
-        {/* Holographic Sky Globe (Upper Right) */}
-        <g opacity="0.65">
-          <circle cx="1010" cy="210" r="105" fill="#35A8FF" opacity="0.16" />
-          <circle cx="1010" cy="210" r="95" fill="none" stroke="#55E5FF" strokeWidth="1.6" />
-          <ellipse cx="1010" cy="210" rx="145" ry="34" fill="none" stroke="#55E5FF" strokeWidth="1.4" transform="rotate(-14 1010 210)" />
-          <ellipse cx="1010" cy="210" rx="44" ry="95" fill="none" stroke="#947CFF" strokeWidth="1.1" />
+        {/* Holographic Emerald Sky Globe (Upper Right) */}
+        <g opacity="0.68">
+          <circle cx="1010" cy="210" r="105" fill="#10B981" opacity="0.16" />
+          <circle cx="1010" cy="210" r="95" fill="none" stroke="#5EEAD4" strokeWidth="1.6" />
+          <ellipse cx="1010" cy="210" rx="145" ry="34" fill="none" stroke="#5EEAD4" strokeWidth="1.4" transform="rotate(-14 1010 210)" />
+          <ellipse cx="1010" cy="210" rx="44" ry="95" fill="none" stroke="#EAC36F" strokeWidth="1.1" />
         </g>
 
         {/* Fernsehturm (Berlin TV Tower) */}
         <g>
-          <rect x="782" y="135" width="4" height="290" fill="#94A3B8" opacity="0.8" />
-          <circle cx="784" cy="222" r="17" fill="#CBD5E1" stroke="#55E5FF" strokeWidth="2" />
-          <circle cx="784" cy="135" r="4" fill="#FF7B54" />
+          <rect x="782" y="135" width="4" height="290" fill="#A5C4B8" opacity="0.82" />
+          <circle cx="784" cy="222" r="17" fill="#D8F3E8" stroke="#5EEAD4" strokeWidth="2" />
+          <circle cx="784" cy="135" r="4" fill="#EAC36F" />
         </g>
 
-        {/* Illuminated Skyline Silhouette */}
+        {/* Illuminated Emerald Skyline Silhouette */}
         <path
           d="M0 440 L0 330 L85 330 L85 280 L145 280 L145 350 L215 350 L215 260 L265 260 L265 360 L355 360 L355 310 L420 310 L420 355 L520 355 L520 295 L595 295 L595 365 L690 365 L690 315 L760 315 L760 365 L1030 365 L1030 300 L1115 300 L1115 345 L1210 345 L1210 285 L1295 285 L1295 340 L1375 340 L1375 295 L1440 295 L1440 440 Z"
-          fill="#0D1528"
+          fill="#0B2019"
         />
 
         {/* Brandenburger Tor (Golden Illuminated) */}
@@ -708,11 +704,11 @@ export function BerlinPanoramaFallback() {
           ))}
         </g>
 
-        {/* Spree River Water Plane + Glowing Reflections */}
-        <rect x="0" y="425" width="1440" height="375" fill="#081226" opacity="0.92" />
+        {/* Emerald Spree River Water Plane + Glowing Reflections */}
+        <rect x="0" y="425" width="1440" height="375" fill="#081913" opacity="0.92" />
         <ellipse cx="895" cy="480" rx="140" ry="22" fill="#EAC36F" opacity="0.22" />
-        <ellipse cx="895" cy="472" rx="64" ry="15" fill="none" stroke="#55E5FF" strokeWidth="2.5" opacity="0.78" />
-        <ellipse cx="895" cy="472" rx="40" ry="9" fill="none" stroke="#35A8FF" strokeWidth="1.6" opacity="0.7" />
+        <ellipse cx="895" cy="472" rx="64" ry="15" fill="none" stroke="#5EEAD4" strokeWidth="2.5" opacity="0.78" />
+        <ellipse cx="895" cy="472" rx="40" ry="9" fill="none" stroke="#10B981" strokeWidth="1.6" opacity="0.72" />
       </svg>
     </div>
   );

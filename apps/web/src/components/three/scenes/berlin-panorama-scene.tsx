@@ -42,15 +42,15 @@ export default function BerlinPanoramaScene({
         onReady={onReady}
         onError={onError}
       >
-        <color attach="background" args={["#080F20"]} />
-        <fog attach="fog" args={["#131A33", 28, 115]} />
+        <color attach="background" args={["#0A1C16"]} />
+        <fog attach="fog" args={["#122D24", 28, 115]} />
 
-        {/* Atmospheric Sunset-to-Night Lighting */}
-        <ambientLight intensity={0.48} color="#8BA4D0" />
+        {/* Atmospheric Sunset-to-Emerald-Night Lighting */}
+        <ambientLight intensity={0.5} color="#A7D4C3" />
         <directionalLight position={[-12, 14, -26]} intensity={2.2} color="#F7B955" />
-        <directionalLight position={[14, 18, 12]} intensity={0.9} color="#35A8FF" />
+        <directionalLight position={[14, 18, 12]} intensity={0.95} color="#10B981" />
         <pointLight position={[2.8, 3.8, -11.5]} intensity={3.2} color="#EAC36F" distance={26} />
-        <pointLight position={[7.5, 9.5, -14]} intensity={2.4} color="#55E5FF" distance={28} />
+        <pointLight position={[7.5, 9.5, -14]} intensity={2.4} color="#5EEAD4" distance={28} />
 
         {/* Sunset Horizon Glow & Midnight Sky Dome */}
         <SunsetSkyBackdrop reducedMotion={reducedMotion} />
@@ -132,15 +132,15 @@ function SunsetSkyBackdrop({ reducedMotion }: { reducedMotion: boolean }) {
 
   return (
     <group position={[0, 0, -68]}>
-      {/* Deep Midnight Navy Upper Sky */}
+      {/* Deep Forest Emerald Upper Sky */}
       <mesh position={[0, 26, -2]}>
         <planeGeometry args={[200, 64]} />
-        <meshBasicMaterial color="#080F20" />
+        <meshBasicMaterial color="#0A1C16" />
       </mesh>
-      {/* Twilight Violet Band */}
+      {/* Rich Emerald Dusk Band */}
       <mesh position={[0, 12, -1]}>
         <planeGeometry args={[200, 26]} />
-        <meshBasicMaterial color="#1F1B4A" transparent opacity={0.85} />
+        <meshBasicMaterial color="#153B2E" transparent opacity={0.86} />
       </mesh>
       {/* Warm Golden Sunset Horizon Band */}
       <mesh position={[0, 2.5, 0]}>
@@ -178,7 +178,7 @@ function SpreeRiverStage({
       x: ((i * 37) % 44) - 22,
       z: -10 + ((i * 19) % 21),
       w: 0.7 + (i % 4) * 0.45,
-      color: i % 3 === 0 ? "#EAC36F" : i % 3 === 1 ? "#55E5FF" : "#947CFF",
+      color: i % 3 === 0 ? "#EAC36F" : i % 3 === 1 ? "#5EEAD4" : "#34D399",
       phase: i * 0.65,
     }));
   }, [quality]);
@@ -210,10 +210,10 @@ function SpreeRiverStage({
 
   return (
     <group position={[0, -0.35, 0]}>
-      {/* Dark Reflective Spree Water Surface */}
+      {/* Dark Reflective Emerald Spree Water Surface */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -2]}>
         <planeGeometry args={[120, 32]} />
-        <meshStandardMaterial color="#0A1428" metalness={0.82} roughness={0.18} />
+        <meshStandardMaterial color="#091C16" metalness={0.82} roughness={0.18} />
       </mesh>
 
       {/* Golden & Cyan Shimmering Reflection Ripples */}
@@ -235,15 +235,15 @@ function SpreeRiverStage({
       <group position={[3.2, 0.06, -4.5]}>
         <mesh ref={ring1Ref} rotation={[-Math.PI / 2, 0, 0]}>
           <ringGeometry args={[2.1, 2.45, 48]} />
-          <meshBasicMaterial color="#55E5FF" transparent opacity={0.85} />
+          <meshBasicMaterial color="#5EEAD4" transparent opacity={0.85} />
         </mesh>
         <mesh ref={ring2Ref} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
           <ringGeometry args={[1.35, 1.55, 48]} />
-          <meshBasicMaterial color="#35A8FF" transparent opacity={0.72} />
+          <meshBasicMaterial color="#10B981" transparent opacity={0.72} />
         </mesh>
         <mesh position={[0, 0.45, 0]}>
           <cylinderGeometry args={[1.25, 1.5, 0.9, 28, 1, true]} />
-          <meshBasicMaterial color="#55E5FF" transparent opacity={0.22} depthWrite={false} />
+          <meshBasicMaterial color="#34D399" transparent opacity={0.22} depthWrite={false} />
         </mesh>
       </group>
 
@@ -251,18 +251,18 @@ function SpreeRiverStage({
       <group ref={boatRef} position={[-6, 0.08, -1.8]}>
         <mesh position={[0, 0.15, 0]}>
           <boxGeometry args={[2.6, 0.28, 0.72]} />
-          <meshStandardMaterial color="#151C2B" metalness={0.5} roughness={0.35} />
+          <meshStandardMaterial color="#132E25" metalness={0.5} roughness={0.35} />
         </mesh>
         <mesh position={[0, 0.38, 0]}>
           <boxGeometry args={[1.7, 0.24, 0.56]} />
-          <meshStandardMaterial color="#F5F7FF" emissive="#EAC36F" emissiveIntensity={0.9} />
+          <meshStandardMaterial color="#F5F7F2" emissive="#EAC36F" emissiveIntensity={0.9} />
         </mesh>
       </group>
 
       {/* Far Stone Embankment Quay */}
       <mesh position={[0, 0.4, -12.2]}>
         <boxGeometry args={[90, 0.85, 3.2]} />
-        <meshStandardMaterial color="#151C2B" roughness={0.75} metalness={0.2} />
+        <meshStandardMaterial color="#132E25" roughness={0.75} metalness={0.2} />
       </mesh>
     </group>
   );
@@ -336,8 +336,8 @@ function Fernsehturm3D({ reducedMotion }: { reducedMotion: boolean }) {
       <mesh position={[0, 12.6, 0]}>
         <sphereGeometry args={[1.25, 24, 24]} />
         <meshStandardMaterial
-          color="#D8E2F2"
-          emissive="#35A8FF"
+          color="#D8F3E8"
+          emissive="#10B981"
           emissiveIntensity={0.55}
           metalness={0.85}
           roughness={0.18}
@@ -368,13 +368,13 @@ function BerlinSkyline({ reducedMotion }: { reducedMotion: boolean }) {
   const buildings = useMemo(
     () => [
       { x: -21, z: -18, w: 3.6, h: 9.5, d: 3.2, accent: "#EAC36F" },
-      { x: -16.5, z: -20, w: 3.2, h: 12.2, d: 3.0, accent: "#35A8FF" },
+      { x: -16.5, z: -20, w: 3.2, h: 12.2, d: 3.0, accent: "#10B981" },
       { x: -12.2, z: -19, w: 3.8, h: 8.6, d: 3.2, accent: "#EAC36F" },
-      { x: -7.5, z: -22, w: 3.4, h: 11.4, d: 3.0, accent: "#947CFF" },
+      { x: -7.5, z: -22, w: 3.4, h: 11.4, d: 3.0, accent: "#5EEAD4" },
       { x: -3.2, z: -20, w: 2.8, h: 7.4, d: 2.8, accent: "#EAC36F" },
       { x: 9.8, z: -19, w: 3.8, h: 8.8, d: 3.2, accent: "#EAC36F" },
-      { x: 14.5, z: -21, w: 3.5, h: 11.6, d: 3.2, accent: "#35A8FF" },
-      { x: 19.2, z: -18, w: 4.0, h: 9.4, d: 3.4, accent: "#947CFF" },
+      { x: 14.5, z: -21, w: 3.5, h: 11.6, d: 3.2, accent: "#10B981" },
+      { x: 19.2, z: -18, w: 4.0, h: 9.4, d: 3.4, accent: "#5EEAD4" },
       { x: 24.0, z: -20, w: 3.6, h: 7.8, d: 3.0, accent: "#EAC36F" },
     ],
     [],
@@ -397,7 +397,7 @@ function BerlinSkyline({ reducedMotion }: { reducedMotion: boolean }) {
         <group key={idx} position={[b.x, b.h / 2, b.z]}>
           <mesh>
             <boxGeometry args={[b.w, b.h, b.d]} />
-            <meshStandardMaterial color="#11182B" metalness={0.55} roughness={0.38} />
+            <meshStandardMaterial color="#0F261F" metalness={0.55} roughness={0.38} />
           </mesh>
           {/* Illuminated Architectural Window Strips */}
           {[0.25, 0.5, 0.75].map((ratio, rIdx) => (
@@ -414,7 +414,7 @@ function BerlinSkyline({ reducedMotion }: { reducedMotion: boolean }) {
         {[0, 1, 2, 3, 4, 5].map((i) => (
           <mesh key={i} position={[-18 + i * 7, 0, i % 2 === 0 ? 0.25 : -0.25]}>
             <boxGeometry args={[0.75, 0.14, 0.22]} />
-            <meshBasicMaterial color={i % 2 === 0 ? "#EAC36F" : "#55E5FF"} />
+            <meshBasicMaterial color={i % 2 === 0 ? "#EAC36F" : "#5EEAD4"} />
           </mesh>
         ))}
       </group>
@@ -449,8 +449,8 @@ function HolographicSkyGlobe({ reducedMotion }: { reducedMotion: boolean }) {
       <mesh ref={globeRef}>
         <sphereGeometry args={[3.15, 28, 28]} />
         <meshStandardMaterial
-          color="#1D4ED8"
-          emissive="#35A8FF"
+          color="#0F5132"
+          emissive="#10B981"
           emissiveIntensity={0.68}
           transparent
           opacity={0.42}
@@ -460,15 +460,15 @@ function HolographicSkyGlobe({ reducedMotion }: { reducedMotion: boolean }) {
       </mesh>
       <mesh ref={wireRef}>
         <sphereGeometry args={[3.24, 18, 18]} />
-        <meshBasicMaterial color="#55E5FF" wireframe transparent opacity={0.45} />
+        <meshBasicMaterial color="#5EEAD4" wireframe transparent opacity={0.45} />
       </mesh>
       <mesh ref={ring1Ref}>
         <torusGeometry args={[4.4, 0.055, 12, 64]} />
-        <meshBasicMaterial color="#55E5FF" transparent opacity={0.78} />
+        <meshBasicMaterial color="#5EEAD4" transparent opacity={0.78} />
       </mesh>
       <mesh ref={ring2Ref} rotation={[0.7, 0.4, 0]}>
         <torusGeometry args={[3.9, 0.04, 12, 64]} />
-        <meshBasicMaterial color="#947CFF" transparent opacity={0.62} />
+        <meshBasicMaterial color="#EAC36F" transparent opacity={0.65} />
       </mesh>
     </group>
   );
@@ -542,7 +542,7 @@ function TwilightAtmosphere({
           <mesh key={idx} position={pos}>
             <sphereGeometry args={[0.075, 5, 5]} />
             <meshBasicMaterial
-              color={idx % 3 === 0 ? "#EAC36F" : idx % 3 === 1 ? "#55E5FF" : "#F5F7FF"}
+              color={idx % 3 === 0 ? "#EAC36F" : idx % 3 === 1 ? "#5EEAD4" : "#F5F7F2"}
               transparent
               opacity={0.7}
             />
@@ -553,10 +553,10 @@ function TwilightAtmosphere({
       {/* Soft Illuminated Sunset-Edge Clouds */}
       <group ref={cloudsRef} position={[0, 12.5, -44]}>
         {[
-          { x: -18, y: 1.5, w: 12, h: 1.8, col: "#312E81" },
-          { x: -5, y: 3.2, w: 15, h: 2.0, col: "#3B285C" },
-          { x: 11, y: 2.0, w: 14, h: 1.9, col: "#2A2B5E" },
-          { x: 22, y: 0.8, w: 11, h: 1.6, col: "#5B3B5E" },
+          { x: -18, y: 1.5, w: 12, h: 1.8, col: "#1A4738" },
+          { x: -5, y: 3.2, w: 15, h: 2.0, col: "#254E3E" },
+          { x: 11, y: 2.0, w: 14, h: 1.9, col: "#173C30" },
+          { x: 22, y: 0.8, w: 11, h: 1.6, col: "#3F4B3B" },
         ].map((c, idx) => (
           <mesh key={idx} position={[c.x, c.y, 0]}>
             <boxGeometry args={[c.w, c.h, 0.4]} />

@@ -219,19 +219,19 @@ export function DailyMissionModal({
       role="dialog"
       aria-modal="true"
       aria-label={`Mission: ${mission.title}`}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#040812]/80 p-3 backdrop-blur-md sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#04120D]/80 p-3 backdrop-blur-md sm:p-6"
     >
-      <div className="flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-[#35A8FF]/35 bg-[#080F20]/96 text-[#F5F7FF] shadow-[0_24px_80px_rgba(0,0,0,0.75)]">
+      <div className="flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-[#34D399]/40 bg-[#0A1C16]/96 text-[#F5F7F2] shadow-[0_24px_80px_rgba(0,0,0,0.75)]">
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-white/10 bg-[#151C2B]/80 px-5 py-4">
+        <div className="flex items-start justify-between gap-3 border-b border-white/10 bg-[#132E25]/85 px-5 py-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1 rounded-full bg-[#EAC36F]/20 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-[#EAC36F] uppercase">
                 <CoffeeIcon className="size-3" aria-hidden />
                 Mission · {mission.cefr}
               </span>
-              <span className="inline-flex items-center gap-1 text-[11px] text-[#9AA7BD]">
-                <MapPinIcon className="size-3 text-[#55E5FF]" aria-hidden />
+              <span className="inline-flex items-center gap-1 text-[11px] text-[#A5C4B8]">
+                <MapPinIcon className="size-3 text-[#5EEAD4]" aria-hidden />
                 {mission.location}
               </span>
               <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#EAC36F]">
@@ -263,8 +263,8 @@ export function DailyMissionModal({
                 className={cn(
                   "cursor-pointer rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors",
                   m.id === mission.id
-                    ? "border-[#EAC36F] bg-[#EAC36F] text-[#080F20]"
-                    : "border-white/15 bg-white/5 text-[#DCE7F8] hover:border-[#35A8FF]/50",
+                    ? "border-[#EAC36F] bg-[#EAC36F] text-[#0A1C16]"
+                    : "border-white/15 bg-white/5 text-[#D8F3E8] hover:border-[#34D399]/50",
                 )}
               >
                 {m.cefr} · {m.titleDe}
@@ -295,7 +295,7 @@ export function DailyMissionModal({
         <div className="flex-1 space-y-4 overflow-y-auto p-5">
           {step === 1 && (
             <div className="space-y-3">
-              <p className="text-xs font-semibold tracking-wider text-[#55E5FF] uppercase">
+              <p className="text-xs font-semibold tracking-wider text-[#5EEAD4] uppercase">
                 Objective 1 of 5 · Learn 5 Essential Words (Listen to at least 3 to continue)
               </p>
               <div className="grid gap-2 sm:grid-cols-2">
@@ -312,13 +312,13 @@ export function DailyMissionModal({
                       className={cn(
                         "flex cursor-pointer items-center justify-between gap-2 rounded-2xl border p-3 text-left transition-colors",
                         listened
-                          ? "border-emerald-400/50 bg-emerald-500/12"
-                          : "border-white/12 bg-[#151C2B]/80 hover:border-[#35A8FF]/60",
+                          ? "border-emerald-400/50 bg-emerald-500/15"
+                          : "border-white/12 bg-[#132E25]/85 hover:border-[#34D399]/60",
                       )}
                     >
                       <div>
-                        <p lang="de" className="text-sm font-semibold text-[#F5F7FF]">
-                          <span className="text-[#55E5FF]">{v.article}</span> {v.word}
+                        <p lang="de" className="text-sm font-semibold text-[#F5F7F2]">
+                          <span className="text-[#5EEAD4]">{v.article}</span> {v.word}
                         </p>
                         <p className="text-[11px] text-[#9AA7BD]">
                           {v.meaning} · Pl: {v.plural}
@@ -356,13 +356,13 @@ export function DailyMissionModal({
               <p className="text-xs font-semibold tracking-wider text-[#55E5FF] uppercase">
                 Objective 2 of 5 · Understand the German Speaker
               </p>
-              <div className="rounded-2xl border border-[#35A8FF]/30 bg-[#151C2B] p-4">
+              <div className="rounded-2xl border border-[#34D399]/35 bg-[#132E25] p-4">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] font-semibold text-[#EAC36F]">Audio Dialogue</span>
                   <button
                     type="button"
                     onClick={() => AudioManager.speakGerman(mission.waiterLineDe)}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#35A8FF]/20 px-3 py-1 text-xs font-semibold text-[#55E5FF] hover:bg-[#35A8FF]/35"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#10B981]/20 px-3 py-1 text-xs font-semibold text-[#5EEAD4] hover:bg-[#10B981]/35"
                   >
                     <Volume2Icon className="size-3.5" />
                     Play German Audio
@@ -460,13 +460,13 @@ export function DailyMissionModal({
               <p className="text-xs font-semibold tracking-wider text-[#55E5FF] uppercase">
                 Objective 4 of 5 · Complete the Conversation
               </p>
-              <div className="rounded-2xl border border-[#947CFF]/35 bg-[#151C2B] p-4">
+              <div className="rounded-2xl border border-[#34D399]/35 bg-[#132E25] p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-semibold text-[#947CFF]">Berlin Staff</span>
+                  <span className="text-[11px] font-semibold text-[#5EEAD4]">Berlin Staff</span>
                   <button
                     type="button"
                     onClick={() => AudioManager.speakGerman(mission.dialogueLineDe)}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] text-[#55E5FF]"
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] text-[#5EEAD4]"
                   >
                     <Volume2Icon className="size-3" /> Hear
                   </button>

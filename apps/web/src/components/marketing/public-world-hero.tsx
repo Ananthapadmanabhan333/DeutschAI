@@ -11,7 +11,7 @@ const UniversePlayground = dynamic(
     loading: () => (
       <div
         aria-label="Loading DeutschAI 3D Berlin Universe"
-        className="relative flex h-dvh w-full flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-[#080F20] via-[#1B1D42] to-[#080F20] p-6 text-center text-[#F5F7FF]"
+        className="relative flex h-dvh w-full flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-[#0A1C16] via-[#14372B] to-[#0A1C16] p-6 text-center text-[#F5F7F2]"
       >
         <span className="rounded-full border border-[#EAC36F]/45 bg-[#EAC36F]/15 px-3 py-1 text-[10px] font-semibold tracking-[0.2em] text-[#EAC36F] uppercase">
           DeutschAI · 3D Berlin Universe
@@ -19,7 +19,7 @@ const UniversePlayground = dynamic(
         <p className="mt-3 font-heading text-2xl font-semibold sm:text-3xl">
           Entering Berlin 3D Learning World…
         </p>
-        <p className="mt-1.5 max-w-md text-xs text-[#9AA7BD]">
+        <p className="mt-1.5 max-w-md text-xs text-[#A5C4B8]">
           Academy (A1–C2) · Grammar · Vocabulary · AI Tutor · Learning Globe · Practice World
         </p>
       </div>

@@ -161,32 +161,32 @@ export const SceneManager = {
   },
 };
 
-/** 4. EnvironmentManager: Midnight Architectural lighting palettes across 3D realms. */
+/** 4. EnvironmentManager: Classic Deep Forest Emerald & Champagne Gold lighting palettes across 3D realms. */
 export const EnvironmentManager = {
   palette: {
-    charcoal: "#0B0E14",
-    graphite: "#151923",
-    graphiteLight: "#1E2433",
-    electricBlue: "#3B82F6",
-    cyan: "#38BDF8",
-    violet: "#8B5CF6",
-    iceWhite: "#F4F7FB",
-    champagneGold: "#D7B56D",
+    charcoal: "#0A1C16",
+    graphite: "#132E25",
+    graphiteLight: "#173C30",
+    electricBlue: "#10B981",
+    cyan: "#5EEAD4",
+    violet: "#34D399",
+    iceWhite: "#F5F7F2",
+    champagneGold: "#EAC36F",
   } as const,
   skyForRealm(realm: UniverseRealm): { bg: string; fog: string; key: string; rim: string } {
     switch (realm) {
       case "academy":
-        return { bg: "#0B0F1A", fog: "#0F1626", key: "#D7B56D", rim: "#3B82F6" };
+        return { bg: "#0A1C16", fog: "#122E25", key: "#EAC36F", rim: "#10B981" };
       case "grammar-room":
-        return { bg: "#0C0E18", fog: "#13172A", key: "#8B5CF6", rim: "#38BDF8" };
+        return { bg: "#0B1E18", fog: "#133228", key: "#34D399", rim: "#EAC36F" };
       case "vocab-apartment":
-        return { bg: "#10141E", fog: "#151B28", key: "#F4D6A0", rim: "#3B82F6" };
+        return { bg: "#0D211B", fog: "#15362B", key: "#F4D6A0", rim: "#10B981" };
       case "tutor-chamber":
-        return { bg: "#090C14", fog: "#0E1322", key: "#38BDF8", rim: "#8B5CF6" };
+        return { bg: "#091914", fog: "#112B23", key: "#5EEAD4", rim: "#EAC36F" };
       case "progress-globe":
-        return { bg: "#080B12", fog: "#0D1220", key: "#D7B56D", rim: "#3B82F6" };
+        return { bg: "#081712", fog: "#102820", key: "#EAC36F", rim: "#10B981" };
       default:
-        return { bg: "#0B0E14", fog: "#111726", key: "#D7B56D", rim: "#38BDF8" };
+        return { bg: "#0A1C16", fog: "#122E25", key: "#EAC36F", rim: "#34D399" };
     }
   },
 };
