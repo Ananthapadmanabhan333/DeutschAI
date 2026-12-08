@@ -83,10 +83,16 @@ export const navItems: readonly NavItem[] = [
 /** 3D exploration spaces and your own record of practice, kept one step down from the main list. */
 export const moreNavItems: readonly NavItem[] = [
   {
+    href: "/academy",
+    label: "Academy A1–C2",
+    icon: GraduationCapIcon,
+    keywords: "a1 a2 b1 b2 c1 c2 curriculum grammar knowledge base testdaf osd goethe telc",
+  },
+  {
     href: "/world",
-    label: "3D Simulators",
+    label: "3D Open World",
     icon: CompassIcon,
-    keywords: "3d simulator cafe station supermarket university office roleplay mission",
+    keywords: "3d open world city simulator cafe station supermarket university office clinic roleplay mission",
   },
   {
     href: "/courses/map",

@@ -34,12 +34,17 @@ export default function CoursesPage() {
         title="Courses"
         description="Structured courses for each CEFR level, each preparing you for that level's exams."
         actions={
-          <Button asChild variant="outline">
-            <Link href="/courses/map">
-              <MapIcon aria-hidden />
-              Your map
-            </Link>
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="outline">
+              <Link href="/academy">A1–C2 Academy</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/courses/map">
+                <MapIcon aria-hidden />
+                Your map
+              </Link>
+            </Button>
+          </div>
         }
       />
       <div className="mb-8 grid gap-4 overflow-hidden rounded-3xl border bg-sidebar p-5 text-sidebar-foreground shadow-raised lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-center lg:p-6">

@@ -2,6 +2,7 @@
 // Every page under app/(app) needs a session (route-access.test.ts checks the list against
 // the folders), plus onboarding and setting a new password.
 export const APP_SECTIONS = [
+  "/academy",
   "/account",
   "/achievements",
   "/checkout",

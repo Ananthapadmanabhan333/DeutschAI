@@ -224,6 +224,15 @@ export function WorldSimulator({ envId }: { envId: SimulatorId }) {
           >
             A1–C1 Map
           </Link>
+          <span className="text-muted-foreground/40" aria-hidden>
+            ·
+          </span>
+          <Link
+            href="/academy"
+            className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+          >
+            Academy KB
+          </Link>
         </div>
         <nav
           aria-label="3D Simulator Environments"
