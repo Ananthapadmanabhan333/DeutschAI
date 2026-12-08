@@ -15,14 +15,22 @@ export const metadata: Metadata = {
 export default function PlayOpenWorldPage() {
   return (
     <div className="flex min-h-dvh flex-col bg-[#0A1813] text-sidebar-foreground">
-      <header className="flex h-14 items-center justify-between gap-3 border-b border-white/10 px-4 sm:px-6">
-        <Logo href="/" onDark />
-        <div className="flex items-center gap-2">
-          <Button asChild size="sm" variant="outline" className="rounded-full border-white/20 bg-white/5 text-sidebar-foreground hover:bg-white/15">
+      <header className="flex h-14 items-center justify-between gap-2 border-b border-white/10 px-3 sm:gap-3 sm:px-6">
+        <Logo href="/" onDark className="shrink-0" />
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <Button
+            asChild
+            size="sm"
+            variant="outline"
+            className="rounded-full border-white/20 bg-white/5 px-2.5 text-xs text-sidebar-foreground hover:bg-white/15 sm:px-3 sm:text-sm"
+          >
             <Link href="/sign-in">Sign in</Link>
           </Button>
-          <Button asChild size="sm" variant="stamp" className="rounded-full">
-            <Link href="/sign-up">Save Progress (Free)</Link>
+          <Button asChild size="sm" variant="stamp" className="rounded-full px-3 text-xs sm:px-3.5 sm:text-sm">
+            <Link href="/sign-up">
+              <span className="sm:hidden">Save Free</span>
+              <span className="hidden sm:inline">Save Progress (Free)</span>
+            </Link>
           </Button>
         </div>
       </header>

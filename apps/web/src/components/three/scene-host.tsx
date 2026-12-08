@@ -143,7 +143,7 @@ export function SceneHost<P extends object = object>({
       <div
         className={cn(
           "absolute inset-0 transition-opacity duration-500",
-          phase === "ready" && "opacity-0",
+          phase === "ready" && "pointer-events-none opacity-0",
         )}
       >
         {fallback}
@@ -152,7 +152,7 @@ export function SceneHost<P extends object = object>({
         <div
           className={cn(
             "absolute inset-0 transition-opacity duration-500",
-            phase === "ready" ? "opacity-100" : "opacity-0",
+            phase === "ready" ? "opacity-100" : "pointer-events-none opacity-0",
           )}
         >
           <SceneBoundary key={generation} onError={onError}>
