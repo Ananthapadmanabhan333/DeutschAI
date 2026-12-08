@@ -14,6 +14,7 @@ import Link from "next/link";
 
 import { PageSkeleton } from "@/components/app-shell/app-shell";
 import { Recommendations } from "@/components/insights/recommendations";
+import { DashboardWorldHero } from "@/components/world/dashboard-world-hero";
 import {
   ContinueLearning,
   LevelStrip,
@@ -65,6 +66,25 @@ export default function DashboardPage() {
         </div>
         <StreakBadges />
       </div>
+      <section aria-label="Playable 3D Open-World German City" className="mb-6">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p className="text-[11px] font-semibold tracking-[0.18em] text-primary uppercase">
+              Open-World 3D Simulator · Free Access
+            </p>
+            <h2 className="font-heading text-xl font-semibold sm:text-2xl">
+              Explore &amp; Drive Across DeutschAI City
+            </h2>
+          </div>
+          <Button asChild variant="outline" size="sm" className="rounded-full">
+            <Link href="/world/city">
+              <CompassIcon aria-hidden />
+              Fullscreen 3D City
+            </Link>
+          </Button>
+        </div>
+        <DashboardWorldHero />
+      </section>
       {/* The page's one entrance: the blocks below the greeting arrive in reading order. */}
       <div className={enterClass} style={enterDelay(0)}>
         <LevelStrip profile={profile} />

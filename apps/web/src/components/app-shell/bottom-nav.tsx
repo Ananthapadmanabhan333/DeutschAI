@@ -1,17 +1,27 @@
 "use client";
 
-import { MenuIcon } from "lucide-react";
+import { CompassIcon, MenuIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 
 import { cn } from "@/lib/utils";
 
-import { isActive, navItems } from "./nav-items";
+import { isActive, navItems, type NavItem } from "./nav-items";
 
-const TABS = ["/dashboard", "/courses", "/tutor", "/progress"].map((href) =>
-  navItems.find((i) => i.href === href)!,
-);
+const WORLD_TAB: NavItem = {
+  href: "/world/city",
+  label: "3D City",
+  icon: CompassIcon,
+  also: ["/world"],
+};
+
+const TABS: readonly NavItem[] = [
+  navItems.find((i) => i.href === "/dashboard")!,
+  WORLD_TAB,
+  navItems.find((i) => i.href === "/courses")!,
+  navItems.find((i) => i.href === "/tutor")!,
+];
 
 /**
  * Phones and small tablets: the four places learners go most, plus Menu for everything else.

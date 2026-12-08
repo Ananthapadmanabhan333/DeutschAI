@@ -1,0 +1,846 @@
+"use client";
+
+import { Button } from "@deutschai/ui/button";
+import {
+  AwardIcon,
+  CarFrontIcon,
+  CheckCircle2Icon,
+  CompassIcon,
+  DoorOpenIcon,
+  FlagIcon,
+  MapIcon,
+  Maximize2Icon,
+  MessagesSquareIcon,
+  NavigationIcon,
+  SparklesIcon,
+  UserRoundCogIcon,
+  Volume2Icon,
+  XCircleIcon,
+  XIcon,
+  ZapIcon,
+} from "lucide-react";
+import Link from "next/link";
+import { useCallback, useState } from "react";
+import { toast } from "sonner";
+
+import { SceneHost } from "@/components/three/scene-host";
+import type { OpenWorldSceneProps } from "@/components/three/scenes/open-world-scene";
+import { playCue } from "@/lib/feedback";
+import {
+  AVATAR_PRESETS,
+  WORLD_BUILDINGS,
+  WORLD_DISTRICTS,
+  WORLD_MISSIONS,
+  WORLD_NPCS,
+  defaultOpenWorldSave,
+  districtById,
+  loadOpenWorldSave,
+  missionById,
+  npcById,
+  saveOpenWorldState,
+  type AvatarCustomization,
+  type DistrictId,
+  type OpenWorldSaveState,
+  type WorldNpc,
+  type WorldQualityMode,
+} from "@/lib/open-world";
+import { simulatorById, type CharacterMood, type SimulatorId } from "@/lib/simulators";
+import { cn } from "@/lib/utils";
+
+const loadOpenWorldScene = () => import("@/components/three/scenes/open-world-scene");
+
+type PublicPanel = "none" | "map" | "missions" | "avatar" | "npc" | "interior";
+
+const COAT_SWATCHES = ["#173C30", "#7E3B2C", "#1E3A52", "#3D4F46", "#4A3527"];
+const ACCENT_SWATCHES = ["#D7B56D", "#F7F2E9", "#B85C38", "#DCE7DB"];
+
+function speakGerman(text: string, rate = 0.94) {
+  if (typeof window === "undefined" || typeof window.speechSynthesis === "undefined") return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "de-DE";
+  u.rate = rate;
+  window.speechSynthesis.speak(u);
+}
+
+/**
+ * Instant-Play Public GTA-Style Open-World German City Experience:
+ * Loads immediately on `/` and `/play` with ZERO login wall. Visitors can walk, sprint, jump,
+ * drive the German Elektro-Auto (F), explore all 8 German districts, switch Day/Night & Rain/
+ * Snow weather, customize their 3D avatar, fast-travel via the City Map (M), talk to all 10
+ * NPCs, and complete real German language missions & 3D interior challenges on the spot!
+ */
+export default function PublicWorldExperience({ fullscreen = false }: { fullscreen?: boolean }) {
+  const [save, setSave] = useState<OpenWorldSaveState>(() =>
+    typeof window !== "undefined" ? loadOpenWorldSave("guest") : defaultOpenWorldSave(),
+  );
+  const [panel, setPanel] = useState<PublicPanel>("none");
+  const [currentDistrictId, setCurrentDistrictId] = useState<DistrictId>("centre");
+  const [activeNpc, setActiveNpc] = useState<WorldNpc | null>(null);
+  const [activeInteriorId, setActiveInteriorId] = useState<SimulatorId>("cafe");
+  const [activeNpcMood, setActiveNpcMood] = useState<CharacterMood>("idle");
+  const [teleportTarget, setTeleportTarget] = useState<{ x: number; z: number; id: number } | null>(
+    null,
+  );
+  const [celebrationTick, setCelebrationTick] = useState(0);
+  const [xp, setXp] = useState(0);
+  const [drillIdx, setDrillIdx] = useState(0);
+  const [drillPick, setDrillPick] = useState<string | null>(null);
+  const [npcReplyIdx, setNpcReplyIdx] = useState<number | null>(null);
+
+  const updateSave = useCallback(
+    (updater: (prev: OpenWorldSaveState) => OpenWorldSaveState) => {
+      setSave((prev) => {
+        const next = updater(prev);
+        saveOpenWorldState(next, "guest");
+        return next;
+      });
+    },
+    [],
+  );
+
+  const activeMission = missionById(save.activeMissionId);
+  const missionNpc = npcById(activeMission.npcId);
+  const missionBeaconAt: [number, number] | null = missionNpc ? missionNpc.position : null;
+
+  const handleDistrictChange = useCallback(
+    (districtId: DistrictId) => {
+      setCurrentDistrictId(districtId);
+      updateSave((prev) => {
+        if (prev.discoveredDistricts.includes(districtId)) return prev;
+        const d = districtById(districtId);
+        toast.success(`Entered ${d.nameDe} (${d.nameEn})`);
+        return { ...prev, discoveredDistricts: [...prev.discoveredDistricts, districtId] };
+      });
+    },
+    [updateSave],
+  );
+
+  const handlePositionSave = useCallback(
+    (x: number, z: number) => {
+      updateSave((prev) => ({ ...prev, playerX: x, playerZ: z }));
+    },
+    [updateSave],
+  );
+
+  const fastTravelTo = (x: number, z: number, label: string) => {
+    setTeleportTarget((prev) => ({ x, z, id: (prev?.id ?? 0) + 1 }));
+    setPanel("none");
+    playCue("transition");
+    toast.success(`Fast travelled to ${label}`);
+  };
+
+  const handleInteractNpc = useCallback(
+    (npc: WorldNpc) => {
+      playCue("select");
+      setActiveNpc(npc);
+      setNpcReplyIdx(null);
+      setActiveNpcMood("speaking");
+      setPanel("npc");
+      speakGerman(npc.greetingDe);
+      const linked = WORLD_MISSIONS.find((m) => m.npcId === npc.id);
+      if (linked) updateSave((prev) => ({ ...prev, activeMissionId: linked.id }));
+    },
+    [updateSave],
+  );
+
+  const handleEnterInterior = useCallback(
+    (interiorId: SimulatorId, buildingId: string) => {
+      playCue("transition");
+      setActiveInteriorId(interiorId);
+      setDrillIdx(0);
+      setDrillPick(null);
+      setPanel("interior");
+      updateSave((prev) =>
+        prev.discoveredBuildings.includes(buildingId)
+          ? prev
+          : { ...prev, discoveredBuildings: [...prev.discoveredBuildings, buildingId] },
+      );
+    },
+    [updateSave],
+  );
+
+  const pickNpcPhrase = (idx: number) => {
+    if (!activeNpc) return;
+    const phrase = activeNpc.quickPhrases[idx];
+    if (!phrase) return;
+    setNpcReplyIdx(idx);
+    setActiveNpcMood("success");
+    setCelebrationTick((n) => n + 1);
+    setXp((v) => v + 40);
+    playCue("achievement");
+    speakGerman(phrase.de);
+
+    const linkedMission = WORLD_MISSIONS.find((m) => m.npcId === activeNpc.id);
+    if (linkedMission && !save.completedMissions.includes(linkedMission.id)) {
+      updateSave((prev) => ({
+        ...prev,
+        completedMissions: [...prev.completedMissions, linkedMission.id],
+      }));
+      setXp((v) => v + linkedMission.xpReward);
+      toast.success(`Mission Passed: ${linkedMission.titleDe}! (+${linkedMission.xpReward} XP)`);
+    }
+  };
+
+  const interiorEnv = simulatorById(activeInteriorId);
+  const currentDrill = interiorEnv.drills[drillIdx % interiorEnv.drills.length]!;
+
+  const answerInteriorDrill = (option: string) => {
+    if (drillPick !== null) return;
+    setDrillPick(option);
+    if (option === currentDrill.correct) {
+      setCelebrationTick((n) => n + 1);
+      setXp((v) => v + 50);
+      playCue("achievement");
+      speakGerman(currentDrill.fullSentenceDe);
+    } else {
+      playCue("error");
+    }
+  };
+
+  const setAvatar = (avatar: AvatarCustomization) => {
+    playCue("select");
+    updateSave((prev) => ({ ...prev, avatar }));
+  };
+
+  const setQualityMode = (qualityMode: WorldQualityMode) => {
+    updateSave((prev) => ({ ...prev, qualityMode }));
+  };
+
+  const sceneProps: OpenWorldSceneProps = {
+    initialPosition: [save.playerX, save.playerZ],
+    avatar: save.avatar,
+    qualityMode: save.qualityMode,
+    activeNpcId: panel === "npc" && activeNpc ? activeNpc.id : null,
+    activeNpcMood,
+    missionBeaconAt,
+    teleportTarget,
+    controlsLocked: panel !== "none",
+    celebrationTick,
+    onDistrictChange: handleDistrictChange,
+    onPositionSave: handlePositionSave,
+    onInteractNpc: handleInteractNpc,
+    onEnterInterior: handleEnterInterior,
+    onOpenMap: () => setPanel((p) => (p === "map" ? "none" : "map")),
+  };
+
+  const currentDistrict = districtById(currentDistrictId);
+
+  return (
+    <div className={cn("flex flex-col gap-3", fullscreen ? "h-full" : "w-full")}>
+      {/* GTA-Style Top Command Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-sidebar px-3.5 py-2.5 text-sidebar-foreground shadow-raised sm:px-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-stamp px-3 py-1 font-heading text-xs font-bold text-stamp-foreground">
+            <CarFrontIcon className="size-3.5" aria-hidden />
+            DEUTSCHAI WORLD · LIVE 3D
+          </span>
+          <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-xs font-semibold text-stamp">
+            <ZapIcon className="size-3.5" aria-hidden />
+            {xp} XP
+          </span>
+          <span className="hidden text-xs text-sidebar-muted-foreground md:inline">
+            Mission: <strong className="text-sidebar-foreground">{activeMission.titleDe}</strong> (
+            {currentDistrict.nameDe})
+          </span>
+        </div>
+
+        <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
+          <button
+            type="button"
+            onClick={() => setPanel((p) => (p === "map" ? "none" : "map"))}
+            className={cn(
+              "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+              panel === "map"
+                ? "border-stamp bg-stamp text-stamp-foreground"
+                : "border-white/15 bg-white/10 text-sidebar-foreground hover:bg-white/20",
+            )}
+          >
+            <MapIcon className="size-3.5" aria-hidden />
+            Map ({save.discoveredDistricts.length}/8)
+          </button>
+          <button
+            type="button"
+            onClick={() => setPanel((p) => (p === "missions" ? "none" : "missions"))}
+            className={cn(
+              "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+              panel === "missions"
+                ? "border-stamp bg-stamp text-stamp-foreground"
+                : "border-white/15 bg-white/10 text-sidebar-foreground hover:bg-white/20",
+            )}
+          >
+            <FlagIcon className="size-3.5" aria-hidden />
+            Missions ({save.completedMissions.length}/{WORLD_MISSIONS.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setPanel((p) => (p === "avatar" ? "none" : "avatar"))}
+            className={cn(
+              "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+              panel === "avatar"
+                ? "border-stamp bg-stamp text-stamp-foreground"
+                : "border-white/15 bg-white/10 text-sidebar-foreground hover:bg-white/20",
+            )}
+          >
+            <UserRoundCogIcon className="size-3.5" aria-hidden />
+            Avatar
+          </button>
+          {!fullscreen && (
+            <Link
+              href="/play"
+              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-stamp/50 bg-stamp/15 px-3 py-1.5 text-xs font-semibold text-stamp hover:bg-stamp hover:text-stamp-foreground"
+            >
+              <Maximize2Icon className="size-3.5" aria-hidden />
+              Fullscreen
+            </Link>
+          )}
+        </div>
+      </div>
+
+      {/* Main Playable 3D Open-World Stage + Instant Interactive Mission Overlay */}
+      <div className={cn("relative w-full", fullscreen ? "min-h-0 flex-1" : "")}>
+        <SceneHost
+          load={loadOpenWorldScene}
+          decorative={false}
+          sceneProps={sceneProps}
+          className={cn(
+            "w-full overflow-hidden rounded-3xl border border-white/10 bg-sidebar shadow-raised",
+            fullscreen ? "h-[calc(100dvh-7.5rem)] min-h-[520px]" : "h-[68vh] min-h-[460px] max-h-[720px]",
+          )}
+          fallback={
+            <Public2DGameFallback
+              onTalkNpc={handleInteractNpc}
+              onEnterInterior={(id, bId) => handleEnterInterior(id, bId)}
+            />
+          }
+        />
+
+        {/* Floating Overlay Drawer for NPC Dialogue, Interior Missions, Fast-Travel Map, Missions & Avatar */}
+        {panel !== "none" && (
+          <div className="absolute inset-x-3 top-14 bottom-3 z-20 mx-auto flex max-w-lg flex-col overflow-hidden rounded-3xl border border-white/15 bg-card/96 text-card-foreground shadow-2xl backdrop-blur-xl sm:right-4 sm:left-auto sm:w-[420px]">
+            {/* NPC LIVE GERMAN DIALOGUE & MISSION OVERLAY */}
+            {panel === "npc" && activeNpc && (
+              <div className="flex h-full flex-col justify-between gap-4 overflow-y-auto p-5">
+                <div className="space-y-4">
+                  <div className="flex items-start justify-between gap-2 border-b pb-3">
+                    <div>
+                      <span className="rounded-full bg-sidebar px-2.5 py-0.5 font-heading text-[11px] font-semibold text-stamp">
+                        {activeNpc.level} · {activeNpc.roleDe}
+                      </span>
+                      <h2 className="mt-1 font-heading text-xl font-semibold">{activeNpc.name}</h2>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Close"
+                      onClick={() => setPanel("none")}
+                      className="rounded-full"
+                    >
+                      <XIcon className="size-4" />
+                    </Button>
+                  </div>
+
+                  {/* Spoken NPC Line */}
+                  <div className="rounded-2xl border bg-muted/40 p-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-semibold text-muted-foreground uppercase">
+                        {activeNpc.name} speaks German
+                      </span>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => speakGerman(activeNpc.greetingDe)}
+                        className="h-7 rounded-full px-2 text-xs"
+                      >
+                        <Volume2Icon className="size-3.5" aria-hidden />
+                        Hear
+                      </Button>
+                    </div>
+                    <p lang="de" className="mt-1 font-heading text-base font-semibold">
+                      „{activeNpc.greetingDe}“
+                    </p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">{activeNpc.greetingEn}</p>
+                  </div>
+
+                  {/* Interactive German Response Choices */}
+                  <div className="space-y-2">
+                    <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                      Choose your German reply (earns +40 XP & speaks aloud)
+                    </p>
+                    {activeNpc.quickPhrases.map((phrase, idx) => {
+                      const picked = npcReplyIdx === idx;
+                      return (
+                        <button
+                          key={phrase.de}
+                          type="button"
+                          onClick={() => pickNpcPhrase(idx)}
+                          className={cn(
+                            "w-full cursor-pointer rounded-2xl border p-3 text-left transition-colors",
+                            picked
+                              ? "border-primary bg-primary/10"
+                              : "bg-background hover:border-primary/50",
+                          )}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-semibold text-secondary-foreground">
+                              {phrase.grammarTag}
+                            </span>
+                            {picked && (
+                              <CheckCircle2Icon className="size-4 text-primary" aria-hidden />
+                            )}
+                          </div>
+                          <p lang="de" className="mt-1 font-heading text-sm font-semibold">
+                            {phrase.de}
+                          </p>
+                          <p className="text-xs text-muted-foreground">{phrase.en}</p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-2 border-t pt-3">
+                  {activeNpc.interiorId && (
+                    <Button
+                      type="button"
+                      onClick={() =>
+                        handleEnterInterior(activeNpc.interiorId!, `door-${activeNpc.interiorId}`)
+                      }
+                      className="w-full rounded-full"
+                    >
+                      <DoorOpenIcon className="size-4" aria-hidden />
+                      Enter Interior & Play 3D Drill
+                    </Button>
+                  )}
+                  <Button asChild variant="outline" className="w-full rounded-full">
+                    <Link href="/sign-up">
+                      <MessagesSquareIcon className="size-4" aria-hidden />
+                      Save XP & Unlock Live AI Free-Chat (Free)
+                    </Link>
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {/* PLAYABLE INTERIOR MISSION DRILL OVERLAY */}
+            {panel === "interior" && (
+              <div className="flex h-full flex-col justify-between gap-4 overflow-y-auto p-5">
+                <div className="space-y-4">
+                  <div className="flex items-start justify-between gap-2 border-b pb-3">
+                    <div>
+                      <span className="rounded-full bg-sidebar px-2.5 py-0.5 font-heading text-[11px] font-semibold text-stamp">
+                        {interiorEnv.level} Interior Mission · {interiorEnv.titleDe}
+                      </span>
+                      <h2 className="mt-1 font-heading text-xl font-semibold">
+                        {interiorEnv.missionTitle}
+                      </h2>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Close"
+                      onClick={() => setPanel("none")}
+                      className="rounded-full"
+                    >
+                      <XIcon className="size-4" />
+                    </Button>
+                  </div>
+
+                  <div className="rounded-2xl border bg-muted/40 p-3.5">
+                    <span className="text-[11px] font-semibold text-primary uppercase">
+                      {currentDrill.focusTag} · Challenge {drillIdx + 1}/{interiorEnv.drills.length}
+                    </span>
+                    <p className="mt-1 text-xs text-muted-foreground">{currentDrill.promptEn}</p>
+                    <p lang="de" className="mt-2 font-heading text-lg font-semibold">
+                      {drillPick ? currentDrill.fullSentenceDe : currentDrill.sentenceDe}
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2">
+                    {currentDrill.options.map((opt) => (
+                      <button
+                        key={opt}
+                        type="button"
+                        disabled={drillPick !== null}
+                        onClick={() => answerInteriorDrill(opt)}
+                        lang="de"
+                        className={cn(
+                          "cursor-pointer rounded-2xl border py-2.5 text-center font-heading text-sm font-semibold transition-colors disabled:cursor-default",
+                          drillPick === null && "bg-background hover:border-primary",
+                          drillPick !== null &&
+                            opt === currentDrill.correct &&
+                            "border-primary bg-primary text-primary-foreground",
+                          drillPick === opt &&
+                            opt !== currentDrill.correct &&
+                            "border-destructive bg-destructive/10 text-destructive",
+                        )}
+                      >
+                        {opt}
+                      </button>
+                    ))}
+                  </div>
+
+                  {drillPick && (
+                    <div className="rounded-2xl border bg-primary/8 p-3 text-xs">
+                      <p className="flex items-center gap-1.5 font-semibold">
+                        {drillPick === currentDrill.correct ? (
+                          <>
+                            <AwardIcon className="size-4 text-primary" aria-hidden />
+                            Sehr gut! (+50 XP)
+                          </>
+                        ) : (
+                          <>
+                            <XCircleIcon className="size-4 text-destructive" aria-hidden />
+                            Answer: {currentDrill.correct}
+                          </>
+                        )}
+                      </p>
+                      <p className="mt-1 text-muted-foreground">{currentDrill.grammarRule}</p>
+                    </div>
+                  )}
+
+                  <div className="rounded-2xl border border-stamp/40 bg-stamp/10 p-3 text-xs">
+                    <p className="font-semibold text-foreground">{interiorEnv.culturalNote.title}</p>
+                    <p className="mt-0.5 text-muted-foreground">{interiorEnv.culturalNote.body}</p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2 border-t pt-3">
+                  {drillPick && (
+                    <Button
+                      type="button"
+                      onClick={() => {
+                        setDrillIdx((i) => (i + 1) % interiorEnv.drills.length);
+                        setDrillPick(null);
+                      }}
+                      className="flex-1 rounded-full"
+                    >
+                      Next German Challenge →
+                    </Button>
+                  )}
+                  <Button asChild variant="outline" className="w-full rounded-full">
+                    <Link href={`/world/${interiorEnv.id}`}>
+                      Open Full 3D Interior Studio (Sign In)
+                    </Link>
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {/* FAST-TRAVEL CITY MAP */}
+            {panel === "map" && (
+              <div className="flex h-full flex-col gap-3 overflow-y-auto p-5">
+                <div className="flex items-center justify-between border-b pb-3">
+                  <div>
+                    <h2 className="font-heading text-lg font-semibold">8-District Fast Travel</h2>
+                    <p className="text-xs text-muted-foreground">
+                      Teleport anywhere in the German city or jump straight to an NPC.
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Close"
+                    onClick={() => setPanel("none")}
+                    className="rounded-full"
+                  >
+                    <XIcon className="size-4" />
+                  </Button>
+                </div>
+                <ul className="space-y-2">
+                  {WORLD_DISTRICTS.map((d) => (
+                    <li
+                      key={d.id}
+                      className="flex items-center justify-between gap-2 rounded-2xl border bg-background p-3"
+                    >
+                      <div className="min-w-0">
+                        <p lang="de" className="truncate font-heading text-sm font-semibold">
+                          {d.nameDe}{" "}
+                          <span className="font-sans text-[11px] font-medium text-primary">
+                            ({d.level})
+                          </span>
+                        </p>
+                        <p className="truncate text-[11px] text-muted-foreground">
+                          {d.nameEn} · {d.inspiration}
+                        </p>
+                      </div>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => fastTravelTo(d.spawn[0], d.spawn[1], d.nameDe)}
+                        className="shrink-0 rounded-full text-xs"
+                      >
+                        <NavigationIcon className="size-3" aria-hidden />
+                        Go
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {/* MISSIONS PANEL */}
+            {panel === "missions" && (
+              <div className="flex h-full flex-col gap-3 overflow-y-auto p-5">
+                <div className="flex items-center justify-between border-b pb-3">
+                  <div>
+                    <h2 className="font-heading text-lg font-semibold">City Missions (GPS)</h2>
+                    <p className="text-xs text-muted-foreground">
+                      Track any German mission to set the golden GPS beacon & radar line.
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Close"
+                    onClick={() => setPanel("none")}
+                    className="rounded-full"
+                  >
+                    <XIcon className="size-4" />
+                  </Button>
+                </div>
+                <ul className="space-y-2">
+                  {WORLD_MISSIONS.map((m) => {
+                    const npc = npcById(m.npcId);
+                    const done = save.completedMissions.includes(m.id);
+                    const active = save.activeMissionId === m.id;
+                    return (
+                      <li
+                        key={m.id}
+                        className={cn(
+                          "rounded-2xl border p-3",
+                          active ? "border-primary bg-primary/5" : "bg-background",
+                        )}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="rounded-full bg-sidebar px-2 py-0.5 font-heading text-[10px] font-semibold text-stamp">
+                            {m.level} · +{m.xpReward} XP
+                          </span>
+                          {done && (
+                            <span className="text-[11px] font-semibold text-primary">✓ Done</span>
+                          )}
+                        </div>
+                        <p className="mt-1 font-heading text-sm font-semibold">{m.title}</p>
+                        <p className="text-[11px] text-muted-foreground">{m.summary}</p>
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant={active ? "default" : "outline"}
+                            onClick={() => {
+                              updateSave((prev) => ({ ...prev, activeMissionId: m.id }));
+                              if (npc) fastTravelTo(npc.position[0] + 2, npc.position[1] + 2.6, npc.name);
+                            }}
+                            className="rounded-full text-xs"
+                          >
+                            <CompassIcon className="size-3" aria-hidden />
+                            Go to Mission
+                          </Button>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
+
+            {/* AVATAR & QUALITY CUSTOMIZATION PANEL */}
+            {panel === "avatar" && (
+              <div className="flex h-full flex-col gap-4 overflow-y-auto p-5">
+                <div className="flex items-center justify-between border-b pb-3">
+                  <h2 className="font-heading text-lg font-semibold">Avatar & Graphics</h2>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Close"
+                    onClick={() => setPanel("none")}
+                    className="rounded-full"
+                  >
+                    <XIcon className="size-4" />
+                  </Button>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-muted-foreground uppercase">
+                    Character Preset
+                  </p>
+                  <div className="mt-2 grid grid-cols-2 gap-2">
+                    {AVATAR_PRESETS.map((preset) => (
+                      <button
+                        key={preset.presetId}
+                        type="button"
+                        onClick={() => setAvatar(preset)}
+                        className={cn(
+                          "flex cursor-pointer items-center gap-2 rounded-2xl border p-2.5 text-xs font-medium",
+                          save.avatar.presetId === preset.presetId
+                            ? "border-primary bg-primary/10"
+                            : "bg-background",
+                        )}
+                      >
+                        <span
+                          className="size-6 shrink-0 rounded-full border-2"
+                          style={{
+                            backgroundColor: preset.coatColor,
+                            borderColor: preset.accentColor,
+                          }}
+                        />
+                        <span className="truncate">{preset.name}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-muted-foreground uppercase">
+                    Coat & Car Paint
+                  </p>
+                  <div className="mt-2 flex gap-2">
+                    {COAT_SWATCHES.map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => setAvatar({ ...save.avatar, coatColor: c })}
+                        className={cn(
+                          "size-8 cursor-pointer rounded-full border-2",
+                          save.avatar.coatColor === c ? "border-stamp ring-2 ring-stamp/50" : "border-white/30",
+                        )}
+                        style={{ backgroundColor: c }}
+                      />
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-muted-foreground uppercase">
+                    Scarf & Trim Accent
+                  </p>
+                  <div className="mt-2 flex gap-2">
+                    {ACCENT_SWATCHES.map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => setAvatar({ ...save.avatar, accentColor: c })}
+                        className={cn(
+                          "size-8 cursor-pointer rounded-full border-2",
+                          save.avatar.accentColor === c ? "border-primary ring-2 ring-primary/40" : "border-border",
+                        )}
+                        style={{ backgroundColor: c }}
+                      />
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-muted-foreground uppercase">
+                    3D Graphics Quality
+                  </p>
+                  <div className="mt-2 grid grid-cols-3 gap-2">
+                    {(["high", "balanced", "performance"] as const).map((q) => (
+                      <button
+                        key={q}
+                        type="button"
+                        onClick={() => setQualityMode(q)}
+                        className={cn(
+                          "cursor-pointer rounded-full border py-1.5 text-xs font-medium capitalize",
+                          save.qualityMode === q
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : "bg-background",
+                        )}
+                      >
+                        {q}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Crisp Controls & Instant Quick-Jump Bar underneath the 3D Stage */}
+      {!fullscreen && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border bg-card px-4 py-3 text-xs shadow-card">
+          <div className="flex flex-wrap items-center gap-2 text-muted-foreground">
+            <SparklesIcon className="size-4 text-primary" aria-hidden />
+            <span>
+              <strong className="text-foreground">Play now — 100% Free:</strong> Move with{" "}
+              <kbd className="rounded border px-1.5 py-0.5 font-mono text-[11px]">WASD</kbd> or
+              joystick · Press{" "}
+              <kbd className="rounded border px-1.5 py-0.5 font-mono text-[11px]">F</kbd> to drive
+              your German car · Press{" "}
+              <kbd className="rounded border px-1.5 py-0.5 font-mono text-[11px]">E</kbd> near NPCs
+              & glowing doorways.
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button asChild size="sm" className="rounded-full">
+              <Link href="/sign-up">Save Progress & Full Academy (Free)</Link>
+            </Button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Public2DGameFallback({
+  onTalkNpc,
+  onEnterInterior,
+}: {
+  onTalkNpc: (npc: WorldNpc) => void;
+  onEnterInterior: (id: SimulatorId, buildingId: string) => void;
+}) {
+  return (
+    <div className="flex h-full flex-col justify-between overflow-y-auto bg-gradient-to-br from-[#0D211B] via-[#173C30] to-[#1D4739] p-5 text-sidebar-foreground">
+      <div>
+        <span className="inline-flex rounded-full bg-stamp px-3 py-0.5 font-heading text-xs font-bold text-stamp-foreground">
+          DEUTSCHAI OPEN-WORLD CITY · 8 DISTRICTS
+        </span>
+        <h2 className="mt-2 font-heading text-2xl font-semibold">
+          Explore Germany & Speak with 10 AI Residents
+        </h2>
+        <p className="mt-1 text-xs text-sidebar-muted-foreground">
+          Click any resident to speak German or step inside an interactive German interior.
+        </p>
+      </div>
+      <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        {WORLD_DISTRICTS.map((d) => {
+          const npc = WORLD_NPCS.find((n) => n.districtId === d.id);
+          const b = WORLD_BUILDINGS.find((x) => x.districtId === d.id && x.interiorId);
+          return (
+            <div key={d.id} className="rounded-2xl border border-white/15 bg-white/8 p-3">
+              <p lang="de" className="font-heading text-sm font-semibold">
+                {d.nameDe} <span className="text-stamp">({d.level})</span>
+              </p>
+              <p className="text-[11px] text-sidebar-muted-foreground">{d.nameEn}</p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {npc && (
+                  <button
+                    type="button"
+                    onClick={() => onTalkNpc(npc)}
+                    className="cursor-pointer rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[11px] hover:bg-white/20"
+                  >
+                    Talk: {npc.name}
+                  </button>
+                )}
+                {b?.interiorId && (
+                  <button
+                    type="button"
+                    onClick={() => b.interiorId && onEnterInterior(b.interiorId, b.id)}
+                    className="cursor-pointer rounded-full bg-stamp px-2.5 py-1 text-[11px] font-semibold text-stamp-foreground"
+                  >
+                    Enter {b.nameEn}
+                  </button>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

@@ -23,6 +23,7 @@ export interface PlayerTransformState {
   heading: number;
   speed: number;
   grounded: boolean;
+  driving: boolean;
 }
 
 export interface MobileControlInput {
@@ -33,8 +34,9 @@ export interface MobileControlInput {
   jumpRequested: boolean;
 }
 
-const WALK_SPEED = 6.4;
-const SPRINT_SPEED = 11.8;
+const WALK_SPEED = 6.6;
+const SPRINT_SPEED = 12.2;
+const CAR_MAX_SPEED = 22.0;
 const JUMP_VELOCITY = 7.0;
 const GRAVITY = -20.5;
 
@@ -57,6 +59,7 @@ export function PlayerAvatar3D({
   teleportRef,
   controlsLocked,
   talking,
+  driving,
   motion,
   shadows,
 }: {
@@ -67,6 +70,7 @@ export function PlayerAvatar3D({
   teleportRef: RefObject<[number, number] | null>;
   controlsLocked: boolean;
   talking: boolean;
+  driving: boolean;
   motion: boolean;
   shadows: boolean;
 }) {
@@ -190,7 +194,9 @@ export function PlayerAvatar3D({
     }
 
     const mag = Math.hypot(inputX, inputZ);
-    const maxSpeed = wantsSprint ? SPRINT_SPEED : WALK_SPEED;
+    p.driving = driving;
+    const maxSpeed = driving ? CAR_MAX_SPEED : wantsSprint ? SPRINT_SPEED : WALK_SPEED;
+    const collisionRadius = driving ? 1.35 : 0.65;
 
     if (mag > 0.05) {
       const nx = inputX / Math.max(1, mag);
@@ -201,27 +207,44 @@ export function PlayerAvatar3D({
       const worldZ = -nx * Math.sin(yaw) + nz * Math.cos(yaw);
 
       const targetSpeed = Math.min(1, mag) * maxSpeed;
-      p.speed = MathUtils.damp(p.speed, targetSpeed, 11, dt);
+      p.speed = MathUtils.damp(p.speed, targetSpeed, driving ? 5.5 : 11, dt);
 
       const targetHeading = Math.atan2(worldX, worldZ);
-      p.heading += shortestAngleDelta(p.heading, targetHeading) * Math.min(1, dt * 12);
+      p.heading += shortestAngleDelta(p.heading, targetHeading) * Math.min(1, dt * (driving ? 6.5 : 12));
+
+      const moveDirX = driving ? Math.sin(p.heading) : worldX;
+      const moveDirZ = driving ? Math.cos(p.heading) : worldZ;
 
       const [resolvedX, resolvedZ] = resolvePlayerCollision(
-        p.x + worldX * p.speed * dt,
-        p.z + worldZ * p.speed * dt,
+        p.x + moveDirX * p.speed * dt,
+        p.z + moveDirZ * p.speed * dt,
+        collisionRadius,
       );
       p.x = resolvedX;
       p.z = resolvedZ;
     } else {
-      p.speed = MathUtils.damp(p.speed, 0, 14, dt);
+      p.speed = MathUtils.damp(p.speed, 0, driving ? 4.2 : 14, dt);
+      if (driving && p.speed > 0.2) {
+        const [resolvedX, resolvedZ] = resolvePlayerCollision(
+          p.x + Math.sin(p.heading) * p.speed * dt,
+          p.z + Math.cos(p.heading) * p.speed * dt,
+          collisionRadius,
+        );
+        p.x = resolvedX;
+        p.z = resolvedZ;
+      }
     }
 
-    // Jump & Gravity
-    if (wantsJump && p.grounded) {
+    // Jump & Gravity (on foot only)
+    if (!driving && wantsJump && p.grounded) {
       p.vy = JUMP_VELOCITY;
       p.grounded = false;
     }
-    if (!p.grounded || p.y > 0) {
+    if (driving) {
+      p.y = 0;
+      p.vy = 0;
+      p.grounded = true;
+    } else if (!p.grounded || p.y > 0) {
       p.vy += GRAVITY * dt;
       p.y += p.vy * dt;
       if (p.y <= 0) {
@@ -280,7 +303,7 @@ export function PlayerAvatar3D({
     <group ref={rootRef}>
       {/* Champagne-gold player ground compass halo */}
       <mesh position={[0, 0.03, 0]} rotation-x={-Math.PI / 2}>
-        <ringGeometry args={[0.42, 0.52, 32]} />
+        <ringGeometry args={[driving ? 1.55 : 0.42, driving ? 1.72 : 0.52, 32]} />
         <meshBasicMaterial
           color={archPalette.light}
           transparent
@@ -290,12 +313,60 @@ export function PlayerAvatar3D({
         />
       </mesh>
       {/* Directional heading chevron on floor ring */}
-      <mesh position={[0, 0.035, 0.58]} rotation-x={-Math.PI / 2}>
-        <coneGeometry args={[0.11, 0.22, 3]} />
+      <mesh position={[0, 0.035, driving ? 2.15 : 0.58]} rotation-x={-Math.PI / 2}>
+        <coneGeometry args={[driving ? 0.2 : 0.11, driving ? 0.36 : 0.22, 3]} />
         <meshBasicMaterial color={archPalette.light} toneMapped={false} />
       </mesh>
 
-      <group ref={bodyRef}>
+      {driving ? (
+        /* Sleek German Emerald & Champagne-Gold Elektro-Auto City Sedan */
+        <group>
+          {/* Main lower chassis */}
+          <mesh position={[0, 0.56, 0]} castShadow={shadows} receiveShadow={shadows}>
+            <boxGeometry args={[1.68, 0.56, 3.6]} />
+            <meshStandardMaterial color={avatar.coatColor} roughness={0.28} metalness={0.48} />
+          </mesh>
+          {/* Champagne trim stripe */}
+          <mesh position={[0, 0.62, 0]}>
+            <boxGeometry args={[1.72, 0.09, 3.45]} />
+            <meshStandardMaterial color={avatar.accentColor} roughness={0.32} metalness={0.45} />
+          </mesh>
+          {/* Sleek cabin greenhouse */}
+          <mesh position={[0, 1.06, -0.18]} castShadow={shadows}>
+            <boxGeometry args={[1.42, 0.52, 1.85]} />
+            <meshStandardMaterial color="#182C26" roughness={0.18} metalness={0.55} />
+          </mesh>
+          {/* Warm glowing LED headlights */}
+          <mesh position={[-0.55, 0.62, 1.82]}>
+            <boxGeometry args={[0.34, 0.14, 0.04]} />
+            <meshBasicMaterial color="#FFF4CE" toneMapped={false} />
+          </mesh>
+          <mesh position={[0.55, 0.62, 1.82]}>
+            <boxGeometry args={[0.34, 0.14, 0.04]} />
+            <meshBasicMaterial color="#FFF4CE" toneMapped={false} />
+          </mesh>
+          {/* Terracotta-red rear brake light bar */}
+          <mesh position={[0, 0.66, -1.82]}>
+            <boxGeometry args={[1.4, 0.12, 0.04]} />
+            <meshBasicMaterial color="#E05A3F" toneMapped={false} />
+          </mesh>
+          {/* Four alloy wheels */}
+          {[
+            [-0.84, 0.32, 1.12],
+            [0.84, 0.32, 1.12],
+            [-0.84, 0.32, -1.12],
+            [0.84, 0.32, -1.12],
+          ].map(([wx, wy, wz], idx) => (
+            <mesh key={idx} position={[wx, wy, wz]} rotation-z={Math.PI / 2} castShadow={shadows}>
+              <cylinderGeometry args={[0.32, 0.32, 0.24, 14]} />
+              <meshStandardMaterial color="#1F2422" roughness={0.8} />
+            </mesh>
+          ))}
+          {/* Subtle headlight ground glow */}
+          <pointLight position={[0, 0.8, 2.8]} intensity={1.8} distance={9} color="#FFE9B5" />
+        </group>
+      ) : (
+        <group ref={bodyRef}>
         {/* Articulated legs */}
         <group ref={leftLegRef} position={[-0.12, 0.72, 0]}>
           <mesh position={[0, -0.36, 0]} castShadow={shadows}>
@@ -368,6 +439,7 @@ export function PlayerAvatar3D({
           </mesh>
         </group>
       </group>
+      )}
     </group>
   );
 }

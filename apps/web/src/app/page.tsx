@@ -14,8 +14,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
-import { PhotoPanel } from "@/components/brand/photo-panel";
-import { LandingHeroScene } from "@/components/marketing/landing-hero-scene";
+import { PublicWorldHero } from "@/components/marketing/public-world-hero";
 import { RouteChooser } from "@/components/marketing/route-chooser";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { SiteHeader } from "@/components/marketing/site-header";
@@ -92,49 +91,52 @@ export default function LandingPage() {
     <>
       <SiteHeader />
       <main id="main">
-        <section className="mx-auto grid w-full max-w-6xl gap-8 px-4 pt-6 pb-14 sm:gap-10 sm:px-8 sm:pt-8 sm:pb-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-6 lg:pt-10 lg:pb-24">
-          <div className="lg:py-10">
-            <h1 className="text-[2.25rem] leading-[1.08] font-semibold sm:text-5xl lg:text-[4.25rem] lg:leading-[1.05]">
-              Learn German with clarity, confidence and joy
-            </h1>
-            <p className="mt-4 max-w-[32rem] text-base leading-relaxed text-muted-foreground sm:mt-6 sm:text-lg">
-              Lessons, an AI tutor and exam practice for adults in India working towards the German
-              level their visa, job or degree asks for.
-            </p>
-            <div className="mt-6 grid grid-cols-1 gap-3 sm:mt-8 sm:flex sm:flex-wrap">
-              <Button asChild size="lg" className="w-full rounded-full px-6 sm:w-auto">
-                <Link href="/sign-up">
-                  Start learning free
+        {/* INSTANT PLAYABLE GTA-INSPIRED 3D GERMAN OPEN-WORLD CITY RIGHT ON THE HOME PAGE */}
+        <section
+          aria-label="Playable 3D Open-World German City"
+          className="mx-auto w-full max-w-7xl px-3 pt-3 pb-10 sm:px-6 sm:pt-4 sm:pb-14"
+        >
+          <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <div>
+              <h1 className="text-[2rem] leading-[1.08] font-semibold sm:text-4xl lg:text-5xl">
+                Learn German inside a Living 3D City
+              </h1>
+              <p className="mt-1.5 max-w-2xl text-sm text-muted-foreground sm:text-base">
+                Walk, sprint, drive across 8 German districts, talk to AI residents, and complete
+                real A1–C2 German missions — 100% free, no credit card, instant play below.
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-2">
+              <Button asChild size="sm" className="rounded-full px-5">
+                <Link href="/play">
+                  Play Fullscreen 3D
                   <ArrowRightIcon aria-hidden />
                 </Link>
               </Button>
-              <Button asChild size="lg" variant="outline" className="w-full rounded-full px-6 sm:w-auto">
-                <a href="#how-it-works">See how it works</a>
+              <Button asChild size="sm" variant="outline" className="rounded-full px-5">
+                <Link href="/sign-up">Create Free Account</Link>
               </Button>
             </div>
-            <dl className="mt-8 grid max-w-xl grid-cols-1 gap-4 sm:mt-12 sm:grid-cols-3 sm:gap-4">
-              {highlights.map((item) => (
-                <div key={item.value} className="flex items-center gap-3">
-                  <IconTile icon={item.icon} tone="terracotta" size="md" className="rounded-full" />
-                  <div className="flex flex-col-reverse">
-                    <dt className="text-sm text-muted-foreground">{item.label}</dt>
-                    <dd className="font-heading text-lg leading-tight font-semibold">
-                      {item.value}
-                    </dd>
-                  </div>
-                </div>
-              ))}
-            </dl>
           </div>
-          <LandingHeroScene className="aspect-[4/3] min-h-[270px] rounded-3xl bg-sidebar sm:aspect-[16/10] lg:-mr-8 lg:aspect-[5/6] lg:rounded-l-none lg:rounded-r-[2.5rem] lg:mask-wave-left">
-            <PhotoPanel
-              photo="landing"
-              priority
-              decorative
-              sizes="(min-width: 1024px) 560px, 100vw"
-              className="size-full"
-            />
-          </LandingHeroScene>
+
+          <PublicWorldHero />
+
+          <dl className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+            {highlights.map((item) => (
+              <div
+                key={item.value}
+                className="flex items-center gap-3 rounded-2xl border bg-card px-4 py-3 shadow-card"
+              >
+                <IconTile icon={item.icon} tone="terracotta" size="md" className="rounded-full" />
+                <div className="flex flex-col-reverse">
+                  <dt className="text-xs text-muted-foreground sm:text-sm">{item.label}</dt>
+                  <dd className="font-heading text-base leading-tight font-semibold sm:text-lg">
+                    {item.value}
+                  </dd>
+                </div>
+              </div>
+            ))}
+          </dl>
         </section>
 
         <section

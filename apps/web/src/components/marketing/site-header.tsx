@@ -32,11 +32,11 @@ export function SiteHeader() {
       </nav>
       <div className="ml-auto flex items-center gap-1.5 sm:gap-2 md:ml-0">
         <ThemeToggle />
-        <Button asChild variant="outline" className="rounded-full px-4">
+        <Button asChild variant="outline" className="rounded-full px-3.5 sm:px-4">
           <Link href="/sign-in">Sign in</Link>
         </Button>
         <Button asChild className="hidden rounded-full px-5 sm:inline-flex">
-          <Link href="/sign-up">Get started</Link>
+          <Link href="/play">Play 3D World</Link>
         </Button>
       </div>
     </header>

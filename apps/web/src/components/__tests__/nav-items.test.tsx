@@ -64,9 +64,9 @@ describe("BottomNav", () => {
     const { container } = render(<BottomNav onOpenMenu={open} menuOpen={false} />);
     expect(screen.getAllByRole("link").map((a) => a.textContent)).toEqual([
       "Home",
+      "3D City",
       "Courses",
       "AI Tutor",
-      "Progress",
     ]);
     expect(screen.queryByRole("link", { current: "page" })).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "Menu" }));

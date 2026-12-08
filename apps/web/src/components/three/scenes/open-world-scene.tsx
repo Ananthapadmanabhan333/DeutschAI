@@ -3,9 +3,11 @@
 import { useFrame } from "@react-three/fiber";
 import {
   ArrowUpIcon,
+  CarFrontIcon,
   CloudRainIcon,
   CompassIcon,
   DoorOpenIcon,
+  FootprintsIcon,
   MapIcon,
   MessagesSquareIcon,
   MoonIcon,
@@ -128,6 +130,7 @@ export default function OpenWorldScene({
     heading: Math.PI,
     speed: 0,
     grounded: true,
+    driving: false,
   });
   const cameraYawRef = useRef(0);
   const cameraPitchRef = useRef(0.32);
@@ -145,11 +148,13 @@ export default function OpenWorldScene({
   const [mood, setMood] = useState<SceneMood>("evening");
   const [weather, setWeather] = useState<WeatherMode>("clear");
   const [ambienceOn, setAmbienceOn] = useState(false);
+  const [driving, setDriving] = useState(false);
   const [nearby, setNearby] = useState<NearbyTarget>(null);
   const [radarState, setRadarState] = useState({
     x: initialPosition[0],
     z: initialPosition[1],
     heading: Math.PI,
+    speedKmh: 0,
     districtId: districtAtPoint(initialPosition[0], initialPosition[1]).id as DistrictId,
   });
 
@@ -228,10 +233,14 @@ export default function OpenWorldScene({
       if (controlsLocked) return;
       if (e.code === "KeyE") {
         if (nearby?.kind === "npc") {
+          setDriving(false);
           onInteractNpc(nearby.npc);
         } else if (nearby?.kind === "door") {
+          setDriving(false);
           onEnterInterior(nearby.interiorId, nearby.building.id);
         }
+      } else if (e.code === "KeyF") {
+        setDriving((d) => !d);
       } else if (e.code === "KeyM") {
         onOpenMap();
       }
@@ -301,6 +310,7 @@ export default function OpenWorldScene({
           teleportRef={teleportRef}
           controlsLocked={controlsLocked}
           talking={Boolean(activeNpcId)}
+          driving={driving}
           motion={motion}
           shadows={settings.shadows}
         />
@@ -316,6 +326,7 @@ export default function OpenWorldScene({
           cameraYawRef={cameraYawRef}
           cameraPitchRef={cameraPitchRef}
           cameraDistRef={cameraDistRef}
+          driving={driving}
           focusNpc={activeNpc}
           reducedMotion={reducedMotion}
         />
@@ -325,8 +336,8 @@ export default function OpenWorldScene({
           portalBuildings={portalBuildings}
           npcLabelEls={npcLabelEls}
           portalLabelEls={portalLabelEls}
-          onTelemetry={(nextX, nextZ, heading, distId, nextNearby) => {
-            setRadarState({ x: nextX, z: nextZ, heading, districtId: distId });
+          onTelemetry={(nextX, nextZ, heading, speedKmh, distId, nextNearby) => {
+            setRadarState({ x: nextX, z: nextZ, heading, speedKmh, districtId: distId });
             setNearby(nextNearby);
           }}
           onDistrictChange={onDistrictChange}
@@ -521,37 +532,58 @@ export default function OpenWorldScene({
         <MobileVirtualJoystick mobileInputRef={mobileInputRef} />
       </div>
 
-      {/* BOTTOM-RIGHT: Desktop Controls Hint + Mobile Jump/Interact Touch Controls */}
+      {/* BOTTOM-RIGHT: Drive/Walk Toggle + Speedometer + Controls + Mobile Touch Actions */}
       <div
         data-hud-control
-        className="pointer-events-auto absolute right-3 bottom-3 flex items-end gap-2"
+        className="pointer-events-auto absolute right-3 bottom-3 flex flex-col items-end gap-2"
       >
-        <div className="hidden items-center gap-1.5 rounded-full border border-white/12 bg-sidebar/78 px-3 py-1.5 text-[11px] text-sidebar-foreground/90 backdrop-blur-md lg:inline-flex">
-          <CompassIcon className="size-3 text-stamp" />
-          <span>WASD Move · Shift Sprint · Space Jump · E Interact · M Map</span>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setDriving((d) => !d)}
+            title="Toggle Drive German Car / Walk (F)"
+            className={cn(
+              "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold shadow-raised backdrop-blur-md transition-colors",
+              driving
+                ? "border-stamp bg-stamp text-stamp-foreground"
+                : "border-white/20 bg-sidebar/88 text-sidebar-foreground hover:border-stamp",
+            )}
+          >
+            {driving ? <CarFrontIcon className="size-3.5" /> : <FootprintsIcon className="size-3.5" />}
+            <span>
+              {driving ? `Driving · ${radarState.speedKmh} km/h` : "Drive Car (F)"}
+            </span>
+          </button>
+
+          {/* Touch action buttons for mobile/tablet players */}
+          <div className="flex items-center gap-1.5 lg:hidden">
+            {!driving && (
+              <button
+                type="button"
+                aria-label="Jump"
+                onPointerDown={(e) => {
+                  e.stopPropagation();
+                  mobileInputRef.current.jumpRequested = true;
+                }}
+                className="grid size-10 cursor-pointer place-items-center rounded-full border border-white/20 bg-sidebar/85 text-sidebar-foreground shadow-raised backdrop-blur-md active:scale-95"
+              >
+                <ArrowUpIcon className="size-4" />
+              </button>
+            )}
+            <button
+              type="button"
+              aria-label="Open City Map"
+              onClick={onOpenMap}
+              className="grid size-10 cursor-pointer place-items-center rounded-full border border-stamp/60 bg-sidebar/85 text-stamp shadow-raised backdrop-blur-md active:scale-95"
+            >
+              <MapIcon className="size-4" />
+            </button>
+          </div>
         </div>
 
-        {/* Touch action buttons for mobile/tablet players */}
-        <div className="flex items-center gap-2 lg:hidden">
-          <button
-            type="button"
-            aria-label="Jump"
-            onPointerDown={(e) => {
-              e.stopPropagation();
-              mobileInputRef.current.jumpRequested = true;
-            }}
-            className="grid size-11 cursor-pointer place-items-center rounded-full border border-white/20 bg-sidebar/85 text-sidebar-foreground shadow-raised backdrop-blur-md active:scale-95"
-          >
-            <ArrowUpIcon className="size-4" />
-          </button>
-          <button
-            type="button"
-            aria-label="Open City Map"
-            onClick={onOpenMap}
-            className="grid size-11 cursor-pointer place-items-center rounded-full border border-stamp/60 bg-sidebar/85 text-stamp shadow-raised backdrop-blur-md active:scale-95"
-          >
-            <MapIcon className="size-4" />
-          </button>
+        <div className="hidden items-center gap-1.5 rounded-full border border-white/12 bg-sidebar/78 px-3 py-1.5 text-[11px] text-sidebar-foreground/90 backdrop-blur-md lg:inline-flex">
+          <CompassIcon className="size-3 text-stamp" />
+          <span>WASD Move · F Drive Car · Shift Sprint · Space Jump · E Talk/Enter · M Map</span>
         </div>
       </div>
     </div>
@@ -569,6 +601,7 @@ function ThirdPersonCameraRig({
   cameraYawRef,
   cameraPitchRef,
   cameraDistRef,
+  driving,
   focusNpc,
   reducedMotion,
 }: {
@@ -576,6 +609,7 @@ function ThirdPersonCameraRig({
   cameraYawRef: RefObject<number>;
   cameraPitchRef: RefObject<number>;
   cameraDistRef: RefObject<number>;
+  driving: boolean;
   focusNpc: WorldNpc | null;
   reducedMotion: boolean;
 }) {
@@ -613,7 +647,7 @@ function ThirdPersonCameraRig({
     } else {
       const yaw = cameraYawRef.current;
       const pitch = cameraPitchRef.current;
-      const dist = cameraDistRef.current;
+      const dist = cameraDistRef.current * (driving ? 1.32 : 1);
       const horiz = Math.cos(pitch) * dist;
       const vert = Math.sin(pitch) * dist;
 
@@ -661,6 +695,7 @@ function WorldTelemetryTracker({
     x: number,
     z: number,
     heading: number,
+    speedKmh: number,
     districtId: DistrictId,
     nearby: NearbyTarget,
   ) => void;
@@ -738,7 +773,7 @@ function WorldTelemetryTracker({
         }
       }
 
-      onTelemetry(p.x, p.z, p.heading, district.id, closest);
+      onTelemetry(p.x, p.z, p.heading, Math.round(p.speed * 3.6), district.id, closest);
     }
 
     // Periodic save-state position sync (every 2.5s)
@@ -816,16 +851,28 @@ function RadarMinimap({
           />
         ))}
 
-        {/* Active Mission GPS Beacon */}
+        {/* Active Mission GPS Route Line & Pulsing Beacon */}
         {missionBeaconAt && (
-          <circle
-            cx={mapCoord(missionBeaconAt[0])}
-            cy={mapCoord(missionBeaconAt[1])}
-            r="4.2"
-            fill="none"
-            stroke="#FFE3A1"
-            strokeWidth="1.6"
-          />
+          <>
+            <line
+              x1={px}
+              y1={pz}
+              x2={mapCoord(missionBeaconAt[0])}
+              y2={mapCoord(missionBeaconAt[1])}
+              stroke="#FFE3A1"
+              strokeWidth="1.4"
+              strokeDasharray="2.5 2.5"
+              opacity="0.85"
+            />
+            <circle
+              cx={mapCoord(missionBeaconAt[0])}
+              cy={mapCoord(missionBeaconAt[1])}
+              r="4.2"
+              fill="none"
+              stroke="#FFE3A1"
+              strokeWidth="1.8"
+            />
+          </>
         )}
 
         {/* Live player position & heading triangle */}
