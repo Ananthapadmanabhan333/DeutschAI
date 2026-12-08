@@ -21,6 +21,7 @@ import {
   SunCorona,
   TwilightStars,
 } from "../architecture/ambient-fx";
+import { AlpineMistLayer } from "../architecture/cinematic-fx";
 import {
   buildHouse,
   buildTree,
@@ -233,6 +234,8 @@ export default function LandmarkShowcaseScene({
         quality={quality}
         active={active}
         ambient={motion}
+        cinematic
+        exposure={1.08}
         camera={{ position: startPos, fov: 44, near: 0.1, far: 160 }}
         onReady={onReady}
         onError={onError}
@@ -291,6 +294,15 @@ function CathedralWorld({ quality, motion }: { quality: Quality; motion: boolean
         shimmerCount={detail < 0.5 ? 16 : 30}
         motion={motion}
       />
+      {quality !== "low" && (
+        <AlpineMistLayer
+          position={[0, 0.42, 4.5]}
+          size={[42, 24]}
+          color="#244B3F"
+          opacity={0.2}
+          motion={motion}
+        />
+      )}
       <SpreeBoat motion={motion} />
       <TwilightStars count={detail < 0.5 ? 28 : 54} radius={58} opacity={0.95} motion={motion} />
       <ShootingStar radius={48} period={7.5} motion={motion} />
@@ -387,6 +399,15 @@ function ValleyWorld({ quality, motion }: { quality: Quality; motion: boolean })
         shimmerCount={detail < 0.5 ? 16 : 26}
         motion={motion}
       />
+      {quality !== "low" && (
+        <AlpineMistLayer
+          position={[0, 0.48, -1.2]}
+          size={[36, 22]}
+          color="#F3E2C5"
+          opacity={0.24}
+          motion={motion}
+        />
+      )}
       <ChimneySmoke
         chimneys={[
           [-4.1, 4.0, -4.1],

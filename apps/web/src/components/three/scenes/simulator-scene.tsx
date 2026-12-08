@@ -1,7 +1,16 @@
 "use client";
 
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { CompassIcon, RotateCcwIcon } from "lucide-react";
+import {
+  ClapperboardIcon,
+  CompassIcon,
+  Maximize2Icon,
+  Minimize2Icon,
+  RotateCcwIcon,
+  UserRoundIcon,
+  Volume2Icon,
+  VolumeXIcon,
+} from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import {
   MathUtils,
@@ -18,9 +27,15 @@ import {
   type SimulatorId,
   type SimulatorObject,
 } from "@/lib/simulators";
+import { startSoundscape, stopSoundscape } from "@/lib/soundscape";
 import { cn } from "@/lib/utils";
 
 import { RoomDustMotes, SelectionHalo, WarmSteam } from "../architecture/ambient-fx";
+import {
+  CelebrationBurst3D,
+  VolumetricSunbeams,
+  type SunbeamSpec,
+} from "../architecture/cinematic-fx";
 import type { Vec3 } from "../architecture/geometry";
 import { archPalette } from "../architecture/palette";
 import { TutorCharacter3D } from "../architecture/tutor-character";
@@ -29,11 +44,14 @@ import { SceneCanvas } from "../scene-canvas";
 import type { SceneProps } from "../scene-host";
 
 /**
- * Playable 3D Simulator Scene (Phases 5 & 6): renders any of the five immersive German
- * learning environments (Café, Railway Station, Supermarket, University, Office) with an
- * animated 3D AI character, interactive clickable German nouns, dynamic spotlighting,
- * smooth drag-to-orbit + scroll zoom, and interactive details (like sliding train doors!).
+ * Playable 3D Simulator Scene (Cinematic Upgrade): renders any of the five immersive German
+ * learning environments (Café, Railway Station, Supermarket, University, Office) with ACES
+ * filmic tone mapping, procedural studio PBR reflections, volumetric sunlit window beams,
+ * 4 cinematic camera presets (Room, Tutor, Object, Cinema Orbit), optional Theater Mode,
+ * synthesized ambient European soundscape, 3D celebration bursts, and animated AI character.
  */
+
+export type SimulatorCameraMode = "room" | "object" | "tutor" | "cinema";
 
 export interface SimulatorSceneProps {
   envId: SimulatorId;
@@ -41,12 +59,47 @@ export interface SimulatorSceneProps {
   overview: boolean;
   characterMood: CharacterMood;
   onSelectObject: (key: string) => void;
+  /** Optional: masks the selected object's German label during 3D active-recall drills. */
+  maskSelectedLabel?: boolean;
+  /** Incremented whenever the learner completes a drill or objective to fire a 3D burst. */
+  celebrationTick?: number;
+  /** Optional Theater Mode state + toggle callback for full-width widescreen cinema stage. */
+  theater?: boolean;
+  onToggleTheater?: () => void;
 }
 
 const OVERVIEW_CAM: { position: Vec3; target: Vec3 } = {
   position: [3.7, 3.85, 6.2],
   target: [-0.15, 0.95, -0.55],
 };
+
+const WINDOW_SUNBEAMS: SunbeamSpec[] = [
+  {
+    position: [-2.15, 1.55, 0.35],
+    rotation: [0.14, 0, -0.68],
+    radiusTop: 0.42,
+    radiusBottom: 1.55,
+    length: 4.9,
+    opacity: 0.14,
+  },
+  {
+    position: [-1.45, 1.35, -0.55],
+    rotation: [0.08, 0, -0.64],
+    radiusTop: 0.32,
+    radiusBottom: 1.15,
+    length: 4.5,
+    opacity: 0.1,
+  },
+];
+
+function tutorViewpoint(charPos: Vec3, rotationY: number): { position: Vec3; target: Vec3 } {
+  const forwardX = Math.sin(rotationY);
+  const forwardZ = Math.cos(rotationY);
+  return {
+    position: [charPos[0] + forwardX * 2.45 + 0.35, charPos[1] + 1.82, charPos[2] + forwardZ * 2.45],
+    target: [charPos[0], charPos[1] + 1.38, charPos[2]],
+  };
+}
 
 function objectViewpoint(obj: SimulatorObject | undefined): { position: Vec3; target: Vec3 } {
   if (!obj) return OVERVIEW_CAM;
@@ -87,18 +140,47 @@ export default function SimulatorScene({
   overview,
   characterMood,
   onSelectObject,
+  maskSelectedLabel = false,
+  celebrationTick = 0,
+  theater = false,
+  onToggleTheater,
 }: SceneProps & SimulatorSceneProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const labelElements = useRef<(HTMLDivElement | null)[]>([]);
   const orbitRef = useRef({ yaw: 0, pitch: 0, zoom: 1, dragging: false, lastX: 0, lastY: 0 });
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
-  const viewKey = `${envId}:${selectedObjectKey ?? ""}:${overview ? "1" : "0"}`;
+  const [cameraOverride, setCameraOverride] = useState<"tutor" | "cinema" | null>(null);
+  const [soundscapeOn, setSoundscapeOn] = useState(false);
+  const viewKey = `${envId}:${selectedObjectKey ?? ""}:${overview ? "1" : "0"}:${cameraOverride ?? "auto"}`;
   const [orbitedKey, setOrbitedKey] = useState<string | null>(null);
   const orbited = orbitedKey === viewKey;
 
   const env = useMemo(() => simulatorById(envId), [envId]);
   const selectedObj = env.objects.find((o) => o.key === selectedObjectKey);
   const motion = !reducedMotion;
+
+  const cameraMode: SimulatorCameraMode =
+    cameraOverride ?? (overview ? "room" : "object");
+
+  // Cleanly stop procedural soundscape on environment unmount or switch
+  useEffect(() => {
+    if (soundscapeOn) {
+      startSoundscape(envId);
+    }
+    return () => {
+      stopSoundscape();
+    };
+  }, [envId, soundscapeOn]);
+
+  const toggleSoundscape = () => {
+    setSoundscapeOn((prev) => {
+      if (prev) {
+        stopSoundscape();
+        return false;
+      }
+      return startSoundscape(envId);
+    });
+  };
 
   useEffect(() => {
     orbitRef.current.yaw = 0;
@@ -165,15 +247,18 @@ export default function SimulatorScene({
         quality={quality}
         active={active}
         ambient={motion}
-        camera={{ position: OVERVIEW_CAM.position, fov: 48, near: 0.05, far: 120 }}
+        cinematic
+        exposure={1.06}
+        camera={{ position: OVERVIEW_CAM.position, fov: 46, near: 0.05, far: 120 }}
         onReady={onReady}
         onError={onError}
       >
-        <color attach="background" args={["#152822"]} />
-        <hemisphereLight args={["#FFF5E4", "#8A7F6E", 1.55]} />
+        <color attach="background" args={["#10211B"]} />
+        <fog attach="fog" args={["#132620", 12, 28]} />
+        <hemisphereLight args={["#FFF5E4", "#6B6458", 1.35]} />
         <directionalLight
           position={[4.5, 6.8, 5.5]}
-          intensity={1.75}
+          intensity={1.95}
           color="#FFF1DC"
           castShadow={shadows}
           shadow-mapSize={[2048, 2048]}
@@ -183,10 +268,19 @@ export default function SimulatorScene({
           shadow-camera-bottom={-6}
           shadow-bias={-0.0004}
         />
-        <directionalLight position={[-4.5, 4, -3.5]} intensity={0.48} color="#9AC2B0" />
+        <directionalLight position={[-4.5, 4, -3.5]} intensity={0.62} color="#8AC0AC" />
 
         {/* Architectural Room Shell */}
         <EnvironmentShell envId={envId} shadows={shadows} motion={motion} />
+
+        {/* Volumetric golden sunbeams streaming from the tall European window */}
+        {quality !== "low" && (
+          <VolumetricSunbeams
+            beams={WINDOW_SUNBEAMS}
+            color={envId === "station" ? "#E4ECFF" : "#FFE2AC"}
+            motion={motion}
+          />
+        )}
 
         {/* Real-time animated 3D AI Character */}
         <TutorCharacter3D
@@ -195,6 +289,17 @@ export default function SimulatorScene({
           coatColor={env.character.coatColor}
           accentColor={env.character.accentColor}
           mood={characterMood}
+          motion={motion}
+        />
+
+        {/* Real-time 3D golden celebration particles on drill/objective mastery */}
+        <CelebrationBurst3D
+          origin={
+            selectedObj && !overview
+              ? [selectedObj.at[0], selectedObj.at[1] + selectedObj.height + 0.15, selectedObj.at[2]]
+              : [env.character.position[0], 1.55, env.character.position[2]]
+          }
+          trigger={celebrationTick}
           motion={motion}
         />
 
@@ -237,7 +342,10 @@ export default function SimulatorScene({
         />
 
         <SimulatorCameraRig
+          mode={cameraMode}
           targetObj={overview ? undefined : selectedObj}
+          characterPos={env.character.position}
+          characterRotY={env.character.rotationY}
           orbit={orbitRef}
           reducedMotion={reducedMotion}
         />
@@ -249,11 +357,22 @@ export default function SimulatorScene({
         />
       </SceneCanvas>
 
+      {/* Subtle cinema lens vignette framing */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(ellipse at center, transparent 58%, rgba(7, 18, 14, 0.42) 100%)",
+        }}
+        aria-hidden
+      />
+
       {/* Gender-coded German object badges */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
         {env.objects.map((obj, index) => {
           const isSelected = obj.key === selectedObjectKey;
           const isHovered = obj.key === hoveredKey;
+          const isMasked = maskSelectedLabel && isSelected;
           const articleColor =
             obj.article === "der"
               ? "text-sky-300"
@@ -271,7 +390,10 @@ export default function SimulatorScene({
               <button
                 type="button"
                 tabIndex={-1}
-                onClick={() => onSelectObject(obj.key)}
+                onClick={() => {
+                  setCameraOverride(null);
+                  onSelectObject(obj.key);
+                }}
                 className={cn(
                   "pointer-events-auto -translate-x-1/2 -translate-y-full cursor-pointer rounded-full border px-3 py-1 text-xs whitespace-nowrap shadow-raised backdrop-blur-md transition-transform hover:scale-105",
                   isSelected
@@ -281,20 +403,27 @@ export default function SimulatorScene({
                       : "border-white/15 bg-sidebar/80 text-sidebar-foreground/95",
                 )}
               >
-                <span lang="de">
-                  <span className={cn("font-semibold", !isSelected && articleColor)}>
-                    {obj.article}
-                  </span>{" "}
-                  {obj.noun}
-                </span>
+                {isMasked ? (
+                  <span className="font-semibold tracking-wide">? · Was ist das?</span>
+                ) : (
+                  <span lang="de">
+                    <span className={cn("font-semibold", !isSelected && articleColor)}>
+                      {obj.article}
+                    </span>{" "}
+                    {obj.noun}
+                  </span>
+                )}
               </button>
             </div>
           );
         })}
       </div>
 
-      {/* Top-left AI Character live presence status pill */}
-      <div className="pointer-events-none absolute top-3 left-3 flex items-center gap-2" aria-hidden>
+      {/* Top HUD: AI Character presence + Cinema controls (Camera Presets, Soundscape, Theater) */}
+      <div
+        className="pointer-events-none absolute inset-x-3 top-3 flex flex-wrap items-center justify-between gap-2"
+        aria-hidden
+      >
         <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-sidebar/82 px-3 py-1.5 text-xs text-sidebar-foreground shadow-raised backdrop-blur-md">
           <span
             className={cn(
@@ -310,6 +439,71 @@ export default function SimulatorScene({
           />
           <span className="font-semibold">{env.character.name}</span>
           <span className="text-sidebar-muted-foreground">· {MOOD_BADGE[characterMood]}</span>
+        </div>
+
+        <div className="pointer-events-auto flex items-center gap-1.5">
+          <button
+            type="button"
+            tabIndex={-1}
+            onClick={() => setCameraOverride((m) => (m === "tutor" ? null : "tutor"))}
+            className={cn(
+              "inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1.5 text-[11px] font-medium shadow-raised backdrop-blur-md transition-colors",
+              cameraMode === "tutor"
+                ? "border-stamp bg-stamp text-stamp-foreground"
+                : "border-white/15 bg-sidebar/80 text-sidebar-foreground hover:bg-sidebar",
+            )}
+          >
+            <UserRoundIcon className="size-3" />
+            <span className="max-sm:hidden">Tutor cam</span>
+          </button>
+          {motion && (
+            <button
+              type="button"
+              tabIndex={-1}
+              onClick={() => setCameraOverride((m) => (m === "cinema" ? null : "cinema"))}
+              className={cn(
+                "inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1.5 text-[11px] font-medium shadow-raised backdrop-blur-md transition-colors",
+                cameraMode === "cinema"
+                  ? "border-stamp bg-stamp text-stamp-foreground"
+                  : "border-white/15 bg-sidebar/80 text-sidebar-foreground hover:bg-sidebar",
+              )}
+            >
+              <ClapperboardIcon className="size-3" />
+              <span className="max-sm:hidden">Cinema</span>
+            </button>
+          )}
+          <button
+            type="button"
+            tabIndex={-1}
+            onClick={toggleSoundscape}
+            title={soundscapeOn ? "Mute room ambience" : "Play European room ambience"}
+            className={cn(
+              "inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1.5 text-[11px] font-medium shadow-raised backdrop-blur-md transition-colors",
+              soundscapeOn
+                ? "border-stamp bg-stamp text-stamp-foreground"
+                : "border-white/15 bg-sidebar/80 text-sidebar-foreground hover:bg-sidebar",
+            )}
+          >
+            {soundscapeOn ? <Volume2Icon className="size-3" /> : <VolumeXIcon className="size-3" />}
+            <span className="max-sm:hidden">{soundscapeOn ? "Ambience" : "Mute"}</span>
+          </button>
+          {onToggleTheater && (
+            <button
+              type="button"
+              tabIndex={-1}
+              onClick={onToggleTheater}
+              title={theater ? "Exit Theater Mode" : "Expand 3D Theater Mode"}
+              className={cn(
+                "inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1.5 text-[11px] font-medium shadow-raised backdrop-blur-md transition-colors max-lg:hidden",
+                theater
+                  ? "border-stamp bg-stamp text-stamp-foreground"
+                  : "border-white/15 bg-sidebar/80 text-sidebar-foreground hover:bg-sidebar",
+              )}
+            >
+              {theater ? <Minimize2Icon className="size-3" /> : <Maximize2Icon className="size-3" />}
+              Theater
+            </button>
+          )}
         </div>
       </div>
 
@@ -970,11 +1164,17 @@ const _goalTarget = new Vector3();
 const _offset = new Vector3();
 
 function SimulatorCameraRig({
+  mode,
   targetObj,
+  characterPos,
+  characterRotY,
   orbit,
   reducedMotion,
 }: {
+  mode: SimulatorCameraMode;
   targetObj: SimulatorObject | undefined;
+  characterPos: Vec3;
+  characterRotY: number;
   orbit: RefObject<{ yaw: number; pitch: number; zoom: number }>;
   reducedMotion: boolean;
 }) {
@@ -983,8 +1183,27 @@ function SimulatorCameraRig({
 
   useFrame((state, delta) => {
     const camera = state.camera as PerspectiveCamera;
-    const goal = objectViewpoint(targetObj);
+    const t = state.clock.elapsedTime;
     const step = Math.min(delta, 0.1);
+
+    let goal: { position: Vec3; target: Vec3 };
+    if (mode === "tutor") {
+      goal = tutorViewpoint(characterPos, characterRotY);
+    } else if (mode === "cinema" && !reducedMotion) {
+      // Smooth cinema crane arc sweeping effortlessly across the entire German interior
+      const sweep = Math.sin(t * 0.24) * 0.62;
+      const dist = 6.4 + Math.cos(t * 0.19) * 0.65;
+      goal = {
+        position: [
+          Math.sin(sweep + 0.55) * dist,
+          3.15 + Math.sin(t * 0.31) * 0.55,
+          Math.cos(sweep + 0.55) * dist,
+        ],
+        target: [-0.25, 1.05, -0.65],
+      };
+    } else {
+      goal = objectViewpoint(targetObj);
+    }
 
     easedOrbit.current.yaw = reducedMotion
       ? orbit.current.yaw

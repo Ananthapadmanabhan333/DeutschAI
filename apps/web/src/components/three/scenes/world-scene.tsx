@@ -3,6 +3,7 @@
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import {
   CheckIcon,
+  ClapperboardIcon,
   CompassIcon,
   LockIcon,
   MapPinIcon,
@@ -10,11 +11,14 @@ import {
   RotateCcwIcon,
   SunIcon,
   SunriseIcon,
+  Volume2Icon,
+  VolumeXIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { MathUtils, Vector3, type PerspectiveCamera } from "three";
 
+import { startSoundscape, stopSoundscape } from "@/lib/soundscape";
 import { cn } from "@/lib/utils";
 
 import {
@@ -28,6 +32,7 @@ import {
   TwilightStars,
   WaypointBeacon,
 } from "../architecture/ambient-fx";
+import { AlpineMistLayer, VolumetricSunbeams, type SunbeamSpec } from "../architecture/cinematic-fx";
 import {
   buildDistrict,
   buildMapPaths,
@@ -88,6 +93,19 @@ const MOOD_LIST: { id: SceneMood; icon: typeof SunIcon; label: string }[] = [
   { id: "dawn", icon: SunIcon, label: "Morgen" },
 ];
 
+const WORLD_TOUR_LEVELS: readonly MapLevel[] = ["A1", "A2", "B1", "B2", "C1"];
+
+const WORLD_SUNBEAMS: SunbeamSpec[] = [
+  {
+    position: [HILL_SITE[0] - 2.5, HILL_HEIGHT + 9, HILL_SITE[2] + 1.5],
+    rotation: [0.18, 0, -0.4],
+    radiusTop: 2.2,
+    radiusBottom: 6.8,
+    length: 22,
+    opacity: 0.1,
+  },
+];
+
 /** Where the camera stands and looks for a district, or for the whole map. */
 export function viewpoint(view: MapLevel | "all"): { position: Vec3; target: Vec3 } {
   // High enough to see over every roof; no clouds here, they would sit in the way.
@@ -120,7 +138,47 @@ export default function WorldScene({
   const orbitRef = useRef({ yaw: 0, pitch: 0, zoom: 1, dragging: false, lastX: 0, lastY: 0 });
   const [mood, setMood] = useState<SceneMood>("evening");
   const [orbitedView, setOrbitedView] = useState<string | null>(null);
+  const [touring, setTouring] = useState(false);
+  const [ambienceOn, setAmbienceOn] = useState(false);
   const orbited = orbitedView === view;
+
+  useEffect(() => {
+    return () => {
+      stopSoundscape();
+    };
+  }, []);
+
+  // Guided CEFR flythrough tour gliding from A1 Village to C1 University
+  useEffect(() => {
+    if (!touring || reducedMotion) return;
+    let idx = view === "all" ? 0 : Math.max(0, WORLD_TOUR_LEVELS.indexOf(view));
+    const timer = window.setInterval(() => {
+      idx = (idx + 1) % WORLD_TOUR_LEVELS.length;
+      const nextLevel = WORLD_TOUR_LEVELS[idx];
+      if (nextLevel) onSelect(nextLevel);
+    }, 5200);
+    return () => window.clearInterval(timer);
+  }, [touring, reducedMotion, view, onSelect]);
+
+  const toggleTour = () => {
+    setTouring((prev) => {
+      const next = !prev;
+      if (next && view === "all") {
+        onSelect("A1");
+      }
+      return next;
+    });
+  };
+
+  const toggleAmbience = () => {
+    setAmbienceOn((prev) => {
+      if (prev) {
+        stopSoundscape();
+        return false;
+      }
+      return startSoundscape("town");
+    });
+  };
 
   const activeDistrict = view === "all" ? null : districts.find((d) => d.level === view) ?? null;
   const activeHotspots = useMemo(
@@ -208,6 +266,8 @@ export default function WorldScene({
         quality={quality}
         active={active}
         ambient={motion}
+        cinematic
+        exposure={1.05}
         camera={{ position: start, fov: 50, near: 0.1, far: 240 }}
         onReady={onReady}
         onError={onError}
@@ -261,6 +321,16 @@ export default function WorldScene({
         <LabelTracker districts={districts} elements={labelElements} />
         <HotspotTracker hotspots={activeHotspots} elements={hotspotElements} motion={motion} />
       </SceneCanvas>
+
+      {/* Subtle cinema lens vignette framing */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(ellipse at center, transparent 60%, rgba(7, 18, 14, 0.36) 100%)",
+        }}
+        aria-hidden
+      />
 
       {/* District labels synced to 3D markers */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -350,7 +420,37 @@ export default function WorldScene({
           })}
         </div>
 
-        <div className="pointer-events-auto">
+        <div className="pointer-events-auto flex items-center gap-1.5">
+          {motion && (
+            <button
+              type="button"
+              tabIndex={-1}
+              onClick={toggleTour}
+              className={cn(
+                "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-medium shadow-raised backdrop-blur-md transition-colors",
+                touring
+                  ? "border-stamp bg-stamp text-stamp-foreground"
+                  : "border-white/15 bg-sidebar/80 text-sidebar-foreground hover:bg-sidebar",
+              )}
+            >
+              <ClapperboardIcon className="size-3" />
+              <span>{touring ? "Stop tour" : "Welt-Tour"}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            tabIndex={-1}
+            onClick={toggleAmbience}
+            title={ambienceOn ? "Mute alpine ambience" : "Play alpine dusk ambience"}
+            className={cn(
+              "inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1.5 text-[11px] font-medium shadow-raised backdrop-blur-md transition-colors",
+              ambienceOn
+                ? "border-stamp bg-stamp text-stamp-foreground"
+                : "border-white/15 bg-sidebar/80 text-sidebar-foreground hover:bg-sidebar",
+            )}
+          >
+            {ambienceOn ? <Volume2Icon className="size-3" /> : <VolumeXIcon className="size-3" />}
+          </button>
           {orbited ? (
             <button
               type="button"
@@ -359,10 +459,10 @@ export default function WorldScene({
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-sidebar/82 px-3 py-1.5 text-[11px] font-medium text-sidebar-foreground shadow-raised backdrop-blur-md hover:bg-sidebar"
             >
               <RotateCcwIcon className="size-3" />
-              Reset angle
+              Reset
             </button>
           ) : (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-sidebar/65 px-3 py-1.5 text-[11px] text-sidebar-foreground/85 backdrop-blur-md max-sm:hidden">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-sidebar/65 px-3 py-1.5 text-[11px] text-sidebar-foreground/85 backdrop-blur-md max-md:hidden">
               <CompassIcon className="size-3 text-stamp" />
               Drag to orbit · Scroll to zoom
             </span>
@@ -397,6 +497,22 @@ function Landscape({
         motion={motion}
       />
       <TownLights mood={mood} sun={SUN} shadows={shadows} />
+      {quality !== "low" && (
+        <>
+          <AlpineMistLayer
+            position={[2, 0.75, -8]}
+            size={[92, 68]}
+            color={mood === "night" ? "#264B40" : "#EFE0C6"}
+            opacity={mood === "night" ? 0.16 : 0.22}
+            motion={motion}
+          />
+          <VolumetricSunbeams
+            beams={WORLD_SUNBEAMS}
+            color={mood === "night" ? "#B8D6F0" : "#FFE0A8"}
+            motion={motion}
+          />
+        </>
+      )}
       <Range near={64} far={82} count={detail < 0.5 ? 12 : 18} />
       <Ground radius={92} road={0} mood={mood} />
       <Paths />

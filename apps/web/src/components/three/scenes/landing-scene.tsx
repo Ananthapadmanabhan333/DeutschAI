@@ -1,10 +1,20 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { CompassIcon, MoonIcon, RotateCcwIcon, SunIcon, SunriseIcon } from "lucide-react";
+import {
+  ClapperboardIcon,
+  CompassIcon,
+  MoonIcon,
+  RotateCcwIcon,
+  SunIcon,
+  SunriseIcon,
+  Volume2Icon,
+  VolumeXIcon,
+} from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { MathUtils, Vector3, type Group, type PerspectiveCamera } from "three";
 
+import { startSoundscape, stopSoundscape } from "@/lib/soundscape";
 import { cn } from "@/lib/utils";
 
 import {
@@ -16,6 +26,7 @@ import {
   SunCorona,
   TwilightStars,
 } from "../architecture/ambient-fx";
+import { AlpineMistLayer, VolumetricSunbeams, type SunbeamSpec } from "../architecture/cinematic-fx";
 import { layoutTown, type TownOptions } from "../architecture/geometry";
 import { Castle, Clouds, Ground, Hill, Range, Sky, Town, TownLights } from "../architecture/kit";
 import { sceneMoods, type SceneMood } from "../architecture/palette";
@@ -70,6 +81,55 @@ const LANDMARK_VIEWS: Record<string, { position: Vec3; target: Vec3 }> = {
   Straße: { position: [-6.8, 2.1, 0.4], target: [2.2, 1.3, 0] },
   Fachwerkhaus: { position: [-2.2, 2.7, 3.4], target: [0.2, 1.6, -2.4] },
 };
+
+const LANDMARK_NOTES: Record<string, { plural: string; note: string }> = {
+  Burg: {
+    plural: "die Burgen",
+    note: "Hilltop fortified castle — Germany has over 20,000 castles and palaces.",
+  },
+  Kirche: {
+    plural: "die Kirchen",
+    note: "Historic town spire anchoring the traditional German Altstadt square.",
+  },
+  Straße: {
+    plural: "die Straßen",
+    note: "Cobblestone lane — notice the sharp ß after a long vowel in Straße.",
+  },
+  Fachwerkhaus: {
+    plural: "die Fachwerkhäuser",
+    note: "Compound noun: Fachwerk (timber frame) + Haus (house) → takes the last noun's gender (das).",
+  },
+};
+
+const TOUR_ORDER = ["Burg", "Kirche", "Fachwerkhaus", "Straße"] as const;
+
+const HERO_SUNBEAMS: SunbeamSpec[] = [
+  {
+    position: [15.5, 9.2, -8.5],
+    rotation: [0.22, 0, -0.45],
+    radiusTop: 1.8,
+    radiusBottom: 5.8,
+    length: 18,
+    opacity: 0.11,
+  },
+  {
+    position: [4.2, 6.8, -1.5],
+    rotation: [0.16, 0, -0.42],
+    radiusTop: 1.2,
+    radiusBottom: 3.9,
+    length: 14,
+    opacity: 0.08,
+  },
+];
+
+function speakGermanWord(phrase: string) {
+  if (typeof window === "undefined" || typeof window.speechSynthesis === "undefined") return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(phrase);
+  u.lang = "de-DE";
+  u.rate = 0.9;
+  window.speechSynthesis.speak(u);
+}
 
 const ARTICLE_TONE: Record<WordLabel["article"], string> = {
   der: "text-sky-300",
@@ -144,6 +204,51 @@ export default function LandingScene({
   const [mood, setMood] = useState<SceneMood>("evening");
   const [focusedNoun, setFocusedNoun] = useState<string | null>(null);
   const [hasOrbited, setHasOrbited] = useState(false);
+  const [touring, setTouring] = useState(false);
+  const [ambienceOn, setAmbienceOn] = useState(false);
+
+  // Stop ambient dusk soundscape cleanly on unmount
+  useEffect(() => {
+    return () => {
+      stopSoundscape();
+    };
+  }, []);
+
+  // Guided cinematic tour stepping smoothly through German landmarks
+  useEffect(() => {
+    if (!touring || reducedMotion) return;
+    let idx = 0;
+    const timer = window.setInterval(() => {
+      idx = (idx + 1) % TOUR_ORDER.length;
+      setFocusedNoun(TOUR_ORDER[idx] ?? null);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [touring, reducedMotion]);
+
+  const toggleTour = () => {
+    setTouring((prev) => {
+      const next = !prev;
+      if (next) {
+        orbit.current.yaw = 0;
+        orbit.current.pitch = 0;
+        setHasOrbited(false);
+        setFocusedNoun(TOUR_ORDER[0]);
+      } else {
+        setFocusedNoun(null);
+      }
+      return next;
+    });
+  };
+
+  const toggleAmbience = () => {
+    setAmbienceOn((prev) => {
+      if (prev) {
+        stopSoundscape();
+        return false;
+      }
+      return startSoundscape("town");
+    });
+  };
 
   useEffect(() => {
     const element = root.current;
@@ -200,11 +305,15 @@ export default function LandingScene({
   }, []);
 
   const resetView = () => {
+    setTouring(false);
     setFocusedNoun(null);
     orbit.current.yaw = 0;
     orbit.current.pitch = 0;
     setHasOrbited(false);
   };
+
+  const focusedLabel = focusedNoun ? labels.find((l) => l.noun === focusedNoun) : undefined;
+  const focusedNote = focusedNoun ? LANDMARK_NOTES[focusedNoun] : undefined;
 
   const motion = !reducedMotion;
   return (
@@ -213,6 +322,8 @@ export default function LandingScene({
         quality={quality}
         active={active}
         ambient={motion}
+        cinematic
+        exposure={1.06}
         camera={{ position: cameraPath.start.position, fov: 45, near: 0.1, far: 200 }}
         onReady={onReady}
         onError={onError}
@@ -227,6 +338,46 @@ export default function LandingScene({
         />
         <LabelTracker labels={labels} elements={labelElements} motion={motion} />
       </SceneCanvas>
+
+      {/* Subtle cinema lens vignette framing */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(ellipse at center, transparent 60%, rgba(7, 18, 14, 0.36) 100%)",
+        }}
+        aria-hidden
+      />
+
+      {/* Active landmark linguistic & cultural caption card */}
+      {focusedLabel && focusedNote && (
+        <div
+          className="pointer-events-auto absolute top-3 left-3 max-w-xs rounded-2xl border border-white/15 bg-sidebar/88 p-3.5 text-sidebar-foreground shadow-raised backdrop-blur-md"
+          aria-hidden
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span lang="de" className="font-heading text-base font-semibold">
+              <span className={ARTICLE_TONE[focusedLabel.article]}>{focusedLabel.article}</span>{" "}
+              {focusedLabel.noun}
+            </span>
+            <button
+              type="button"
+              tabIndex={-1}
+              onClick={() => speakGermanWord(`${focusedLabel.article} ${focusedLabel.noun}`)}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/15 bg-white/10 px-2 py-0.5 text-[11px] font-medium hover:bg-white/20"
+            >
+              <Volume2Icon className="size-3 text-stamp" />
+              Hear
+            </button>
+          </div>
+          <p className="mt-0.5 text-xs text-sidebar-muted-foreground">
+            {focusedLabel.english} · Plural: <span lang="de">{focusedNote.plural}</span>
+          </p>
+          <p className="mt-1.5 text-xs leading-relaxed text-sidebar-foreground/90">
+            {focusedNote.note}
+          </p>
+        </div>
+      )}
 
       {/* Interactive floating German landmark labels */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
@@ -311,6 +462,36 @@ export default function LandingScene({
         </div>
 
         <div className="pointer-events-auto flex items-center gap-1.5">
+          {motion && (
+            <button
+              type="button"
+              tabIndex={-1}
+              onClick={toggleTour}
+              className={cn(
+                "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-medium shadow-raised backdrop-blur-md transition-colors",
+                touring
+                  ? "border-stamp bg-stamp text-stamp-foreground"
+                  : "border-white/15 bg-sidebar/80 text-sidebar-foreground hover:bg-sidebar",
+              )}
+            >
+              <ClapperboardIcon className="size-3" />
+              <span>{touring ? "Stop tour" : "Kino-Tour"}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            tabIndex={-1}
+            onClick={toggleAmbience}
+            title={ambienceOn ? "Mute dusk ambience" : "Play German town ambience"}
+            className={cn(
+              "inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1.5 text-[11px] font-medium shadow-raised backdrop-blur-md transition-colors",
+              ambienceOn
+                ? "border-stamp bg-stamp text-stamp-foreground"
+                : "border-white/15 bg-sidebar/80 text-sidebar-foreground hover:bg-sidebar",
+            )}
+          >
+            {ambienceOn ? <Volume2Icon className="size-3" /> : <VolumeXIcon className="size-3" />}
+          </button>
           {(focusedNoun || hasOrbited) ? (
             <button
               type="button"
@@ -319,12 +500,12 @@ export default function LandingScene({
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-sidebar/80 px-3 py-1.5 text-[11px] font-medium text-sidebar-foreground shadow-raised backdrop-blur-md transition-colors hover:bg-sidebar"
             >
               <RotateCcwIcon className="size-3" />
-              Reset 3D view
+              Reset
             </button>
           ) : (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-sidebar/65 px-3 py-1.5 text-[11px] text-sidebar-foreground/85 backdrop-blur-md max-sm:hidden">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-sidebar/65 px-3 py-1.5 text-[11px] text-sidebar-foreground/85 backdrop-blur-md max-md:hidden">
               <CompassIcon className="size-3 text-stamp" />
-              Drag to orbit · Click words to fly
+              Drag to orbit · Click words
             </span>
           )}
         </div>
@@ -388,6 +569,22 @@ function World({
         motion={motion}
       />
       <TownLights mood={mood} sun={SUN} shadows={shadows} />
+      {quality !== "low" && (
+        <>
+          <AlpineMistLayer
+            position={[8, 0.55, -6]}
+            size={[54, 38]}
+            color={mood === "night" ? "#2E5448" : "#F3E4CB"}
+            opacity={mood === "night" ? 0.18 : 0.24}
+            motion={motion}
+          />
+          <VolumetricSunbeams
+            beams={HERO_SUNBEAMS}
+            color={mood === "night" ? "#B8D6F0" : "#FFE0A8"}
+            motion={motion}
+          />
+        </>
+      )}
       <Range count={detail < 0.5 ? 11 : 16} />
       <group ref={clouds}>
         <Clouds count={Math.round(4 + 4 * detail)} />

@@ -6,6 +6,7 @@ import { MathUtils, type Group, type Mesh } from "three";
 
 import type { CharacterMood } from "@/lib/simulators";
 
+import { VoiceRippleRings } from "./cinematic-fx";
 import type { Vec3 } from "./geometry";
 import { archPalette } from "./palette";
 
@@ -148,6 +149,21 @@ export function TutorCharacter3D({
         />
       </mesh>
 
+      {/* Luminous acoustic voice/listening ripple rings */}
+      <VoiceRippleRings
+        active={mood === "speaking" || mood === "listening" || mood === "success"}
+        color={auraColor}
+        motion={motion}
+      />
+
+      {/* Warm cinema portrait fill around the sculpted character */}
+      <pointLight
+        position={[0.35, 1.75, 0.75]}
+        intensity={mood === "speaking" || mood === "success" ? 0.95 : 0.42}
+        distance={3.2}
+        color={mood === "listening" ? "#A9DCF2" : "#FFE6B8"}
+      />
+
       <group ref={bodyRef}>
         {/* Legs / Pedestal base */}
         <mesh position={[-0.1, 0.38, 0]} castShadow>
@@ -161,13 +177,13 @@ export function TutorCharacter3D({
 
         {/* Tailored European coat / torso */}
         <mesh position={[0, 1.06, 0]} castShadow>
-          <cylinderGeometry args={[0.21, 0.25, 0.68, 10]} />
-          <meshStandardMaterial color={coatColor} flatShading roughness={0.78} />
+          <cylinderGeometry args={[0.21, 0.25, 0.68, 12]} />
+          <meshStandardMaterial color={coatColor} roughness={0.62} metalness={0.08} />
         </mesh>
-        {/* Champagne / Terracotta lapel / scarf collar */}
+        {/* Champagne / Terracotta brushed-brass lapel / scarf collar */}
         <mesh position={[0, 1.38, 0.04]} castShadow>
-          <cylinderGeometry args={[0.17, 0.2, 0.1, 10]} />
-          <meshStandardMaterial color={accentColor} flatShading roughness={0.65} />
+          <cylinderGeometry args={[0.17, 0.2, 0.1, 12]} />
+          <meshStandardMaterial color={accentColor} roughness={0.38} metalness={0.34} />
         </mesh>
 
         {/* Left & Right articulated arms */}
@@ -195,13 +211,22 @@ export function TutorCharacter3D({
         {/* Sculpted architectural head */}
         <group ref={headRef} position={[0, 1.58, 0]}>
           <mesh castShadow>
-            <icosahedronGeometry args={[0.175, 1]} />
-            <meshStandardMaterial color="#F1DFCA" flatShading roughness={0.68} />
+            <icosahedronGeometry args={[0.175, 2]} />
+            <meshStandardMaterial color="#F1DFCA" roughness={0.52} metalness={0.04} />
+          </mesh>
+          {/* Minimalist expressive eyes */}
+          <mesh position={[-0.056, 0.015, 0.155]}>
+            <sphereGeometry args={[0.017, 8, 8]} />
+            <meshStandardMaterial color="#1E2825" roughness={0.3} />
+          </mesh>
+          <mesh position={[0.056, 0.015, 0.155]}>
+            <sphereGeometry args={[0.017, 8, 8]} />
+            <meshStandardMaterial color="#1E2825" roughness={0.3} />
           </mesh>
           {/* Stylized dark hair crown */}
           <mesh position={[0, 0.06, -0.02]}>
-            <sphereGeometry args={[0.18, 10, 7, 0, Math.PI * 2, 0, Math.PI * 0.56]} />
-            <meshStandardMaterial color="#3A2D24" flatShading roughness={0.85} />
+            <sphereGeometry args={[0.18, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.56]} />
+            <meshStandardMaterial color="#3A2D24" roughness={0.72} metalness={0.06} />
           </mesh>
         </group>
 

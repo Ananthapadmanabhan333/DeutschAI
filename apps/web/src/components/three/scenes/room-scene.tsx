@@ -170,6 +170,8 @@ export default function RoomScene({
         quality={quality}
         active={active}
         ambient={!reducedMotion}
+        cinematic
+        exposure={1.05}
         camera={{ position: roomLayouts[room].overview.position, fov: 50, near: 0.05, far: 200 }}
         onReady={onReady}
         onError={onError}

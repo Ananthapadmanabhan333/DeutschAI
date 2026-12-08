@@ -11,7 +11,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { browserEventStream } from "@/lib/api/client";
 import { tutorKeys, type Conversation, type Scenario, type TutorMessage } from "@/lib/api/queries";
 import { enterClass } from "@/lib/motion";
-import type { CharacterMood } from "@/lib/simulators";
+import type { CharacterMood, QuickPhrase } from "@/lib/simulators";
 import { cn } from "@/lib/utils";
 
 import { ListenButton } from "../speech/listen-button";
@@ -31,12 +31,18 @@ export function RolePlay({
   scenario,
   messages,
   onCharacterStateChange,
+  onUserMessageSent,
+  quickPhrases,
 }: {
   conversation: Conversation;
   scenario: Scenario | undefined;
   messages: TutorMessage[];
   /** Optional hook driving a live 3D AI character's animation state during the conversation. */
   onCharacterStateChange?: (mood: CharacterMood) => void;
+  /** Optional hook notified with each learner German turn for real-time objective tracking. */
+  onUserMessageSent?: (text: string) => void;
+  /** Optional clickable CEFR quick-phrase chips displayed above the composer. */
+  quickPhrases?: readonly QuickPhrase[];
 }) {
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState("");
@@ -109,6 +115,7 @@ export function RolePlay({
               const message = data as TutorMessage;
               sentId = message.id;
               append(message, true);
+              onUserMessageSent?.(message.content);
               setDraft("");
               setStreaming("");
               setFeedbackState((s) => ({ ...s, [message.id]: "checking" }));
@@ -209,6 +216,25 @@ export function RolePlay({
             <p role="alert" className="text-sm text-destructive">
               {error}
             </p>
+          )}
+          {quickPhrases && quickPhrases.length > 0 && (
+            <div className="flex flex-wrap gap-1.5 pb-1" aria-label="Suggested German phrases">
+              {quickPhrases.map((phrase) => (
+                <button
+                  key={phrase.de}
+                  type="button"
+                  disabled={sending}
+                  onClick={() => {
+                    setDraft(phrase.de);
+                    composer.current?.focus();
+                  }}
+                  title={`${phrase.en} (${phrase.grammarTag})`}
+                  className="cursor-pointer rounded-full border bg-muted/60 px-2.5 py-1 text-left text-xs text-foreground transition-colors hover:border-primary/50 hover:bg-muted disabled:opacity-50"
+                >
+                  <span lang="de">{phrase.de}</span>
+                </button>
+              ))}
+            </div>
           )}
           <label htmlFor="tutor-message" className="sr-only">
             Your message in German

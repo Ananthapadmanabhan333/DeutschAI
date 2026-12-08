@@ -23,4 +23,15 @@ Every 3D experience in DeutschAI enters through `SceneHost` (`apps/web/src/compo
 
 ## Character Animation System (`tutor-character.tsx`)
 
-`TutorCharacter3D` implements 6 real-time reactive states driven by live SSE Tutor Role-Play telemetry: `idle`, `listening`, `thinking`, `speaking`, `success`, and `encouragement`.
+`TutorCharacter3D` implements 6 real-time reactive states driven by live SSE Tutor Role-Play and 3D Active-Recall Drills (`idle`, `listening`, `thinking`, `speaking`, `success`, `encouragement`), enhanced with brushed-bronze & porcelain PBR materials, portrait fill illumination, and `VoiceRippleRings`.
+
+## Cinematic Rendering Pipeline (`cinematic-fx.tsx` & `soundscape.ts`)
+
+- **ACES Filmic Tone Mapping + Zero-Network Studio IBL (`SceneCanvas` `cinematic` mode):** Renders a 128px GPU-generated PMREM cubemap from warm ivory, champagne-gold, emerald, and terracotta `<Lightformer>` bounce panels — zero external HDRI files or network fetches.
+- **Custom GLSL Shaders (`cinematic-fx.tsx`):**
+  - `VolumetricSunbeams` — Fresnel + vertical-attenuation additive god rays pouring through Café/Station/Supermarket/University/Office windows and across the German castle & C1 university hills.
+  - `AlpineMistLayer` — Procedural 2D FBM drifting valley fog across `landing-scene.tsx`, `world-scene.tsx`, and `landmark-showcase-scene.tsx`.
+  - `CelebrationBurst3D` — Instanced golden confetti/sparkle burst firing at the focused 3D object or AI Tutor upon mastering a 3D Drill or unlocking a Mission Objective.
+  - `VoiceRippleRings` — Luminous expanding acoustic rings around `TutorCharacter3D` during speech and active listening.
+- **Guided Cinema Tours & Camera Choreography:** `Kino-Tour` (Landing), `Welt-Tour` (A1–C1 World Map), and 4 simulator presets (`Room`, `Tutor cam`, `Object`, `Cinema` crane orbit) + widescreen `Theater` mode.
+- **Procedural European Soundscape (`soundscape.ts`):** Zero-file Web Audio atmospheric beds (café murmur, DB-inspired 3-note station chime, alpine dusk breeze) with instant toggle and teardown.
