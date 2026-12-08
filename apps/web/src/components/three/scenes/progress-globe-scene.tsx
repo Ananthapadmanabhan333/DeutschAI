@@ -1,5 +1,6 @@
 "use client";
 
+import { Html } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import type { Group, Mesh } from "three";
@@ -20,9 +21,8 @@ export interface ProgressGlobeSceneProps {
 }
 
 /**
- * 3D Learning Progress Globe, Skill Satellites, Grammar Mastery Tree & Streak Pillar:
- * Visualizes 100% live user backend progress inside a Midnight Charcoal & Champagne Gold
- * interactive 3D observatory.
+ * 3D Learning Progress Globe, Orbiting Skill Satellites, Grammar Mastery Tree & Streak Pillar:
+ * Every 3D node carries an in-world orbiting spatial badge anchored directly to the mesh.
  */
 export default function ProgressGlobeScene({
   quality,
@@ -44,7 +44,7 @@ export default function ProgressGlobeScene({
         ambient={!reducedMotion}
         cinematic
         exposure={1.15}
-        camera={{ fov: 45, near: 0.1, far: 120, position: [0, 3.8, 10.2] }}
+        camera={{ fov: 45, near: 0.1, far: 120, position: [0, 3.8, 10.6] }}
         onReady={onReady}
         onError={onError}
       >
@@ -55,10 +55,8 @@ export default function ProgressGlobeScene({
         <pointLight position={[-8, 5, 6]} intensity={1.8} color="#3B82F6" distance={30} />
         <pointLight position={[6, -3, -6]} intensity={1.4} color="#8B5CF6" distance={26} />
 
-        {/* Central Rotating 3D Progress Globe */}
-        <CentralGlobe overallPercent={snapshot.overallPercent} reducedMotion={reducedMotion} />
+        <CentralGlobe snapshot={snapshot} reducedMotion={reducedMotion} />
 
-        {/* 6 Orbiting Skill Mastery Satellites (Grammar, Vocab, Speaking, Listening, Reading, Writing) */}
         <SatelliteOrbitGroup
           satellites={snapshot.satellites}
           selectedKey={selectedSatelliteKey}
@@ -66,20 +64,18 @@ export default function ProgressGlobeScene({
           onSelect={onSelectSatellite}
         />
 
-        {/* Left Pedestal: 3D Grammar Mastery Tree */}
         <GrammarMasteryTree
           branches={snapshot.grammarTreeBranches}
           reducedMotion={reducedMotion}
         />
 
-        {/* Right Pedestal: Learning Streak Energy Pillar */}
         <StreakEnergyPillar streakDays={snapshot.streakDays} reducedMotion={reducedMotion} />
 
         <CameraController
           target={[0, 0.3, 0]}
-          distance={10.5}
+          distance={10.8}
           polar={1.26}
-          autoOrbitSpeed={reducedMotion ? 0 : 0.07}
+          autoOrbitSpeed={reducedMotion ? 0 : 0.06}
           reducedMotion={reducedMotion}
           minDistance={6.2}
           maxDistance={18}
@@ -90,10 +86,10 @@ export default function ProgressGlobeScene({
 }
 
 function CentralGlobe({
-  overallPercent,
+  snapshot,
   reducedMotion,
 }: {
-  overallPercent: number;
+  snapshot: ProgressUniverseSnapshot;
   reducedMotion: boolean;
 }) {
   const globeRef = useRef<Mesh>(null);
@@ -104,7 +100,7 @@ function CentralGlobe({
     if (ringRef.current) ringRef.current.rotation.z += delta * 0.35;
   });
 
-  const glowIntensity = 0.25 + (overallPercent / 100) * 0.85;
+  const glowIntensity = 0.25 + (snapshot.overallPercent / 100) * 0.85;
 
   return (
     <group position={[0, 0.4, 0]}>
@@ -127,7 +123,6 @@ function CentralGlobe({
           emissiveIntensity={0.35}
         />
       </mesh>
-      {/* CEFR Champagne-Gold Orbital Ring */}
       <mesh ref={ringRef} rotation={[Math.PI / 2.6, 0.2, 0]}>
         <torusGeometry args={[2.35, 0.045, 16, 72]} />
         <meshStandardMaterial
@@ -138,6 +133,11 @@ function CentralGlobe({
           roughness={0.2}
         />
       </mesh>
+      <Html position={[0, 2.35, 0]} center zIndexRange={[10, 0]}>
+        <div className="pointer-events-none rounded-full border border-amber-400/50 bg-[#0B0E14]/90 px-3 py-1 text-[11px] font-bold whitespace-nowrap text-[#D7B56D] shadow-xl backdrop-blur-md">
+          {snapshot.cefrLevel} → {snapshot.targetLevel} · {snapshot.overallPercent}%
+        </div>
+      </Html>
     </group>
   );
 }
@@ -156,7 +156,7 @@ function SatelliteOrbitGroup({
   const groupRef = useRef<Group>(null);
   useFrame((_, delta) => {
     if (!reducedMotion && groupRef.current) {
-      groupRef.current.rotation.y += delta * 0.14;
+      groupRef.current.rotation.y += delta * 0.11;
     }
   });
 
@@ -192,12 +192,23 @@ function SatelliteOrbitGroup({
                 roughness={0.2}
               />
             </mesh>
-            {selected && (
-              <mesh rotation={[Math.PI / 2, 0, 0]}>
-                <ringGeometry args={[radius * 1.5, radius * 1.75, 24]} />
-                <meshBasicMaterial color="#F4F7FB" />
-              </mesh>
-            )}
+            <Html position={[0, radius + 0.45, 0]} center zIndexRange={[10, 0]}>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelect(sat);
+                }}
+                className="cursor-pointer rounded-full border px-2.5 py-0.5 text-[10px] font-semibold whitespace-nowrap shadow-lg backdrop-blur-md"
+                style={{
+                  backgroundColor: selected ? sat.color : "rgba(11,14,20,0.88)",
+                  borderColor: sat.color,
+                  color: selected ? "#0B0E14" : "#F4F7FB",
+                }}
+              >
+                {sat.label} · {sat.percent}%
+              </button>
+            </Html>
           </group>
         );
       })}
@@ -215,12 +226,11 @@ function GrammarMasteryTree({
   const treeRef = useRef<Group>(null);
   useFrame((_, delta) => {
     if (!reducedMotion && treeRef.current) {
-      treeRef.current.rotation.y += delta * 0.18;
+      treeRef.current.rotation.y += delta * 0.16;
     }
   });
   return (
     <group ref={treeRef} position={[-5.4, -1.3, -1.2]}>
-      {/* Trunk */}
       <mesh position={[0, 1.3, 0]}>
         <cylinderGeometry args={[0.12, 0.24, 2.6, 12]} />
         <meshStandardMaterial color="#8B5CF6" emissive="#8B5CF6" emissiveIntensity={0.35} />
@@ -245,6 +255,11 @@ function GrammarMasteryTree({
           </group>
         );
       })}
+      <Html position={[0, 3.6, 0]} center zIndexRange={[10, 0]}>
+        <div className="pointer-events-none rounded-full border border-violet-400/50 bg-[#0B0E14]/90 px-2.5 py-0.5 text-[10px] font-semibold whitespace-nowrap text-violet-200 backdrop-blur-md">
+          Grammar Tree
+        </div>
+      </Html>
     </group>
   );
 }
@@ -284,6 +299,11 @@ function StreakEnergyPillar({
           emissiveIntensity={streakDays > 0 ? 1.25 : 0.3}
         />
       </mesh>
+      <Html position={[0, height + 1.5, 0]} center zIndexRange={[10, 0]}>
+        <div className="pointer-events-none rounded-full border border-amber-400/50 bg-[#0B0E14]/90 px-2.5 py-0.5 text-[10px] font-semibold whitespace-nowrap text-[#D7B56D] backdrop-blur-md">
+          {streakDays}d Streak
+        </div>
+      </Html>
     </group>
   );
 }

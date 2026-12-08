@@ -1,5 +1,6 @@
 "use client";
 
+import { Html } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import type { Group, Mesh } from "three";
@@ -8,18 +9,19 @@ import { SceneCanvas } from "@/components/three/scene-canvas";
 import type { SceneProps } from "@/components/three/scene-host";
 import { CameraController } from "@/components/universe/camera-controller";
 import type { CefrLevel } from "@/lib/api/queries";
-import { AcademyManager, EnvironmentManager, type CampusBuildingSpec } from "@/lib/universe";
+import { AcademyManager, EnvironmentManager, type CampusBuildingSpec, type LearningRoomKind } from "@/lib/universe";
 
 export interface AcademyCampusSceneProps {
   selectedLevel: CefrLevel;
   onSelectLevel: (level: CefrLevel) => void;
+  onEnterRoom?: (room: LearningRoomKind, level: CefrLevel) => void;
 }
 
 /**
- * 3D Academy Campus:
- * 6 architecturally distinct Midnight-Charcoal, Graphite, Electric-Blue, Violet & Champagne-Gold
- * CEFR pavilions (A1 through C2) arranged around a glowing illuminated plaza. Clicking any
- * building smoothly glides the camera to focus on that pavilion.
+ * 3D Academy Campus with In-World 3D Spatial UI:
+ * Every A1–C2 architectural building carries a live floating 3D holographic nameplate
+ * anchored directly above its roof in 3D space, and the selected pavilion opens an
+ * interactive 3D spatial room-portal hologram right beside the building.
  */
 export default function AcademyCampusScene({
   quality,
@@ -29,14 +31,15 @@ export default function AcademyCampusScene({
   onError,
   selectedLevel,
   onSelectLevel,
+  onEnterRoom,
 }: SceneProps & AcademyCampusSceneProps) {
   const sky = EnvironmentManager.skyForRealm("academy");
   const focusBuilding = AcademyManager.byLevel(selectedLevel);
 
   const cameraTarget: [number, number, number] = [
-    focusBuilding.position[0] * 0.45,
-    focusBuilding.height * 0.35 + 0.8,
-    focusBuilding.position[2] * 0.45,
+    focusBuilding.position[0] * 0.52,
+    focusBuilding.height * 0.42 + 0.9,
+    focusBuilding.position[2] * 0.52,
   ];
 
   return (
@@ -46,22 +49,22 @@ export default function AcademyCampusScene({
         active={active}
         ambient={!reducedMotion}
         cinematic
-        exposure={1.12}
+        exposure={1.15}
         camera={{ fov: 46, near: 0.1, far: 180, position: [0, 14, 24] }}
         onReady={onReady}
         onError={onError}
       >
         <color attach="background" args={[sky.bg]} />
         <fog attach="fog" args={[sky.fog, 28, 92]} />
-        <ambientLight intensity={0.45} color="#CBD5E1" />
+        <ambientLight intensity={0.48} color="#CBD5E1" />
         <directionalLight
           position={[18, 28, 16]}
           intensity={1.7}
           color={sky.key}
           castShadow={quality === "high"}
         />
-        <pointLight position={[-14, 12, -10]} intensity={1.4} color={sky.rim} distance={48} />
-        <pointLight position={[10, 10, 12]} intensity={1.1} color="#8B5CF6" distance={42} />
+        <pointLight position={[-14, 12, -10]} intensity={1.5} color={sky.rim} distance={48} />
+        <pointLight position={[10, 10, 12]} intensity={1.2} color="#8B5CF6" distance={42} />
 
         {/* Illuminated Midnight Plaza */}
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
@@ -82,7 +85,7 @@ export default function AcademyCampusScene({
         {/* Central Holographic Academy Monument */}
         <CampusCenterObelisk reducedMotion={reducedMotion} />
 
-        {/* 6 Distinct CEFR Buildings (A1–C2) */}
+        {/* 6 Distinct CEFR Buildings (A1–C2) with In-World 3D Holographic Signs */}
         {AcademyManager.buildings.map((b) => (
           <CampusPavilion
             key={b.level}
@@ -90,17 +93,17 @@ export default function AcademyCampusScene({
             selected={b.level === selectedLevel}
             reducedMotion={reducedMotion}
             onSelect={() => onSelectLevel(b.level)}
+            onEnterRoom={onEnterRoom}
           />
         ))}
 
-        {/* Floating Starfield / Atmospheric Motes */}
         <CampusParticles count={quality === "low" ? 40 : 90} reducedMotion={reducedMotion} />
 
         <CameraController
           target={cameraTarget}
-          distance={20}
-          polar={1.06}
-          autoOrbitSpeed={reducedMotion ? 0 : 0.06}
+          distance={19}
+          polar={1.08}
+          autoOrbitSpeed={reducedMotion ? 0 : 0.05}
           reducedMotion={reducedMotion}
           minDistance={10}
           maxDistance={34}
@@ -138,6 +141,11 @@ function CampusCenterObelisk({ reducedMotion }: { reducedMotion: boolean }) {
         <torusGeometry args={[1.7, 0.05, 16, 48]} />
         <meshBasicMaterial color="#38BDF8" />
       </mesh>
+      <Html position={[0, 3.85, 0]} center zIndexRange={[10, 0]}>
+        <div className="pointer-events-none rounded-full border border-amber-400/50 bg-[#0B0E14]/88 px-3 py-1 text-[10px] font-semibold tracking-[0.2em] whitespace-nowrap text-[#D7B56D] uppercase shadow-lg backdrop-blur-md">
+          DeutschAI Campus · A1–C2
+        </div>
+      </Html>
     </group>
   );
 }
@@ -147,11 +155,13 @@ function CampusPavilion({
   selected,
   reducedMotion,
   onSelect,
+  onEnterRoom,
 }: {
   spec: CampusBuildingSpec;
   selected: boolean;
   reducedMotion: boolean;
   onSelect: () => void;
+  onEnterRoom?: (room: LearningRoomKind, level: CefrLevel) => void;
 }) {
   const beaconRef = useRef<Group>(null);
   useFrame((state) => {
@@ -191,11 +201,7 @@ function CampusPavilion({
       {/* Main Architectural Core */}
       <mesh position={[0, spec.height / 2 + 0.4, 0]} castShadow receiveShadow>
         <boxGeometry args={[spec.width, spec.height, spec.depth]} />
-        <meshStandardMaterial
-          color="#181F2E"
-          metalness={0.62}
-          roughness={0.28}
-        />
+        <meshStandardMaterial color="#181F2E" metalness={0.62} roughness={0.28} />
       </mesh>
 
       {/* Glowing Floor Glass Strips */}
@@ -216,7 +222,7 @@ function CampusPavilion({
         );
       })}
 
-      {/* Roof Crown / Spire (distinct silhouette for higher CEFR levels) */}
+      {/* Roof Crown */}
       <mesh position={[0, spec.height + 0.55, 0]}>
         <boxGeometry args={[spec.width * 0.72, 0.35, spec.depth * 0.72]} />
         <meshStandardMaterial
@@ -238,7 +244,7 @@ function CampusPavilion({
         />
       </mesh>
 
-      {/* Floating Holographic Crystal Beacon above Roof */}
+      {/* Floating Crystal Beacon */}
       <group ref={beaconRef} position={[0, spec.height + 1.3, 0]}>
         <mesh>
           <octahedronGeometry args={[selected ? 0.52 : 0.36, 0]} />
@@ -249,6 +255,51 @@ function CampusPavilion({
           />
         </mesh>
       </group>
+
+      {/* In-World 3D Spatial Holographic Building Marker */}
+      <Html position={[0, spec.height + 2.55, 0]} center zIndexRange={[10, 0]}>
+        <div className="flex flex-col items-center gap-1.5">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelect();
+            }}
+            className="cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold whitespace-nowrap shadow-xl backdrop-blur-md transition-transform hover:scale-105"
+            style={{
+              backgroundColor: selected ? spec.accentColor : "rgba(11,14,20,0.88)",
+              borderColor: spec.accentColor,
+              color: selected ? "#0B0E14" : "#F4F7FB",
+            }}
+          >
+            {spec.level} · {spec.nameEn}
+          </button>
+
+          {selected && (
+            <div className="w-56 rounded-2xl border border-sky-400/45 bg-[#0B0E14]/92 p-2.5 text-left text-[#F4F7FB] shadow-2xl backdrop-blur-md">
+              <p className="text-[11px] font-semibold text-[#D7B56D]">{spec.nameDe}</p>
+              <p className="mt-0.5 text-[10px] leading-snug text-[#9AA7BD]">{spec.objective}</p>
+              {onEnterRoom && (
+                <div className="mt-2 flex flex-wrap gap-1">
+                  {(["grammar", "vocabulary", "speaking", "exam"] as const).map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onEnterRoom(r, spec.level);
+                      }}
+                      className="cursor-pointer rounded-full border border-sky-400/35 bg-sky-500/20 px-2 py-0.5 text-[10px] font-semibold text-sky-200 hover:bg-sky-500/40"
+                    >
+                      {AcademyManager.rooms[r].label.split(" ")[0]} →
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </Html>
     </group>
   );
 }
