@@ -45,18 +45,18 @@ export const districtPlaces: readonly DistrictPlace[] = [
     hotspots: [
       {
         id: "a1-cafe",
-        nameDe: "das Dorfcafé",
-        nameEn: "Village Café",
-        activity: "Role-play ordering & greetings with AI Tutor",
-        href: "/tutor",
+        nameDe: "das Dorfcafé (3D)",
+        nameEn: "Playable Café Simulator",
+        activity: "Enter 3D café, order coffee & converse with AI waiter",
+        href: "/world/cafe",
         offset: [-2.8, 2.7, 2.2],
       },
       {
         id: "a1-market",
-        nameDe: "die Küche & der Markt",
-        nameEn: "Food & Kitchen 3D",
-        activity: "Learn food articles & nouns in 3D room",
-        href: "/vocabulary/rooms?room=kitchen",
+        nameDe: "der Supermarkt (3D)",
+        nameEn: "Playable Biomarkt 3D",
+        activity: "Inspect groceries & shop in German with AI cashier",
+        href: "/world/supermarket",
         offset: [2.6, 2.9, -1.6],
       },
     ],
@@ -70,17 +70,17 @@ export const districtPlaces: readonly DistrictPlace[] = [
     hotspots: [
       {
         id: "a2-bahnhof",
-        nameDe: "der Bahnhof",
-        nameEn: "Railway Station",
-        activity: "Announcements, tickets & listening practice",
-        href: "/listening",
+        nameDe: "der Bahnhof (3D)",
+        nameEn: "Playable Railway Station",
+        activity: "Open train doors, check departures & buy tickets live",
+        href: "/world/station",
         offset: [0, 3.6, -4.4],
       },
       {
         id: "a2-restaurant",
-        nameDe: "das Restaurant",
-        nameEn: "German Restaurant 3D",
-        activity: "Order dishes & practice dining vocabulary",
+        nameDe: "das Restaurant (3D)",
+        nameEn: "Restaurant Word Room",
+        activity: "Explore dining nouns & add words to SM-2 reviews",
         href: "/vocabulary/rooms?room=restaurant",
         offset: [3.2, 2.6, 1.8],
       },
@@ -95,8 +95,8 @@ export const districtPlaces: readonly DistrictPlace[] = [
     hotspots: [
       {
         id: "b1-square",
-        nameDe: "der Stadtplatz",
-        nameEn: "City Square 3D",
+        nameDe: "der Stadtplatz (3D)",
+        nameEn: "City Square Word Room",
         activity: "Explore pharmacy, café & market in 3D",
         href: "/vocabulary/rooms?room=city",
         offset: [0, 3.5, -1.4],
@@ -120,10 +120,10 @@ export const districtPlaces: readonly DistrictPlace[] = [
     hotspots: [
       {
         id: "b2-office",
-        nameDe: "das Büro & die Klinik",
-        nameEn: "Workplace & Care",
-        activity: "Professional & clinical AI Tutor scenarios",
-        href: "/tutor",
+        nameDe: "das Büro (3D)",
+        nameEn: "Playable Interview Room",
+        activity: "Enter Berlin office & practise a live German interview",
+        href: "/world/office",
         offset: [1.4, 5.2, -2.0],
       },
       {
@@ -145,10 +145,10 @@ export const districtPlaces: readonly DistrictPlace[] = [
     hotspots: [
       {
         id: "c1-hall",
-        nameDe: "der Hörsaal",
-        nameEn: "Reference & Grammar Lab",
-        activity: "Cases, declensions, particles & C1 idioms",
-        href: "/lab",
+        nameDe: "der Hörsaal (3D)",
+        nameEn: "Playable Lecture Hall",
+        activity: "Enter 3D Hörsaal & discuss academic topics with Prof. Becker",
+        href: "/world/university",
         offset: [-2.6, 3.4, 1.2],
       },
       {

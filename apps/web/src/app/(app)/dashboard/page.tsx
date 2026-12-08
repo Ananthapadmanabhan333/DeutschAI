@@ -4,6 +4,7 @@ import {
   ArrowRightIcon,
   BookOpenIcon,
   BoxIcon,
+  CompassIcon,
   LayersIcon,
   ListRestartIcon,
   MapIcon,
@@ -99,6 +100,12 @@ export default function DashboardPage() {
 function WorldsLauncher() {
   const worlds = [
     {
+      href: "/world/cafe",
+      icon: CompassIcon,
+      title: "3D Café & Simulators",
+      body: "Playable 3D Café, Station, Market, University & Office with AI characters.",
+    },
+    {
       href: "/courses/map",
       icon: MapIcon,
       title: "3D Learning Map",
@@ -125,7 +132,7 @@ function WorldsLauncher() {
         </h2>
         <span className="text-xs font-medium text-muted-foreground">100% Free · Interactive WebGL</span>
       </div>
-      <ul className="grid gap-3 sm:grid-cols-3">
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {worlds.map(({ href, icon: Icon, title, body }) => (
           <li key={href}>
             <Link

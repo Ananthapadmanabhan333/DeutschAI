@@ -4,6 +4,7 @@ import {
   BookOpenIcon,
   BoxIcon,
   ChartNoAxesColumnIncreasingIcon,
+  CompassIcon,
   FlaskConicalIcon,
   GraduationCapIcon,
   HeadphonesIcon,
@@ -81,6 +82,12 @@ export const navItems: readonly NavItem[] = [
 
 /** 3D exploration spaces and your own record of practice, kept one step down from the main list. */
 export const moreNavItems: readonly NavItem[] = [
+  {
+    href: "/world",
+    label: "3D Simulators",
+    icon: CompassIcon,
+    keywords: "3d simulator cafe station supermarket university office roleplay mission",
+  },
   {
     href: "/courses/map",
     label: "3D World Map",

@@ -11,6 +11,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { browserEventStream } from "@/lib/api/client";
 import { tutorKeys, type Conversation, type Scenario, type TutorMessage } from "@/lib/api/queries";
 import { enterClass } from "@/lib/motion";
+import type { CharacterMood } from "@/lib/simulators";
 import { cn } from "@/lib/utils";
 
 import { ListenButton } from "../speech/listen-button";
@@ -29,10 +30,13 @@ export function RolePlay({
   conversation,
   scenario,
   messages,
+  onCharacterStateChange,
 }: {
   conversation: Conversation;
   scenario: Scenario | undefined;
   messages: TutorMessage[];
+  /** Optional hook driving a live 3D AI character's animation state during the conversation. */
+  onCharacterStateChange?: (mood: CharacterMood) => void;
 }) {
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState("");
@@ -66,6 +70,19 @@ export function RolePlay({
   }, [turns.length, streaming, feedback.size]);
 
   useEffect(() => () => abort.current?.abort(), []);
+
+  useEffect(() => {
+    if (!onCharacterStateChange) return;
+    if (streaming && streaming.length > 0) {
+      onCharacterStateChange("speaking");
+    } else if (sending) {
+      onCharacterStateChange("thinking");
+    } else if (draft.trim().length > 0) {
+      onCharacterStateChange("listening");
+    } else {
+      onCharacterStateChange("idle");
+    }
+  }, [streaming, sending, draft, onCharacterStateChange]);
 
   function append(message: TutorMessage, rise = false) {
     if (rise) setFresh((ids) => new Set(ids).add(message.id));
@@ -109,6 +126,7 @@ export function RolePlay({
             }
             case "feedback":
               append(data as TutorMessage, true);
+              onCharacterStateChange?.("encouragement");
               break;
             case "feedback_unavailable":
               if (sentId) setFeedbackState((s) => ({ ...s, [sentId!]: "unavailable" }));

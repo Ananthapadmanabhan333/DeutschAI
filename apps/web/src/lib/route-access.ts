@@ -23,6 +23,7 @@ export const APP_SECTIONS = [
   "/speaking",
   "/tutor",
   "/vocabulary",
+  "/world",
   "/writing",
 ];
 const PROTECTED = [...APP_SECTIONS, "/onboarding", "/reset-password"];
