@@ -106,31 +106,31 @@ function ProceduralStudioEnv() {
       <Lightformer
         form="rect"
         intensity={1.85}
-        color="#F5F7FC"
+        color="#F5F7F2"
         scale={[14, 14, 1]}
         position={[0, 10, 0]}
         rotation={[Math.PI / 2, 0, 0]}
       />
       <Lightformer
         form="circle"
-        intensity={2.5}
-        color="#E5C47A"
+        intensity={2.6}
+        color="#EAC36F"
         scale={8}
         position={[9, 5, 8]}
         target={[0, 0, 0]}
       />
       <Lightformer
         form="rect"
-        intensity={1.8}
-        color="#4BA8FF"
+        intensity={1.85}
+        color="#10B981"
         scale={[12, 7, 1]}
         position={[-9, 4, -6]}
         target={[0, 0, 0]}
       />
       <Lightformer
         form="ring"
-        intensity={1.05}
-        color="#8E7BFF"
+        intensity={1.1}
+        color="#5EEAD4"
         scale={11}
         position={[0, -5, 0]}
         rotation={[-Math.PI / 2, 0, 0]}

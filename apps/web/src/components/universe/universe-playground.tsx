@@ -176,13 +176,13 @@ const BOTTOM_DOCK_REALMS: readonly {
   icon: typeof CompassIcon;
   color: string;
 }[] = [
-  { id: "city", label: "3D City", icon: CompassIcon, color: "#58DDF5" },
-  { id: "academy", label: "Academy", icon: GraduationCapIcon, color: "#E5C47A" },
-  { id: "grammar", label: "Grammar", icon: ScrollTextIcon, color: "#8E7BFF" },
-  { id: "vocab", label: "Vocabulary", icon: LayersIcon, color: "#4BA8FF" },
-  { id: "speaking", label: "4 Skills", icon: HeadphonesIcon, color: "#58DDF5" },
-  { id: "tutor", label: "AI Tutor", icon: BotIcon, color: "#8E7BFF" },
-  { id: "globe", label: "Globe", icon: GlobeIcon, color: "#E5C47A" },
+  { id: "city", label: "3D City", icon: CompassIcon, color: "#5EEAD4" },
+  { id: "academy", label: "Academy", icon: GraduationCapIcon, color: "#EAC36F" },
+  { id: "grammar", label: "Grammar", icon: ScrollTextIcon, color: "#34D399" },
+  { id: "vocab", label: "Vocabulary", icon: LayersIcon, color: "#10B981" },
+  { id: "speaking", label: "4 Skills", icon: HeadphonesIcon, color: "#5EEAD4" },
+  { id: "tutor", label: "AI Tutor", icon: BotIcon, color: "#34D399" },
+  { id: "globe", label: "Globe", icon: GlobeIcon, color: "#EAC36F" },
 ];
 
 const LEVEL_NAMES: Record<CefrLevel, string> = {
@@ -467,35 +467,35 @@ export function UniversePlayground({
   return (
     <div
       className={cn(
-        "relative w-full overflow-hidden bg-[#10141D] text-[#F5F7FC]",
+        "relative w-full overflow-hidden bg-[#0A1C16] text-[#F5F7F2]",
         embedded
-          ? "h-[calc(100dvh-5.5rem)] min-h-[620px] rounded-3xl border border-[#4BA8FF]/25 shadow-2xl"
+          ? "h-[calc(100dvh-5.5rem)] min-h-[620px] rounded-3xl border border-[#34D399]/30 shadow-2xl"
           : "h-dvh",
       )}
     >
-      {/* SLIM AAA MIDNIGHT CHARCOAL TOP SPATIAL BAR */}
+      {/* SLIM AAA DEEP FOREST EMERALD TOP SPATIAL BAR */}
       <header className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-center justify-between gap-2 px-3 py-2 sm:px-5">
         {/* Left: DeutschAI Emblem */}
         <button
           type="button"
           onClick={() => jumpTo("city", undefined, false)}
-          className="pointer-events-auto flex shrink-0 cursor-pointer items-center gap-2 rounded-full border border-white/10 bg-[#10141D]/85 py-1 pr-3 pl-1.5 backdrop-blur-xl"
+          className="pointer-events-auto flex shrink-0 cursor-pointer items-center gap-2 rounded-full border border-[#34D399]/30 bg-[#0A1C16]/88 py-1 pr-3 pl-1.5 backdrop-blur-xl"
         >
           <span
             aria-hidden
-            className="grid size-7 place-items-center rounded-full bg-gradient-to-br from-[#4BA8FF] to-[#8E7BFF] font-heading text-xs font-bold text-[#10141D]"
+            className="grid size-7 place-items-center rounded-full bg-gradient-to-br from-[#10B981] to-[#34D399] font-heading text-xs font-bold text-[#071712]"
           >
             D
           </span>
-          <span className="font-heading text-sm font-bold tracking-tight text-[#F5F7FC]">
-            Deutsch<span className="text-[#E5C47A]">AI</span>
+          <span className="font-heading text-sm font-bold tracking-tight text-[#F5F7F2]">
+            Deutsch<span className="text-[#EAC36F]">AI</span>
           </span>
         </button>
 
         {/* Center: Clean Spatial Navigation Bar */}
         <nav
           aria-label="Primary 3D Spatial Navigation"
-          className="no-scrollbar pointer-events-auto hidden max-w-[60vw] items-center gap-0.5 overflow-x-auto rounded-full border border-white/12 bg-[#10141D]/86 px-1.5 py-1 shadow-[0_10px_32px_rgba(4,8,18,0.72)] backdrop-blur-xl md:flex"
+          className="no-scrollbar pointer-events-auto hidden max-w-[66vw] items-center gap-0.5 overflow-x-auto rounded-full border border-[#34D399]/30 bg-[#0A1C16]/88 px-1.5 py-1 shadow-[0_10px_32px_rgba(3,12,9,0.72)] backdrop-blur-xl md:flex"
         >
           {TOP_NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -524,10 +524,10 @@ export function UniversePlayground({
                 }}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold whitespace-nowrap transition-all",
+                  "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-semibold whitespace-nowrap transition-all",
                   isActive
-                    ? "bg-gradient-to-r from-[#4BA8FF] to-[#8E7BFF] text-white shadow-[0_0_16px_rgba(75,168,255,0.4)]"
-                    : "text-[#9BA8BE] hover:bg-white/10 hover:text-[#F5F7FC]",
+                    ? "bg-gradient-to-r from-[#10B981] to-[#059669] text-[#071712] shadow-[0_0_16px_rgba(16,185,129,0.45)]"
+                    : "text-[#A5C4B8] hover:bg-white/10 hover:text-[#F5F7F2]",
                 )}
               >
                 <Icon className="size-3.5" aria-hidden />
@@ -544,7 +544,7 @@ export function UniversePlayground({
               type="button"
               onClick={() => setPanelOpen((o) => !o)}
               aria-label={panelOpen ? "Hide Learning Studio" : "Open Learning Studio"}
-              className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-[#4BA8FF]/45 bg-[#10141D]/88 px-2.5 text-[11px] font-semibold text-[#58DDF5] backdrop-blur-md hover:bg-[#4BA8FF]/20"
+              className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-[#34D399]/45 bg-[#0A1C16]/88 px-2.5 text-[11px] font-semibold text-[#5EEAD4] backdrop-blur-md hover:bg-[#173C30]"
             >
               {panelOpen ? (
                 <PanelRightCloseIcon className="size-3.5" aria-hidden />
@@ -556,22 +556,22 @@ export function UniversePlayground({
           )}
 
           {/* Learner Level & XP Pill */}
-          <div className="hidden items-center gap-2 rounded-full border border-white/12 bg-[#10141D]/86 py-1 pr-3 pl-1.5 backdrop-blur-xl xl:flex">
-            <span className="grid size-6 place-items-center rounded-full bg-gradient-to-br from-[#4BA8FF] to-[#8E7BFF] text-[10px] font-bold text-[#10141D]">
+          <div className="hidden items-center gap-2 rounded-full border border-[#34D399]/25 bg-[#0A1C16]/88 py-1 pr-3 pl-1.5 backdrop-blur-xl xl:flex">
+            <span className="grid size-6 place-items-center rounded-full bg-gradient-to-br from-[#10B981] to-[#34D399] text-[10px] font-bold text-[#071712]">
               {displayInitial}
             </span>
             <div className="flex items-center gap-1.5 text-[11px]">
-              <span className="font-semibold text-[#F5F7FC]">{displayName}</span>
-              <span className="rounded-full bg-[#E5C47A]/20 px-1.5 py-0.2 text-[9px] font-bold text-[#E5C47A]">
+              <span className="font-semibold text-[#F5F7F2]">{displayName}</span>
+              <span className="rounded-full bg-[#EAC36F]/20 px-1.5 py-0.2 text-[9px] font-bold text-[#EAC36F]">
                 {selectedLevel} · Lv.{playerLevel}
               </span>
               <span className="h-1.5 w-10 overflow-hidden rounded-full bg-white/15">
                 <span
-                  className="block h-full rounded-full bg-gradient-to-r from-[#4BA8FF] to-[#58DDF5]"
+                  className="block h-full rounded-full bg-gradient-to-r from-[#10B981] to-[#5EEAD4]"
                   style={{ width: `${Math.max(8, xpPercent)}%` }}
                 />
               </span>
-              <span className="font-mono text-[10px] text-[#58DDF5]">{snapshot.xpTotal} XP</span>
+              <span className="font-mono text-[10px] text-[#5EEAD4]">{snapshot.xpTotal} XP</span>
             </div>
           </div>
 
@@ -582,7 +582,7 @@ export function UniversePlayground({
               setPauseOpen(true);
             }}
             aria-label="Settings and Pause Menu (Esc)"
-            className="grid size-8 cursor-pointer place-items-center rounded-full border border-white/12 bg-[#10141D]/86 text-[#9BA8BE] backdrop-blur-md hover:border-[#4BA8FF]/60 hover:text-white"
+            className="grid size-8 cursor-pointer place-items-center rounded-full border border-white/12 bg-[#0A1C16]/88 text-[#A5C4B8] backdrop-blur-md hover:border-[#34D399]/60 hover:text-white"
           >
             <SettingsIcon className="size-3.5" aria-hidden />
           </button>
@@ -591,11 +591,11 @@ export function UniversePlayground({
             type="button"
             onClick={() => setMissionModalId("mission-order-coffee")}
             aria-label="Daily Missions"
-            className="relative grid size-8 cursor-pointer place-items-center rounded-full border border-white/12 bg-[#10141D]/86 text-[#9BA8BE] backdrop-blur-md hover:border-[#E5C47A]/70 hover:text-[#E5C47A]"
+            className="relative grid size-8 cursor-pointer place-items-center rounded-full border border-white/12 bg-[#0A1C16]/88 text-[#A5C4B8] backdrop-blur-md hover:border-[#EAC36F]/70 hover:text-[#EAC36F]"
           >
             <BellIcon className="size-3.5" aria-hidden />
             {completedMissions.length === 0 && (
-              <span className="absolute -top-0.5 -right-0.5 grid size-3.5 place-items-center rounded-full bg-[#E5C47A] text-[8px] font-bold text-[#10141D]">
+              <span className="absolute -top-0.5 -right-0.5 grid size-3.5 place-items-center rounded-full bg-[#EAC36F] text-[8px] font-bold text-[#0A1C16]">
                 1
               </span>
             )}
@@ -604,7 +604,7 @@ export function UniversePlayground({
           {showPublicAuth && (
             <Link
               href="/sign-in"
-              className="shrink-0 rounded-full border border-[#E5C47A]/55 bg-[#E5C47A]/15 px-3 py-1 text-xs font-semibold whitespace-nowrap text-[#E5C47A] backdrop-blur-md hover:bg-[#E5C47A] hover:text-[#10141D]"
+              className="shrink-0 rounded-full border border-[#EAC36F]/55 bg-[#EAC36F]/15 px-3 py-1 text-xs font-semibold whitespace-nowrap text-[#EAC36F] backdrop-blur-md hover:bg-[#EAC36F] hover:text-[#0A1C16]"
             >
               Sign in
             </Link>
@@ -685,14 +685,14 @@ export function UniversePlayground({
         >
           <div className="mb-3 flex items-start justify-between gap-2 border-b border-white/10 pb-2.5">
             <div className="min-w-0">
-              <p className="inline-flex items-center gap-1 text-[10px] font-semibold tracking-[0.16em] text-[#58DDF5] uppercase">
+              <p className="inline-flex items-center gap-1 text-[10px] font-semibold tracking-[0.16em] text-[#5EEAD4] uppercase">
                 <SparklesIcon className="size-3" aria-hidden />
                 {selectedLevel} · {LEVEL_NAMES[selectedLevel]}
               </p>
-              <h2 className="truncate font-heading text-lg font-semibold text-[#F5F7FC]">
+              <h2 className="truncate font-heading text-lg font-semibold text-[#F5F7F2]">
                 {info.title}
               </h2>
-              <p className="text-[11px] text-[#9BA8BE]">{info.nextHint}</p>
+              <p className="text-[11px] text-[#A5C4B8]">{info.nextHint}</p>
             </div>
             <button
               type="button"
@@ -763,13 +763,13 @@ export function UniversePlayground({
               className={cn(
                 "inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-[11px] font-semibold whitespace-nowrap transition-all sm:h-9 sm:px-3 sm:text-xs",
                 active
-                  ? "bg-gradient-to-r from-[#4BA8FF] to-[#8E7BFF] text-white shadow-[0_0_20px_rgba(75,168,255,0.45)]"
-                  : "text-[#9BA8BE] hover:bg-white/10 hover:text-[#F5F7FC]",
+                  ? "bg-gradient-to-r from-[#10B981] to-[#059669] text-[#071712] shadow-[0_0_20px_rgba(16,185,129,0.45)]"
+                  : "text-[#A5C4B8] hover:bg-white/10 hover:text-[#F5F7F2]",
               )}
             >
               <Icon
                 className="size-3.5 shrink-0"
-                style={{ color: active ? "#F5F7FC" : r.color }}
+                style={{ color: active ? "#071712" : r.color }}
                 aria-hidden
               />
               <span>{r.label}</span>
@@ -802,12 +802,12 @@ export function UniversePlayground({
 
 function SpatialLoadingFallback({ title, subtitle }: { title: string; subtitle: string }) {
   return (
-    <div className="flex size-full flex-col items-center justify-center bg-gradient-to-b from-[#10141D] via-[#151D2B] to-[#10141D] p-6 text-center text-[#F5F7FC]">
-      <span className="rounded-full border border-[#4BA8FF]/40 bg-[#4BA8FF]/15 px-3 py-1 text-[10px] font-semibold tracking-[0.2em] text-[#58DDF5] uppercase">
+    <div className="flex size-full flex-col items-center justify-center bg-gradient-to-b from-[#0A1C16] via-[#133329] to-[#0A1C16] p-6 text-center text-[#F5F7F2]">
+      <span className="rounded-full border border-[#34D399]/40 bg-[#10B981]/15 px-3 py-1 text-[10px] font-semibold tracking-[0.2em] text-[#5EEAD4] uppercase">
         DeutschAI · German Open World
       </span>
       <p className="mt-3 font-heading text-2xl font-semibold sm:text-3xl">{title}</p>
-      <p className="mt-1.5 max-w-md text-xs text-[#9BA8BE]">{subtitle}</p>
+      <p className="mt-1.5 max-w-md text-xs text-[#A5C4B8]">{subtitle}</p>
     </div>
   );
 }

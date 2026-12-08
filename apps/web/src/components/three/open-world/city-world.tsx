@@ -1,6 +1,6 @@
 "use client";
 
-import { Html } from "@react-three/drei";
+import { Html, Sparkles } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef, type RefObject } from "react";
 import { AdditiveBlending, DoubleSide, InstancedMesh, Object3D, type Group, type Mesh } from "three";
@@ -125,6 +125,24 @@ export function CityWorld({
 
       {/* Authentic German Street Signs at key City Centre intersections */}
       <GermanStreetSigns />
+
+      {/* Rich Background Animations: Hot-Air Balloons, ICE Express Train, Emerald Sky Aurora & Fountain Jets */}
+      <CityHotAirBalloons motion={motion} />
+      <HauptbahnhofExpressTrain motion={motion} shadows={shadows} />
+      <EmeraldSkyAurora motion={motion} />
+      <MarienplatzFountainJets motion={motion} />
+
+      {motion && (
+        <Sparkles
+          count={detail < 0.5 ? 36 : 90}
+          scale={[85, 16, 85]}
+          position={[0, 7.5, 0]}
+          size={3.0}
+          speed={0.55}
+          opacity={0.7}
+          color="#5EEAD4"
+        />
+      )}
 
       {/* Animated German Straßenbahn tram gliding around the central ring boulevard */}
       <CityTram motion={motion} shadows={shadows} />
@@ -858,24 +876,24 @@ function BerlinLandmarksInCity({ motion, shadows }: { motion: boolean; shadows: 
         <mesh position={[0, 21.5, 0]}>
           <icosahedronGeometry args={[2.35, 2]} />
           <meshStandardMaterial
-            color="#DCE7F8"
-            emissive="#4BA8FF"
-            emissiveIntensity={0.55}
+            color="#D8F3E8"
+            emissive="#10B981"
+            emissiveIntensity={0.6}
             metalness={0.88}
             roughness={0.16}
           />
         </mesh>
         <mesh position={[0, 21.5, 0]} rotation={[Math.PI / 2, 0, 0]}>
           <torusGeometry args={[2.45, 0.08, 12, 48]} />
-          <meshBasicMaterial color="#E5C47A" toneMapped={false} />
+          <meshBasicMaterial color="#EAC36F" toneMapped={false} />
         </mesh>
         <group ref={sweepRef} position={[0, 21.5, 0]}>
           <mesh position={[5.2, -0.8, 0]} rotation={[0, 0, Math.PI / 2.2]}>
             <coneGeometry args={[1.3, 9.5, 14, 1, true]} />
             <meshBasicMaterial
-              color="#58DDF5"
+              color="#5EEAD4"
               transparent
-              opacity={0.11}
+              opacity={0.13}
               blending={AdditiveBlending}
               side={DoubleSide}
               depthWrite={false}
@@ -884,9 +902,9 @@ function BerlinLandmarksInCity({ motion, shadows }: { motion: boolean; shadows: 
           <mesh position={[-5.2, -0.8, 0]} rotation={[0, 0, -Math.PI / 2.2]}>
             <coneGeometry args={[1.3, 9.5, 14, 1, true]} />
             <meshBasicMaterial
-              color="#E5C47A"
+              color="#EAC36F"
               transparent
-              opacity={0.11}
+              opacity={0.13}
               blending={AdditiveBlending}
               side={DoubleSide}
               depthWrite={false}
@@ -998,14 +1016,202 @@ function GermanStreetSigns() {
             <meshStandardMaterial color="#1A2230" metalness={0.7} roughness={0.3} />
           </mesh>
           <Html position={[0, 3.45, 0]} center distanceFactor={22} zIndexRange={[5, 0]}>
-            <div className="pointer-events-none rounded-md border border-[#4BA8FF]/60 bg-[#10141D]/92 px-2 py-0.5 text-center whitespace-nowrap shadow-lg">
-              <p lang="de" className="text-[10px] font-bold text-[#F5F7FC]">
+            <div className="pointer-events-none rounded-md border border-[#34D399]/60 bg-[#0A1C16]/94 px-2 py-0.5 text-center whitespace-nowrap shadow-lg">
+              <p lang="de" className="text-[10px] font-bold text-[#F5F7F2]">
                 {s.name}
               </p>
-              <p className="text-[8px] font-medium text-[#58DDF5]">{s.sub}</p>
+              <p className="text-[8px] font-medium text-[#5EEAD4]">{s.sub}</p>
             </div>
           </Html>
         </group>
+      ))}
+    </group>
+  );
+}
+
+/** 3 Drifting Emerald & Champagne-Gold Hot-Air Balloons gliding across the German skyline. */
+function CityHotAirBalloons({ motion }: { motion: boolean }) {
+  const refs = useRef<(Group | null)[]>([]);
+  const balloons = useMemo(
+    () => [
+      { radius: 34, height: 24, speed: 0.09, phase: 0.4, color: "#10B981", band: "#EAC36F" },
+      { radius: 44, height: 29, speed: 0.07, phase: 2.5, color: "#EAC36F", band: "#173C30" },
+      { radius: 38, height: 21, speed: 0.11, phase: 4.4, color: "#173C30", band: "#5EEAD4" },
+    ],
+    [],
+  );
+
+  useFrame((state) => {
+    if (!motion) return;
+    const t = state.clock.elapsedTime;
+    refs.current.forEach((grp, idx) => {
+      const b = balloons[idx];
+      if (!grp || !b) return;
+      const a = t * b.speed + b.phase;
+      grp.position.set(
+        Math.cos(a) * b.radius,
+        b.height + Math.sin(t * 0.8 + b.phase) * 1.4,
+        Math.sin(a) * b.radius - 6,
+      );
+      grp.rotation.y = -a;
+    });
+  });
+
+  return (
+    <group>
+      {balloons.map((b, idx) => (
+        <group
+          key={idx}
+          ref={(el) => {
+            refs.current[idx] = el;
+          }}
+          position={[b.radius, b.height, 0]}
+        >
+          {/* Balloon Envelope */}
+          <mesh position={[0, 1.8, 0]}>
+            <sphereGeometry args={[2.15, 18, 16]} />
+            <meshStandardMaterial color={b.color} roughness={0.45} metalness={0.15} />
+          </mesh>
+          {/* Glowing Decorative Equatorial Band */}
+          <mesh position={[0, 1.8, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[2.16, 0.16, 10, 28]} />
+            <meshStandardMaterial color={b.band} emissive={b.band} emissiveIntensity={0.45} />
+          </mesh>
+          {/* Warm Glowing Burner Flame */}
+          <mesh position={[0, -0.35, 0]}>
+            <sphereGeometry args={[0.32, 8, 8]} />
+            <meshBasicMaterial color="#EAC36F" toneMapped={false} />
+          </mesh>
+          {/* Wicker Passenger Basket */}
+          <mesh position={[0, -1.25, 0]}>
+            <boxGeometry args={[0.9, 0.72, 0.9]} />
+            <meshStandardMaterial color="#6B4F35" roughness={0.85} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+}
+
+/** Illuminated 4-Car German ICE Express Train gliding along the Hauptbahnhof railway line. */
+function HauptbahnhofExpressTrain({ motion, shadows }: { motion: boolean; shadows: boolean }) {
+  const trainRef = useRef<Group>(null);
+  useFrame((state) => {
+    if (!motion || !trainRef.current) return;
+    const cycle = (state.clock.elapsedTime * 11.5) % 126;
+    trainRef.current.position.x = -63 + cycle;
+  });
+
+  return (
+    <group ref={trainRef} position={[-20, 0.92, 55.5]}>
+      {[-7.2, -2.4, 2.4, 7.2].map((cx, idx) => (
+        <group key={idx} position={[cx, 0, 0]}>
+          <mesh castShadow={shadows}>
+            <boxGeometry args={[4.5, 1.45, 1.65]} />
+            <meshStandardMaterial color="#F5F7F2" metalness={0.45} roughness={0.28} />
+          </mesh>
+          {/* Classic Emerald Express Stripe */}
+          <mesh position={[0, -0.22, 0.84]}>
+            <planeGeometry args={[4.45, 0.24]} />
+            <meshBasicMaterial color="#10B981" />
+          </mesh>
+          {/* Glowing Passenger Windows */}
+          <mesh position={[0, 0.2, 0.84]}>
+            <planeGeometry args={[3.9, 0.42]} />
+            <meshBasicMaterial color="#EAC36F" toneMapped={false} />
+          </mesh>
+          <mesh position={[0, 0.2, -0.84]} rotation={[0, Math.PI, 0]}>
+            <planeGeometry args={[3.9, 0.42]} />
+            <meshBasicMaterial color="#EAC36F" toneMapped={false} />
+          </mesh>
+        </group>
+      ))}
+      {/* Front Express Headlight */}
+      <mesh position={[9.52, -0.1, 0]}>
+        <sphereGeometry args={[0.22, 10, 10]} />
+        <meshBasicMaterial color="#5EEAD4" toneMapped={false} />
+      </mesh>
+    </group>
+  );
+}
+
+/** Softly Undulating Translucent Emerald & Champagne-Gold Sky Aurora Ribbons over the skyline. */
+function EmeraldSkyAurora({ motion }: { motion: boolean }) {
+  const ribbon1 = useRef<Mesh>(null);
+  const ribbon2 = useRef<Mesh>(null);
+
+  useFrame((state) => {
+    if (!motion) return;
+    const t = state.clock.elapsedTime;
+    if (ribbon1.current) {
+      ribbon1.current.position.y = 34 + Math.sin(t * 0.45) * 2.2;
+      ribbon1.current.rotation.z = Math.sin(t * 0.25) * 0.08;
+    }
+    if (ribbon2.current) {
+      ribbon2.current.position.y = 39 + Math.cos(t * 0.38) * 2.5;
+      ribbon2.current.rotation.z = -Math.sin(t * 0.22) * 0.07;
+    }
+  });
+
+  return (
+    <group position={[0, 0, -56]}>
+      <mesh ref={ribbon1} position={[-6, 34, 0]}>
+        <planeGeometry args={[120, 9, 12, 2]} />
+        <meshBasicMaterial
+          color="#10B981"
+          transparent
+          opacity={0.14}
+          blending={AdditiveBlending}
+          side={DoubleSide}
+          depthWrite={false}
+        />
+      </mesh>
+      <mesh ref={ribbon2} position={[8, 39, -6]}>
+        <planeGeometry args={[110, 7, 12, 2]} />
+        <meshBasicMaterial
+          color="#5EEAD4"
+          transparent
+          opacity={0.1}
+          blending={AdditiveBlending}
+          side={DoubleSide}
+          depthWrite={false}
+        />
+      </mesh>
+    </group>
+  );
+}
+
+/** Sparkling Animated Water Jets arcing out of the Central Marienplatz Fountain. */
+function MarienplatzFountainJets({ motion }: { motion: boolean }) {
+  const dropsRef = useRef<(Mesh | null)[]>([]);
+  const count = 16;
+
+  useFrame((state) => {
+    if (!motion) return;
+    const t = state.clock.elapsedTime;
+    dropsRef.current.forEach((m, i) => {
+      if (!m) return;
+      const angle = (i / count) * Math.PI * 2;
+      const cycle = (t * 1.15 + (i % 4) * 0.25) % 1;
+      const r = 0.25 + cycle * 1.45;
+      const y = 2.05 + Math.sin(cycle * Math.PI) * 1.35 - cycle * 1.35;
+      m.position.set(Math.cos(angle) * r, Math.max(0.65, y), Math.sin(angle) * r);
+    });
+  });
+
+  return (
+    <group position={[0, 0, 0]}>
+      {Array.from({ length: count }, (_, i) => (
+        <mesh
+          key={i}
+          ref={(el) => {
+            dropsRef.current[i] = el;
+          }}
+          position={[0, 1.8, 0]}
+        >
+          <sphereGeometry args={[0.09, 6, 6]} />
+          <meshBasicMaterial color={i % 2 === 0 ? "#5EEAD4" : "#EAC36F"} toneMapped={false} />
+        </mesh>
       ))}
     </group>
   );

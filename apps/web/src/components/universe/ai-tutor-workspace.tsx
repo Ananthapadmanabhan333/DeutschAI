@@ -29,6 +29,7 @@ import {
   analyzeGermanInput,
   type EvidenceMasteryState,
 } from "@/lib/learning-studios";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { AudioManager } from "@/lib/universe";
 import { cn } from "@/lib/utils";
 
@@ -384,27 +385,31 @@ export function AiTutorWorkspace({
     const localStructured = buildStructuredGermanReply(userText, mode, level, evidence);
     let finalText = localStructured.content;
 
-    // Attempt real authenticated backend `/v1/tutor/conversations` when signed in (never blocks guests)
+    // Call the real authenticated backend `/v1/ai/conversations` only when a live Supabase session exists
     try {
-      const api = browserApi();
-      const apiTool =
-        mode === "grammar"
-          ? "grammar_explain"
-          : mode === "vocabulary"
-            ? "vocab_help"
-            : mode === "translation"
-              ? "translate"
-              : "check_sentence";
-      const { data } = await api.POST("/v1/ai/conversations", {
-        body: { mode: "tool", tool_name: apiTool, first_message: userText } as never,
-      });
-      const rec = data as { assistant_message?: { content?: string }; reply?: string } | undefined;
-      const backendAnswer = rec?.assistant_message?.content ?? rec?.reply;
-      if (backendAnswer && backendAnswer.trim().length > 12) {
-        finalText = backendAnswer.trim();
+      const supabase = createSupabaseBrowserClient();
+      const session = supabase ? (await supabase.auth.getSession()).data.session : null;
+      if (session?.access_token) {
+        const api = browserApi();
+        const apiTool =
+          mode === "grammar"
+            ? "grammar_explain"
+            : mode === "vocabulary"
+              ? "vocab_help"
+              : mode === "translation"
+                ? "translate"
+                : "check_sentence";
+        const { data } = await api.POST("/v1/ai/conversations", {
+          body: { mode: "tool", tool_name: apiTool, first_message: userText } as never,
+        });
+        const rec = data as { assistant_message?: { content?: string }; reply?: string } | undefined;
+        const backendAnswer = rec?.assistant_message?.content ?? rec?.reply;
+        if (backendAnswer && backendAnswer.trim().length > 12) {
+          finalText = backendAnswer.trim();
+        }
       }
     } catch {
-      // Unauthenticated or offline guest — use the structured German linguistic engine cleanly
+      // Fall back cleanly to our structured German linguistic engine
     }
 
     const msgId = nextUid("msg");
@@ -545,18 +550,25 @@ export function AiTutorWorkspace({
   const activeModeSpec = TUTOR_MODES.find((m) => m.id === activeThread.mode) ?? TUTOR_MODES[0]!;
 
   return (
-    <div className="flex size-full bg-[#10141D] pt-14 pb-16 text-[#F5F7FC]">
+    <div className="relative flex size-full overflow-hidden bg-[#0A1C16] pt-14 pb-16 text-[#F5F7F2]">
+      {/* Animated Living Emerald & Champagne-Gold Ambient Background */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="animate-emerald-aurora absolute -top-24 left-1/4 size-[520px] rounded-full bg-[radial-gradient(circle,rgba(16,185,129,0.22),transparent_70%)] blur-3xl" />
+        <div className="animate-emerald-float absolute right-[-60px] bottom-[-40px] size-[480px] rounded-full bg-[radial-gradient(circle,rgba(234,195,111,0.18),transparent_70%)] blur-3xl" />
+        <div className="animate-emerald-aurora absolute bottom-1/4 left-[-80px] size-[420px] rounded-full bg-[radial-gradient(circle,rgba(94,234,212,0.14),transparent_70%)] blur-3xl" />
+      </div>
+
       {/* EXPANDABLE LEFT CONVERSATION HISTORY SIDEBAR */}
       {sidebarOpen && (
         <aside
           aria-label="Conversation history"
-          className="hidden w-68 shrink-0 flex-col border-r border-white/10 bg-[#141A26] p-3 md:flex"
+          className="relative z-10 hidden w-68 shrink-0 flex-col border-r border-[#34D399]/20 bg-[#0D231B]/88 p-3 backdrop-blur-xl md:flex"
         >
           <div className="flex items-center justify-between gap-2">
             <button
               type="button"
               onClick={startNewChat}
-              className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#4BA8FF] to-[#8E7BFF] px-3 py-2 text-xs font-semibold text-white shadow-md hover:opacity-95"
+              className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#10B981] to-[#059669] px-3 py-2 text-xs font-bold text-[#071712] shadow-md hover:opacity-95"
             >
               <PlusIcon className="size-3.5" aria-hidden />
               New Chat
@@ -565,7 +577,7 @@ export function AiTutorWorkspace({
               type="button"
               onClick={() => setSidebarOpen(false)}
               aria-label="Collapse sidebar"
-              className="grid size-8 cursor-pointer place-items-center rounded-xl border border-white/10 bg-white/5 text-[#9BA8BE] hover:text-white"
+              className="grid size-8 cursor-pointer place-items-center rounded-xl border border-[#34D399]/20 bg-white/5 text-[#A5C4B8] hover:text-white"
             >
               <PanelLeftCloseIcon className="size-4" />
             </button>
@@ -574,7 +586,7 @@ export function AiTutorWorkspace({
           {/* Search Conversations */}
           <div className="relative mt-2.5">
             <SearchIcon
-              className="pointer-events-none absolute top-2.5 left-2.5 size-3.5 text-[#9BA8BE]"
+              className="pointer-events-none absolute top-2.5 left-2.5 size-3.5 text-[#A5C4B8]"
               aria-hidden
             />
             <input
@@ -582,7 +594,7 @@ export function AiTutorWorkspace({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search conversations…"
-              className="w-full rounded-xl border border-white/10 bg-[#10141D] py-1.5 pr-3 pl-8 text-xs text-[#F5F7FC] placeholder:text-[#9BA8BE] focus:border-[#4BA8FF] focus:outline-none"
+              className="w-full rounded-xl border border-[#34D399]/20 bg-[#0A1C16]/90 py-1.5 pr-3 pl-8 text-xs text-[#F5F7F2] placeholder:text-[#A5C4B8] focus:border-[#34D399] focus:outline-none"
             />
           </div>
 
@@ -596,8 +608,8 @@ export function AiTutorWorkspace({
                   className={cn(
                     "group flex items-center justify-between gap-1 rounded-xl border px-2.5 py-2 transition-colors",
                     isAct
-                      ? "border-[#4BA8FF]/50 bg-[#1A2230] text-[#F5F7FC]"
-                      : "border-transparent text-[#9BA8BE] hover:bg-white/5 hover:text-[#F5F7FC]",
+                      ? "border-[#34D399]/50 bg-[#132E25] text-[#F5F7F2]"
+                      : "border-transparent text-[#A5C4B8] hover:bg-white/5 hover:text-[#F5F7F2]",
                   )}
                 >
                   <button
@@ -606,7 +618,7 @@ export function AiTutorWorkspace({
                     className="min-w-0 flex-1 cursor-pointer text-left"
                   >
                     <p className="truncate text-xs font-medium">{t.title}</p>
-                    <p className="text-[10px] text-[#9BA8BE]">
+                    <p className="text-[10px] text-[#A5C4B8]">
                       {TUTOR_MODES.find((m) => m.id === t.mode)?.label ?? "Tutor"} ·{" "}
                       {t.messages.length} msgs
                     </p>
@@ -615,7 +627,7 @@ export function AiTutorWorkspace({
                     type="button"
                     onClick={() => deleteThread(t.id)}
                     aria-label={`Delete ${t.title}`}
-                    className="cursor-pointer rounded-lg p-1 text-[#9BA8BE] opacity-0 group-hover:opacity-100 hover:bg-white/10 hover:text-rose-400"
+                    className="cursor-pointer rounded-lg p-1 text-[#A5C4B8] opacity-0 group-hover:opacity-100 hover:bg-white/10 hover:text-rose-400"
                   >
                     <Trash2Icon className="size-3.5" />
                   </button>
@@ -625,10 +637,10 @@ export function AiTutorWorkspace({
           </div>
 
           {/* Learner Context Footer */}
-          <div className="mt-2 rounded-xl border border-white/10 bg-[#10141D] p-2.5 text-[11px]">
-            <p className="font-semibold text-[#58DDF5]">Contextual Intelligence</p>
-            <p className="mt-0.5 text-[#9BA8BE]">
-              Level <strong className="text-[#F5F7FC]">{level}</strong> ·{" "}
+          <div className="mt-2 rounded-xl border border-[#34D399]/20 bg-[#0A1C16]/90 p-2.5 text-[11px]">
+            <p className="font-semibold text-[#5EEAD4]">Contextual Intelligence</p>
+            <p className="mt-0.5 text-[#A5C4B8]">
+              Level <strong className="text-[#F5F7F2]">{level}</strong> ·{" "}
               {evidence.completedGrammarIds.length} grammar drills ·{" "}
               {evidence.masteredVocabIds.length} words mastered
             </p>
@@ -637,28 +649,28 @@ export function AiTutorWorkspace({
       )}
 
       {/* MAIN CHATGPT / GEMINI CONVERSATION WORKSPACE */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col">
         {/* Workspace Header + 8 Mode Selector */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#141A26]/85 px-4 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#34D399]/20 bg-[#0D231B]/82 px-4 py-2.5 backdrop-blur-xl">
           <div className="flex items-center gap-2">
             {!sidebarOpen && (
               <button
                 type="button"
                 onClick={() => setSidebarOpen(true)}
                 aria-label="Open conversation history"
-                className="hidden size-8 cursor-pointer place-items-center rounded-xl border border-white/10 bg-white/5 text-[#9BA8BE] hover:text-white md:grid"
+                className="hidden size-8 cursor-pointer place-items-center rounded-xl border border-[#34D399]/20 bg-white/5 text-[#A5C4B8] hover:text-white md:grid"
               >
                 <PanelLeftOpenIcon className="size-4" />
               </button>
             )}
-            <span className="grid size-8 place-items-center rounded-xl bg-gradient-to-br from-[#4BA8FF] to-[#8E7BFF] text-[#10141D]">
+            <span className="grid size-8 place-items-center rounded-xl bg-gradient-to-br from-[#10B981] to-[#34D399] text-[#071712]">
               <BotIcon className="size-4" aria-hidden />
             </span>
             <div>
-              <p className="text-sm font-semibold text-[#F5F7FC]">
-                DeutschAI Tutor · <span className="text-[#58DDF5]">{activeModeSpec.label}</span>
+              <p className="text-sm font-semibold text-[#F5F7F2]">
+                DeutschAI Tutor · <span className="text-[#5EEAD4]">{activeModeSpec.label}</span>
               </p>
-              <p className="text-[11px] text-[#9BA8BE]">{activeModeSpec.hint}</p>
+              <p className="text-[11px] text-[#A5C4B8]">{activeModeSpec.hint}</p>
             </div>
           </div>
 
@@ -672,8 +684,8 @@ export function AiTutorWorkspace({
                 className={cn(
                   "shrink-0 cursor-pointer rounded-full border px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap transition-colors",
                   activeThread.mode === m.id
-                    ? "border-[#4BA8FF] bg-[#4BA8FF]/20 text-[#F5F7FC]"
-                    : "border-white/10 bg-white/5 text-[#9BA8BE] hover:text-[#F5F7FC]",
+                    ? "border-[#34D399] bg-[#10B981]/25 text-[#F5F7F2]"
+                    : "border-white/10 bg-white/5 text-[#A5C4B8] hover:text-[#F5F7F2]",
                 )}
               >
                 {m.label}
@@ -687,13 +699,13 @@ export function AiTutorWorkspace({
           <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
             {activeThread.messages.length === 0 ? (
               <div className="flex flex-col items-center py-8 text-center">
-                <span className="grid size-14 place-items-center rounded-2xl border border-[#4BA8FF]/40 bg-gradient-to-br from-[#4BA8FF]/20 to-[#8E7BFF]/20 text-[#58DDF5]">
+                <span className="grid size-14 place-items-center rounded-2xl border border-[#34D399]/40 bg-gradient-to-br from-[#10B981]/25 to-[#EAC36F]/20 text-[#5EEAD4]">
                   <SparklesIcon className="size-7" aria-hidden />
                 </span>
-                <h2 className="mt-4 font-heading text-2xl font-semibold text-[#F5F7FC]">
+                <h2 className="mt-4 font-heading text-2xl font-semibold text-[#F5F7F2]">
                   Ask anything about German
                 </h2>
-                <p className="mt-1.5 max-w-lg text-xs text-[#9BA8BE]">
+                <p className="mt-1.5 max-w-lg text-xs text-[#A5C4B8]">
                   Get instant grammar breakdowns, sentence corrections, Dativ/Akkusativ comparisons,
                   interactive exercises, spoken audio, and {level}-level conversation practice.
                 </p>
@@ -704,10 +716,10 @@ export function AiTutorWorkspace({
                       key={qp.label}
                       type="button"
                       onClick={() => handleSend(qp.text, qp.mode)}
-                      className="cursor-pointer rounded-2xl border border-white/10 bg-[#1A2230] p-3.5 text-left transition-colors hover:border-[#4BA8FF]/60"
+                      className="cursor-pointer rounded-2xl border border-[#34D399]/25 bg-[#132E25]/88 p-3.5 text-left backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-[#EAC36F]/60"
                     >
-                      <p className="text-xs font-semibold text-[#58DDF5]">{qp.label}</p>
-                      <p className="mt-1 line-clamp-2 text-xs text-[#9BA8BE]">{qp.text}</p>
+                      <p className="text-xs font-semibold text-[#5EEAD4]">{qp.label}</p>
+                      <p className="mt-1 line-clamp-2 text-xs text-[#A5C4B8]">{qp.text}</p>
                     </button>
                   ))}
                 </div>
@@ -725,21 +737,21 @@ export function AiTutorWorkspace({
                     )}
                   >
                     {msg.role === "assistant" && (
-                      <span className="mt-1 grid size-8 shrink-0 place-items-center rounded-xl border border-[#4BA8FF]/40 bg-[#1A2230] text-[#58DDF5]">
+                      <span className="mt-1 grid size-8 shrink-0 place-items-center rounded-xl border border-[#34D399]/40 bg-[#132E25] text-[#5EEAD4]">
                         <BotIcon className="size-4" aria-hidden />
                       </span>
                     )}
 
                     <div
                       className={cn(
-                        "max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed",
+                        "max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed backdrop-blur-md",
                         msg.role === "user"
-                          ? "bg-[#222C3E] text-[#F5F7FC]"
-                          : "border border-white/10 bg-[#1A2230]/90 text-[#F5F7FC]",
+                          ? "border border-[#EAC36F]/25 bg-[#173C30]/92 text-[#F5F7F2]"
+                          : "border border-[#34D399]/25 bg-[#0F261E]/90 text-[#F5F7F2]",
                       )}
                     >
                       {msg.attachmentName && (
-                        <span className="mb-1.5 inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-[#58DDF5]">
+                        <span className="mb-1.5 inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-[#5EEAD4]">
                           <PaperclipIcon className="size-3" /> {msg.attachmentName}
                         </span>
                       )}
@@ -750,7 +762,7 @@ export function AiTutorWorkspace({
                             value={editDraft}
                             onChange={(e) => setEditDraft(e.target.value)}
                             rows={2}
-                            className="w-full rounded-xl border border-[#4BA8FF] bg-[#10141D] p-2 text-xs text-[#F5F7FC] focus:outline-none"
+                            className="w-full rounded-xl border border-[#34D399] bg-[#0A1C16] p-2 text-xs text-[#F5F7F2] focus:outline-none"
                           />
                           <div className="flex justify-end gap-1.5">
                             <button
@@ -763,7 +775,7 @@ export function AiTutorWorkspace({
                             <button
                               type="button"
                               onClick={() => handleEditResend(msg.id)}
-                              className="cursor-pointer rounded-full bg-[#4BA8FF] px-3 py-1 text-[11px] font-bold text-[#10141D]"
+                              className="cursor-pointer rounded-full bg-[#10B981] px-3 py-1 text-[11px] font-bold text-[#071712]"
                             >
                               Save & Resend
                             </button>
@@ -775,11 +787,11 @@ export function AiTutorWorkspace({
 
                       {/* Interactive Inline Grammar / Practice Exercise inside AI Reply */}
                       {msg.exercise && (
-                        <div className="mt-3 rounded-xl border border-[#4BA8FF]/30 bg-[#10141D] p-3">
-                          <p className="text-[10px] font-bold tracking-wider text-[#E5C47A] uppercase">
+                        <div className="mt-3 rounded-xl border border-[#34D399]/30 bg-[#0A1C16]/90 p-3">
+                          <p className="text-[10px] font-bold tracking-wider text-[#EAC36F] uppercase">
                             Interactive Check
                           </p>
-                          <p className="mt-1 text-xs font-medium text-[#F5F7FC]">
+                          <p className="mt-1 text-xs font-medium text-[#F5F7F2]">
                             {msg.exercise.prompt}
                           </p>
                           <div className="mt-2 flex flex-wrap gap-1.5">
@@ -803,9 +815,9 @@ export function AiTutorWorkspace({
                                   className={cn(
                                     "cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold transition-colors",
                                     msg.exercisePick === undefined
-                                      ? "border-white/15 bg-white/5 hover:border-[#4BA8FF]"
+                                      ? "border-[#34D399]/30 bg-white/5 hover:border-[#EAC36F]"
                                       : isCorrect
-                                        ? "border-emerald-400 bg-emerald-500/20 text-emerald-200"
+                                        ? "border-emerald-400 bg-emerald-500/25 text-emerald-100"
                                         : picked
                                           ? "border-rose-400 bg-rose-500/20 text-rose-200"
                                           : "border-white/10 opacity-50",
@@ -817,7 +829,7 @@ export function AiTutorWorkspace({
                             })}
                           </div>
                           {msg.exercisePick !== undefined && (
-                            <p className="mt-2 text-[11px] text-[#9BA8BE]">
+                            <p className="mt-2 text-[11px] text-[#A5C4B8]">
                               {msg.exercise.explanation}
                             </p>
                           )}
@@ -825,12 +837,12 @@ export function AiTutorWorkspace({
                       )}
 
                       {/* Message Action Bar */}
-                      <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-[#9BA8BE]">
+                      <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-[#A5C4B8]">
                         {msg.role === "assistant" && msg.germanSpeak && (
                           <button
                             type="button"
                             onClick={() => AudioManager.speakGerman(msg.germanSpeak!)}
-                            className="inline-flex cursor-pointer items-center gap-1 hover:text-[#58DDF5]"
+                            className="inline-flex cursor-pointer items-center gap-1 hover:text-[#5EEAD4]"
                           >
                             <Volume2Icon className="size-3" /> Listen DE
                           </button>
@@ -843,7 +855,7 @@ export function AiTutorWorkspace({
                               setCopiedId(msg.id);
                               window.setTimeout(() => setCopiedId(null), 1600);
                             }}
-                            className="inline-flex cursor-pointer items-center gap-1 hover:text-[#F5F7FC]"
+                            className="inline-flex cursor-pointer items-center gap-1 hover:text-[#F5F7F2]"
                           >
                             {copiedId === msg.id ? (
                               <>
@@ -867,7 +879,7 @@ export function AiTutorWorkspace({
                                 void runAssistantResponse(lastUser.content, activeThread.mode, true);
                               }
                             }}
-                            className="inline-flex cursor-pointer items-center gap-1 hover:text-[#E5C47A]"
+                            className="inline-flex cursor-pointer items-center gap-1 hover:text-[#EAC36F]"
                           >
                             <RefreshCwIcon className="size-3" /> Regenerate
                           </button>
@@ -879,7 +891,7 @@ export function AiTutorWorkspace({
                               setEditingMsgId(msg.id);
                               setEditDraft(msg.content);
                             }}
-                            className="inline-flex cursor-pointer items-center gap-1 hover:text-[#F5F7FC]"
+                            className="inline-flex cursor-pointer items-center gap-1 hover:text-[#F5F7F2]"
                           >
                             <Edit3Icon className="size-3" /> Edit
                           </button>
@@ -894,18 +906,18 @@ export function AiTutorWorkspace({
           </div>
         </div>
 
-        {/* Message Composer (Attachment, Voice Mic, Stop Generation, Send) */}
-        <div className="border-t border-white/10 bg-[#141A26]/90 px-4 py-3">
+        {/* Message Composer */}
+        <div className="border-t border-[#34D399]/20 bg-[#0D231B]/88 px-4 py-3 backdrop-blur-xl">
           <div className="mx-auto w-full max-w-3xl">
             {attachment && (
-              <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-[#4BA8FF]/40 bg-[#1A2230] px-3 py-1 text-xs text-[#58DDF5]">
+              <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-[#34D399]/40 bg-[#132E25] px-3 py-1 text-xs text-[#5EEAD4]">
                 <PaperclipIcon className="size-3.5" />
                 <span>{attachment.name}</span>
                 <button
                   type="button"
                   onClick={() => setAttachment(null)}
                   aria-label="Remove attachment"
-                  className="cursor-pointer text-[#9BA8BE] hover:text-white"
+                  className="cursor-pointer text-[#A5C4B8] hover:text-white"
                 >
                   <XIcon className="size-3.5" />
                 </button>
@@ -917,7 +929,7 @@ export function AiTutorWorkspace({
                 e.preventDefault();
                 handleSend();
               }}
-              className="flex items-end gap-2 rounded-2xl border border-white/15 bg-[#10141D] p-2 focus-within:border-[#4BA8FF]"
+              className="flex items-end gap-2 rounded-2xl border border-[#34D399]/30 bg-[#0A1C16]/95 p-2 focus-within:border-[#EAC36F]"
             >
               <input
                 ref={fileInputRef}
@@ -930,7 +942,7 @@ export function AiTutorWorkspace({
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 aria-label="Attach text or image"
-                className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-xl text-[#9BA8BE] hover:bg-white/10 hover:text-[#F5F7FC]"
+                className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-xl text-[#A5C4B8] hover:bg-white/10 hover:text-[#F5F7F2]"
               >
                 <PaperclipIcon className="size-4" />
               </button>
@@ -946,7 +958,7 @@ export function AiTutorWorkspace({
                 }}
                 rows={1}
                 placeholder={`Ask your German ${activeModeSpec.label}… (Enter to send)`}
-                className="max-h-32 min-h-[36px] flex-1 resize-none bg-transparent py-2 text-sm text-[#F5F7FC] placeholder:text-[#9BA8BE] focus:outline-none"
+                className="max-h-32 min-h-[36px] flex-1 resize-none bg-transparent py-2 text-sm text-[#F5F7F2] placeholder:text-[#A5C4B8] focus:outline-none"
               />
 
               <button
@@ -957,7 +969,7 @@ export function AiTutorWorkspace({
                   "grid size-9 shrink-0 cursor-pointer place-items-center rounded-xl transition-colors",
                   listening
                     ? "bg-rose-500/25 text-rose-300"
-                    : "text-[#9BA8BE] hover:bg-white/10 hover:text-[#58DDF5]",
+                    : "text-[#A5C4B8] hover:bg-white/10 hover:text-[#5EEAD4]",
                 )}
               >
                 {listening ? <MicOffIcon className="size-4" /> : <MicIcon className="size-4" />}
@@ -977,7 +989,7 @@ export function AiTutorWorkspace({
                   type="submit"
                   disabled={!input.trim()}
                   aria-label="Send message"
-                  className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-xl bg-gradient-to-r from-[#4BA8FF] to-[#8E7BFF] text-white disabled:cursor-not-allowed disabled:opacity-40"
+                  className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-xl bg-gradient-to-r from-[#10B981] to-[#059669] text-[#071712] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <SendIcon className="size-4" />
                 </button>
@@ -999,20 +1011,20 @@ function FormattedMessage({ text }: { text: string }) {
         if (!line.trim()) return <div key={i} className="h-1" />;
         if (line.startsWith("### ")) {
           return (
-            <h3 key={i} className="font-heading text-base font-semibold text-[#58DDF5]">
+            <h3 key={i} className="font-heading text-base font-semibold text-[#5EEAD4]">
               {line.slice(4)}
             </h3>
           );
         }
         if (line.startsWith("- ")) {
           return (
-            <p key={i} className="pl-3 text-xs leading-relaxed text-[#E2ECFF]">
+            <p key={i} className="pl-3 text-xs leading-relaxed text-[#D8F3E8]">
               • <InlineBold text={line.slice(2)} />
             </p>
           );
         }
         return (
-          <p key={i} className="text-xs leading-relaxed text-[#F5F7FC] sm:text-sm">
+          <p key={i} className="text-xs leading-relaxed text-[#F5F7F2] sm:text-sm">
             <InlineBold text={line} />
           </p>
         );
@@ -1022,13 +1034,13 @@ function FormattedMessage({ text }: { text: string }) {
 }
 
 function InlineBold({ text }: { text: string }) {
-  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*)/g);
   return (
     <>
       {parts.map((part, idx) => {
         if (part.startsWith("**") && part.endsWith("**")) {
           return (
-            <strong key={idx} className="font-semibold text-[#E5C47A]">
+            <strong key={idx} className="font-semibold text-[#EAC36F]">
               {part.slice(2, -2)}
             </strong>
           );
@@ -1037,10 +1049,17 @@ function InlineBold({ text }: { text: string }) {
           return (
             <code
               key={idx}
-              className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[11px] text-[#58DDF5]"
+              className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[11px] text-[#5EEAD4]"
             >
               {part.slice(1, -1)}
             </code>
+          );
+        }
+        if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
+          return (
+            <em key={idx} className="italic text-[#D8F3E8]">
+              {part.slice(1, -1)}
+            </em>
           );
         }
         return <span key={idx}>{part}</span>;

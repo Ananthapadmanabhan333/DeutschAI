@@ -68,7 +68,7 @@ describe("DeutschAI 3D Universe & Grand Open World Engine", () => {
     expect(snap.satellites).toHaveLength(6);
     expect(snap.grammarTreeBranches).toHaveLength(6);
     expect(SceneManager.budgetFor("high", true).quality).toBe("low");
-    expect(EnvironmentManager.palette.charcoal).toBe("#10141D");
+    expect(EnvironmentManager.palette.charcoal).toBe("#0A1C16");
     expect(AssetManager.materials.electricGlass.color).toBe("#38BDF8");
     expect(NPCManager.residents.length).toBeGreaterThanOrEqual(10);
     expect(InteractionManager.cycleIndex(0, -1, 5)).toBe(4);

@@ -161,32 +161,32 @@ export const SceneManager = {
   },
 };
 
-/** 4. EnvironmentManager: Midnight Charcoal Architectural AAA lighting palettes across 3D realms. */
+/** 4. EnvironmentManager: Classic Deep Forest Emerald & Champagne Gold lighting palettes across 3D realms. */
 export const EnvironmentManager = {
   palette: {
-    charcoal: "#10141D",
-    graphite: "#1A2230",
-    graphiteLight: "#222C3E",
-    electricBlue: "#4BA8FF",
-    cyan: "#58DDF5",
-    violet: "#8E7BFF",
-    iceWhite: "#F5F7FC",
-    champagneGold: "#E5C47A",
+    charcoal: "#0A1C16",
+    graphite: "#132E25",
+    graphiteLight: "#173C30",
+    electricBlue: "#10B981",
+    cyan: "#5EEAD4",
+    violet: "#34D399",
+    iceWhite: "#F5F7F2",
+    champagneGold: "#EAC36F",
   } as const,
   skyForRealm(realm: UniverseRealm): { bg: string; fog: string; key: string; rim: string } {
     switch (realm) {
       case "academy":
-        return { bg: "#10141D", fog: "#161E2E", key: "#E5C47A", rim: "#4BA8FF" };
+        return { bg: "#0A1C16", fog: "#122E25", key: "#EAC36F", rim: "#10B981" };
       case "grammar-room":
-        return { bg: "#10141D", fog: "#171D2F", key: "#8E7BFF", rim: "#58DDF5" };
+        return { bg: "#0B1E18", fog: "#133228", key: "#34D399", rim: "#EAC36F" };
       case "vocab-apartment":
-        return { bg: "#121722", fog: "#1A2230", key: "#E5C47A", rim: "#4BA8FF" };
+        return { bg: "#0D211B", fog: "#15362B", key: "#F4D6A0", rim: "#10B981" };
       case "tutor-chamber":
-        return { bg: "#0E121B", fog: "#141B29", key: "#58DDF5", rim: "#8E7BFF" };
+        return { bg: "#091914", fog: "#112B23", key: "#5EEAD4", rim: "#EAC36F" };
       case "progress-globe":
-        return { bg: "#0D111A", fog: "#141C2B", key: "#E5C47A", rim: "#4BA8FF" };
+        return { bg: "#081712", fog: "#102820", key: "#EAC36F", rim: "#10B981" };
       default:
-        return { bg: "#10141D", fog: "#161E2E", key: "#E5C47A", rim: "#58DDF5" };
+        return { bg: "#0A1C16", fog: "#122E25", key: "#EAC36F", rim: "#34D399" };
     }
   },
 };
