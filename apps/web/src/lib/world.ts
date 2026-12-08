@@ -13,6 +13,16 @@ export const OPENS_AT = 0.8;
 
 export type DistrictState = "done" | "open" | "locked";
 
+export interface DistrictHotspot {
+  id: string;
+  nameDe: string;
+  nameEn: string;
+  activity: string;
+  href: string;
+  /** Local [x, y, z] offset relative to the district's centre in the 3D world. */
+  offset: [number, number, number];
+}
+
 export interface DistrictPlace {
   level: CefrLevel;
   article: "der" | "die" | "das";
@@ -20,6 +30,8 @@ export interface DistrictPlace {
   english: string;
   /** What the district looks like, in one phrase, for the list and screen readers. */
   scene: string;
+  /** Interactive learning locations inside this district, wired to real activities. */
+  hotspots: readonly DistrictHotspot[];
 }
 
 /** The five districts in order, A1 nearest. */
@@ -30,6 +42,24 @@ export const districtPlaces: readonly DistrictPlace[] = [
     noun: "Dorf",
     english: "village",
     scene: "half-timbered houses around a church",
+    hotspots: [
+      {
+        id: "a1-cafe",
+        nameDe: "das Dorfcafé",
+        nameEn: "Village Café",
+        activity: "Role-play ordering & greetings with AI Tutor",
+        href: "/tutor",
+        offset: [-2.8, 2.7, 2.2],
+      },
+      {
+        id: "a1-market",
+        nameDe: "die Küche & der Markt",
+        nameEn: "Food & Kitchen 3D",
+        activity: "Learn food articles & nouns in 3D room",
+        href: "/vocabulary/rooms?room=kitchen",
+        offset: [2.6, 2.9, -1.6],
+      },
+    ],
   },
   {
     level: "A2",
@@ -37,6 +67,24 @@ export const districtPlaces: readonly DistrictPlace[] = [
     noun: "Kleinstadt",
     english: "small town",
     scene: "a main street and the Bahnhof",
+    hotspots: [
+      {
+        id: "a2-bahnhof",
+        nameDe: "der Bahnhof",
+        nameEn: "Railway Station",
+        activity: "Announcements, tickets & listening practice",
+        href: "/listening",
+        offset: [0, 3.6, -4.4],
+      },
+      {
+        id: "a2-restaurant",
+        nameDe: "das Restaurant",
+        nameEn: "German Restaurant 3D",
+        activity: "Order dishes & practice dining vocabulary",
+        href: "/vocabulary/rooms?room=restaurant",
+        offset: [3.2, 2.6, 1.8],
+      },
+    ],
   },
   {
     level: "B1",
@@ -44,6 +92,24 @@ export const districtPlaces: readonly DistrictPlace[] = [
     noun: "Kulturviertel",
     english: "cultural quarter",
     scene: "a museum with columns on a square",
+    hotspots: [
+      {
+        id: "b1-square",
+        nameDe: "der Stadtplatz",
+        nameEn: "City Square 3D",
+        activity: "Explore pharmacy, café & market in 3D",
+        href: "/vocabulary/rooms?room=city",
+        offset: [0, 3.5, -1.4],
+      },
+      {
+        id: "b1-speaking",
+        nameDe: "das Sprachstudio",
+        nameEn: "Speaking Lab",
+        activity: "Record German & get pronunciation clarity",
+        href: "/speaking",
+        offset: [-3.4, 2.8, 1.8],
+      },
+    ],
   },
   {
     level: "B2",
@@ -51,6 +117,24 @@ export const districtPlaces: readonly DistrictPlace[] = [
     noun: "Geschäftsviertel",
     english: "business district",
     scene: "office towers beside old townhouses",
+    hotspots: [
+      {
+        id: "b2-office",
+        nameDe: "das Büro & die Klinik",
+        nameEn: "Workplace & Care",
+        activity: "Professional & clinical AI Tutor scenarios",
+        href: "/tutor",
+        offset: [1.4, 5.2, -2.0],
+      },
+      {
+        id: "b2-writing",
+        nameDe: "die Schreibwerkstatt",
+        nameEn: "Writing Studio",
+        activity: "Write formal texts scored on exam rubrics",
+        href: "/writing",
+        offset: [-2.4, 3.6, 2.2],
+      },
+    ],
   },
   {
     level: "C1",
@@ -58,6 +142,24 @@ export const districtPlaces: readonly DistrictPlace[] = [
     noun: "Universität",
     english: "university",
     scene: "a university hall with a clock tower on the hill",
+    hotspots: [
+      {
+        id: "c1-hall",
+        nameDe: "der Hörsaal",
+        nameEn: "Reference & Grammar Lab",
+        activity: "Cases, declensions, particles & C1 idioms",
+        href: "/lab",
+        offset: [-2.6, 3.4, 1.2],
+      },
+      {
+        id: "c1-exams",
+        nameDe: "das Prüfungszentrum",
+        nameEn: "Exam Centre",
+        activity: "Timed Goethe, telc, TestDaF & ÖSD mocks",
+        href: "/exams",
+        offset: [2.6, 3.4, 1.0],
+      },
+    ],
   },
 ];
 

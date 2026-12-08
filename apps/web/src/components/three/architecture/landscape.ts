@@ -10,7 +10,7 @@ import {
 } from "three";
 
 import { buildTree, Parts, type Built, type Vec3 } from "./geometry";
-import { archPalette } from "./palette";
+import { archPalette, type SkyStops } from "./palette";
 import { between, pick, seeded } from "./random";
 
 /**
@@ -154,10 +154,16 @@ export interface SkyOptions {
   radius?: number;
   /** Where the sun is, as a direction: the horizon is warmest on that side. */
   sun?: Vec3;
+  /** Optional sky colour stops for time-of-day moods; defaults to `archPalette.sky`. */
+  colors?: SkyStops;
 }
 
 /** A dome coloured by height, from the brand emerald overhead to gold at the horizon. */
-export function buildSky({ radius = 90, sun = [10, 7, 14] }: SkyOptions = {}): Built {
+export function buildSky({
+  radius = 90,
+  sun = [10, 7, 14],
+  colors: paletteStops,
+}: SkyOptions = {}): Built {
   const geometry = new SphereGeometry(radius, 32, 16);
   geometry.deleteAttribute("uv");
   const position = geometry.getAttribute("position");
@@ -165,13 +171,14 @@ export function buildSky({ radius = 90, sun = [10, 7, 14] }: SkyOptions = {}): B
   const flat = new Vector3();
   const colors = new Float32Array(position.count * 3);
   const colour = new Color();
+  const resolved = paletteStops ? makeStops(paletteStops) : stops;
   for (let i = 0; i < position.count; i++) {
     const x = position.getX(i);
     const y = position.getY(i);
     const z = position.getZ(i);
     flat.set(x, 0, z);
     const warmth = flat.lengthSq() > 0 ? Math.max(0, flat.normalize().dot(toward)) ** 2 : 0;
-    skyColour(y / radius, warmth, colour);
+    skyColour(y / radius, warmth, colour, resolved);
     colors.set([colour.r, colour.g, colour.b], i * 3);
   }
   geometry.setAttribute("color", new Float32BufferAttribute(colors, 3));
@@ -179,23 +186,26 @@ export function buildSky({ radius = 90, sun = [10, 7, 14] }: SkyOptions = {}): B
   return { body: geometry, glow: null };
 }
 
-const sky = archPalette.sky;
-const stops = {
-  zenith: new Color(sky.zenith),
-  high: new Color(sky.high),
-  low: new Color(sky.low),
-  lowWarm: new Color(sky.lowWarm),
-  horizon: new Color(sky.horizon),
-  horizonWarm: new Color(sky.horizonWarm),
-};
+function makeStops(s: SkyStops) {
+  return {
+    zenith: new Color(s.zenith),
+    high: new Color(s.high),
+    low: new Color(s.low),
+    lowWarm: new Color(s.lowWarm),
+    horizon: new Color(s.horizon),
+    horizonWarm: new Color(s.horizonWarm),
+  };
+}
+
+const stops = makeStops(archPalette.sky);
 const scratch = { low: new Color(), horizon: new Color() };
 
 /** `height` from -1 (straight down) to 1 (overhead); `warmth` 0–1 toward the sun. */
-function skyColour(height: number, warmth: number, out: Color): Color {
-  const horizon = scratch.horizon.lerpColors(stops.horizon, stops.horizonWarm, warmth);
-  const low = scratch.low.lerpColors(stops.low, stops.lowWarm, warmth * 0.8);
+function skyColour(height: number, warmth: number, out: Color, s = stops): Color {
+  const horizon = scratch.horizon.lerpColors(s.horizon, s.horizonWarm, warmth);
+  const low = scratch.low.lerpColors(s.low, s.lowWarm, warmth * 0.8);
   if (height <= 0) return out.copy(horizon);
   if (height < 0.12) return out.lerpColors(horizon, low, height / 0.12);
-  if (height < 0.35) return out.lerpColors(low, stops.high, (height - 0.12) / 0.23);
-  return out.lerpColors(stops.high, stops.zenith, Math.min(1, (height - 0.35) / 0.4));
+  if (height < 0.35) return out.lerpColors(low, s.high, (height - 0.12) / 0.23);
+  return out.lerpColors(s.high, s.zenith, Math.min(1, (height - 0.35) / 0.4));
 }

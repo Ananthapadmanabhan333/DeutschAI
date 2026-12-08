@@ -15,11 +15,22 @@ export const levelNames: Record<CefrLevel, string> = {
 };
 
 /**
- * The photo that stands for a level's courses: the same one on the catalogue card, the course
- * page and the dashboard's "Continue learning", so a course is recognisable wherever it shows.
+ * The procedural architectural diorama that stands for a level's courses: matches the five
+ * districts of the 3D Learning Map (A1 Village -> C1 University) across the catalogue, course
+ * pages, and dashboard with zero network image requests.
  */
 export function levelPhoto(level: CefrLevel): PhotoKey {
-  if (level === "A1") return "landing";
-  if (level === "A2") return "onboarding";
-  return "auth";
+  switch (level) {
+    case "A1":
+      return "village";
+    case "A2":
+      return "station";
+    case "B1":
+      return "culture";
+    case "B2":
+      return "skyline";
+    case "C1":
+    case "C2":
+      return "university";
+  }
 }

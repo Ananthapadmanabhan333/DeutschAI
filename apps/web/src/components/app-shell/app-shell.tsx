@@ -21,7 +21,6 @@ import { BottomNav } from "./bottom-nav";
 import { NavList } from "./nav-items";
 import { NotificationBell } from "./notification-bell";
 import { SignOutButton, useSignOut } from "./sign-out-button";
-import { UpgradeCard } from "./upgrade-card";
 import { UserMenu } from "./user-menu";
 import { AnalyticsTracker } from "@/components/analytics/analytics-provider";
 import { FeedbackDialog } from "@/components/beta/feedback-dialog";
@@ -79,8 +78,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           <NavList />
         </nav>
         <div className="mt-4 space-y-2">
-          {/* On short screens the navigation needs the room. */}
-          {account && <UpgradeCard className="[@media(max-height:60rem)]:hidden" />}
           {account && (
             <FeedbackDialog className="w-full justify-start text-sidebar-muted-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-foreground" />
           )}
@@ -134,7 +131,6 @@ export function AppShell({ children }: { children: ReactNode }) {
             <NavList onNavigate={() => setMenuOpen(false)} />
           </nav>
           <div className="mt-3 space-y-2">
-            {account && <UpgradeCard onNavigate={() => setMenuOpen(false)} />}
             {account && (
               <FeedbackDialog className="w-full justify-start text-sidebar-muted-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-foreground" />
             )}

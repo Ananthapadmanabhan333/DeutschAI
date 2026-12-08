@@ -29,7 +29,7 @@ import {
   type RangeOptions,
   type SkyOptions,
 } from "./landscape";
-import { archPalette } from "./palette";
+import { archPalette, sceneMoods, type SceneMood } from "./palette";
 
 type Vec3 = [number, number, number];
 
@@ -167,59 +167,105 @@ export function Town({ position, rotationY, shadows, ...options }: Placed & Town
   return <Structure built={built} position={position} rotationY={rotationY} shadows={shadows} />;
 }
 
-/** Meadow with a road down the middle, below the town (`road={0}` for none). */
-export function Ground({ radius = 40, road = 12 }: { radius?: number; road?: number }) {
+/** Meadow with a sculpted cobblestone road down the middle, below the town (`road={0}` for none). */
+export function Ground({
+  radius = 40,
+  road = 12,
+  mood = "evening",
+}: {
+  radius?: number;
+  road?: number;
+  mood?: "day" | SceneMood;
+}) {
+  const groundColor =
+    mood === "night" ? "#3A5448" : mood === "dawn" ? "#C5D5C0" : archPalette.ground;
+  const ringColor =
+    mood === "night" ? "#2E463B" : mood === "dawn" ? "#B3C7AE" : archPalette.groundDark;
+  const roadColor = mood === "night" ? "#5B6059" : archPalette.road;
+  const curbColor = mood === "night" ? "#454A45" : archPalette.stone;
   return (
     <group>
       <mesh rotation-x={-Math.PI / 2} receiveShadow>
-        <circleGeometry args={[radius, 48]} />
-        <meshStandardMaterial color={archPalette.ground} roughness={1} />
+        <circleGeometry args={[radius, 56]} />
+        <meshStandardMaterial color={groundColor} roughness={0.96} />
+      </mesh>
+      {/* Subtle architectural contour ring for visual depth across the valley */}
+      <mesh rotation-x={-Math.PI / 2} position={[0, 0.002, 0]} receiveShadow>
+        <ringGeometry args={[radius * 0.28, radius * 0.56, 56]} />
+        <meshStandardMaterial color={ringColor} transparent opacity={0.28} roughness={1} />
       </mesh>
       {road > 0 && (
-        <mesh rotation-x={-Math.PI / 2} position={[0, 0.005, 0]} receiveShadow>
-          <planeGeometry args={[road, 1.9]} />
-          <meshStandardMaterial color={archPalette.road} roughness={1} />
-        </mesh>
+        <group>
+          <mesh rotation-x={-Math.PI / 2} position={[0, 0.005, 0]} receiveShadow>
+            <planeGeometry args={[road, 2.15]} />
+            <meshStandardMaterial color={curbColor} roughness={0.95} />
+          </mesh>
+          <mesh rotation-x={-Math.PI / 2} position={[0, 0.009, 0]} receiveShadow>
+            <planeGeometry args={[road, 1.82]} />
+            <meshStandardMaterial color={roadColor} roughness={0.92} />
+          </mesh>
+        </group>
       )}
     </group>
   );
 }
 
 /**
- * Sky light plus one sun. "day" is soft and high; "evening" is low, warm and dimmer, so the
- * lit windows carry the scene. Only the high quality level casts shadows.
+ * 3-point architectural lighting: sky/ground hemisphere bounce, key sun/moon with optional
+ * soft shadows, and a crisp counter-rim fill that separates rooftops from the twilight haze.
  */
 export function TownLights({
   mood = "day",
   shadows = false,
   sun,
 }: {
-  mood?: "day" | "evening";
+  mood?: "day" | SceneMood;
   shadows?: boolean;
   /** Where the sun shines from, if not the mood's default. */
   sun?: Vec3;
 }) {
-  const evening = mood === "evening";
+  if (mood === "day") {
+    return (
+      <>
+        <hemisphereLight args={["#FFFFFF", "#B7C4B9", 1.6]} />
+        <directionalLight
+          position={sun ?? [8, 14, 10]}
+          intensity={2.2}
+          color="#FFF6E6"
+          castShadow={shadows}
+          shadow-mapSize={[2048, 2048]}
+          shadow-camera-left={-18}
+          shadow-camera-right={18}
+          shadow-camera-top={18}
+          shadow-camera-bottom={-18}
+          shadow-bias={-0.0004}
+        />
+        <directionalLight position={[-10, 6, -12]} intensity={0.45} color="#C7DFD3" />
+      </>
+    );
+  }
+  const cfg = sceneMoods[mood];
+  const sunPos = sun ?? ([-12, 5, 6] as Vec3);
   return (
     <>
-      <hemisphereLight
-        args={[
-          evening ? "#F6E2C2" : "#FFFFFF",
-          evening ? "#56705F" : "#B7C4B9",
-          evening ? 1.25 : 1.6,
-        ]}
-      />
+      <hemisphereLight args={[cfg.hemiSky, cfg.hemiGround, cfg.hemiIntensity]} />
       <directionalLight
-        position={sun ?? (evening ? [-12, 5, 6] : [8, 14, 10])}
-        intensity={evening ? 1.7 : 2.2}
-        color={evening ? "#F2B880" : "#FFF6E6"}
+        position={sunPos}
+        intensity={cfg.sunIntensity}
+        color={cfg.sunColor}
         castShadow={shadows}
-        shadow-mapSize={[1024, 1024]}
-        shadow-camera-left={-14}
-        shadow-camera-right={14}
-        shadow-camera-top={14}
-        shadow-camera-bottom={-14}
-        shadow-bias={-0.0005}
+        shadow-mapSize={[2048, 2048]}
+        shadow-camera-left={-18}
+        shadow-camera-right={18}
+        shadow-camera-top={18}
+        shadow-camera-bottom={-18}
+        shadow-bias={-0.0004}
+      />
+      {/* Counter-rim light carves sculptural architectural silhouettes */}
+      <directionalLight
+        position={[-sunPos[0] * 0.85, Math.max(6, sunPos[1] * 0.9), -sunPos[2] * 0.85]}
+        intensity={cfg.rimIntensity}
+        color={cfg.rimColor}
       />
     </>
   );

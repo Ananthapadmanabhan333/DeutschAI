@@ -2,8 +2,8 @@
 
 import {
   BookOpenIcon,
+  BoxIcon,
   ChartNoAxesColumnIncreasingIcon,
-  CreditCardIcon,
   FlaskConicalIcon,
   GraduationCapIcon,
   HeadphonesIcon,
@@ -12,6 +12,7 @@ import {
   LanguagesIcon,
   LayersIcon,
   ListRestartIcon,
+  MapIcon,
   MessagesSquareIcon,
   MicIcon,
   PenLineIcon,
@@ -78,8 +79,20 @@ export const navItems: readonly NavItem[] = [
   },
 ];
 
-/** Your own record of practice, kept one step down from the main list. */
+/** 3D exploration spaces and your own record of practice, kept one step down from the main list. */
 export const moreNavItems: readonly NavItem[] = [
+  {
+    href: "/courses/map",
+    label: "3D World Map",
+    icon: MapIcon,
+    keywords: "3d map districts village university world",
+  },
+  {
+    href: "/vocabulary/rooms",
+    label: "3D Word Rooms",
+    icon: BoxIcon,
+    keywords: "3d rooms kitchen restaurant city vocabulary",
+  },
   {
     href: "/lab",
     label: "Reference Lab",
@@ -96,13 +109,6 @@ export const moreNavItems: readonly NavItem[] = [
   },
   { href: "/mistakes", label: "Mistakes", icon: ListRestartIcon, keywords: "errors corrections" },
   { href: "/history", label: "History", icon: HistoryIcon, keywords: "past sessions activity" },
-  {
-    href: "/account/billing",
-    label: "Plan and billing",
-    icon: CreditCardIcon,
-    also: ["/plans", "/checkout"],
-    keywords: "subscription payments invoices upgrade",
-  },
 ];
 
 export function isActive(pathname: string, item: Pick<NavItem, "href" | "also">) {

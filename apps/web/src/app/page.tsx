@@ -2,11 +2,13 @@ import {
   ArrowRightIcon,
   BookOpenIcon,
   BotIcon,
+  CheckIcon,
   ClipboardCheckIcon,
   HeadphonesIcon,
   LayersIcon,
   MicIcon,
   PenLineIcon,
+  SparklesIcon,
   SpellCheckIcon,
   type LucideIcon,
 } from "lucide-react";
@@ -15,7 +17,6 @@ import Link from "next/link";
 import { PhotoPanel } from "@/components/brand/photo-panel";
 import { LandingHeroScene } from "@/components/marketing/landing-hero-scene";
 import { RouteChooser } from "@/components/marketing/route-chooser";
-import { PricingSection } from "@/components/marketing/pricing-section";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { SiteHeader } from "@/components/marketing/site-header";
 import { explanationLanguages } from "@deutschai/domain";
@@ -23,9 +24,9 @@ import { Button } from "@deutschai/ui/button";
 import { IconTile } from "@deutschai/ui/icon-tile";
 
 const highlights: { icon: LucideIcon; value: string; label: string }[] = [
-  { icon: BookOpenIcon, value: "A1 and A2", label: "Courses open now" },
-  { icon: BotIcon, value: "AI tutor", label: "Explains your mistakes" },
-  { icon: ClipboardCheckIcon, value: "Exam prep", label: "Goethe and telc" },
+  { icon: BookOpenIcon, value: "A1 to C1", label: "100% free curriculum" },
+  { icon: BotIcon, value: "3D & AI tutor", label: "GraphRAG + 3D worlds" },
+  { icon: ClipboardCheckIcon, value: "Exam prep", label: "Goethe & telc mocks" },
 ];
 
 const practiceAreas: { icon: LucideIcon; title: string; body: string }[] = [
@@ -268,19 +269,53 @@ export default function LandingPage() {
         </section>
 
         <section
-          id="pricing"
-          aria-labelledby="pricing-title"
+          id="free-access"
+          aria-labelledby="free-access-title"
           className="scroll-mt-6 border-y bg-card"
         >
           <div className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8">
-            <h2 id="pricing-title" className="text-4xl font-semibold">
-              Start free, upgrade when you need more
-            </h2>
-            <p className="mt-4 mb-12 max-w-xl text-muted-foreground">
-              The free plan has no time limit. Paid plans add tutor time, writing and speaking
-              feedback and full mock exams.
-            </p>
-            <PricingSection />
+            <div className="grid gap-10 rounded-3xl border bg-background p-8 shadow-card sm:p-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center">
+              <div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-secondary-foreground">
+                  <SparklesIcon className="size-3.5" aria-hidden />
+                  Open Access · Zero Paywalls
+                </span>
+                <h2 id="free-access-title" className="mt-4 text-4xl font-semibold">
+                  Completely free. Every level, every 3D world.
+                </h2>
+                <p className="mt-4 max-w-xl text-muted-foreground">
+                  No subscriptions, no paid tiers, and no credit card required. DeutschAI gives
+                  every learner full, unrestricted access to the entire A1–C1 German platform.
+                </p>
+                <div className="mt-7 flex flex-wrap gap-3">
+                  <Button asChild size="lg" className="rounded-full px-6">
+                    <Link href="/sign-up">
+                      Start learning free
+                      <ArrowRightIcon aria-hidden />
+                    </Link>
+                  </Button>
+                </div>
+              </div>
+              <ul className="grid gap-3 text-sm" aria-label="Included for free">
+                {[
+                  "Full A1–C1 curriculum, quizzes, and downloadable Study Kits",
+                  "Interactive 3D Learning Map, 3D Vocabulary Rooms, and 3D Knowledge Graph",
+                  "GraphRAG AI German Tutor with corrections, role-plays, and drills",
+                  "Speaking, listening, writing feedback, and timed Goethe & telc mock exams",
+                  "German Reference Lab: der/die/das trainer, cases, verbs, and idioms",
+                ].map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-3 rounded-2xl border bg-card px-4 py-3 shadow-xs"
+                  >
+                    <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
+                      <CheckIcon className="size-3.5" aria-hidden />
+                    </span>
+                    <span className="font-medium text-foreground">{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </section>
 

@@ -1,6 +1,14 @@
 "use client";
 
-import { ArrowRightIcon, BookOpenIcon, CheckIcon, LockIcon, MapIcon } from "lucide-react";
+import {
+  ArrowRightIcon,
+  BookOpenIcon,
+  CheckIcon,
+  CompassIcon,
+  LockIcon,
+  MapIcon,
+  MapPinIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
@@ -94,12 +102,13 @@ export function LearningMap() {
     setOverview(false);
   };
   const sceneProps: WorldSceneProps = {
-    districts: world.districts.map(({ level, article, noun, english, state }) => ({
+    districts: world.districts.map(({ level, article, noun, english, state, hotspots }) => ({
       level: level as MapLevel,
       article,
       noun,
       english,
       state,
+      hotspots,
     })),
     view: overview ? "all" : level,
     onSelect: choose,
@@ -291,6 +300,39 @@ function DistrictPanel({ district }: { district: District }) {
             </li>
           ))}
         </ul>
+      )}
+      {district.hotspots.length > 0 && (
+        <div className="mt-5 border-t pt-4">
+          <p className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            <CompassIcon className="size-3.5 text-primary" aria-hidden />
+            Interactive locations in this district
+          </p>
+          <ul className="grid gap-2 sm:grid-cols-2" aria-label={`Locations in ${district.level}`}>
+            {district.hotspots.map((spot) => (
+              <li key={spot.id}>
+                <Link
+                  href={spot.href}
+                  className="group flex h-full items-start gap-2.5 rounded-xl border bg-background/70 p-3 text-left transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-card"
+                >
+                  <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg bg-sidebar text-stamp">
+                    <MapPinIcon className="size-3.5" aria-hidden />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span lang="de" className="block text-sm font-semibold text-foreground">
+                      {spot.nameDe}
+                    </span>
+                    <span className="block text-[11px] font-medium text-primary">
+                      {spot.nameEn}
+                    </span>
+                    <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">
+                      {spot.activity}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </section>
   );

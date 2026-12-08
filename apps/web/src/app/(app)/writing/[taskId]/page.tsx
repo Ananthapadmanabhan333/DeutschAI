@@ -8,7 +8,7 @@ import { Label } from "@deutschai/ui/label";
 import { Spinner } from "@deutschai/ui/spinner";
 import { Textarea } from "@deutschai/ui/textarea";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeftIcon, ClockIcon } from "lucide-react";
+import { ArrowLeftIcon, ClockIcon, Maximize2Icon, Minimize2Icon } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useState } from "react";
@@ -71,6 +71,7 @@ function Editor({
   const queryClient = useQueryClient();
   const [text, setText] = useState(initialText);
   const [freeType, setFreeType] = useState<FreeTextType>("informal_email");
+  const [focusMode, setFocusMode] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fieldId = useId();
@@ -122,8 +123,35 @@ function Editor({
             ? `${EXAM_LABELS[task.exam]} task, level ${task.level}. ${task.instructions}`
             : "Write about anything you like. It is scored on the everyday rubric at your level."
         }
+        actions={
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            aria-pressed={focusMode}
+            onClick={() => setFocusMode((f) => !f)}
+            className="rounded-full"
+          >
+            {focusMode ? (
+              <>
+                <Minimize2Icon className="size-4" aria-hidden />
+                Show task brief
+              </>
+            ) : (
+              <>
+                <Maximize2Icon className="size-4" aria-hidden />
+                Focus mode
+              </>
+            )}
+          </Button>
+        }
       />
-      <div className="grid max-w-5xl gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div
+        className={cn(
+          "grid gap-8",
+          focusMode ? "mx-auto max-w-3xl" : "max-w-5xl lg:grid-cols-[minmax(0,1fr)_20rem]",
+        )}
+      >
         <form
           className="space-y-3"
           onSubmit={(event) => {
@@ -214,7 +242,8 @@ function Editor({
           </p>
         </form>
 
-        <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start" aria-label="The task">
+        {!focusMode && (
+          <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start" aria-label="The task">
           {task && (
             <section className="space-y-3 rounded-2xl border bg-secondary/50 p-5">
               <h2 className="font-sans text-base font-semibold">
@@ -239,7 +268,8 @@ function Editor({
             </section>
           )}
           <RubricDetails id={task?.rubric.id ?? "general"} version={task?.rubric.version ?? 1} />
-        </aside>
+          </aside>
+        )}
       </div>
     </>
   );

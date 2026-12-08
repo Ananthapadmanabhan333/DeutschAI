@@ -1,6 +1,14 @@
 "use client";
 
-import { BookOpenIcon, LayersIcon, ListRestartIcon } from "lucide-react";
+import {
+  ArrowRightIcon,
+  BookOpenIcon,
+  BoxIcon,
+  LayersIcon,
+  ListRestartIcon,
+  MapIcon,
+  NetworkIcon,
+} from "lucide-react";
 import Link from "next/link";
 
 import { PageSkeleton } from "@/components/app-shell/app-shell";
@@ -68,6 +76,9 @@ export default function DashboardPage() {
           </TodayPanel>
         </div>
       </div>
+      <div className={cn("mt-6", enterClass)} style={enterDelay(2)}>
+        <WorldsLauncher />
+      </div>
       <div className="mt-6">
         <ConsentPrompt />
       </div>
@@ -84,6 +95,66 @@ export default function DashboardPage() {
     </>
   );
 }
+/** Direct portals into DeutschAI's interactive 3D worlds. */
+function WorldsLauncher() {
+  const worlds = [
+    {
+      href: "/courses/map",
+      icon: MapIcon,
+      title: "3D Learning Map",
+      body: "Fly across A1 Village to C1 University Hill with live progress.",
+    },
+    {
+      href: "/vocabulary/rooms",
+      icon: BoxIcon,
+      title: "3D Word Rooms",
+      body: "Inspect kitchen, restaurant and city square nouns in 3D.",
+    },
+    {
+      href: "/tutor",
+      icon: NetworkIcon,
+      title: "3D Knowledge Graph",
+      body: "Explore the orbiting A1–C1 German grammar constellation.",
+    },
+  ];
+  return (
+    <section aria-labelledby="worlds-launcher-title" className="space-y-3">
+      <div className="flex items-baseline justify-between gap-2">
+        <h2 id="worlds-launcher-title" className="text-lg font-semibold">
+          Explore in 3D
+        </h2>
+        <span className="text-xs font-medium text-muted-foreground">100% Free · Interactive WebGL</span>
+      </div>
+      <ul className="grid gap-3 sm:grid-cols-3">
+        {worlds.map(({ href, icon: Icon, title, body }) => (
+          <li key={href}>
+            <Link
+              href={href}
+              className="group flex h-full items-start gap-3 rounded-2xl border bg-card p-4 shadow-card transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-raised"
+            >
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-sidebar text-stamp shadow-sm">
+                <Icon className="size-5" aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center justify-between gap-2 font-heading text-base font-semibold">
+                  {title}
+                  <ArrowRightIcon
+                    className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+                    aria-hidden
+                  />
+                </span>
+                <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
+                  {body}
+                </span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /** With an exam date ahead, the countdown with today's tasks; otherwise the next steps. */
 function NextSteps() {
   const plan = useExamPlan();

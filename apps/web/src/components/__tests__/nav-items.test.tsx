@@ -44,12 +44,16 @@ describe("NavList", () => {
     expect(await axeViolations(container)).toEqual([]);
   });
 
-  it("keeps a lesson under Courses and checkout under Plan and billing", () => {
+  it("keeps a lesson under Courses and includes 3D worlds without billing links", () => {
     const courses = navItems.find((i) => i.href === "/courses")!;
-    const plan = moreNavItems.find((i) => i.href === "/account/billing")!;
+    const worldMap = moreNavItems.find((i) => i.href === "/courses/map");
+    const wordRooms = moreNavItems.find((i) => i.href === "/vocabulary/rooms");
+    const billing = moreNavItems.find((i) => i.href === "/account/billing");
     expect(isActive("/lessons/abc", courses)).toBe(true);
     expect(isActive("/coursesx", courses)).toBe(false);
-    expect(isActive("/checkout/sandbox/1", plan)).toBe(true);
+    expect(worldMap?.label).toBe("3D World Map");
+    expect(wordRooms?.label).toBe("3D Word Rooms");
+    expect(billing).toBeUndefined();
   });
 });
 

@@ -32,11 +32,13 @@ export function TwilightStars({
   count = 44,
   radius = 62,
   seed = 101,
+  opacity = 0.85,
   motion = true,
 }: {
   count?: number;
   radius?: number;
   seed?: number;
+  opacity?: number;
   motion?: boolean;
 }) {
   const meshRef = useRef<InstancedMesh>(null);
@@ -74,7 +76,7 @@ export function TwilightStars({
   return (
     <instancedMesh ref={meshRef} args={[undefined, undefined, count]} frustumCulled={false}>
       <octahedronGeometry args={[1, 0]} />
-      <meshBasicMaterial color="#FFF7E6" transparent opacity={0.85} toneMapped={false} />
+      <meshBasicMaterial color="#FFF7E6" transparent opacity={opacity} toneMapped={false} />
     </instancedMesh>
   );
 }
@@ -507,5 +509,386 @@ export function SelectionHalo({
         depthWrite={false}
       />
     </mesh>
+  );
+}
+
+/**
+ * Glowing celestial sun or twilight moon orb with concentric atmospheric halo rings
+ * floating along the sky dome direction.
+ */
+export function SunCorona({
+  direction = [10, 7, 14],
+  distance = 56,
+  coreColor = "#FFE4B3",
+  haloColor = "#F0C893",
+  radius = 3.2,
+  motion = true,
+}: {
+  direction?: Vec3;
+  distance?: number;
+  coreColor?: string;
+  haloColor?: string;
+  radius?: number;
+  motion?: boolean;
+}) {
+  const outerRef = useRef<Mesh>(null);
+  const pos = useMemo<Vec3>(() => {
+    const v = new Vector3(...direction).normalize().multiplyScalar(distance);
+    return [v.x, v.y, v.z];
+  }, [direction, distance]);
+
+  useFrame((state) => {
+    if (!outerRef.current) return;
+    const t = motion ? state.clock.elapsedTime : 0;
+    const breath = motion ? 1 + Math.sin(t * 0.7) * 0.06 : 1;
+    outerRef.current.scale.setScalar(breath);
+  });
+
+  return (
+    <group position={pos}>
+      <mesh>
+        <icosahedronGeometry args={[radius, 2]} />
+        <meshBasicMaterial color={coreColor} fog={false} toneMapped={false} />
+      </mesh>
+      <mesh>
+        <icosahedronGeometry args={[radius * 1.65, 2]} />
+        <meshBasicMaterial
+          color={haloColor}
+          transparent
+          opacity={0.28}
+          fog={false}
+          toneMapped={false}
+          depthWrite={false}
+        />
+      </mesh>
+      <mesh ref={outerRef}>
+        <icosahedronGeometry args={[radius * 2.5, 2]} />
+        <meshBasicMaterial
+          color={haloColor}
+          transparent
+          opacity={0.11}
+          fog={false}
+          toneMapped={false}
+          depthWrite={false}
+        />
+      </mesh>
+    </group>
+  );
+}
+
+/**
+ * Minimal instanced low-poly alpine swallows gliding in slow circles above castles,
+ * valleys, and hilltop campuses with rhythmic wing beats.
+ */
+export function SoaringBirds({
+  count = 7,
+  center = [12, 9.5, -8],
+  radius = 11,
+  seed = 509,
+  motion = true,
+}: {
+  count?: number;
+  center?: Vec3;
+  radius?: number;
+  seed?: number;
+  motion?: boolean;
+}) {
+  const leftRef = useRef<InstancedMesh>(null);
+  const rightRef = useRef<InstancedMesh>(null);
+
+  const birds = useMemo(() => {
+    const rand = seeded(seed);
+    return Array.from({ length: count }, () => ({
+      r: radius * between(rand, 0.55, 1.2),
+      yOff: between(rand, -1.6, 2.2),
+      speed: between(rand, 0.14, 0.28),
+      phase: rand() * Math.PI * 2,
+      flapSpeed: between(rand, 4.2, 6.2),
+      scale: between(rand, 0.16, 0.28),
+    }));
+  }, [count, radius, seed]);
+
+  useFrame((state) => {
+    const left = leftRef.current;
+    const right = rightRef.current;
+    if (!left || !right) return;
+    const t = motion ? state.clock.elapsedTime : 1.2;
+    for (let i = 0; i < birds.length; i++) {
+      const b = birds[i]!;
+      const angle = t * b.speed + b.phase;
+      const x = center[0] + Math.cos(angle) * b.r;
+      const y = center[1] + b.yOff + Math.sin(t * 0.7 + b.phase) * 0.55;
+      const z = center[2] + Math.sin(angle) * b.r;
+      const heading = -angle;
+      const flap = motion ? Math.sin(t * b.flapSpeed + b.phase) * 0.45 : 0.15;
+
+      // Left wing
+      _dummy.position.set(x, y, z);
+      _dummy.rotation.set(0, heading, flap);
+      _dummy.scale.set(b.scale * 1.4, b.scale * 0.14, b.scale * 0.55);
+      _dummy.translateX(-0.55);
+      _dummy.updateMatrix();
+      left.setMatrixAt(i, _dummy.matrix);
+
+      // Right wing
+      _dummy.position.set(x, y, z);
+      _dummy.rotation.set(0, heading, -flap);
+      _dummy.scale.set(b.scale * 1.4, b.scale * 0.14, b.scale * 0.55);
+      _dummy.translateX(0.55);
+      _dummy.updateMatrix();
+      right.setMatrixAt(i, _dummy.matrix);
+    }
+    left.instanceMatrix.needsUpdate = true;
+    right.instanceMatrix.needsUpdate = true;
+  });
+
+  return (
+    <group>
+      <instancedMesh ref={leftRef} args={[undefined, undefined, count]} frustumCulled={false}>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshBasicMaterial color="#1F342C" />
+      </instancedMesh>
+      <instancedMesh ref={rightRef} args={[undefined, undefined, count]} frustumCulled={false}>
+        <boxGeometry args={[1, 1, 1]} />
+        <meshBasicMaterial color="#1F342C" />
+      </instancedMesh>
+    </group>
+  );
+}
+
+/**
+ * Classic wrought-iron German Altstadt street lanterns with glowing champagne-gold lamps
+ * and subtle warm light pools cast onto the cobblestones below.
+ */
+export function StreetLanterns({
+  positions,
+  glowBoost = 1,
+}: {
+  positions: Vec3[];
+  glowBoost?: number;
+}) {
+  if (positions.length === 0) return null;
+  return (
+    <group>
+      {positions.map(([x, y, z], idx) => (
+        <group key={idx} position={[x, y, z]}>
+          {/* Iron post */}
+          <mesh position={[0, 0.52, 0]}>
+            <cylinderGeometry args={[0.025, 0.04, 1.04, 6]} />
+            <meshStandardMaterial color="#2A3531" flatShading roughness={0.85} />
+          </mesh>
+          {/* Lantern cap */}
+          <mesh position={[0, 1.16, 0]}>
+            <coneGeometry args={[0.11, 0.1, 6]} />
+            <meshStandardMaterial color="#2A3531" flatShading roughness={0.85} />
+          </mesh>
+          {/* Warm glowing lantern glass */}
+          <mesh position={[0, 1.06, 0]}>
+            <cylinderGeometry args={[0.075, 0.055, 0.15, 6]} />
+            <meshBasicMaterial color="#FFE3A1" toneMapped={false} />
+          </mesh>
+          {/* Soft warm halo around lantern */}
+          <mesh position={[0, 1.06, 0]}>
+            <icosahedronGeometry args={[0.2 * glowBoost, 1]} />
+            <meshBasicMaterial
+              color={archPalette.light}
+              transparent
+              opacity={Math.min(0.45, 0.24 * glowBoost)}
+              toneMapped={false}
+              depthWrite={false}
+            />
+          </mesh>
+          {/* Ground light pool */}
+          <mesh rotation-x={-Math.PI / 2} position={[0, 0.014, 0]}>
+            <circleGeometry args={[0.72 * glowBoost, 20]} />
+            <meshBasicMaterial
+              color="#F5CC7B"
+              transparent
+              opacity={Math.min(0.32, 0.16 * glowBoost)}
+              toneMapped={false}
+              depthWrite={false}
+            />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+}
+
+/** Occasional delicate golden shooting star streaking across the twilight or night sky dome. */
+export function ShootingStar({
+  radius = 52,
+  period = 9.5,
+  motion = true,
+  visible = true,
+}: {
+  radius?: number;
+  period?: number;
+  motion?: boolean;
+  visible?: boolean;
+}) {
+  const groupRef = useRef<Group>(null);
+  const matRef = useRef<MeshBasicMaterial>(null);
+
+  useFrame((state) => {
+    if (!groupRef.current || !matRef.current) return;
+    if (!motion || !visible) {
+      groupRef.current.visible = false;
+      return;
+    }
+    const cycle = (state.clock.elapsedTime % period) / period;
+    // Active only during the first 12% of each cycle
+    if (cycle > 0.12) {
+      groupRef.current.visible = false;
+      return;
+    }
+    const u = cycle / 0.12;
+    groupRef.current.visible = true;
+    const x = -radius * 0.45 + u * radius * 0.95;
+    const y = radius * 0.56 - u * radius * 0.22;
+    const z = -radius * 0.52 + u * radius * 0.14;
+    groupRef.current.position.set(x, y, z);
+    groupRef.current.rotation.set(0, -0.15, -0.24);
+    matRef.current.opacity = Math.sin(u * Math.PI) * 0.95;
+  });
+
+  return (
+    <group ref={groupRef} visible={false}>
+      <mesh>
+        <boxGeometry args={[3.4, 0.09, 0.09]} />
+        <meshBasicMaterial
+          ref={matRef}
+          color="#FFF7DC"
+          transparent
+          opacity={0}
+          fog={false}
+          toneMapped={false}
+          depthWrite={false}
+        />
+      </mesh>
+    </group>
+  );
+}
+
+/**
+ * Faceted emerald-teal water surface with subtle shimmering light glints and drifting
+ * golden architectural reflections — ideal for River Spree or Monschau valley scenes.
+ */
+export function ShimmeringWater({
+  size = [32, 14],
+  position = [0, 0.02, 0],
+  color = "#1A4338",
+  shimmerCount = 26,
+  motion = true,
+}: {
+  size?: [number, number];
+  position?: Vec3;
+  color?: string;
+  shimmerCount?: number;
+  motion?: boolean;
+}) {
+  const glintsRef = useRef<InstancedMesh>(null);
+  const glints = useMemo(() => {
+    const rand = seeded(713);
+    return Array.from({ length: shimmerCount }, () => ({
+      x: between(rand, -size[0] * 0.42, size[0] * 0.42),
+      z: between(rand, -size[1] * 0.42, size[1] * 0.42),
+      w: between(rand, 0.35, 1.35),
+      phase: rand() * Math.PI * 2,
+      speed: between(rand, 0.9, 2.2),
+    }));
+  }, [size, shimmerCount]);
+
+  useFrame((state) => {
+    const mesh = glintsRef.current;
+    if (!mesh) return;
+    const t = motion ? state.clock.elapsedTime : 0;
+    for (let i = 0; i < glints.length; i++) {
+      const g = glints[i]!;
+      const wave = motion ? 0.55 + 0.45 * Math.sin(t * g.speed + g.phase) : 0.7;
+      _dummy.position.set(
+        position[0] + g.x + (motion ? Math.sin(t * 0.4 + g.phase) * 0.18 : 0),
+        position[1] + 0.015,
+        position[2] + g.z,
+      );
+      _dummy.rotation.set(-Math.PI / 2, 0, 0);
+      _dummy.scale.set(g.w * wave, 0.08, 1);
+      _dummy.updateMatrix();
+      mesh.setMatrixAt(i, _dummy.matrix);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+  });
+
+  return (
+    <group>
+      <mesh position={position} rotation-x={-Math.PI / 2} receiveShadow>
+        <planeGeometry args={[size[0], size[1], 12, 8]} />
+        <meshStandardMaterial color={color} roughness={0.28} metalness={0.35} flatShading />
+      </mesh>
+      <instancedMesh
+        ref={glintsRef}
+        args={[undefined, undefined, shimmerCount]}
+        frustumCulled={false}
+      >
+        <planeGeometry args={[1, 1]} />
+        <meshBasicMaterial
+          color="#F4D38B"
+          transparent
+          opacity={0.38}
+          toneMapped={false}
+          depthWrite={false}
+        />
+      </instancedMesh>
+    </group>
+  );
+}
+
+/** Celebratory rising champagne-gold sparks above completed CEFR districts on the Learning Map. */
+export function CompletionCrown({
+  position,
+  radius = 4.2,
+  motion = true,
+}: {
+  position: Vec3;
+  radius?: number;
+  motion?: boolean;
+}) {
+  const count = 14;
+  const meshRef = useRef<InstancedMesh>(null);
+  const sparks = useMemo(() => {
+    const rand = seeded(809);
+    return Array.from({ length: count }, (_, i) => ({
+      angle: (i / count) * Math.PI * 2 + between(rand, -0.2, 0.2),
+      r: radius * between(rand, 0.45, 0.95),
+      offset: rand(),
+      speed: between(rand, 0.18, 0.34),
+    }));
+  }, [radius]);
+
+  useFrame((state) => {
+    const mesh = meshRef.current;
+    if (!mesh) return;
+    const t = motion ? state.clock.elapsedTime : 0.3;
+    for (let i = 0; i < count; i++) {
+      const s = sparks[i]!;
+      const u = (t * s.speed + s.offset) % 1;
+      const x = position[0] + Math.cos(s.angle + u * 0.6) * s.r;
+      const y = position[1] + 0.6 + u * 4.4;
+      const z = position[2] + Math.sin(s.angle + u * 0.6) * s.r;
+      const scale = Math.sin(u * Math.PI) * 0.14;
+      _dummy.position.set(x, y, z);
+      _dummy.rotation.set(u * 2, u * 3, 0);
+      _dummy.scale.setScalar(Math.max(0.001, scale));
+      _dummy.updateMatrix();
+      mesh.setMatrixAt(i, _dummy.matrix);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+  });
+
+  return (
+    <instancedMesh ref={meshRef} args={[undefined, undefined, count]} frustumCulled={false}>
+      <octahedronGeometry args={[1, 0]} />
+      <meshBasicMaterial color="#FFE29A" transparent opacity={0.85} toneMapped={false} />
+    </instancedMesh>
   );
 }

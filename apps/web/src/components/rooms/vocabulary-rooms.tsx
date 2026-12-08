@@ -1,7 +1,7 @@
 "use client";
 
-import { CheckIcon, LanguagesIcon, PlusIcon, ScanEyeIcon } from "lucide-react";
-import { useMemo, useState } from "react";
+import { CheckIcon, LanguagesIcon, PlusIcon, ScanEyeIcon, Volume2Icon } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@deutschai/ui/button";
@@ -37,9 +37,22 @@ const PARTS: Record<string, string> = { noun: "Noun" };
  */
 export function VocabularyRooms() {
   const nouns = useNouns();
-  const [roomId, setRoomId] = useState<RoomId>("kitchen");
+  const [roomId, setRoomId] = useState<RoomId>(() => {
+    if (typeof window === "undefined") return "kitchen";
+    const param = new URLSearchParams(window.location.search).get("room");
+    return param === "restaurant" || param === "city" || param === "kitchen" ? param : "kitchen";
+  });
   const [chosenIn, setChosenIn] = useState<Partial<Record<RoomId, string>>>({});
   const [overview, setOverview] = useState(true);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const param = new URLSearchParams(window.location.search).get("room");
+    if (param === "restaurant" || param === "city" || param === "kitchen") {
+      // Sync deep-link from 3D World hotspot cleanly without triggering SSR mismatch
+      queueMicrotask(() => setRoomId(param));
+    }
+  }, []);
 
   const furnished = useMemo<FurnishedRoom | null>(
     () => (nouns.data ? furnishRoom(roomById(roomId), nouns.data) : null),
@@ -238,6 +251,15 @@ function WordList({
   );
 }
 
+function speakGerman(text: string) {
+  if (typeof window === "undefined" || typeof window.speechSynthesis === "undefined") return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "de-DE";
+  utterance.rate = 0.92;
+  window.speechSynthesis.speak(utterance);
+}
+
 function WordPanel({
   word,
   studied,
@@ -248,20 +270,34 @@ function WordPanel({
   checking: boolean;
 }) {
   const addCards = useAddCards();
+  const fullPhrase = wordWithArticle(word);
   return (
     <section
       aria-labelledby="room-word-title"
       className="rounded-2xl border bg-card p-5 shadow-card sm:p-6"
     >
       <div className="flex items-start justify-between gap-3">
-        <h2 id="room-word-title" lang="de" className="font-heading text-2xl font-semibold">
-          {word.article && (
-            <>
-              <span className="font-normal text-muted-foreground">{word.article}</span>{" "}
-            </>
-          )}
-          {word.lemma}
-        </h2>
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 id="room-word-title" lang="de" className="font-heading text-2xl font-semibold">
+            {word.article && (
+              <>
+                <span className="font-normal text-muted-foreground">{word.article}</span>{" "}
+              </>
+            )}
+            {word.lemma}
+          </h2>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            aria-label={`Pronounce ${fullPhrase}`}
+            onClick={() => speakGerman(fullPhrase)}
+            className="h-8 rounded-full px-2.5 text-muted-foreground hover:text-primary"
+          >
+            <Volume2Icon className="size-4" aria-hidden />
+            <span className="text-xs">Listen</span>
+          </Button>
+        </div>
         <span className="mt-1.5 shrink-0 rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary-foreground">
           {word.cefr_level} · {PARTS[word.part_of_speech] ?? word.part_of_speech}
         </span>

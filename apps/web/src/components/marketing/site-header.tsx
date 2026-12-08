@@ -9,7 +9,7 @@ export const landingSections = [
   { href: "/#features", label: "Features" },
   { href: "/#levels", label: "Courses" },
   { href: "/#exams", label: "Exams" },
-  { href: "/#pricing", label: "Pricing" },
+  { href: "/#free-access", label: "100% Free" },
 ];
 
 export function SiteHeader() {

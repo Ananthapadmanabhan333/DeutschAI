@@ -47,6 +47,7 @@ Where each phase of the [development roadmap](DEVELOPMENT_ROADMAP.md) stands, wi
 | Anim 9 | Mobile interactions: haptics, flashcard swipe, 2D learning map | **Done; tested in Jest and checked in Expo web with sample data; not run on a phone (no frame rates or haptics measured), no 3D** | see below |
 | Anim 10 | Backend gamification: XP ledger, levels, quests, opt-in leaderboard, rewards (done before stage 6) | **Done; unit-tested, the integration tests wait for a running database** | see below |
 | Anim 11 | Testing, optimisation and final polish | **Done; browser checks run on a dev server with a fixture API; not on a phone or against the live API** | see below |
+| 3D v2 | Full-platform 3D upgrade, zero-image dioramas, interactive 3D World hotspots, Grammar Satzklammer lab, Writing focus mode, 3D room pronunciation, and 100% Free Open Access (web & mobile) | **Done; verified via typecheck, ESLint, Vitest, Jest, production build, and bundle budgets** | see `docs/animation/TECHNOLOGY_AUDIT.md`, `docs/gamification/GAMIFICATION_SPEC.md` |
 
 Phases 3–5 are committed as `4b7b561` on `feature/core-platform-learning-engine`; phase 6 is on
 `feature/ai-service-layer`, branched from it, phase 7 on `feature/ai-tutor`, branched from

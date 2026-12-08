@@ -10,6 +10,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { PageHeader } from "@/components/app-shell/page-header";
+import { LevelSceneCard } from "@/components/brand/level-scene-card";
 import { PhotoPanel } from "@/components/brand/photo-panel";
 import { LevelStudyKitPanel } from "@/components/learning/level-study-kit";
 import {
@@ -41,6 +42,34 @@ export default function CoursesPage() {
           </Button>
         }
       />
+      <div className="mb-8 grid gap-4 overflow-hidden rounded-3xl border bg-sidebar p-5 text-sidebar-foreground shadow-raised lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-center lg:p-6">
+        <LevelSceneCard
+          level={level ?? "A1"}
+          className="aspect-[16/9] w-full rounded-2xl border border-sidebar-border/80 bg-sidebar shadow-raised lg:aspect-[16/10]"
+        />
+        <div className="space-y-3 px-1">
+          <span className="inline-flex items-center rounded-full border border-stamp/40 bg-stamp/15 px-3 py-0.5 text-xs font-medium text-stamp">
+            Interactive 3D German World · 100% Free
+          </span>
+          <h2 className="font-heading text-2xl font-semibold sm:text-3xl">
+            {level ? `${level} · ${levelNames[level]} District` : "A1 to C1 in living 3D"}
+          </h2>
+          <p className="text-sm leading-relaxed text-sidebar-muted-foreground">
+            Drag to rotate this German architectural district, switch levels below to preview every
+            stage from village to university hill, or step straight into the full-screen 3D world
+            map.
+          </p>
+          <div className="flex flex-wrap gap-2 pt-1">
+            <Button asChild variant="stamp" size="sm" className="rounded-full px-5">
+              <Link href="/courses/map">
+                <MapIcon aria-hidden />
+                Open full 3D world map
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </div>
+
       <div role="group" aria-label="Filter by level" className="mb-8 flex flex-wrap gap-2">
         {[null, ...courseLevels].map((l) => (
           <button

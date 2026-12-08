@@ -1,25 +1,36 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, type RefObject } from "react";
+import { CompassIcon, MoonIcon, RotateCcwIcon, SunIcon, SunriseIcon } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { MathUtils, Vector3, type Group, type PerspectiveCamera } from "three";
 
-import { ChimneySmoke, GoldenFireflies, TwilightStars } from "../architecture/ambient-fx";
+import { cn } from "@/lib/utils";
+
+import {
+  ChimneySmoke,
+  GoldenFireflies,
+  ShootingStar,
+  SoaringBirds,
+  StreetLanterns,
+  SunCorona,
+  TwilightStars,
+} from "../architecture/ambient-fx";
 import { layoutTown, type TownOptions } from "../architecture/geometry";
 import { Castle, Clouds, Ground, Hill, Range, Sky, Town, TownLights } from "../architecture/kit";
-import { archPalette } from "../architecture/palette";
+import { sceneMoods, type SceneMood } from "../architecture/palette";
 import { qualitySettings, type Quality } from "../quality";
 import { SceneCanvas } from "../scene-canvas";
 import type { SceneProps } from "../scene-host";
 
 /**
- * The landing page's hero (animation stage 3): an evening German town seen from the end of
- * its main street, the church closing the street and a castle on the hill behind. The camera
- * drifts slowly, leans towards the mouse, and rises towards the castle as the hero scrolls
- * away. Four German words float over what they name.
+ * The landing page's hero (animation stage 3+): an interactive 3D German town seen from the
+ * end of its main street, the church closing the street and a castle on the hill behind.
+ * Visitors can drag to orbit, switch time-of-day atmosphere (Abendrot, Sternennacht,
+ * Morgenlicht), and click floating German vocabulary badges to glide directly to each landmark.
  *
- * Decorative: `SceneHost` shows the photo instead under reduced motion, without WebGL or with
- * 3D turned off, so the scene can assume motion is welcome.
+ * Decorative: `SceneHost` shows the zero-network architectural diorama instead under reduced
+ * motion, without WebGL or with 3D turned off, so the scene can assume motion is welcome.
  */
 
 type Vec3 = [number, number, number];
@@ -28,6 +39,15 @@ const SUN: Vec3 = [10, 7, 14];
 const HILL: Vec3 = [18, 0, -11];
 const HILL_HEIGHT = 4.5;
 const CASTLE_SCALE = 1.4;
+
+const LANTERN_POSITIONS: Vec3[] = [
+  [-3.8, 0, -1.25],
+  [-0.8, 0, -1.25],
+  [2.2, 0, -1.25],
+  [-2.3, 0, 1.25],
+  [0.7, 0, 1.25],
+  [3.6, 0, 1.25],
+];
 
 /** Where the camera is and what it looks at, at the top of the page and once scrolled past. */
 export const cameraPath = {
@@ -43,6 +63,25 @@ export interface WordLabel {
   /** Only on wider panels, where there is room for it. */
   wide?: boolean;
 }
+
+const LANDMARK_VIEWS: Record<string, { position: Vec3; target: Vec3 }> = {
+  Burg: { position: [8.5, 9.2, -2.5], target: [HILL[0], HILL_HEIGHT + 2.4, HILL[2]] },
+  Kirche: { position: [-1.5, 4.4, 3.8], target: [5.6, 2.9, 0] },
+  Straße: { position: [-6.8, 2.1, 0.4], target: [2.2, 1.3, 0] },
+  Fachwerkhaus: { position: [-2.2, 2.7, 3.4], target: [0.2, 1.6, -2.4] },
+};
+
+const ARTICLE_TONE: Record<WordLabel["article"], string> = {
+  der: "text-sky-300",
+  die: "text-amber-300",
+  das: "text-emerald-300",
+};
+
+const MOOD_LIST: { id: SceneMood; icon: typeof SunIcon; label: string }[] = [
+  { id: "evening", icon: SunriseIcon, label: "Abendrot" },
+  { id: "night", icon: MoonIcon, label: "Nacht" },
+  { id: "dawn", icon: SunIcon, label: "Morgen" },
+];
 
 /** The town's options at a quality level; the labels use the same layout to find a house. */
 export function townOptions(quality: Quality): TownOptions {
@@ -98,8 +137,13 @@ export default function LandingScene({
   const root = useRef<HTMLDivElement>(null);
   const scroll = useRef(0);
   const pointer = useRef({ x: 0, y: 0 });
+  const orbit = useRef({ yaw: 0, pitch: 0, dragging: false, lastX: 0, lastY: 0 });
   const labelElements = useRef<(HTMLDivElement | null)[]>([]);
   const labels = useMemo(() => wordLabels(quality), [quality]);
+
+  const [mood, setMood] = useState<SceneMood>("evening");
+  const [focusedNoun, setFocusedNoun] = useState<string | null>(null);
+  const [hasOrbited, setHasOrbited] = useState(false);
 
   useEffect(() => {
     const element = root.current;
@@ -107,7 +151,23 @@ export default function LandingScene({
     const update = () => {
       scroll.current = scrollProgress(element.getBoundingClientRect(), window.innerHeight);
     };
+    const down = (event: PointerEvent) => {
+      if ((event.target as HTMLElement | null)?.closest("button")) return;
+      orbit.current.dragging = true;
+      orbit.current.lastX = event.clientX;
+      orbit.current.lastY = event.clientY;
+    };
     const move = (event: PointerEvent) => {
+      if (orbit.current.dragging) {
+        const dx = event.clientX - orbit.current.lastX;
+        const dy = event.clientY - orbit.current.lastY;
+        orbit.current.lastX = event.clientX;
+        orbit.current.lastY = event.clientY;
+        orbit.current.yaw = MathUtils.clamp(orbit.current.yaw + dx * 0.0055, -0.85, 0.85);
+        orbit.current.pitch = MathUtils.clamp(orbit.current.pitch + dy * 0.004, -0.35, 0.45);
+        setHasOrbited(true);
+        return;
+      }
       if (event.pointerType !== "mouse") return;
       const rect = element.getBoundingClientRect();
       pointer.current = {
@@ -115,25 +175,40 @@ export default function LandingScene({
         y: ((event.clientY - rect.top) / rect.height) * 2 - 1,
       };
     };
+    const up = () => {
+      orbit.current.dragging = false;
+    };
     const leave = () => {
+      orbit.current.dragging = false;
       pointer.current = { x: 0, y: 0 };
     };
     update();
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
+    window.addEventListener("pointerup", up);
+    element.addEventListener("pointerdown", down);
     element.addEventListener("pointermove", move);
     element.addEventListener("pointerleave", leave);
     return () => {
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
+      window.removeEventListener("pointerup", up);
+      element.removeEventListener("pointerdown", down);
       element.removeEventListener("pointermove", move);
       element.removeEventListener("pointerleave", leave);
     };
   }, []);
 
+  const resetView = () => {
+    setFocusedNoun(null);
+    orbit.current.yaw = 0;
+    orbit.current.pitch = 0;
+    setHasOrbited(false);
+  };
+
   const motion = !reducedMotion;
   return (
-    <div ref={root} className="absolute inset-0">
+    <div ref={root} className="absolute inset-0 cursor-grab active:cursor-grabbing">
       <SceneCanvas
         quality={quality}
         active={active}
@@ -142,36 +217,117 @@ export default function LandingScene({
         onReady={onReady}
         onError={onError}
       >
-        <World quality={quality} motion={motion} />
-        <CameraRig scroll={scroll} pointer={pointer} motion={motion} />
+        <World quality={quality} mood={mood} motion={motion} />
+        <CameraRig
+          scroll={scroll}
+          pointer={pointer}
+          orbit={orbit}
+          focusedNoun={focusedNoun}
+          motion={motion}
+        />
         <LabelTracker labels={labels} elements={labelElements} motion={motion} />
       </SceneCanvas>
+
+      {/* Interactive floating German landmark labels */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-        {labels.map((label, index) => (
-          <div
-            key={label.noun}
-            ref={(element) => {
-              labelElements.current[index] = element;
-            }}
-            className={
-              "absolute top-0 left-0 opacity-0 transition-opacity duration-300 will-change-transform" +
-              (label.wide ? " max-sm:hidden" : "")
-            }
-          >
-            <div className="flex -translate-x-1/2 -translate-y-full flex-col items-center">
-              <span className="flex flex-col items-center rounded-2xl bg-sidebar/85 px-3 py-1.5 text-center text-sidebar-foreground shadow-raised">
-                <span lang="de" className="font-heading text-[0.95rem] leading-tight font-semibold">
-                  <span className="font-normal text-sidebar-muted-foreground">{label.article}</span>{" "}
-                  {label.noun}
-                </span>
-                <span className="text-xs leading-tight text-sidebar-muted-foreground">
-                  {label.english}
-                </span>
-              </span>
-              <span className="h-3 w-px bg-sidebar/70" />
+        {labels.map((label, index) => {
+          const isFocused = focusedNoun === label.noun;
+          return (
+            <div
+              key={label.noun}
+              ref={(element) => {
+                labelElements.current[index] = element;
+              }}
+              className={
+                "absolute top-0 left-0 opacity-0 transition-opacity duration-300 will-change-transform" +
+                (label.wide ? " max-sm:hidden" : "")
+              }
+            >
+              <div className="flex -translate-x-1/2 -translate-y-full flex-col items-center">
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  onClick={() => setFocusedNoun((prev) => (prev === label.noun ? null : label.noun))}
+                  className={cn(
+                    "pointer-events-auto flex cursor-pointer flex-col items-center rounded-2xl border px-3 py-1.5 text-center shadow-raised backdrop-blur-md transition-all duration-200 hover:scale-105",
+                    isFocused
+                      ? "border-stamp bg-stamp text-stamp-foreground"
+                      : "border-white/15 bg-sidebar/82 text-sidebar-foreground hover:border-stamp/60 hover:bg-sidebar/95",
+                  )}
+                >
+                  <span lang="de" className="font-heading text-[0.95rem] leading-tight font-semibold">
+                    <span
+                      className={cn(
+                        "font-normal",
+                        isFocused ? "text-stamp-foreground/80" : ARTICLE_TONE[label.article],
+                      )}
+                    >
+                      {label.article}
+                    </span>{" "}
+                    {label.noun}
+                  </span>
+                  <span
+                    className={cn(
+                      "text-xs leading-tight",
+                      isFocused ? "text-stamp-foreground/85" : "text-sidebar-muted-foreground",
+                    )}
+                  >
+                    {label.english}
+                  </span>
+                </button>
+                <span className={cn("h-3 w-px", isFocused ? "bg-stamp" : "bg-sidebar/70")} />
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
+      </div>
+
+      {/* Subtle glassmorphic 3D studio HUD: mood switcher + orbit reset */}
+      <div
+        className="pointer-events-none absolute inset-x-3 bottom-3 flex flex-wrap items-center justify-between gap-2"
+        aria-hidden
+      >
+        <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-white/15 bg-sidebar/75 p-1 shadow-raised backdrop-blur-md">
+          {MOOD_LIST.map(({ id, icon: Icon, label }) => {
+            const selected = mood === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                tabIndex={-1}
+                onClick={() => setMood(id)}
+                className={cn(
+                  "inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors",
+                  selected
+                    ? "bg-stamp text-stamp-foreground shadow-sm"
+                    : "text-sidebar-foreground/80 hover:bg-white/10 hover:text-sidebar-foreground",
+                )}
+              >
+                <Icon className="size-3" />
+                <span className="max-sm:hidden">{label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="pointer-events-auto flex items-center gap-1.5">
+          {(focusedNoun || hasOrbited) ? (
+            <button
+              type="button"
+              tabIndex={-1}
+              onClick={resetView}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-sidebar/80 px-3 py-1.5 text-[11px] font-medium text-sidebar-foreground shadow-raised backdrop-blur-md transition-colors hover:bg-sidebar"
+            >
+              <RotateCcwIcon className="size-3" />
+              Reset 3D view
+            </button>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-sidebar/65 px-3 py-1.5 text-[11px] text-sidebar-foreground/85 backdrop-blur-md max-sm:hidden">
+              <CompassIcon className="size-3 text-stamp" />
+              Drag to orbit · Click words to fly
+            </span>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -193,36 +349,87 @@ export function scrollProgress(
   return MathUtils.clamp((start - rect.top) / travel, 0, 1);
 }
 
-function World({ quality, motion }: { quality: Quality; motion: boolean }) {
+function World({
+  quality,
+  mood,
+  motion,
+}: {
+  quality: Quality;
+  mood: SceneMood;
+  motion: boolean;
+}) {
   const shadows = qualitySettings[quality].shadows;
   const detail = qualitySettings[quality].detail;
+  const cfg = sceneMoods[mood];
   const clouds = useRef<Group>(null);
+
   useFrame((_, delta) => {
     if (motion && clouds.current) clouds.current.rotation.y += Math.min(delta, 0.1) * 0.012;
   });
+
+  const townOpts = useMemo(
+    () => ({
+      ...townOptions(quality),
+      litShare: mood === "night" ? 0.85 : mood === "dawn" ? 0.18 : 0.45,
+    }),
+    [quality, mood],
+  );
+
   return (
     <>
-      <fog attach="fog" args={[archPalette.haze, 22, 75]} />
-      <Sky sun={SUN} />
-      <TownLights mood="evening" sun={SUN} shadows={shadows} />
+      <fog attach="fog" args={[cfg.fog, 22, 76]} />
+      <Sky sun={SUN} colors={cfg.sky} />
+      <SunCorona
+        direction={SUN}
+        distance={58}
+        coreColor={cfg.sunCore}
+        haloColor={cfg.sunColor}
+        radius={mood === "night" ? 2.4 : 3.4}
+        motion={motion}
+      />
+      <TownLights mood={mood} sun={SUN} shadows={shadows} />
       <Range count={detail < 0.5 ? 11 : 16} />
       <group ref={clouds}>
         <Clouds count={Math.round(4 + 4 * detail)} />
       </group>
-      <Ground radius={70} />
+      <Ground radius={72} mood={mood} />
       <Hill position={HILL} height={HILL_HEIGHT} trees={Math.round(16 * detail)} />
       <Castle
         position={[HILL[0], HILL_HEIGHT, HILL[2]]}
         rotationY={-Math.PI / 2}
         scale={CASTLE_SCALE}
-        litShare={0.5}
+        litShare={mood === "night" ? 0.9 : mood === "dawn" ? 0.2 : 0.5}
       />
-      <Town {...townOptions(quality)} shadows={shadows} />
-      <TwilightStars count={detail < 0.5 ? 24 : 44} radius={62} motion={motion} />
+      <Town {...townOpts} shadows={shadows} />
+      <StreetLanterns
+        positions={detail < 0.5 ? LANTERN_POSITIONS.slice(0, 4) : LANTERN_POSITIONS}
+        glowBoost={mood === "night" ? 1.35 : mood === "dawn" ? 0.55 : 1}
+      />
+      {mood !== "night" && (
+        <SoaringBirds
+          count={detail < 0.5 ? 4 : 7}
+          center={[13, 10.5, -8]}
+          radius={11}
+          motion={motion}
+        />
+      )}
+      <TwilightStars
+        count={detail < 0.5 ? 28 : 54}
+        radius={62}
+        opacity={cfg.starOpacity}
+        motion={motion}
+      />
+      <ShootingStar
+        radius={54}
+        period={mood === "night" ? 6.5 : 11}
+        visible={mood !== "dawn"}
+        motion={motion}
+      />
       <GoldenFireflies
-        count={detail < 0.5 ? 14 : 28}
+        count={Math.round((detail < 0.5 ? 14 : 28) * cfg.fireflyBoost)}
         center={[0.5, 1.9, -0.5]}
         spread={[16, 2.8, 12]}
+        size={mood === "night" ? 0.085 : 0.072}
         motion={motion}
       />
       <ChimneySmoke
@@ -241,31 +448,39 @@ function World({ quality, motion }: { quality: Quality; motion: boolean }) {
 const pose = {
   position: new Vector3(),
   target: new Vector3(),
+  goalPosition: new Vector3(),
+  goalTarget: new Vector3(),
   startPosition: new Vector3(...cameraPath.start.position),
   startTarget: new Vector3(...cameraPath.start.target),
   endPosition: new Vector3(...cameraPath.end.position),
   endTarget: new Vector3(...cameraPath.end.target),
+  offset: new Vector3(),
 };
 
 /**
- * Moves the camera along its scroll path with a slow drift and a lean towards the mouse,
- * all damped so nothing jumps. The field of view widens on tall panels so the castle and
- * the street both stay in frame.
+ * Moves the camera along its scroll path or to a clicked landmark, blends smooth drag-orbit
+ * offsets and subtle mouse lean, all damped so nothing jumps.
  */
 function CameraRig({
   scroll,
   pointer,
+  orbit,
+  focusedNoun,
   motion,
 }: {
   scroll: RefObject<number>;
   pointer: RefObject<{ x: number; y: number }>;
+  orbit: RefObject<{ yaw: number; pitch: number; dragging: boolean }>;
+  focusedNoun: string | null;
   motion: boolean;
 }) {
-  const eased = useRef({ progress: -1, x: 0, y: 0 });
+  const eased = useRef({ progress: -1, x: 0, y: 0, yaw: 0, pitch: 0, init: false });
+
   useFrame((state, delta) => {
     const camera = state.camera as PerspectiveCamera;
     const now = eased.current;
     const step = Math.min(delta, 0.1);
+
     if (now.progress < 0 || !motion) {
       now.progress = scroll.current;
     } else {
@@ -273,18 +488,50 @@ function CameraRig({
     }
     now.x = motion ? MathUtils.damp(now.x, pointer.current.x, 2.5, step) : 0;
     now.y = motion ? MathUtils.damp(now.y, pointer.current.y, 2.5, step) : 0;
+    now.yaw = motion ? MathUtils.damp(now.yaw, orbit.current.yaw, 5, step) : orbit.current.yaw;
+    now.pitch = motion
+      ? MathUtils.damp(now.pitch, orbit.current.pitch, 5, step)
+      : orbit.current.pitch;
 
-    const k = MathUtils.smoothstep(now.progress, 0, 1);
-    pose.position.lerpVectors(pose.startPosition, pose.endPosition, k);
-    pose.target.lerpVectors(pose.startTarget, pose.endTarget, k);
+    const focus = focusedNoun ? LANDMARK_VIEWS[focusedNoun] : undefined;
+    if (focus) {
+      pose.goalPosition.set(...focus.position);
+      pose.goalTarget.set(...focus.target);
+    } else {
+      const k = MathUtils.smoothstep(now.progress, 0, 1);
+      pose.goalPosition.lerpVectors(pose.startPosition, pose.endPosition, k);
+      pose.goalTarget.lerpVectors(pose.startTarget, pose.endTarget, k);
+    }
+
     if (motion) {
       const t = state.clock.elapsedTime;
-      pose.position.x += Math.sin(t * 0.13) * 0.6;
-      pose.position.y += Math.sin(t * 0.07) * 0.22;
-      pose.position.z += Math.cos(t * 0.11) * 0.5;
+      pose.goalPosition.x += Math.sin(t * 0.13) * 0.48;
+      pose.goalPosition.y += Math.sin(t * 0.07) * 0.18;
+      pose.goalPosition.z += Math.cos(t * 0.11) * 0.42;
     }
-    pose.target.z += now.x * 1.4;
-    pose.target.y -= now.y * 0.7;
+
+    // Apply user drag-orbit around target
+    pose.offset.subVectors(pose.goalPosition, pose.goalTarget);
+    const cosY = Math.cos(now.yaw);
+    const sinY = Math.sin(now.yaw);
+    const ox = pose.offset.x * cosY - pose.offset.z * sinY;
+    const oz = pose.offset.x * sinY + pose.offset.z * cosY;
+    pose.offset.set(ox, Math.max(1.2, pose.offset.y + now.pitch * 6), oz);
+    pose.goalPosition.copy(pose.goalTarget).add(pose.offset);
+
+    pose.goalTarget.z += now.x * 1.1;
+    pose.goalTarget.y -= now.y * 0.55;
+
+    if (!now.init || !motion) {
+      pose.position.copy(pose.goalPosition);
+      pose.target.copy(pose.goalTarget);
+      now.init = true;
+    } else {
+      const lerpFactor = 1 - Math.exp(-3.4 * step);
+      pose.position.lerp(pose.goalPosition, lerpFactor);
+      pose.target.lerp(pose.goalTarget, lerpFactor);
+    }
+
     camera.position.copy(pose.position);
     camera.lookAt(pose.target);
 
@@ -328,9 +575,10 @@ function LabelTracker({
       const x = ((anchor.x + 1) / 2) * width;
       const y = ((1 - anchor.y) / 2) * height;
       // The label sits above its anchor: keep the whole of it inside the panel.
-      const inFrame = anchor.z < 1 && x > 56 && x < width - 56 && y > 64 && y < height - 12;
+      const inFrame = anchor.z < 1 && x > 56 && x < width - 56 && y > 64 && y < height - 52;
       element.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
       element.style.opacity = inFrame ? "1" : "0";
+      element.style.visibility = inFrame ? "" : "hidden";
     });
   });
   return null;

@@ -1,20 +1,16 @@
 import type { StaticImageData } from "next/image";
 
-import berlinerDom from "../../public/photos/berliner-dom.jpg";
-import monschau from "../../public/photos/monschau-river.jpg";
-import neuschwanstein from "../../public/photos/neuschwanstein-autumn.jpg";
-
 /**
- * The photographs used on public pages (docs/DESIGN_SYSTEM.md, "Photography"). Files live in
- * `public/photos`; each entry records where it came from and its licence, and the footer of
- * the landing page credits every photo shown. An entry without `src` renders the illustrated
- * panel instead, so a page never shows a broken image.
+ * Visual scene presets used across public and learner cards. All visuals render as instant,
+ * zero-network procedural architectural dioramas (and seamlessly upgrade to live 3D WebGL
+ * scenes on showcase surfaces via `SceneHost`), eliminating multi-megabyte JPEG downloads
+ * while keeping the emerald, champagne-gold, ivory and terracotta aesthetic cohesive.
  */
 export interface Photo {
   src: StaticImageData | null;
-  /** What the photo shows, for screen readers. */
+  /** What the scene shows, for screen readers. */
   alt: string;
-  /** Which part of the photo to keep when it is cropped (CSS object-position). */
+  /** Which part to keep when cropped (CSS object-position), if a raster image is ever supplied. */
   position?: string;
   credit?: {
     author: string;
@@ -24,47 +20,52 @@ export interface Photo {
   };
 }
 
-export type PhotoKey = "landing" | "auth" | "onboarding";
-
-const unsplash = "Unsplash License";
+export type PhotoKey =
+  | "landing"
+  | "auth"
+  | "onboarding"
+  | "village"
+  | "station"
+  | "culture"
+  | "skyline"
+  | "university";
 
 export const photos: Record<PhotoKey, Photo> = {
   landing: {
-    src: neuschwanstein,
-    alt: "Neuschwanstein Castle above an autumn forest, with an Alpine peak behind it",
-    position: "30% 60%",
-    credit: {
-      author: "Praneeth Peiris",
-      source: "Unsplash",
-      licence: unsplash,
-      url: "https://unsplash.com/photos/neuschwanstein-castle-surrounded-by-autumn-trees-and-mountains-zJfw38yJTgg",
-    },
+    src: null,
+    alt: "An evening German half-timbered town with a hilltop castle under a warm alpine twilight sky",
   },
   auth: {
-    src: berlinerDom,
-    alt: "The Berlin Cathedral seen across the River Spree, with a riverboat passing",
-    position: "center 30%",
-    credit: {
-      author: "Nikita Pishchugin",
-      source: "Unsplash",
-      licence: unsplash,
-      url: "https://unsplash.com/photos/a-boat-traveling-down-a-river-in-front-of-a-large-building-wvglER65e1I",
-    },
+    src: null,
+    alt: "The domed German cathedral rising above the illuminated waters of the River Spree at dusk",
   },
   onboarding: {
-    src: monschau,
-    alt: "A young woman sitting on a stone wall by the river in Monschau, among half-timbered houses",
-    position: "35% center",
-    credit: {
-      author: "Kayla",
-      source: "Unsplash",
-      licence: unsplash,
-      url: "https://unsplash.com/photos/woman-sitting-on-bridge-F5fXGkCKDKE",
-    },
+    src: null,
+    alt: "A stone arch bridge and half-timbered houses nestled in a twilight German river valley",
+  },
+  village: {
+    src: null,
+    alt: "A1 Village district: half-timbered gables, warm lit windows and a church spire",
+  },
+  station: {
+    src: null,
+    alt: "A2 Town district: a German regional train station and arched clock facade at dusk",
+  },
+  culture: {
+    src: null,
+    alt: "B1 Cultural Quarter: a classical German museum portico and fountain square",
+  },
+  skyline: {
+    src: null,
+    alt: "B2 Business District: illuminated modern glass towers rising behind historic rooftops",
+  },
+  university: {
+    src: null,
+    alt: "C1 University Hill: a hilltop German university hall and golden clock tower",
   },
 };
 
-/** Photos that are actually shown, for the credits list. */
+/** Photos that actually load external/static licensed photography, for the credits list. */
 export function creditedPhotos(): (Photo & { credit: NonNullable<Photo["credit"]> })[] {
   return Object.values(photos).filter((p): p is Photo & { credit: NonNullable<Photo["credit"]> } =>
     Boolean(p.src && p.credit),

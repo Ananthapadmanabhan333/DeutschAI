@@ -10,8 +10,11 @@ import {
   ZapIcon,
 } from "lucide-react";
 import Link from "next/link";
+import { useEffect } from "react";
+import { toast } from "sonner";
 
-import { PhotoPanel } from "@/components/brand/photo-panel";
+import { LevelSceneCard } from "@/components/brand/level-scene-card";
+import { playCue } from "@/lib/feedback";
 import { daysUntil, examLabel, findRoute, formatDate } from "@deutschai/domain";
 import { Button } from "@deutschai/ui/button";
 import { EmptyState } from "@deutschai/ui/empty-state";
@@ -31,7 +34,7 @@ import {
   type Profile,
   type Progress,
 } from "@/lib/api/queries";
-import { levelNames, levelPhoto } from "@/lib/levels";
+import { levelNames } from "@/lib/levels";
 import { useSeenCount } from "@/lib/use-seen-count";
 import { cn } from "@/lib/utils";
 
@@ -54,6 +57,25 @@ const flameStyles = {
 export function StreakBadges() {
   const motivation = useMotivation();
   const { data: me } = useMe();
+  const levelNum = motivation.data?.level?.level ?? null;
+  const accountId = me?.user_id ?? "device";
+
+  // Server-verified level-up celebration: only fires when the backend level rises above the
+  // last level seen on this device. Never fires on first visit or from client-side numbers.
+  useEffect(() => {
+    if (levelNum === null || typeof window === "undefined") return;
+    const key = `deutschai.seen.level.${accountId}`;
+    const raw = window.localStorage.getItem(key);
+    if (raw !== null) {
+      const previous = Number.parseInt(raw, 10);
+      if (Number.isFinite(previous) && levelNum > previous) {
+        playCue("levelUp");
+        toast.success(`Level ${levelNum} reached! Explore your 3D Learning Map.`);
+      }
+    }
+    window.localStorage.setItem(key, String(levelNum));
+  }, [levelNum, accountId]);
+
   if (motivation.isPending)
     return (
       <div className="flex gap-2" aria-hidden>
@@ -274,12 +296,10 @@ export function ContinueLearning({ level }: { level: CefrLevel }) {
   return (
     <section aria-labelledby="continue-title" className={shell}>
       {heading}
-      <div className="mt-5 grid flex-1 gap-5 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-        <PhotoPanel
-          photo={levelPhoto(data.cefr_level)}
-          decorative
-          sizes="(min-width: 1024px) 280px, 100vw"
-          className="aspect-[16/10] rounded-xl sm:aspect-auto sm:min-h-44"
+      <div className="mt-5 grid flex-1 gap-5 sm:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+        <LevelSceneCard
+          level={data.cefr_level}
+          className="aspect-[16/10] rounded-xl border border-sidebar-border/80 bg-sidebar shadow-raised sm:aspect-auto sm:min-h-48"
         />
         <div className="flex min-w-0 flex-col">
           <p className="text-sm text-sidebar-muted-foreground">{data.course_title}</p>

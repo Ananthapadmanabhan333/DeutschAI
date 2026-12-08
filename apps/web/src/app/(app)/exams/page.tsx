@@ -5,6 +5,7 @@ import { Skeleton } from "@deutschai/ui/skeleton";
 import Link from "next/link";
 
 import { StudioHeader } from "@/components/app-shell/studio-header";
+import { LandmarkShowcase } from "@/components/brand/landmark-showcase";
 import { PhotoPanel } from "@/components/brand/photo-panel";
 import { SKILL_NAMES } from "@/components/exams/labels";
 import { IconTile } from "@deutschai/ui/icon-tile";
@@ -156,12 +157,12 @@ function ExamHero({ blueprint, papers }: { blueprint: ExamBlueprint; papers?: nu
         aria-labelledby="exam-hero-title"
         className="relative overflow-hidden rounded-3xl bg-sidebar p-6 text-sidebar-foreground shadow-raised sm:p-8"
       >
-        <PhotoPanel
-          photo="auth"
-          decorative
-          sizes="400px"
-          className="absolute inset-y-0 right-0 hidden w-1/2 bg-transparent [mask-image:linear-gradient(to_left,black_35%,transparent)] sm:block"
-        />
+        <LandmarkShowcase
+          variant="cathedral"
+          className="absolute inset-y-0 right-0 hidden w-[54%] bg-transparent [mask-image:linear-gradient(to_left,black_55%,transparent)] sm:block"
+        >
+          <PhotoPanel photo="auth" decorative className="size-full" />
+        </LandmarkShowcase>
         <div className="relative max-w-sm">
           <p className="text-sm text-sidebar-muted-foreground">Your exam</p>
           <h2 id="exam-hero-title" className="mt-1 text-3xl font-semibold">

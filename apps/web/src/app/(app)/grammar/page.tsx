@@ -10,6 +10,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { fold } from "@/components/app-shell/app-search";
+import { SentenceBracketLab } from "@/components/learning/sentence-bracket-lab";
 import { topicIcon } from "@/components/learning/topic-icon";
 import { useGrammarTopics, type CefrLevel } from "@/lib/api/queries";
 import { levelNames } from "@/lib/levels";
@@ -39,6 +40,8 @@ export default function GrammarAcademyPage() {
           </p>
         </div>
       </header>
+
+      <SentenceBracketLab />
 
       <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-center">
         <div className="relative lg:w-96">

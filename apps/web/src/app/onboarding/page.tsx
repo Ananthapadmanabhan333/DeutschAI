@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { Suspense, useEffect } from "react";
 
 import { InviteGate } from "@/components/beta/invite-gate";
+import { LandmarkShowcase } from "@/components/brand/landmark-showcase";
 import { Logo } from "@/components/brand/logo";
 import { PhotoPanel } from "@/components/brand/photo-panel";
 import { OnboardingFlow } from "@/components/onboarding/onboarding-flow";
@@ -25,11 +26,12 @@ export default function OnboardingPage() {
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)]">
-      <PhotoPanel
-        photo="onboarding"
-        sizes="38vw"
+      <LandmarkShowcase
+        variant="valley"
         className="hidden lg:sticky lg:top-0 lg:block lg:h-dvh lg:mask-wave-right"
-      />
+      >
+        <PhotoPanel photo="onboarding" sizes="38vw" decorative className="size-full" />
+      </LandmarkShowcase>
       <div className="flex min-h-dvh flex-col px-5 py-6 sm:px-10">
         <header className="flex items-center justify-between gap-2">
           <Logo href="/onboarding" />

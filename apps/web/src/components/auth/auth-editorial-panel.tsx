@@ -3,6 +3,7 @@
 import { BookOpenIcon, BotIcon, ChevronRightIcon, ClipboardCheckIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { LandmarkShowcase } from "@/components/brand/landmark-showcase";
 import { LogoMark } from "@/components/brand/logo";
 import { PhotoPanel } from "@/components/brand/photo-panel";
 import { prefersReducedMotion } from "@/lib/motion";
@@ -91,18 +92,20 @@ export function AuthEditorialPanel() {
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      {/* Curated German photograph */}
-      <PhotoPanel
-        photo="auth"
-        priority
-        decorative
-        sizes="520px"
-        className="absolute inset-0 size-full"
-      />
+      {/* Live 3D Berliner Dom & River Spree showcase (instant architectural diorama fallback) */}
+      <LandmarkShowcase variant="cathedral" className="absolute inset-0 size-full">
+        <PhotoPanel
+          photo="auth"
+          priority
+          decorative
+          sizes="520px"
+          className="size-full"
+        />
+      </LandmarkShowcase>
 
       {/* Deep emerald atmospheric scrim + subtle warm gold horizon glow */}
       <div
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-sidebar/85 via-sidebar/55 to-sidebar"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-sidebar/65 via-sidebar/30 to-sidebar/95"
         aria-hidden
       />
       <div

@@ -177,25 +177,24 @@ function view(ui: ReactElement) {
   return render(<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>);
 }
 
-describe("plans and billing", () => {
-  it("states price, GST, renewal, cancellation and refunds on the paywall", async () => {
+describe("free access pages", () => {
+  it("shows 100% free open access with no price tiers or paywalls on /plans", async () => {
     const { container } = view(<PlansPage />);
-    // The amount and the period are styled apart but read as one line.
-    expect(
-      screen.getByText((_, el) => el?.tagName === "P" && el.textContent === "₹4,999 a year"),
-    ).toBeTruthy();
-    expect(screen.getAllByText("Price includes GST.").length).toBeGreaterThan(0);
-    expect(screen.getByText(/Cancel in two taps/)).toBeTruthy();
-    expect(screen.getByText(/Full refund if you ask within 7 days/)).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "100% Free Access" })).toBeTruthy();
+    expect(screen.getByText("Full DeutschAI Platform")).toBeTruthy();
+    expect(screen.queryByText(/₹/)).toBeNull();
+    expect(screen.getByRole("link", { name: /3D World Map/ })).toHaveAttribute(
+      "href",
+      "/courses/map",
+    );
     expect(await axeViolations(container)).toEqual([]);
   });
 
-  it("shows the plan, usage with an 80% warning, and payments", async () => {
+  it("shows free unlimited access with no subscriptions or charges on /account/billing", async () => {
     const { container } = view(<BillingPage />);
-    expect(screen.getByText("Renews on 5 Dec 2027.")).toBeTruthy();
-    expect(screen.getByText("80% used")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Cancel renewal" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Invoice DAI\/2627\/000001/ })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Free Access" })).toBeTruthy();
+    expect(screen.getByText("Full platform unlocked")).toBeTruthy();
+    expect(screen.queryByText(/Cancel renewal/)).toBeNull();
     expect(await axeViolations(container)).toEqual([]);
   });
 });

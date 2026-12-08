@@ -78,10 +78,13 @@ work, so a resubmitted event can't earn twice, and a learner can't post XP.
   `superpowers:systematic-debugging` and others, through installed plugins.
 - **In `~/.claude/skills`:** `avoid-ai-writing`.
 - **In the project's `.claude/skills`:** none.
-- **In the project's `.claude/skills`, since the approved install:** seven skills from the
-  `skills` CLI (1.10.1, Vercel Labs): gsap-react, gsap-scrolltrigger, gsap-performance,
-  threejs-react-three-fiber, threejs-performance, accessibility and performance. See
-  INSTALLATION_PLAN.md.
+- **In the project's `.claude/skills`, since the approved installs:** thirteen verified skills from the
+  `skills` CLI (Vercel Labs): `gsap-react`, `gsap-scrolltrigger`, `gsap-performance`
+  (`greensock/gsap-skills`); `threejs-react-three-fiber`, `threejs-performance`,
+  `threejs-animation`, `threejs-interaction`, `threejs-lighting` (`CloudAI-X/threejs-skills`);
+  `accessibility`, `performance` (`addyosmani/web-quality-skills`); `game-ui-ux`
+  (`gamedev-skills/awesome-gamedev-agent-skills`); `expo-animation` (`expo/skills`); and
+  `review-animations` (`emilkowalski/skills`). See `INSTALLATION_PLAN.md` and `skills-lock.json`.
 
 ## Candidate packages (registry metadata, 6 December 2026)
 

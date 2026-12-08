@@ -138,12 +138,11 @@ test.describe("learning map", () => {
         return context as RenderingContext;
       } as typeof original;
     });
-    await page.goto("/dashboard");
-    await expect(page.getByRole("link", { name: "Level 6" })).toBeVisible();
+    await page.goto("/progress");
+    await expect(page.getByRole("heading", { name: "Progress" })).toBeVisible();
     const heap: number[] = [];
     for (let visit = 0; visit < 4; visit++) {
-      await page.getByRole("link", { name: "Courses" }).first().click();
-      await page.getByRole("link", { name: "Your map" }).click();
+      await page.getByRole("link", { name: "3D World Map" }).first().click();
       await expect(page.locator("[data-scene-state]")).toHaveAttribute(
         "data-scene-state",
         "ready",
@@ -151,8 +150,8 @@ test.describe("learning map", () => {
           timeout: 60_000,
         },
       );
-      await page.getByRole("link", { name: "Home" }).first().click();
-      await expect(page.getByRole("link", { name: "Level 6" })).toBeVisible();
+      await page.getByRole("link", { name: "Progress" }).first().click();
+      await expect(page.getByRole("heading", { name: "Progress" })).toBeVisible();
       // Next keeps recent routes rendered but hidden for back navigation, so the element may
       // stay; nothing may be visible, and its context must be released (counted below).
       await expect(page.locator("canvas:visible")).toHaveCount(0);
