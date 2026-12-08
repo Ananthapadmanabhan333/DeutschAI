@@ -46,6 +46,8 @@ export function RolePlay({
 }) {
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState("");
+  const [tutorMode, setTutorMode] = useState<"learning" | "immersion">("learning");
+  const [debriefOpen, setDebriefOpen] = useState(false);
   const [streaming, setStreaming] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -161,17 +163,88 @@ export function RolePlay({
     }
   }
 
+  const collectedCorrections = useMemo(
+    () =>
+      turns
+        .filter((t) => t.role === "user")
+        .map((t) => ({ turn: t, fb: feedback.get(t.id) }))
+        .filter(
+          (entry): entry is { turn: TutorMessage; fb: TutorMessage } =>
+            Boolean(entry.fb?.correction),
+        ),
+    [turns, feedback],
+  );
+
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
       <section aria-label="Conversation" className="flex min-h-[60vh] flex-col">
+        {/* Learning Mode vs. Immersion Mode Switcher */}
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border bg-card px-3.5 py-2.5 shadow-card">
+          <div role="group" aria-label="AI Tutor Mode" className="flex items-center gap-1 rounded-full bg-muted p-1">
+            {(
+              [
+                { id: "learning", label: "Learning Mode" },
+                { id: "immersion", label: "Immersion Mode" },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                aria-pressed={tutorMode === opt.id}
+                onClick={() => {
+                  setTutorMode(opt.id);
+                  if (opt.id === "learning") setDebriefOpen(false);
+                }}
+                className={cn(
+                  "rounded-full px-3 py-1 text-xs font-semibold transition-colors",
+                  tutorMode === opt.id
+                    ? "bg-sidebar text-stamp shadow-sm"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {tutorMode === "learning"
+              ? "Immediate inline corrections & grammar explanations."
+              : "Natural German flow · feedback held for post-chat debrief."}
+          </p>
+          {tutorMode === "immersion" && collectedCorrections.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setDebriefOpen((o) => !o)}
+              className="rounded-full bg-stamp/25 px-3 py-1 text-xs font-semibold text-stamp-foreground transition-colors hover:bg-stamp/40"
+            >
+              {debriefOpen
+                ? "Hide Debrief"
+                : `Review Debrief (${collectedCorrections.length})`}
+            </button>
+          )}
+        </div>
+
+        {tutorMode === "immersion" && debriefOpen && collectedCorrections.length > 0 && (
+          <div className="mb-6 space-y-3 rounded-2xl border border-stamp/40 bg-card p-4 shadow-card">
+            <h3 className="font-heading text-lg font-semibold">Post-Conversation Feedback Debrief</h3>
+            <div className="space-y-4">
+              {collectedCorrections.map(({ turn, fb }) => (
+                <div key={turn.id} className="border-t pt-3 first:border-t-0 first:pt-0">
+                  <CorrectionView original={turn.content} correction={fb.correction!} />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         <ol className="flex-1 space-y-5">
           {turns.map((message) =>
             message.role === "user" ? (
               <LearnerTurn
                 key={message.id}
                 message={message}
-                feedback={feedback.get(message.id)}
-                state={feedbackState[message.id]}
+                feedback={tutorMode === "learning" ? feedback.get(message.id) : undefined}
+                state={tutorMode === "learning" ? feedbackState[message.id] : undefined}
                 fresh={fresh}
               />
             ) : (

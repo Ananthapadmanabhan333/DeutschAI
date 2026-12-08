@@ -31,7 +31,6 @@ import {
   SelectValue,
 } from "@deutschai/ui/select";
 import { Spinner } from "@deutschai/ui/spinner";
-import { IconTile } from "@deutschai/ui/icon-tile";
 import {
   CheckIcon,
   DoorOpenIcon,
@@ -46,6 +45,7 @@ import { useSearchParams } from "next/navigation";
 import { useDeferredValue, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { VocabFlashcardDeck } from "@/components/aaa/vocab-flashcard-deck";
 import { WordCard } from "@/components/learning/word-card";
 import { ListSkeleton } from "@/components/learner/list-skeleton";
 import {
@@ -81,14 +81,39 @@ export default function VocabularyPage() {
   const due = stats.data?.due_now ?? 0;
   return (
     <>
-      <header className="mb-8 flex items-start gap-4">
-        <IconTile icon={LanguagesIcon} tone="sage" size="lg" className="hidden sm:inline-grid" />
-        <div>
-          <h1 className="text-3xl font-semibold sm:text-[2.5rem]">Vocabulary Studio</h1>
-          <p className="mt-1.5 max-w-xl text-muted-foreground">
-            Build, practise and keep German words: look them up, study them with spaced repetition,
-            and group them in your own collections.
-          </p>
+      <header className="aaa-surface mb-7 rounded-3xl p-5 sm:p-7">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex items-start gap-4">
+            <span className="hidden size-12 shrink-0 place-items-center rounded-2xl bg-stamp/18 text-stamp sm:grid">
+              <LanguagesIcon className="size-6" aria-hidden />
+            </span>
+            <div className="space-y-1.5">
+              <p className="text-[11px] font-semibold tracking-[0.18em] text-stamp uppercase">
+                3D Flashcards · Spaced Repetition · Articles &amp; Plurals
+              </p>
+              <h1 className="font-heading text-3xl font-semibold text-[#F7F2E9] sm:text-4xl">
+                Vocabulary Studio
+              </h1>
+              <p className="max-w-xl text-sm leading-relaxed text-[#DCE7DB]/85">
+                Train German nouns with tactile 3D flip cards, der/die/das article drills, spoken
+                pronunciation, spaced repetition, and custom collections.
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <div className="rounded-2xl border border-white/15 bg-white/8 px-3.5 py-2 text-center">
+              <span className="block font-heading text-xl font-semibold text-stamp tabular-nums">
+                {due}
+              </span>
+              <span className="text-[11px] text-[#DCE7DB]/75">Due now</span>
+            </div>
+            <div className="rounded-2xl border border-white/15 bg-white/8 px-3.5 py-2 text-center">
+              <span className="block font-heading text-xl font-semibold text-[#F7F2E9] tabular-nums">
+                {stats.data?.total_cards ?? 0}
+              </span>
+              <span className="text-[11px] text-[#DCE7DB]/75">In deck</span>
+            </div>
+          </div>
         </div>
       </header>
       <div className="mb-8 flex flex-wrap items-center gap-2">
@@ -229,6 +254,7 @@ function WordSearch({ initialQuery }: { initialQuery: string }) {
         />
       ) : (
         <>
+          <VocabFlashcardDeck words={items} />
           <ul className="grid gap-3 sm:grid-cols-2" aria-busy={words.isFetching}>
             {items.map((word) => (
               <li key={word.id}>

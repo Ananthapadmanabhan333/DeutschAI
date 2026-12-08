@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
 
@@ -16,14 +17,17 @@ import {
 import { ApiError } from "@/lib/api/client";
 import { useMe } from "@/lib/api/queries";
 
-import { AppSearch } from "./app-search";
 import { BottomNav } from "./bottom-nav";
+import { MainNavigation } from "./main-navigation";
 import { NavList } from "./nav-items";
-import { NotificationBell } from "./notification-bell";
 import { SignOutButton, useSignOut } from "./sign-out-button";
-import { UserMenu } from "./user-menu";
 import { AnalyticsTracker } from "@/components/analytics/analytics-provider";
 import { FeedbackDialog } from "@/components/beta/feedback-dialog";
+
+const ImmersiveMenu = dynamic(
+  () => import("@/components/aaa/immersive-menu").then((m) => m.ImmersiveMenu),
+  { ssr: false },
+);
 
 /**
  * The signed-in learner's frame (docs/DESIGN_SYSTEM.md, "App shell"): an emerald navigation
@@ -37,6 +41,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const me = useMe();
   const { signOut } = useSignOut();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
   const needsOnboarding = me.data && (!me.data.profile || me.data.access === "invite_required");
   const sessionExpired = me.error instanceof ApiError && me.error.status === 401;
 
@@ -46,6 +51,26 @@ export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (sessionExpired) void signOut();
   }, [sessionExpired, signOut]);
+
+  // Global Shift+M or Escape (when no dialog/input is focused) toggles the AAA Command Menu.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (commandOpen) return;
+      const target = e.target as HTMLElement | null;
+      const inEditable =
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable);
+      if (inEditable) return;
+      if (e.key === "Escape" && !document.querySelector('[role="dialog"]')) {
+        setCommandOpen(true);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [commandOpen]);
 
   if (me.isError) {
     const suspended = me.error instanceof ApiError && me.error.code === "account_suspended";
@@ -71,50 +96,21 @@ export function AppShell({ children }: { children: ReactNode }) {
   // The frame and {children} always render, so every page has a static shell; pages show
   // their own skeletons until the account has loaded.
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-dvh flex-col bg-sidebar px-3 pt-6 pb-4 text-sidebar-foreground lg:flex">
-        <Logo href="/dashboard" onDark className="px-3" />
-        <nav aria-label="Main" className="sidebar-scroll mt-8 min-h-0 flex-1 overflow-y-auto pr-1">
-          <NavList />
-        </nav>
-        <div className="mt-4 space-y-2">
-          {account && (
-            <FeedbackDialog className="w-full justify-start text-sidebar-muted-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-foreground" />
-          )}
-        </div>
-      </aside>
+    <div className="flex min-h-dvh flex-col">
+      <MainNavigation account={account} onOpenCommandMenu={() => setCommandOpen(true)} />
 
-      <div className="flex min-w-0 flex-col">
-        <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur-md">
-          <div className="mx-auto flex h-15 w-full max-w-6xl items-center gap-2 px-3.5 sm:h-16 sm:gap-3 sm:px-8">
-            <Logo href="/dashboard" className="lg:hidden" />
-            <div className="ml-auto flex flex-1 justify-end lg:ml-0 lg:justify-start">
-              <AppSearch />
-            </div>
-            <div className="flex items-center gap-1 sm:gap-1.5 lg:ml-auto">
-              {account ? (
-                <>
-                  <NotificationBell />
-                  <UserMenu me={account} compact />
-                </>
-              ) : (
-                <Skeleton className="size-9 rounded-full" />
-              )}
-            </div>
-          </div>
-        </header>
+      <main
+        id="main"
+        className="mx-auto w-full max-w-7xl flex-1 px-3.5 pt-5 pb-28 sm:px-6 sm:pt-6 lg:px-8 lg:pt-8 lg:pb-16"
+      >
+        {/* Pages read route params; Suspense keeps the frame static while they resolve. */}
+        <Suspense fallback={<PageSkeleton />}>
+          {account && <AnalyticsTracker />}
+          {children}
+        </Suspense>
+      </main>
 
-        <main
-          id="main"
-          className="mx-auto w-full max-w-6xl flex-1 px-3.5 pt-5 pb-28 sm:px-8 sm:pt-6 lg:pt-8 lg:pb-16"
-        >
-          {/* Pages read route params; Suspense keeps the frame static while they resolve. */}
-          <Suspense fallback={<PageSkeleton />}>
-            {account && <AnalyticsTracker />}
-            {children}
-          </Suspense>
-        </main>
-      </div>
+      {commandOpen && <ImmersiveMenu account={account} onClose={() => setCommandOpen(false)} />}
 
       <BottomNav onOpenMenu={() => setMenuOpen(true)} menuOpen={menuOpen} />
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>

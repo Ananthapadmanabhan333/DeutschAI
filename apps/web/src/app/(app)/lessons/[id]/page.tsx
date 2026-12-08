@@ -7,15 +7,20 @@ import { Spinner } from "@deutschai/ui/spinner";
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
+  BookOpenIcon,
+  BotIcon,
   CheckCircle2Icon,
   CheckIcon,
   ClockIcon,
+  Maximize2Icon,
+  Minimize2Icon,
   TargetIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
+import { LessonTutorPanel } from "@/components/aaa/lesson-tutor-panel";
 import { PageSkeleton } from "@/components/app-shell/app-shell";
 import { Paragraphs } from "@/components/learning/paragraphs";
 import { RecordingView } from "@/components/listening/recording-view";
@@ -40,6 +45,8 @@ export default function LessonPage() {
   const progress = useLessonProgress();
   // Remounting Completion after a quiz result clears an earlier "pass the practice first" note.
   const [quizRound, setQuizRound] = useState(0);
+  const [focusMode, setFocusMode] = useState(false);
+  const [mobileDockOpen, setMobileDockOpen] = useState(false);
   const onQuizResult = useCallback(() => setQuizRound((n) => n + 1), []);
   if (lesson.isPending) return <PageSkeleton />;
   if (lesson.isError)
@@ -53,6 +60,9 @@ export default function LessonPage() {
   const data = lesson.data;
   const completed =
     progress.data?.items.some((p) => p.lesson_id === id && p.status === "completed") ?? false;
+  const completedIds = new Set(
+    (progress.data?.items ?? []).filter((p) => p.status === "completed").map((p) => p.lesson_id),
+  );
   const quizIds = new Set(
     data.contents.filter((b) => b.kind === "exercise").map((b) => String(b.body.exercise_id)),
   );
@@ -63,33 +73,93 @@ export default function LessonPage() {
 
   return (
     <article aria-labelledby="lesson-title">
-      <header className="mb-8 space-y-2">
-        <p className="text-sm text-muted-foreground">
-          <Link href={`/courses/${data.course_id}`} className="underline-offset-4 hover:underline">
-            {data.course_title}
-          </Link>{" "}
-          · <span lang="de">{data.module_title}</span>
-        </p>
-        <h1 id="lesson-title" className="text-3xl font-semibold sm:text-[2.5rem]">
-          {data.title}
-        </h1>
-        <p className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-          <span className="inline-flex items-center gap-1.5">
-            <ClockIcon className="size-4" aria-hidden />
-            About {data.estimated_minutes} minutes
-          </span>
-          {completed && (
-            <span className="inline-flex items-center gap-1.5 text-success">
-              <CheckCircle2Icon className="size-4" aria-hidden />
-              Completed
-            </span>
-          )}
-        </p>
+      <header className="aaa-surface mb-7 rounded-3xl p-5 sm:p-7">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0 space-y-2">
+            <p className="text-xs font-medium text-[#DCE7DB]/80">
+              <Link
+                href={`/courses/${data.course_id}`}
+                className="text-stamp underline-offset-4 hover:underline"
+              >
+                {data.course_title}
+              </Link>{" "}
+              · <span lang="de">{data.module_title}</span>
+            </p>
+            <h1
+              id="lesson-title"
+              className="font-heading text-2xl leading-tight font-semibold text-[#F7F2E9] sm:text-4xl"
+            >
+              {data.title}
+            </h1>
+            <p className="flex flex-wrap items-center gap-3 text-xs text-[#DCE7DB]/80 sm:text-sm">
+              <span className="rounded-full border border-stamp/40 bg-stamp/15 px-2.5 py-0.5 font-heading font-semibold text-stamp">
+                {data.cefr_level}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <ClockIcon className="size-4 text-stamp" aria-hidden />
+                About {data.estimated_minutes} minutes
+              </span>
+              {completed && (
+                <span className="inline-flex items-center gap-1.5 font-medium text-emerald-300">
+                  <CheckCircle2Icon className="size-4" aria-hidden />
+                  Completed
+                </span>
+              )}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setMobileDockOpen((o) => !o)}
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/20 bg-white/8 px-3.5 text-xs font-semibold text-[#F7F2E9] transition-colors hover:border-stamp xl:hidden"
+            >
+              <BotIcon className="size-4 text-stamp" aria-hidden />
+              {mobileDockOpen ? "Hide AI Tutor" : "AI Tutor & Notes"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setFocusMode((f) => !f)}
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-stamp/40 bg-stamp/15 px-3.5 text-xs font-semibold text-stamp transition-colors hover:bg-stamp/25"
+            >
+              {focusMode ? (
+                <>
+                  <Minimize2Icon className="size-4" aria-hidden />
+                  Exit Focus
+                </>
+              ) : (
+                <>
+                  <Maximize2Icon className="size-4" aria-hidden />
+                  Focus Mode
+                </>
+              )}
+            </button>
+          </div>
+        </div>
       </header>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start">
-        <LessonOutline lesson={data} parts={parts} completed={completed} />
-        <div className="max-w-3xl min-w-0">
+      {mobileDockOpen && !focusMode && (
+        <div className="mb-6 xl:hidden">
+          <LessonTutorPanel lesson={data} />
+        </div>
+      )}
+
+      <div
+        className={cn(
+          "grid grid-cols-1 gap-6 lg:items-start",
+          focusMode
+            ? "mx-auto max-w-3xl"
+            : "lg:grid-cols-[15.5rem_minmax(0,1fr)] xl:grid-cols-[15.5rem_minmax(0,1fr)_19.5rem]",
+        )}
+      >
+        {!focusMode && (
+          <LessonOutline
+            lesson={data}
+            parts={parts}
+            completed={completed}
+            completedIds={completedIds}
+          />
+        )}
+        <div className="min-w-0 rounded-3xl border bg-card p-5 shadow-card sm:p-8">
           {data.objective && (
             <section
               aria-labelledby="lernziel"
@@ -130,20 +200,27 @@ export default function LessonPage() {
             <Completion key={quizRound} lesson={data} completed={completed} />
           </div>
         </div>
+        {!focusMode && (
+          <div className="hidden xl:block">
+            <LessonTutorPanel lesson={data} />
+          </div>
+        )}
       </div>
     </article>
   );
 }
 
-/** The outline beside the lesson: where it sits in its chapter, and its parts to jump to. */
+/** The left course & lesson navigator: module lessons + section jumps. */
 function LessonOutline({
   lesson,
   parts,
   completed,
+  completedIds,
 }: {
   lesson: Lesson;
   parts: Part[];
   completed: boolean;
+  completedIds: Set<string>;
 }) {
   const course = useCourse(lesson.course_id, true);
   const chapter = course.data?.modules.find((m) => m.id === lesson.module_id);
@@ -156,40 +233,88 @@ function LessonOutline({
   return (
     <nav
       aria-label="Lesson outline"
-      className="min-w-0 rounded-2xl border bg-card p-3 shadow-card lg:sticky lg:top-24 lg:p-4"
+      className="min-w-0 space-y-4 rounded-2xl border bg-card p-3.5 shadow-card lg:sticky lg:top-20 lg:p-4"
     >
-      <p className="rounded-lg bg-muted px-3 py-2 text-center text-sm font-medium">
-        {chapter && index >= 0 ? `Lesson ${index + 1} of ${chapter.lessons.length}` : "This lesson"}
-      </p>
-      <ol className="-mx-1 mt-3 flex gap-1 overflow-x-auto px-1 pb-1 lg:mx-0 lg:block lg:space-y-1 lg:overflow-visible lg:px-0 lg:pb-0">
-        {items.map((item, i) => {
-          const current = active === item.id;
-          return (
-            <li key={item.id} className="shrink-0">
-              <a
-                href={`#${item.id}`}
-                aria-current={current ? "location" : undefined}
-                className={cn(
-                  "flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm whitespace-nowrap transition-colors hover:bg-accent lg:gap-3",
-                  current && "bg-secondary font-medium text-secondary-foreground",
-                )}
-              >
-                <span
+      <div>
+        <p className="rounded-lg bg-sidebar px-3 py-2 text-center text-xs font-semibold text-stamp">
+          {chapter && index >= 0
+            ? `Lesson ${index + 1} of ${chapter.lessons.length}`
+            : "This lesson"}
+        </p>
+        <ol className="-mx-1 mt-3 flex gap-1 overflow-x-auto px-1 pb-1 lg:mx-0 lg:block lg:space-y-1 lg:overflow-visible lg:px-0 lg:pb-0">
+          {items.map((item, i) => {
+            const current = active === item.id;
+            return (
+              <li key={item.id} className="shrink-0">
+                <a
+                  href={`#${item.id}`}
+                  aria-current={current ? "location" : undefined}
                   className={cn(
-                    "grid size-6 shrink-0 place-items-center rounded-full border text-xs tabular-nums",
-                    completed && "border-primary bg-primary text-primary-foreground",
-                    !completed && current && "border-primary text-primary",
+                    "flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm whitespace-nowrap transition-colors hover:bg-accent lg:gap-2.5",
+                    current && "bg-secondary font-medium text-secondary-foreground",
                   )}
-                  aria-hidden
                 >
-                  {completed ? <CheckIcon className="size-3.5" /> : i + 1}
-                </span>
-                {item.label}
-              </a>
-            </li>
-          );
-        })}
-      </ol>
+                  <span
+                    className={cn(
+                      "grid size-5 shrink-0 place-items-center rounded-full border text-[11px] tabular-nums",
+                      completed && "border-primary bg-primary text-primary-foreground",
+                      !completed && current && "border-primary text-primary",
+                    )}
+                    aria-hidden
+                  >
+                    {completed ? <CheckIcon className="size-3" /> : i + 1}
+                  </span>
+                  {item.label}
+                </a>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+
+      {course.data && course.data.modules.length > 0 && (
+        <div className="hidden border-t pt-3.5 lg:block">
+          <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+            <BookOpenIcon className="size-3.5" aria-hidden />
+            Course Modules
+          </p>
+          <div className="max-h-72 space-y-3 overflow-y-auto pr-1">
+            {course.data.modules.map((mod) => (
+              <div key={mod.id}>
+                <p lang="de" className="truncate text-xs font-semibold text-foreground">
+                  {mod.title}
+                </p>
+                <ul className="mt-1 space-y-0.5">
+                  {mod.lessons.map((l) => {
+                    const isHere = l.id === lesson.id;
+                    const isDone = completedIds.has(l.id);
+                    return (
+                      <li key={l.id}>
+                        <Link
+                          href={`/lessons/${l.id}`}
+                          className={cn(
+                            "flex items-center gap-2 rounded-lg px-2 py-1 text-xs transition-colors hover:bg-accent",
+                            isHere && "bg-secondary font-semibold text-primary",
+                          )}
+                        >
+                          <span
+                            className={cn(
+                              "size-2 shrink-0 rounded-full",
+                              isDone ? "bg-success" : isHere ? "bg-stamp" : "bg-border",
+                            )}
+                            aria-hidden
+                          />
+                          <span className="truncate">{l.title}</span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </nav>
   );
 }

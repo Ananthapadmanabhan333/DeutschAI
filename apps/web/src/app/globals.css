@@ -174,6 +174,56 @@
   display: none;
 }
 
+/*
+ * DeutschAI AAA Interface Surfaces & Motion Language:
+ * Deep & Dark Emerald cinematic frames paired with Warm Ivory / White readable study surfaces,
+ * champagne-gold hairline accents, and tactile 3D flashcard flip primitives.
+ */
+:root {
+  --surface-cinematic: #0d221b;
+  --surface-cinematic-elevated: #133127;
+  --border-gold-subtle: rgb(215 181 109 / 0.24);
+  --shadow-cinematic: 0 24px 60px -24px rgb(6 18 14 / 0.65), 0 4px 16px -6px rgb(6 18 14 / 0.35);
+  --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@utility aaa-surface {
+  background: linear-gradient(155deg, #173c30 0%, #102b23 58%, #0b1f19 100%);
+  border: 1px solid rgb(215 181 109 / 0.22);
+  box-shadow: var(--shadow-cinematic);
+  color: #f7f2e9;
+}
+
+@utility aaa-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  transition:
+    transform 220ms var(--ease-cinematic),
+    box-shadow 220ms var(--ease-cinematic),
+    border-color 220ms var(--ease-cinematic);
+}
+
+@utility aaa-gold-pill {
+  background: rgb(215 181 109 / 0.14);
+  border: 1px solid rgb(215 181 109 / 0.36);
+  color: #d7b56d;
+}
+
+.perspective-1000 {
+  perspective: 1100px;
+}
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

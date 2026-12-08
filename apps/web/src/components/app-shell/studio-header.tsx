@@ -1,14 +1,12 @@
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { IconTile } from "@deutschai/ui/icon-tile";
-
 /**
- * The title block of a practice area (AI Tutor, Speaking Lab, Listening Lab, Writing Studio):
- * a soft icon tile, the title in Playfair and one sentence on what the area is for.
+ * The AAA editorial title block shared across practice studios (AI Tutor, Speaking Lab,
+ * Listening Lab, Writing Studio, Exams, Progress, Achievements).
  */
 export function StudioHeader({
-  icon,
+  icon: Icon,
   title,
   description,
   children,
@@ -19,11 +17,22 @@ export function StudioHeader({
   children?: ReactNode;
 }) {
   return (
-    <header className="mb-8 flex flex-wrap items-start gap-4">
-      <IconTile icon={icon} tone="sage" size="lg" className="hidden sm:inline-grid" />
-      <div className="min-w-0 flex-1">
-        <h1 className="text-3xl font-semibold sm:text-[2.5rem]">{title}</h1>
-        <div className="mt-1.5 max-w-2xl text-muted-foreground">{description}</div>
+    <header className="aaa-surface mb-8 flex flex-wrap items-start justify-between gap-4 rounded-3xl p-5 sm:p-7">
+      <div className="flex min-w-0 flex-1 items-start gap-4">
+        <span
+          className="hidden size-12 shrink-0 place-items-center rounded-2xl bg-stamp/18 text-stamp sm:grid"
+          aria-hidden
+        >
+          <Icon className="size-6" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h1 className="font-heading text-3xl font-semibold text-[#F7F2E9] sm:text-[2.5rem]">
+            {title}
+          </h1>
+          <div className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#DCE7DB]/85 sm:text-base">
+            {description}
+          </div>
+        </div>
       </div>
       {children && <div className="flex shrink-0 flex-wrap gap-2">{children}</div>}
     </header>
