@@ -71,10 +71,10 @@ export function CityDossierPanel({
               setSelectedId(d.id);
             }}
             className={cn(
-              "shrink-0 cursor-pointer rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors",
+              "min-h-10 shrink-0 cursor-pointer rounded-full border px-3.5 text-xs font-semibold transition-colors",
               d.id === b.id
-                ? "border-sky-400 bg-sky-500/25 text-[#F4F7FB]"
-                : "border-white/12 bg-white/5 text-[#9AA7BD] hover:text-white",
+                ? "border-[#34D399] bg-[#10B981]/25 text-[#F5F7F2]"
+                : "border-[#34D399]/20 bg-white/5 text-[#A5C4B8] hover:text-white",
             )}
           >
             {d.nameDe}
@@ -82,31 +82,31 @@ export function CityDossierPanel({
         ))}
       </div>
 
-      <div className="rounded-2xl border border-sky-400/25 bg-black/30 p-3.5">
+      <div className="rounded-2xl border border-[#34D399]/25 bg-[#081A14]/85 p-4">
         <div className="flex items-center justify-between gap-2">
-          <span className="rounded-full bg-[#D7B56D] px-2 py-0.5 font-heading text-[10px] font-bold text-[#0B0E14]">
+          <span className="rounded-full bg-[#EAC36F] px-2.5 py-0.5 font-heading text-[11px] font-bold text-[#0A1C16]">
             {b.cefr} · {b.districtEn}
           </span>
-          <span className="text-[10px] text-[#38BDF8]">{b.nameEn}</span>
+          <span className="text-xs font-medium text-[#5EEAD4]">{b.nameEn}</span>
         </div>
-        <h3 className="mt-1.5 font-heading text-lg font-semibold text-[#F4F7FB]">{b.nameDe}</h3>
-        <p className="mt-1 text-[11px] leading-relaxed text-[#DCE7F8]">{b.purpose}</p>
+        <h3 className="mt-2 font-heading text-lg font-semibold text-[#F5F7F2]">{b.nameDe}</h3>
+        <p className="mt-1 text-xs leading-relaxed text-[#D8F3E8]">{b.purpose}</p>
 
-        <div className="mt-2.5 space-y-1">
-          <p className="text-[10px] font-semibold tracking-wider text-[#D7B56D] uppercase">
+        <div className="mt-3 space-y-1.5">
+          <p className="text-[11px] font-semibold tracking-wider text-[#EAC36F] uppercase">
             Learning Objectives
           </p>
-          <ul className="space-y-1 text-[11px] text-[#9AA7BD]">
+          <ul className="space-y-1.5 text-xs text-[#A5C4B8]">
             {b.learningObjectives.map((obj) => (
               <li key={obj} className="flex items-start gap-1.5">
-                <CheckCircle2Icon className="mt-0.5 size-3 shrink-0 text-[#38BDF8]" aria-hidden />
+                <CheckCircle2Icon className="mt-0.5 size-3.5 shrink-0 text-[#34D399]" aria-hidden />
                 <span>{obj}</span>
               </li>
             ))}
           </ul>
         </div>
 
-        <div className="mt-3 grid gap-1.5 sm:grid-cols-2">
+        <div className="mt-4 grid gap-2 sm:grid-cols-2">
           {b.activities.map((act) => (
             <button
               key={act.label}
@@ -121,10 +121,10 @@ export function CityDossierPanel({
                   onJump(act.targetRealm, act.topicId);
                 }
               }}
-              className="flex cursor-pointer items-center justify-between gap-1.5 rounded-xl border border-white/15 bg-white/6 px-2.5 py-2 text-left text-[11px] font-semibold text-[#F4F7FB] transition-colors hover:border-sky-400 hover:bg-sky-500/20"
+              className="flex min-h-11 cursor-pointer items-center justify-between gap-2 rounded-xl border border-[#34D399]/25 bg-[#132E25]/80 px-3 text-left text-xs font-semibold text-[#F5F7F2] transition-colors hover:border-[#34D399] hover:bg-[#173C30]"
             >
               <span className="truncate">{act.label}</span>
-              <ArrowRightIcon className="size-3 shrink-0 text-[#38BDF8]" aria-hidden />
+              <ArrowRightIcon className="size-3.5 shrink-0 text-[#5EEAD4]" aria-hidden />
             </button>
           ))}
         </div>
@@ -148,88 +148,87 @@ export function AcademyStudioPanel({
   const validation = validateDeutschAI3Content();
 
   return (
-    <div className="space-y-3.5 text-xs">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap gap-1">
+    <div className="space-y-4 text-xs">
+      {/* Thumb-Friendly CEFR Level Selector (All >= 40px) */}
+      <div className="space-y-2">
+        <div className="grid grid-cols-6 gap-1.5">
           {ALL_CEFR_LEVELS.map((l) => (
             <button
               key={l}
               type="button"
               onClick={() => onSelectLevel(l)}
               className={cn(
-                "cursor-pointer rounded-full border px-2.5 py-0.5 font-heading text-xs font-bold transition-colors",
+                "min-h-10 cursor-pointer rounded-xl border font-heading text-xs font-bold transition-colors",
                 l === level
-                  ? "border-[#D7B56D] bg-[#D7B56D] text-[#0B0E14]"
-                  : "border-white/15 bg-white/5 text-[#9AA7BD] hover:text-white",
+                  ? "border-[#EAC36F] bg-[#EAC36F] text-[#0A1C16] shadow-sm"
+                  : "border-[#34D399]/20 bg-[#0D231B] text-[#A5C4B8] hover:border-[#34D399]/50 hover:text-white",
               )}
             >
               {l}
             </button>
           ))}
         </div>
-        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-300">
-          <ShieldCheckIcon className="size-3" aria-hidden />
-          {validation.valid ? "Reviewed Curriculum · 0 Issues" : `${validation.issues.length} Issues`}
-        </span>
-      </div>
 
-      <div className="grid grid-cols-3 gap-2 rounded-xl border border-white/10 bg-black/30 p-2.5 text-center">
-        <div>
-          <span className="block font-heading text-base font-bold text-[#38BDF8]">
-            {levelCourses.length}
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-[#34D399]/25 bg-[#081A14]/85 px-3 py-2">
+          <div className="flex items-center gap-3 text-xs">
+            <span>
+              <strong className="font-heading text-sm text-[#5EEAD4]">{levelCourses.length}</strong>{" "}
+              <span className="text-[#A5C4B8]">Courses</span>
+            </span>
+            <span>
+              <strong className="font-heading text-sm text-[#EAC36F]">{readyCount}</strong>{" "}
+              <span className="text-[#A5C4B8]">Interactive</span>
+            </span>
+          </div>
+          <span className="inline-flex items-center gap-1 rounded-full border border-[#34D399]/40 bg-[#10B981]/15 px-2.5 py-0.5 text-[10px] font-semibold text-[#5EEAD4]">
+            <ShieldCheckIcon className="size-3" aria-hidden />
+            {validation.valid ? "Reviewed Curriculum" : `${validation.issues.length} Issues`}
           </span>
-          <span className="text-[10px] text-[#9AA7BD]">{level} Courses</span>
-        </div>
-        <div>
-          <span className="block font-heading text-base font-bold text-[#D7B56D]">
-            {readyCount}
-          </span>
-          <span className="text-[10px] text-[#9AA7BD]">Interactive Now</span>
-        </div>
-        <div>
-          <span className="block font-heading text-base font-bold text-violet-300">
-            ~{levelCourses.length * 4}h
-          </span>
-          <span className="text-[10px] text-[#9AA7BD]">Est. Study Time</span>
         </div>
       </div>
 
-      <ul className="max-h-64 space-y-2 overflow-y-auto pr-1">
+      {/* Full Smooth-Scrolling Course List (No cramped inner scroll trap!) */}
+      <ul className="space-y-3">
         {levelCourses.map((c) => (
           <li
             key={c.id}
-            className="rounded-xl border border-white/12 bg-white/5 p-3 transition-colors hover:border-sky-400/50"
+            className="rounded-2xl border border-[#34D399]/22 bg-[#0D231B]/90 p-3.5 transition-colors hover:border-[#EAC36F]/55"
           >
             <div className="flex items-start justify-between gap-2">
-              <div>
-                <p className="font-heading text-sm font-semibold text-[#F4F7FB]">
+              <div className="min-w-0">
+                <p className="font-heading text-sm font-semibold text-[#F5F7F2]">
                   {c.order}. {c.title}
                 </p>
-                <p lang="de" className="text-[10px] text-[#38BDF8]">
+                <p lang="de" className="text-xs text-[#5EEAD4]">
                   {c.titleDe}
                 </p>
               </div>
-              <span className="shrink-0 rounded-full border border-white/15 bg-black/30 px-2 py-0.5 text-[9px] font-semibold text-[#D7B56D] uppercase">
-                {c.status === "ready" ? "Ready" : "Syllabus"}
+              <span className="shrink-0 rounded-full border border-[#EAC36F]/35 bg-[#EAC36F]/15 px-2.5 py-0.5 text-[10px] font-semibold text-[#EAC36F] uppercase">
+                {c.status === "ready" ? "Ready" : "Guided"}
               </span>
             </div>
-            <p className="mt-1 text-[11px] leading-snug text-[#9AA7BD]">{c.summary}</p>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {c.linkedGrammarId && (
-                <button
-                  type="button"
-                  onClick={() => onJump("grammar", c.linkedGrammarId)}
-                  className="cursor-pointer rounded-full border border-violet-400/40 bg-violet-500/20 px-2.5 py-0.5 text-[10px] font-semibold text-violet-200 hover:bg-violet-500/35"
-                >
-                  Study Grammar →
-                </button>
-              )}
+            <p className="mt-1.5 text-xs leading-relaxed text-[#A5C4B8]">{c.summary}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
               <button
                 type="button"
-                onClick={() => onJump("tutor", `Course: ${c.title} (${c.level})`)}
-                className="cursor-pointer rounded-full border border-sky-400/40 bg-sky-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-sky-200 hover:bg-sky-500/30"
+                onClick={() => {
+                  if (c.linkedGrammarId) {
+                    onJump("grammar", c.linkedGrammarId);
+                  } else {
+                    onJump("tutor", `Teach me Lesson ${c.order}: ${c.title} (${c.level}) step by step with examples and a quick exercise`);
+                  }
+                }}
+                className="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#10B981] to-[#059669] px-3.5 text-xs font-bold text-[#071712] hover:opacity-95"
               >
-                Practice with AI Tutor →
+                Start Lesson {c.order} →
+              </button>
+              <button
+                type="button"
+                onClick={() => onJump("tutor", `Practice ${c.title} (${c.level}) with AI Tutor`)}
+                className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#34D399]/35 bg-[#132E25] px-3 text-xs font-semibold text-[#D8F3E8] hover:border-[#5EEAD4]"
+              >
+                <BotIcon className="size-3.5 text-[#5EEAD4]" aria-hidden />
+                AI Tutor
               </button>
             </div>
           </li>
@@ -264,9 +263,9 @@ export function GrammarStudioPanel({
   const isMastered = evidence.completedGrammarIds.includes(topic.id);
 
   return (
-    <div className="space-y-3 text-xs">
+    <div className="space-y-3.5 text-xs">
       {/* 18 Grammar Category Filter Strip */}
-      <div className="no-scrollbar flex gap-1 overflow-x-auto pb-1">
+      <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-1">
         {GRAMMAR_18_CATEGORIES.map((c) => (
           <button
             key={c.id}
@@ -277,10 +276,10 @@ export function GrammarStudioPanel({
               if (first) setSelectedId(first.id);
             }}
             className={cn(
-              "shrink-0 cursor-pointer rounded-full border px-2.5 py-1 text-[10px] font-semibold transition-colors",
+              "min-h-10 shrink-0 cursor-pointer rounded-full border px-3.5 text-xs font-semibold transition-colors",
               cat === c.id
-                ? "border-violet-400 bg-violet-500/30 text-white"
-                : "border-white/12 bg-white/5 text-[#9AA7BD] hover:text-white",
+                ? "border-[#EAC36F] bg-[#EAC36F]/25 text-[#F5F7F2]"
+                : "border-[#34D399]/20 bg-[#0D231B] text-[#A5C4B8] hover:text-white",
             )}
           >
             {c.label}
@@ -296,10 +295,10 @@ export function GrammarStudioPanel({
             type="button"
             onClick={() => setSelectedId(t.id)}
             className={cn(
-              "shrink-0 cursor-pointer rounded-xl border px-2.5 py-1 text-[11px] font-semibold",
+              "min-h-10 shrink-0 cursor-pointer rounded-xl border px-3 text-xs font-semibold transition-colors",
               t.id === topic.id
-                ? "border-sky-400 bg-sky-500/25 text-[#F4F7FB]"
-                : "border-white/10 bg-white/5 text-[#9AA7BD]",
+                ? "border-[#34D399] bg-[#10B981]/25 text-[#F5F7F2]"
+                : "border-[#34D399]/18 bg-[#0D231B]/80 text-[#A5C4B8] hover:text-white",
             )}
           >
             {t.level} · {t.englishTranslation}
@@ -307,52 +306,52 @@ export function GrammarStudioPanel({
         ))}
       </div>
 
-      {/* Structured 12-Field Grammar Lesson Card */}
-      <div className="max-h-72 space-y-3 overflow-y-auto rounded-2xl border border-violet-400/25 bg-black/35 p-3.5 pr-2">
+      {/* Structured 12-Field Grammar Lesson Card (Full smooth scroll — no cramped inner box!) */}
+      <div className="space-y-4 rounded-2xl border border-[#34D399]/25 bg-[#081A14]/88 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span className="rounded-full bg-violet-500/30 px-2 py-0.5 font-heading text-[10px] font-bold text-violet-200">
+            <span className="rounded-full bg-[#EAC36F]/20 px-2.5 py-0.5 font-heading text-[11px] font-bold text-[#EAC36F]">
               {topic.level} · Reviewed Grammar
             </span>
-            <h3 className="mt-1 font-heading text-lg font-semibold text-[#F4F7FB]">
+            <h3 className="mt-1.5 font-heading text-xl font-semibold text-[#F5F7F2]">
               {topic.titleDe}
             </h3>
-            <p className="text-[11px] text-[#38BDF8]">{topic.englishTranslation}</p>
+            <p className="text-xs text-[#5EEAD4]">{topic.englishTranslation}</p>
           </div>
           {isMastered && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-300">
-              <CheckCircle2Icon className="size-3" aria-hidden />
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2.5 py-1 text-xs font-semibold text-emerald-300">
+              <CheckCircle2Icon className="size-3.5" aria-hidden />
               Mastered
             </span>
           )}
         </div>
 
-        <p className="leading-relaxed text-[#DCE7F8]">{topic.explanation}</p>
+        <p className="text-xs leading-relaxed text-[#D8F3E8] sm:text-sm">{topic.explanation}</p>
 
-        <div className="rounded-xl border border-sky-400/25 bg-sky-500/10 p-2.5 font-mono text-[11px] text-sky-200">
+        <div className="rounded-xl border border-[#34D399]/25 bg-[#10B981]/10 p-3 font-mono text-xs text-[#5EEAD4]">
           <strong>Structure:</strong> {topic.sentenceStructure}
         </div>
 
         {/* Examples */}
-        <div className="space-y-1.5">
-          <p className="text-[10px] font-semibold tracking-wider text-[#D7B56D] uppercase">
+        <div className="space-y-2">
+          <p className="text-[11px] font-semibold tracking-wider text-[#EAC36F] uppercase">
             Examples
           </p>
           {topic.examplesDe.map((ex, i) => (
-            <div key={ex} className="flex items-start justify-between gap-2 rounded-lg bg-white/5 p-2">
+            <div key={ex} className="flex items-center justify-between gap-2 rounded-xl bg-white/5 p-3">
               <div>
-                <p lang="de" className="font-semibold text-[#F4F7FB]">
+                <p lang="de" className="text-sm font-semibold text-[#F5F7F2]">
                   {ex}
                 </p>
-                <p className="text-[11px] text-[#9AA7BD]">{topic.examplesEn[i]}</p>
+                <p className="text-xs text-[#A5C4B8]">{topic.examplesEn[i]}</p>
               </div>
               <button
                 type="button"
                 onClick={() => AudioManager.speakGerman(ex)}
                 aria-label="Listen to German example"
-                className="grid size-7 shrink-0 place-items-center rounded-full border border-white/15 bg-white/5 text-[#38BDF8]"
+                className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-[#34D399]/35 bg-[#132E25] text-[#5EEAD4] hover:border-[#5EEAD4]"
               >
-                <Volume2Icon className="size-3.5" aria-hidden />
+                <Volume2Icon className="size-4" aria-hidden />
               </button>
             </div>
           ))}
@@ -360,35 +359,35 @@ export function GrammarStudioPanel({
 
         {/* Common Mistakes */}
         {topic.commonMistakes.length > 0 && (
-          <div className="space-y-1.5">
-            <p className="text-[10px] font-semibold tracking-wider text-rose-300 uppercase">
+          <div className="space-y-2">
+            <p className="text-[11px] font-semibold tracking-wider text-rose-300 uppercase">
               Common Mistakes to Avoid
             </p>
             {topic.commonMistakes.map((m) => (
-              <div key={m.wrong} className="rounded-lg border border-rose-400/20 bg-rose-500/8 p-2">
+              <div key={m.wrong} className="rounded-xl border border-rose-400/20 bg-rose-500/8 p-3">
                 <p className="text-rose-300 line-through">{m.wrong}</p>
                 <p className="font-semibold text-emerald-300">✓ {m.right}</p>
-                <p className="mt-0.5 text-[10px] text-[#9AA7BD]">{m.why}</p>
+                <p className="mt-1 text-xs text-[#A5C4B8]">{m.why}</p>
               </div>
             ))}
           </div>
         )}
 
         {/* Interactive Graded Practice Exercises */}
-        <div className="space-y-2 border-t border-white/10 pt-2.5">
-          <p className="text-[10px] font-semibold tracking-wider text-[#38BDF8] uppercase">
+        <div className="space-y-3 border-t border-[#34D399]/20 pt-3">
+          <p className="text-[11px] font-semibold tracking-wider text-[#5EEAD4] uppercase">
             Interactive Mastery Drill
           </p>
           {topic.exercises.map((ex) => {
             const pick = picks[ex.id];
             const right = pick === ex.answer;
             return (
-              <div key={ex.id} className="space-y-1.5 rounded-xl border border-white/10 bg-white/5 p-2.5">
-                <p className="text-[11px] text-[#9AA7BD]">{ex.promptEn}</p>
-                <p lang="de" className="font-heading text-sm font-semibold text-[#F4F7FB]">
+              <div key={ex.id} className="space-y-2 rounded-xl border border-[#34D399]/20 bg-white/5 p-3">
+                <p className="text-xs text-[#A5C4B8]">{ex.promptEn}</p>
+                <p lang="de" className="font-heading text-base font-semibold text-[#F5F7F2]">
                   {ex.sentenceDe}
                 </p>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-2">
                   {ex.options.map((opt) => (
                     <button
                       key={opt}
@@ -400,12 +399,12 @@ export function GrammarStudioPanel({
                         onRecordResult("grammar", topic.id, ok, topic.mistakeCategories[0]);
                       }}
                       className={cn(
-                        "cursor-pointer rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors",
+                        "min-h-10 cursor-pointer rounded-xl border px-4 text-xs font-semibold transition-colors",
                         pick === opt
                           ? opt === ex.answer
                             ? "border-emerald-400 bg-emerald-500/30 text-white"
                             : "border-rose-400 bg-rose-500/30 text-white"
-                          : "border-white/15 bg-black/30 text-[#DCE7F8] hover:border-sky-400",
+                          : "border-[#34D399]/25 bg-[#0A1C16] text-[#D8F3E8] hover:border-[#EAC36F]",
                       )}
                     >
                       {opt}
@@ -413,7 +412,7 @@ export function GrammarStudioPanel({
                   ))}
                 </div>
                 {pick && (
-                  <p className={cn("text-[11px]", right ? "text-emerald-300" : "text-rose-300")}>
+                  <p className={cn("text-xs", right ? "text-emerald-300" : "text-rose-300")}>
                     {right ? "✓ Correct! " : `✗ Answer: ${ex.answer}. `}
                     {ex.explanation}
                   </p>
@@ -426,9 +425,9 @@ export function GrammarStudioPanel({
         <button
           type="button"
           onClick={() => onAskTutor(`Explain ${topic.titleDe} (${topic.level}) with extra examples`)}
-          className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-sky-400/45 bg-sky-500/20 py-2 text-xs font-semibold text-sky-200 hover:bg-sky-500/35"
+          className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#10B981] to-[#059669] px-4 text-xs font-bold text-[#071712] hover:opacity-95"
         >
-          <BotIcon className="size-3.5" aria-hidden />
+          <BotIcon className="size-4" aria-hidden />
           Ask AI Tutor about {topic.englishTranslation} →
         </button>
       </div>
@@ -462,63 +461,65 @@ export function VocabularyStudioPanel({
   });
 
   return (
-    <div className="space-y-3 text-xs">
-      <div className="flex flex-wrap items-center gap-1.5">
+    <div className="space-y-3.5 text-xs">
+      <div className="space-y-2">
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search German or English word…"
           aria-label="Search vocabulary"
-          className="h-8 flex-1 rounded-full border border-white/15 bg-black/40 px-3 text-xs text-[#F4F7FB] placeholder:text-[#9AA7BD] focus:border-sky-400 focus:outline-none"
+          className="min-h-11 w-full rounded-2xl border border-[#34D399]/25 bg-[#081A14]/90 px-4 text-sm text-[#F5F7F2] placeholder:text-[#A5C4B8] focus:border-[#34D399] focus:outline-none"
         />
-        {(["ALL", ...ALL_CEFR_LEVELS] as const).map((l) => (
-          <button
-            key={l}
-            type="button"
-            onClick={() => setCefr(l)}
-            className={cn(
-              "cursor-pointer rounded-full border px-2 py-1 text-[10px] font-bold",
-              cefr === l
-                ? "border-sky-400 bg-sky-500/25 text-white"
-                : "border-white/12 bg-white/5 text-[#9AA7BD]",
-            )}
-          >
-            {l}
-          </button>
-        ))}
+        <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          {(["ALL", ...ALL_CEFR_LEVELS] as const).map((l) => (
+            <button
+              key={l}
+              type="button"
+              onClick={() => setCefr(l)}
+              className={cn(
+                "min-h-10 shrink-0 cursor-pointer rounded-xl border px-3 text-xs font-bold",
+                cefr === l
+                  ? "border-[#34D399] bg-[#10B981] text-[#071712]"
+                  : "border-[#34D399]/20 bg-[#0D231B] text-[#A5C4B8]",
+              )}
+            >
+              {l}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <p className="text-[11px] text-[#9AA7BD]">
+      <p className="text-xs text-[#A5C4B8]">
         Showing {words.length} reviewed entries across {VOCABULARY_COLLECTIONS.length} CEFR
         collections · {evidence.masteredVocabIds.length} mastered via quiz.
       </p>
 
-      <ul className="max-h-64 space-y-2 overflow-y-auto pr-1">
+      <ul className="space-y-3">
         {words.slice(0, 18).map((w) => {
           const guess = quizGuess[w.id];
           const mastered = evidence.masteredVocabIds.includes(w.id);
           return (
-            <li key={w.id} className="rounded-xl border border-white/12 bg-black/35 p-3">
+            <li key={w.id} className="rounded-2xl border border-[#34D399]/22 bg-[#081A14]/88 p-3.5">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <span className="text-[10px] font-semibold text-[#38BDF8] uppercase">
+                  <span className="text-[11px] font-semibold text-[#5EEAD4] uppercase">
                     {w.cefrLevel} · {w.partOfSpeech} · {w.pronunciation}
                   </span>
-                  <p lang="de" className="font-heading text-base font-semibold text-[#F4F7FB]">
+                  <p lang="de" className="mt-0.5 font-heading text-base font-semibold text-[#F5F7F2]">
                     {w.article ? `${w.article} ` : ""}
                     {w.german}{" "}
-                    <span className="font-sans text-xs font-normal text-[#D7B56D]">
+                    <span className="font-sans text-xs font-normal text-[#EAC36F]">
                       — {w.english}
                     </span>
                   </p>
                   {w.plural && (
-                    <p lang="de" className="text-[10px] text-[#9AA7BD]">
+                    <p lang="de" className="text-xs text-[#A5C4B8]">
                       Plural: {w.plural}
                     </p>
                   )}
                 </div>
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1.5">
                   {mastered && <CheckCircle2Icon className="size-4 text-emerald-400" aria-hidden />}
                   <button
                     type="button"
@@ -528,22 +529,22 @@ export function VocabularyStudioPanel({
                       )
                     }
                     aria-label={`Pronounce ${w.german}`}
-                    className="grid size-7 place-items-center rounded-full border border-sky-400/35 bg-sky-500/15 text-sky-300"
+                    className="grid size-10 cursor-pointer place-items-center rounded-full border border-[#34D399]/35 bg-[#132E25] text-[#5EEAD4]"
                   >
-                    <Volume2Icon className="size-3.5" aria-hidden />
+                    <Volume2Icon className="size-4" aria-hidden />
                   </button>
                 </div>
               </div>
 
-              <p lang="de" className="mt-1.5 text-[11px] italic text-[#DCE7F8]">
+              <p lang="de" className="mt-2 text-xs italic text-[#D8F3E8]">
                 “{w.exampleDe}”
               </p>
-              <p className="text-[10px] text-[#9AA7BD]">{w.exampleEn}</p>
+              <p className="text-xs text-[#A5C4B8]">{w.exampleEn}</p>
 
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                 {w.article ? (
-                  <div className="flex items-center gap-1">
-                    <span className="text-[10px] text-[#9AA7BD]">Article quiz:</span>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[11px] text-[#A5C4B8]">Article:</span>
                     {(["der", "die", "das"] as const).map((art) => (
                       <button
                         key={art}
@@ -555,12 +556,12 @@ export function VocabularyStudioPanel({
                           onRecordResult("vocab", w.id, ok);
                         }}
                         className={cn(
-                          "cursor-pointer rounded-full border px-2 py-0.5 text-[10px] font-bold",
+                          "min-h-10 cursor-pointer rounded-xl border px-3 text-xs font-bold",
                           guess === art
                             ? art === w.article
                               ? "border-emerald-400 bg-emerald-500/30 text-white"
                               : "border-rose-400 bg-rose-500/30 text-white"
-                            : "border-white/15 bg-white/5 text-[#DCE7F8]",
+                            : "border-[#34D399]/25 bg-[#0D231B] text-[#D8F3E8]",
                         )}
                       >
                         {art}
@@ -573,7 +574,7 @@ export function VocabularyStudioPanel({
                 <button
                   type="button"
                   onClick={() => onAskTutor(`Teach me how to use '${w.german}' (${w.english}) in conversation`)}
-                  className="cursor-pointer text-[10px] font-semibold text-[#38BDF8] hover:underline"
+                  className="inline-flex min-h-10 cursor-pointer items-center rounded-xl border border-[#34D399]/30 bg-[#132E25] px-3 text-xs font-semibold text-[#5EEAD4] hover:border-[#5EEAD4]"
                 >
                   Ask AI Tutor →
                 </button>
@@ -737,44 +738,65 @@ export function GlobeDossierPanel({
   const targetDest = destMap[satellite.key] ?? "academy";
 
   return (
-    <div className="space-y-3 rounded-2xl border border-amber-400/25 bg-black/35 p-3.5 text-xs">
+    <div className="space-y-4 rounded-2xl border border-[#EAC36F]/30 bg-[#081A14]/90 p-4 text-xs">
       <div className="flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-wider text-[#D7B56D] uppercase">
-          <SparklesIcon className="size-3" aria-hidden />
-          Skill Progression Region
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-[#EAC36F] uppercase">
+          <SparklesIcon className="size-3.5" aria-hidden />
+          Skill Progression
         </span>
-        <span className="font-heading text-base font-bold text-[#38BDF8] tabular-nums">
+        <span className="font-heading text-lg font-bold text-[#5EEAD4] tabular-nums">
           {satellite.percent}% Mastery
         </span>
       </div>
-      <h3 className="font-heading text-xl font-semibold text-[#F4F7FB]">{satellite.label}</h3>
-      <p className="text-[11px] leading-relaxed text-[#DCE7F8]">{satellite.detail}</p>
+      <h3 className="font-heading text-xl font-semibold text-[#F5F7F2]">{satellite.label}</h3>
+      <p className="text-xs leading-relaxed text-[#D8F3E8]">{satellite.detail}</p>
 
-      <div className="grid grid-cols-2 gap-2 text-[11px]">
-        <div className="rounded-xl border border-white/10 bg-white/5 p-2.5">
-          <p className="text-[10px] text-[#9AA7BD]">Verified Assessments</p>
-          <p className="mt-0.5 font-semibold text-emerald-300">
+      <div className="grid grid-cols-2 gap-2.5 text-xs">
+        <div className="rounded-xl border border-[#34D399]/20 bg-[#0D231B] p-3">
+          <p className="text-[11px] text-[#A5C4B8]">Verified Assessments</p>
+          <p className="mt-1 font-heading text-base font-bold text-[#5EEAD4]">
             {evidence.completedGrammarIds.length +
               evidence.masteredVocabIds.length +
               evidence.completedSkillIds.length}{" "}
             completed
           </p>
         </div>
-        <div className="rounded-xl border border-white/10 bg-white/5 p-2.5">
-          <p className="text-[10px] text-[#9AA7BD]">Next Milestone</p>
-          <p className="mt-0.5 font-semibold text-[#D7B56D]">
-            Reach {Math.min(100, satellite.percent + 20)}% {satellite.label}
+        <div className="rounded-xl border border-[#34D399]/20 bg-[#0D231B] p-3">
+          <p className="text-[11px] text-[#A5C4B8]">Next Milestone</p>
+          <p className="mt-1 font-heading text-base font-bold text-[#EAC36F]">
+            {Math.min(100, satellite.percent + 20)}% {satellite.label}
           </p>
         </div>
+      </div>
+
+      {/* Quick Jump to Any Skill Area */}
+      <div className="grid grid-cols-2 gap-2">
+        {(
+          [
+            { id: "grammar", label: "Grammar Drills" },
+            { id: "vocab", label: "Vocabulary Quiz" },
+            { id: "speaking", label: "Speaking Studio" },
+            { id: "listening", label: "Listening Lab" },
+          ] as const
+        ).map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => onJump(item.id)}
+            className="min-h-10 cursor-pointer rounded-xl border border-[#34D399]/25 bg-[#132E25] px-3 text-xs font-semibold text-[#D8F3E8] hover:border-[#EAC36F]"
+          >
+            {item.label}
+          </button>
+        ))}
       </div>
 
       <button
         type="button"
         onClick={() => onJump(targetDest)}
-        className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#3B82F6] to-[#8B5CF6] py-2 text-xs font-semibold text-white"
+        className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#10B981] to-[#059669] px-4 text-sm font-bold text-[#071712] shadow-md hover:opacity-95"
       >
-        Launch Recommended {satellite.label} Practice
-        <ArrowRightIcon className="size-3.5" aria-hidden />
+        Practice {satellite.label} Now
+        <ArrowRightIcon className="size-4" aria-hidden />
       </button>
     </div>
   );
@@ -818,8 +840,8 @@ export function FourSkillsStudioPanel({
   };
 
   return (
-    <div className="space-y-3 text-xs">
-      <div className="grid grid-cols-4 gap-1">
+    <div className="space-y-3.5 text-xs">
+      <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
         {skillMeta.map((s) => {
           const Icon = s.icon;
           return (
@@ -833,10 +855,10 @@ export function FourSkillsStudioPanel({
                 setWriteReport(null);
               }}
               className={cn(
-                "flex cursor-pointer items-center justify-center gap-1 rounded-xl border py-1.5 text-[11px] font-semibold",
+                "flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl border text-xs font-semibold transition-colors",
                 skill === s.id
-                  ? "border-sky-400 bg-sky-500/25 text-white"
-                  : "border-white/12 bg-white/5 text-[#9AA7BD]",
+                  ? "border-[#34D399] bg-[#10B981]/25 text-[#F5F7F2]"
+                  : "border-[#34D399]/20 bg-[#0D231B] text-[#A5C4B8] hover:text-white",
               )}
             >
               <Icon className="size-3.5" aria-hidden />
@@ -846,9 +868,9 @@ export function FourSkillsStudioPanel({
         })}
       </div>
 
-      <div className="space-y-2.5 rounded-2xl border border-sky-400/25 bg-black/35 p-3.5">
+      <div className="space-y-3 rounded-2xl border border-[#34D399]/25 bg-[#081A14]/88 p-4">
         <div className="flex items-center justify-between gap-2">
-          <span className="rounded-full bg-[#D7B56D] px-2 py-0.5 font-heading text-[10px] font-bold text-[#0B0E14]">
+          <span className="rounded-full bg-[#EAC36F] px-2.5 py-0.5 font-heading text-[11px] font-bold text-[#0A1C16]">
             {act.cefr} · {act.skill.toUpperCase()}
           </span>
           {activities.length > 1 && (
@@ -858,35 +880,35 @@ export function FourSkillsStudioPanel({
                 setActIdx((i) => i + 1);
                 setPicked(null);
               }}
-              className="cursor-pointer text-[11px] font-semibold text-[#38BDF8] hover:underline"
+              className="min-h-10 cursor-pointer rounded-xl px-2.5 text-xs font-semibold text-[#5EEAD4] hover:underline"
             >
               Next Exercise →
             </button>
           )}
         </div>
 
-        <h3 className="font-heading text-base font-semibold text-[#F4F7FB]">{act.title}</h3>
-        <p className="text-[11px] text-[#9AA7BD]">{act.instruction}</p>
+        <h3 className="font-heading text-base font-semibold text-[#F5F7F2]">{act.title}</h3>
+        <p className="text-xs text-[#A5C4B8]">{act.instruction}</p>
 
         {/* Audio / Passage Box */}
-        <div className="rounded-xl border border-white/10 bg-white/5 p-3">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] font-semibold tracking-wider text-[#38BDF8] uppercase">
+        <div className="rounded-xl border border-[#34D399]/20 bg-white/5 p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold tracking-wider text-[#5EEAD4] uppercase">
               {act.skill === "listening" ? "German Audio Track" : "German Material"}
             </span>
             <button
               type="button"
               onClick={() => AudioManager.speakGerman(act.germanText)}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-sky-400/40 bg-sky-500/20 px-2.5 py-0.5 text-[10px] font-semibold text-sky-200"
+              className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[#34D399]/40 bg-[#10B981]/20 px-3 text-xs font-semibold text-[#D8F3E8]"
             >
-              <Volume2Icon className="size-3" aria-hidden />
+              <Volume2Icon className="size-3.5 text-[#5EEAD4]" aria-hidden />
               Play German Audio
             </button>
           </div>
-          <p lang="de" className="mt-2 leading-relaxed text-[#F4F7FB]">
+          <p lang="de" className="mt-2.5 text-sm leading-relaxed text-[#F5F7F2]">
             {act.germanText}
           </p>
-          <p className="mt-1 text-[10px] text-[#9AA7BD]">{act.englishSupport}</p>
+          <p className="mt-1.5 text-xs text-[#A5C4B8]">{act.englishSupport}</p>
         </div>
 
         {act.highlightedWords && (
@@ -894,7 +916,7 @@ export function FourSkillsStudioPanel({
             {act.highlightedWords.map((hw) => (
               <span
                 key={hw.de}
-                className="rounded-full border border-violet-400/35 bg-violet-500/15 px-2.5 py-0.5 text-[10px] text-violet-200"
+                className="rounded-full border border-[#EAC36F]/35 bg-[#EAC36F]/15 px-2.5 py-1 text-xs text-[#EAC36F]"
               >
                 <strong lang="de">{hw.de}</strong>: {hw.en}
               </span>
@@ -902,10 +924,10 @@ export function FourSkillsStudioPanel({
           </div>
         )}
 
-        <p className="font-semibold text-[#D7B56D]">{act.question}</p>
+        <p className="text-sm font-semibold text-[#EAC36F]">{act.question}</p>
 
         {act.options ? (
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             {act.options.map((opt) => (
               <button
                 key={opt}
@@ -917,49 +939,49 @@ export function FourSkillsStudioPanel({
                   onRecordResult("skill", act.id, ok);
                 }}
                 className={cn(
-                  "flex w-full cursor-pointer items-center justify-between rounded-xl border px-3 py-2 text-left text-[11px] font-medium",
+                  "flex min-h-11 w-full cursor-pointer items-center justify-between rounded-xl border px-3.5 text-left text-xs font-semibold",
                   picked === opt
                     ? opt === act.answer
                       ? "border-emerald-400 bg-emerald-500/25 text-white"
                       : "border-rose-400 bg-rose-500/25 text-white"
-                    : "border-white/15 bg-white/5 text-[#DCE7F8] hover:border-sky-400",
+                    : "border-[#34D399]/25 bg-[#0D231B] text-[#D8F3E8] hover:border-[#EAC36F]",
                 )}
               >
                 <span>{opt}</span>
                 {picked === opt &&
                   (opt === act.answer ? (
-                    <CheckCircle2Icon className="size-4 text-emerald-300" aria-hidden />
+                    <CheckCircle2Icon className="size-4 shrink-0 text-emerald-300" aria-hidden />
                   ) : (
-                    <XCircleIcon className="size-4 text-rose-300" aria-hidden />
+                    <XCircleIcon className="size-4 shrink-0 text-rose-300" aria-hidden />
                   ))}
               </button>
             ))}
             {picked && (
-              <p className="rounded-lg bg-white/5 p-2 text-[11px] text-sky-200">
+              <p className="rounded-xl bg-white/5 p-3 text-xs text-[#5EEAD4]">
                 {act.explanation}
               </p>
             )}
           </div>
         ) : (
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             <textarea
               rows={3}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               placeholder="Sehr geehrte Damen und Herren, ich möchte meinen Termin bitte verschieben…"
               aria-label="German writing composition"
-              className="w-full rounded-xl border border-white/15 bg-black/45 p-2.5 text-xs text-[#F4F7FB] placeholder:text-[#9AA7BD] focus:border-sky-400 focus:outline-none"
+              className="w-full rounded-xl border border-[#34D399]/25 bg-[#0A1C16] p-3 text-sm text-[#F5F7F2] placeholder:text-[#A5C4B8] focus:border-[#34D399] focus:outline-none"
             />
             <button
               type="button"
               onClick={checkWriting}
               disabled={!draft.trim()}
-              className="w-full cursor-pointer rounded-full bg-gradient-to-r from-[#3B82F6] to-[#8B5CF6] py-2 text-xs font-semibold text-white disabled:opacity-40"
+              className="min-h-11 w-full cursor-pointer rounded-2xl bg-gradient-to-r from-[#10B981] to-[#059669] text-xs font-bold text-[#071712] disabled:opacity-40"
             >
               Evaluate German Writing
             </button>
             {writeReport && (
-              <div className="rounded-xl border border-emerald-400/35 bg-emerald-500/12 p-2.5 text-[11px] text-emerald-200">
+              <div className="rounded-xl border border-emerald-400/35 bg-emerald-500/12 p-3 text-xs text-emerald-200">
                 <strong>Score: {writeReport.score}%</strong> — {writeReport.feedback}
               </div>
             )}

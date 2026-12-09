@@ -389,13 +389,9 @@ export function UniversePlayground({
       if (contextTopic) setTutorContext(contextTopic);
       return;
     }
-    const shouldOpen =
-      openDrawer ??
-      (dest === "speaking" ||
-        dest === "listening" ||
-        dest === "reading" ||
-        dest === "writing" ||
-        Boolean(contextTopic));
+    // Open the interactive learning studio immediately for all learning destinations
+    // so users never land on an empty screen hunting for a hidden toggle.
+    const shouldOpen = openDrawer ?? dest !== "city";
     setPanelOpen(shouldOpen);
     if (dest === "grammar" && contextTopic) setGrammarTopicId(contextTopic);
   };
@@ -479,7 +475,7 @@ export function UniversePlayground({
         <button
           type="button"
           onClick={() => jumpTo("city", undefined, false)}
-          className="pointer-events-auto flex shrink-0 cursor-pointer items-center gap-2 rounded-full border border-[#34D399]/30 bg-[#0A1C16]/88 py-1 pr-3 pl-1.5 backdrop-blur-xl"
+          className="pointer-events-auto flex min-h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full border border-[#34D399]/30 bg-[#0A1C16]/90 py-1 pr-3.5 pl-1.5 backdrop-blur-xl"
         >
           <span
             aria-hidden
@@ -492,10 +488,10 @@ export function UniversePlayground({
           </span>
         </button>
 
-        {/* Center: Clean Spatial Navigation Bar */}
+        {/* Center: Clean Spatial Navigation Bar (Desktop) */}
         <nav
           aria-label="Primary 3D Spatial Navigation"
-          className="no-scrollbar pointer-events-auto hidden max-w-[66vw] items-center gap-0.5 overflow-x-auto rounded-full border border-[#34D399]/30 bg-[#0A1C16]/88 px-1.5 py-1 shadow-[0_10px_32px_rgba(3,12,9,0.72)] backdrop-blur-xl md:flex"
+          className="no-scrollbar pointer-events-auto hidden max-w-[66vw] items-center gap-0.5 overflow-x-auto rounded-full border border-[#34D399]/30 bg-[#0A1C16]/90 px-1.5 py-1 shadow-[0_10px_32px_rgba(3,12,9,0.72)] backdrop-blur-xl md:flex"
         >
           {TOP_NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -520,11 +516,11 @@ export function UniversePlayground({
                     jumpTo("globe", undefined, true);
                     return;
                   }
-                  jumpTo(item.id, undefined, false);
+                  jumpTo(item.id, undefined, item.id !== "city");
                 }}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-semibold whitespace-nowrap transition-all",
+                  "inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all",
                   isActive
                     ? "bg-gradient-to-r from-[#10B981] to-[#059669] text-[#071712] shadow-[0_0_16px_rgba(16,185,129,0.45)]"
                     : "text-[#A5C4B8] hover:bg-white/10 hover:text-[#F5F7F2]",
@@ -537,26 +533,26 @@ export function UniversePlayground({
           })}
         </nav>
 
-        {/* Right: Learner Identity HUD + Studio Toggle + Settings */}
+        {/* Right: Learner Identity HUD + Clear Studio Toggle + Settings */}
         <div className="pointer-events-auto flex shrink-0 items-center gap-1.5">
-          {destination !== "tutor" && (
+          {destination !== "tutor" && destination !== "city" && (
             <button
               type="button"
               onClick={() => setPanelOpen((o) => !o)}
-              aria-label={panelOpen ? "Hide Learning Studio" : "Open Learning Studio"}
-              className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-[#34D399]/45 bg-[#0A1C16]/88 px-2.5 text-[11px] font-semibold text-[#5EEAD4] backdrop-blur-md hover:bg-[#173C30]"
+              aria-label={panelOpen ? "View 3D Scene" : "Open Lessons"}
+              className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[#34D399]/50 bg-[#0A1C16]/90 px-3 text-xs font-semibold text-[#5EEAD4] backdrop-blur-md hover:bg-[#173C30]"
             >
               {panelOpen ? (
                 <PanelRightCloseIcon className="size-3.5" aria-hidden />
               ) : (
                 <PanelRightOpenIcon className="size-3.5" aria-hidden />
               )}
-              <span className="hidden sm:inline">{panelOpen ? "3D Only" : "Studio"}</span>
+              <span>{panelOpen ? "3D View" : "Lessons"}</span>
             </button>
           )}
 
-          {/* Learner Level & XP Pill */}
-          <div className="hidden items-center gap-2 rounded-full border border-[#34D399]/25 bg-[#0A1C16]/88 py-1 pr-3 pl-1.5 backdrop-blur-xl xl:flex">
+          {/* Learner Level & XP Pill (Wide Desktop) */}
+          <div className="hidden items-center gap-2 rounded-full border border-[#34D399]/25 bg-[#0A1C16]/90 py-1 pr-3 pl-1.5 backdrop-blur-xl xl:flex">
             <span className="grid size-6 place-items-center rounded-full bg-gradient-to-br from-[#10B981] to-[#34D399] text-[10px] font-bold text-[#071712]">
               {displayInitial}
             </span>
@@ -582,20 +578,20 @@ export function UniversePlayground({
               setPauseOpen(true);
             }}
             aria-label="Settings and Pause Menu (Esc)"
-            className="grid size-8 cursor-pointer place-items-center rounded-full border border-white/12 bg-[#0A1C16]/88 text-[#A5C4B8] backdrop-blur-md hover:border-[#34D399]/60 hover:text-white"
+            className="grid size-10 cursor-pointer place-items-center rounded-full border border-white/15 bg-[#0A1C16]/90 text-[#A5C4B8] backdrop-blur-md hover:border-[#34D399]/60 hover:text-white"
           >
-            <SettingsIcon className="size-3.5" aria-hidden />
+            <SettingsIcon className="size-4" aria-hidden />
           </button>
 
           <button
             type="button"
             onClick={() => setMissionModalId("mission-order-coffee")}
             aria-label="Daily Missions"
-            className="relative grid size-8 cursor-pointer place-items-center rounded-full border border-white/12 bg-[#0A1C16]/88 text-[#A5C4B8] backdrop-blur-md hover:border-[#EAC36F]/70 hover:text-[#EAC36F]"
+            className="relative hidden size-10 cursor-pointer place-items-center rounded-full border border-white/15 bg-[#0A1C16]/90 text-[#A5C4B8] backdrop-blur-md hover:border-[#EAC36F]/70 hover:text-[#EAC36F] sm:grid"
           >
-            <BellIcon className="size-3.5" aria-hidden />
+            <BellIcon className="size-4" aria-hidden />
             {completedMissions.length === 0 && (
-              <span className="absolute -top-0.5 -right-0.5 grid size-3.5 place-items-center rounded-full bg-[#EAC36F] text-[8px] font-bold text-[#0A1C16]">
+              <span className="absolute -top-0.5 -right-0.5 grid size-4 place-items-center rounded-full bg-[#EAC36F] text-[9px] font-bold text-[#0A1C16]">
                 1
               </span>
             )}
@@ -604,7 +600,7 @@ export function UniversePlayground({
           {showPublicAuth && (
             <Link
               href="/sign-in"
-              className="shrink-0 rounded-full border border-[#EAC36F]/55 bg-[#EAC36F]/15 px-3 py-1 text-xs font-semibold whitespace-nowrap text-[#EAC36F] backdrop-blur-md hover:bg-[#EAC36F] hover:text-[#0A1C16]"
+              className="inline-flex min-h-10 shrink-0 items-center rounded-full border border-[#EAC36F]/55 bg-[#EAC36F]/15 px-3.5 text-xs font-semibold whitespace-nowrap text-[#EAC36F] backdrop-blur-md hover:bg-[#EAC36F] hover:text-[#0A1C16]"
             >
               Sign in
             </Link>
@@ -625,7 +621,13 @@ export function UniversePlayground({
           <>
             {realm === "city" && (
               <div className="size-full">
-                <PublicWorldExperience fullscreen compact />
+                <PublicWorldExperience
+                  fullscreen
+                  compact
+                  onStartAcademy={() => jumpTo("academy", undefined, true)}
+                  onOpenTutor={() => jumpTo("tutor")}
+                  onOpenDailyMission={() => setMissionModalId("mission-order-coffee")}
+                />
               </div>
             )}
             {realm === "academy" && (
@@ -633,7 +635,13 @@ export function UniversePlayground({
                 load={loadCampusScene}
                 decorative={false}
                 sceneProps={campusProps}
-                fallback={<SpatialLoadingFallback title={info.title} subtitle={info.purpose} />}
+                fallback={
+                  <SpatialLoadingFallback
+                    title={info.title}
+                    subtitle={info.purpose}
+                    onOpenLessons={() => setPanelOpen(true)}
+                  />
+                }
                 className="size-full"
               />
             )}
@@ -642,7 +650,13 @@ export function UniversePlayground({
                 load={loadGrammarRoom}
                 decorative={false}
                 sceneProps={grammarProps}
-                fallback={<SpatialLoadingFallback title={info.title} subtitle={info.purpose} />}
+                fallback={
+                  <SpatialLoadingFallback
+                    title={info.title}
+                    subtitle={info.purpose}
+                    onOpenLessons={() => setPanelOpen(true)}
+                  />
+                }
                 className="size-full"
               />
             )}
@@ -651,7 +665,13 @@ export function UniversePlayground({
                 load={loadApartmentScene}
                 decorative={false}
                 sceneProps={vocabProps}
-                fallback={<SpatialLoadingFallback title={info.title} subtitle={info.purpose} />}
+                fallback={
+                  <SpatialLoadingFallback
+                    title={info.title}
+                    subtitle={info.purpose}
+                    onOpenLessons={() => setPanelOpen(true)}
+                  />
+                }
                 className="size-full"
               />
             )}
@@ -660,7 +680,13 @@ export function UniversePlayground({
                 load={loadTutorChamber}
                 decorative={false}
                 sceneProps={tutorChamberProps}
-                fallback={<SpatialLoadingFallback title={info.title} subtitle={info.purpose} />}
+                fallback={
+                  <SpatialLoadingFallback
+                    title={info.title}
+                    subtitle={info.purpose}
+                    onOpenLessons={() => setPanelOpen(true)}
+                  />
+                }
                 className="size-full"
               />
             )}
@@ -669,7 +695,13 @@ export function UniversePlayground({
                 load={loadProgressGlobe}
                 decorative={false}
                 sceneProps={globeProps}
-                fallback={<SpatialLoadingFallback title={info.title} subtitle={info.purpose} />}
+                fallback={
+                  <SpatialLoadingFallback
+                    title={info.title}
+                    subtitle={info.purpose}
+                    onOpenLessons={() => setPanelOpen(true)}
+                  />
+                }
                 className="size-full"
               />
             )}
@@ -677,34 +709,65 @@ export function UniversePlayground({
         )}
       </div>
 
-      {/* COLLAPSIBLE LEARNING STUDIO DRAWER (For Academy, Grammar, Vocab, 4-Skills, City Dossiers & Globe) */}
+      {/* RESPONSIVE LEARNING STUDIO SHEET (Full-height on mobile, crisp side pod on desktop) */}
       {destination !== "tutor" && panelOpen && (
         <aside
           aria-label={`${info.title} Learning Studio`}
-          className="holo-pod absolute top-14 right-3 bottom-16 z-20 flex w-[min(26rem,calc(100%-1.5rem))] flex-col overflow-hidden rounded-3xl p-4"
+          className="holo-pod absolute inset-x-0 top-14 bottom-[62px] z-20 flex flex-col overflow-hidden rounded-t-3xl p-4 sm:inset-x-3 md:inset-x-auto md:top-16 md:right-3 md:bottom-18 md:w-[27rem] md:rounded-3xl"
         >
-          <div className="mb-3 flex items-start justify-between gap-2 border-b border-white/10 pb-2.5">
+          <div className="mb-3 flex items-start justify-between gap-2 border-b border-[#34D399]/20 pb-3">
             <div className="min-w-0">
-              <p className="inline-flex items-center gap-1 text-[10px] font-semibold tracking-[0.16em] text-[#5EEAD4] uppercase">
-                <SparklesIcon className="size-3" aria-hidden />
+              <p className="inline-flex items-center gap-1 text-[11px] font-semibold tracking-[0.14em] text-[#5EEAD4] uppercase">
+                <SparklesIcon className="size-3.5" aria-hidden />
                 {selectedLevel} · {LEVEL_NAMES[selectedLevel]}
               </p>
-              <h2 className="truncate font-heading text-lg font-semibold text-[#F5F7F2]">
+              <h2 className="truncate font-heading text-xl font-semibold text-[#F5F7F2]">
                 {info.title}
               </h2>
-              <p className="text-[11px] text-[#A5C4B8]">{info.nextHint}</p>
+              <p className="text-xs text-[#A5C4B8]">{info.nextHint}</p>
             </div>
             <button
               type="button"
               onClick={() => setPanelOpen(false)}
               aria-label="Collapse learning panel"
-              className="cursor-pointer rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[10px] font-semibold text-[#9BA8BE] hover:text-white"
+              className="inline-flex min-h-10 shrink-0 cursor-pointer items-center rounded-full border border-[#34D399]/30 bg-white/5 px-3 text-xs font-semibold text-[#D8F3E8] hover:bg-white/10"
             >
-              3D Only
+              3D View
             </button>
           </div>
 
-          <div className="min-h-0 flex-1 overflow-y-auto pr-0.5">
+          {/* Quick Practice Switcher (Grammar / Vocabulary / 4 Skills) for effortless 1-tap switching */}
+          {(destination === "grammar" || destination === "vocab" || isFourSkill) && (
+            <div className="mb-3 grid grid-cols-3 gap-1.5 rounded-2xl border border-[#34D399]/20 bg-[#071510]/85 p-1">
+              {(
+                [
+                  { id: "grammar", label: "Grammar" },
+                  { id: "vocab", label: "Vocabulary" },
+                  { id: "speaking", label: "4 Skills" },
+                ] as const
+              ).map((tab) => {
+                const active =
+                  tab.id === "speaking" ? isFourSkill : destination === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => jumpTo(tab.id, undefined, true)}
+                    className={cn(
+                      "min-h-10 cursor-pointer rounded-xl text-xs font-semibold transition-all",
+                      active
+                        ? "bg-gradient-to-r from-[#10B981] to-[#059669] text-[#071712] shadow-sm"
+                        : "text-[#A5C4B8] hover:bg-white/5 hover:text-[#F5F7F2]",
+                    )}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          <div className="min-h-0 flex-1 overflow-y-auto pr-0.5 pb-4">
             {destination === "city" && <CityDossierPanel onJump={(d, c) => jumpTo(d, c, true)} />}
             {destination === "academy" && (
               <AcademyStudioPanel
@@ -746,10 +809,53 @@ export function UniversePlayground({
         </aside>
       )}
 
-      {/* SLIM BOTTOM SPATIAL DOCK */}
+      {/* NATIVE 5-TAB MOBILE BOTTOM APP BAR (Zero horizontal scroll, all >= 54px touch targets) */}
+      <nav
+        aria-label="Mobile Navigation"
+        className="absolute inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-[#34D399]/25 bg-[#071510]/96 px-1 pt-1 pb-1.5 backdrop-blur-xl md:hidden"
+      >
+        {(
+          [
+            { id: "city", label: "Home", icon: CompassIcon, match: destination === "city" },
+            { id: "academy", label: "Learn", icon: GraduationCapIcon, match: destination === "academy" },
+            {
+              id: "grammar",
+              label: "Practice",
+              icon: ScrollTextIcon,
+              match: destination === "grammar" || destination === "vocab" || isFourSkill,
+            },
+            { id: "tutor", label: "AI Tutor", icon: BotIcon, match: destination === "tutor" },
+            { id: "globe", label: "Progress", icon: BarChart3Icon, match: destination === "globe" },
+          ] as const
+        ).map((tab) => {
+          const Icon = tab.icon;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => jumpTo(tab.id, undefined, tab.id !== "city")}
+              aria-current={tab.match ? "page" : undefined}
+              className={cn(
+                "flex min-h-[52px] cursor-pointer flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-semibold transition-all",
+                tab.match
+                  ? "bg-[#10B981]/20 text-[#5EEAD4]"
+                  : "text-[#8FB5A6] hover:text-[#F5F7F2]",
+              )}
+            >
+              <Icon
+                className={cn("size-5 shrink-0", tab.match ? "text-[#34D399]" : "text-[#8FB5A6]")}
+                aria-hidden
+              />
+              <span className="leading-none">{tab.label}</span>
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* DESKTOP FLOATING SPATIAL DOCK */}
       <nav
         aria-label="3D Universe Realms"
-        className="holo-dock no-scrollbar absolute inset-x-2 bottom-2.5 z-30 mx-auto flex w-fit max-w-[calc(100%-1rem)] items-center gap-1 overflow-x-auto rounded-full p-1.5"
+        className="holo-dock no-scrollbar absolute inset-x-2 bottom-2.5 z-30 mx-auto hidden w-fit max-w-[calc(100%-1rem)] items-center gap-1 overflow-x-auto rounded-full p-1.5 md:flex"
       >
         {BOTTOM_DOCK_REALMS.map((r) => {
           const Icon = r.icon;
@@ -758,10 +864,10 @@ export function UniversePlayground({
             <button
               key={r.id}
               type="button"
-              onClick={() => jumpTo(r.id)}
+              onClick={() => jumpTo(r.id, undefined, r.id !== "city")}
               aria-pressed={active}
               className={cn(
-                "inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-[11px] font-semibold whitespace-nowrap transition-all sm:h-9 sm:px-3 sm:text-xs",
+                "inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-semibold whitespace-nowrap transition-all",
                 active
                   ? "bg-gradient-to-r from-[#10B981] to-[#059669] text-[#071712] shadow-[0_0_20px_rgba(16,185,129,0.45)]"
                   : "text-[#A5C4B8] hover:bg-white/10 hover:text-[#F5F7F2]",
@@ -800,14 +906,31 @@ export function UniversePlayground({
   );
 }
 
-function SpatialLoadingFallback({ title, subtitle }: { title: string; subtitle: string }) {
+function SpatialLoadingFallback({
+  title,
+  subtitle,
+  onOpenLessons,
+}: {
+  title: string;
+  subtitle: string;
+  onOpenLessons?: () => void;
+}) {
   return (
     <div className="flex size-full flex-col items-center justify-center bg-gradient-to-b from-[#0A1C16] via-[#133329] to-[#0A1C16] p-6 text-center text-[#F5F7F2]">
-      <span className="rounded-full border border-[#34D399]/40 bg-[#10B981]/15 px-3 py-1 text-[10px] font-semibold tracking-[0.2em] text-[#5EEAD4] uppercase">
-        DeutschAI · German Open World
+      <span className="rounded-full border border-[#34D399]/40 bg-[#10B981]/15 px-3 py-1 text-[11px] font-semibold tracking-[0.16em] text-[#5EEAD4] uppercase">
+        DeutschAI · Learning Studio
       </span>
       <p className="mt-3 font-heading text-2xl font-semibold sm:text-3xl">{title}</p>
-      <p className="mt-1.5 max-w-md text-xs text-[#A5C4B8]">{subtitle}</p>
+      <p className="mt-1.5 max-w-md text-sm text-[#A5C4B8]">{subtitle}</p>
+      {onOpenLessons && (
+        <button
+          type="button"
+          onClick={onOpenLessons}
+          className="mt-5 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-[#10B981] to-[#059669] px-5 text-sm font-bold text-[#071712] shadow-lg"
+        >
+          Open Interactive Lessons →
+        </button>
+      )}
     </div>
   );
 }

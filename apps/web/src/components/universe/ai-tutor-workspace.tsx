@@ -298,6 +298,7 @@ export function AiTutorWorkspace({
   ) => void;
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [mobileHistoryOpen, setMobileHistoryOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [threads, setThreads] = useState<ChatThread[]>(() => {
     const saved = loadThreads();
@@ -550,13 +551,103 @@ export function AiTutorWorkspace({
   const activeModeSpec = TUTOR_MODES.find((m) => m.id === activeThread.mode) ?? TUTOR_MODES[0]!;
 
   return (
-    <div className="relative flex size-full overflow-hidden bg-[#0A1C16] pt-14 pb-16 text-[#F5F7F2]">
+    <div className="relative flex size-full overflow-hidden bg-[#0A1C16] pt-14 pb-[62px] text-[#F5F7F2] md:pb-16">
       {/* Animated Living Emerald & Champagne-Gold Ambient Background */}
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="animate-emerald-aurora absolute -top-24 left-1/4 size-[520px] rounded-full bg-[radial-gradient(circle,rgba(16,185,129,0.22),transparent_70%)] blur-3xl" />
         <div className="animate-emerald-float absolute right-[-60px] bottom-[-40px] size-[480px] rounded-full bg-[radial-gradient(circle,rgba(234,195,111,0.18),transparent_70%)] blur-3xl" />
         <div className="animate-emerald-aurora absolute bottom-1/4 left-[-80px] size-[420px] rounded-full bg-[radial-gradient(circle,rgba(94,234,212,0.14),transparent_70%)] blur-3xl" />
       </div>
+
+      {/* MOBILE SLIDE-OVER CONVERSATION HISTORY DRAWER */}
+      {mobileHistoryOpen && (
+        <div className="fixed inset-0 z-40 flex md:hidden">
+          <div
+            className="absolute inset-0 bg-black/65 backdrop-blur-sm"
+            onClick={() => setMobileHistoryOpen(false)}
+          />
+          <aside
+            aria-label="Mobile conversation history"
+            className="relative z-10 flex h-full w-[82vw] max-w-xs flex-col border-r border-[#34D399]/25 bg-[#0A1C16] p-4 shadow-2xl"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  startNewChat();
+                  setMobileHistoryOpen(false);
+                }}
+                className="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#10B981] to-[#059669] px-3 text-xs font-bold text-[#071712]"
+              >
+                <PlusIcon className="size-4" aria-hidden />
+                New Chat
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobileHistoryOpen(false)}
+                aria-label="Close chat history"
+                className="grid size-11 cursor-pointer place-items-center rounded-xl border border-[#34D399]/25 bg-white/5 text-[#D8F3E8]"
+              >
+                <XIcon className="size-4" />
+              </button>
+            </div>
+
+            <div className="relative mt-3">
+              <SearchIcon
+                className="pointer-events-none absolute top-3.5 left-3 size-4 text-[#A5C4B8]"
+                aria-hidden
+              />
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search chats…"
+                className="min-h-11 w-full rounded-xl border border-[#34D399]/25 bg-[#0D231B] py-2 pr-3 pl-9 text-sm text-[#F5F7F2] placeholder:text-[#A5C4B8] focus:border-[#34D399] focus:outline-none"
+              />
+            </div>
+
+            <div className="mt-3 flex-1 space-y-1.5 overflow-y-auto">
+              {filteredThreads.map((t) => {
+                const isAct = t.id === activeThread.id;
+                return (
+                  <div
+                    key={t.id}
+                    className={cn(
+                      "flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5",
+                      isAct
+                        ? "border-[#34D399]/55 bg-[#132E25] text-[#F5F7F2]"
+                        : "border-transparent text-[#A5C4B8] hover:bg-white/5",
+                    )}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveThreadId(t.id);
+                        setMobileHistoryOpen(false);
+                      }}
+                      className="min-w-0 flex-1 cursor-pointer text-left"
+                    >
+                      <p className="truncate text-xs font-semibold">{t.title}</p>
+                      <p className="text-[11px] text-[#A5C4B8]">
+                        {TUTOR_MODES.find((m) => m.id === t.mode)?.label ?? "Tutor"} ·{" "}
+                        {t.messages.length} msgs
+                      </p>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteThread(t.id)}
+                      aria-label={`Delete ${t.title}`}
+                      className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-lg text-[#A5C4B8] hover:bg-white/10 hover:text-rose-400"
+                    >
+                      <Trash2Icon className="size-4" />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </aside>
+        </div>
+      )}
 
       {/* EXPANDABLE LEFT CONVERSATION HISTORY SIDEBAR */}
       {sidebarOpen && (
@@ -650,47 +741,75 @@ export function AiTutorWorkspace({
 
       {/* MAIN CHATGPT / GEMINI CONVERSATION WORKSPACE */}
       <div className="relative z-10 flex min-w-0 flex-1 flex-col">
-        {/* Workspace Header + 8 Mode Selector */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#34D399]/20 bg-[#0D231B]/82 px-4 py-2.5 backdrop-blur-xl">
-          <div className="flex items-center gap-2">
-            {!sidebarOpen && (
+        {/* Workspace Header + Mobile History/New Chat + 8 Mode Selector */}
+        <div className="flex flex-col gap-2 border-b border-[#34D399]/20 bg-[#0D231B]/86 px-3 py-2.5 backdrop-blur-xl sm:px-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-2">
+              {/* Mobile History Drawer Toggle */}
               <button
                 type="button"
-                onClick={() => setSidebarOpen(true)}
+                onClick={() => setMobileHistoryOpen(true)}
                 aria-label="Open conversation history"
-                className="hidden size-8 cursor-pointer place-items-center rounded-xl border border-[#34D399]/20 bg-white/5 text-[#A5C4B8] hover:text-white md:grid"
+                className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-xl border border-[#34D399]/25 bg-white/5 text-[#D8F3E8] md:hidden"
               >
                 <PanelLeftOpenIcon className="size-4" />
               </button>
-            )}
-            <span className="grid size-8 place-items-center rounded-xl bg-gradient-to-br from-[#10B981] to-[#34D399] text-[#071712]">
-              <BotIcon className="size-4" aria-hidden />
-            </span>
-            <div>
-              <p className="text-sm font-semibold text-[#F5F7F2]">
-                DeutschAI Tutor · <span className="text-[#5EEAD4]">{activeModeSpec.label}</span>
-              </p>
-              <p className="text-[11px] text-[#A5C4B8]">{activeModeSpec.hint}</p>
+
+              {!sidebarOpen && (
+                <button
+                  type="button"
+                  onClick={() => setSidebarOpen(true)}
+                  aria-label="Open conversation history"
+                  className="hidden size-10 shrink-0 cursor-pointer place-items-center rounded-xl border border-[#34D399]/25 bg-white/5 text-[#A5C4B8] hover:text-white md:grid"
+                >
+                  <PanelLeftOpenIcon className="size-4" />
+                </button>
+              )}
+              <span className="hidden size-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#10B981] to-[#34D399] text-[#071712] sm:grid">
+                <BotIcon className="size-4" aria-hidden />
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-[#F5F7F2]">
+                  AI Tutor · <span className="text-[#5EEAD4]">{activeModeSpec.label}</span>
+                </p>
+                <p className="truncate text-[11px] text-[#A5C4B8]">{activeModeSpec.hint}</p>
+              </div>
             </div>
+
+            {/* Mobile Quick New Chat CTA */}
+            <button
+              type="button"
+              onClick={startNewChat}
+              className="inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1 rounded-xl bg-gradient-to-r from-[#10B981] to-[#059669] px-3 text-xs font-bold text-[#071712] md:hidden"
+            >
+              <PlusIcon className="size-3.5" aria-hidden />
+              New
+            </button>
           </div>
 
-          {/* 8 Tutor Mode Pills */}
-          <div className="no-scrollbar flex max-w-full items-center gap-1 overflow-x-auto">
-            {TUTOR_MODES.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => setMode(m.id)}
-                className={cn(
-                  "shrink-0 cursor-pointer rounded-full border px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap transition-colors",
-                  activeThread.mode === m.id
-                    ? "border-[#34D399] bg-[#10B981]/25 text-[#F5F7F2]"
-                    : "border-white/10 bg-white/5 text-[#A5C4B8] hover:text-[#F5F7F2]",
-                )}
-              >
-                {m.label}
-              </button>
-            ))}
+          {/* 8 Tutor Mode Pills (All >= 40px tall with smooth right fade indicator) */}
+          <div className="relative">
+            <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pr-8">
+              {TUTOR_MODES.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => setMode(m.id)}
+                  className={cn(
+                    "min-h-10 shrink-0 cursor-pointer rounded-full border px-3.5 text-xs font-semibold whitespace-nowrap transition-colors",
+                    activeThread.mode === m.id
+                      ? "border-[#34D399] bg-[#10B981]/25 text-[#F5F7F2]"
+                      : "border-white/12 bg-white/5 text-[#A5C4B8] hover:text-[#F5F7F2]",
+                  )}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[#0D231B] to-transparent"
+            />
           </div>
         </div>
 
@@ -813,7 +932,7 @@ export function AiTutorWorkspace({
                                     onRecordResult("grammar", `tutor-ex-${msg.id}`, isCorrect, "case");
                                   }}
                                   className={cn(
-                                    "cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold transition-colors",
+                                    "min-h-10 cursor-pointer rounded-xl border px-4 text-xs font-semibold transition-colors",
                                     msg.exercisePick === undefined
                                       ? "border-[#34D399]/30 bg-white/5 hover:border-[#EAC36F]"
                                       : isCorrect
@@ -829,22 +948,22 @@ export function AiTutorWorkspace({
                             })}
                           </div>
                           {msg.exercisePick !== undefined && (
-                            <p className="mt-2 text-[11px] text-[#A5C4B8]">
+                            <p className="mt-2 text-xs text-[#A5C4B8]">
                               {msg.exercise.explanation}
                             </p>
                           )}
                         </div>
                       )}
 
-                      {/* Message Action Bar */}
-                      <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-[#A5C4B8]">
+                      {/* Message Action Bar (All >= 40px thumb-friendly targets) */}
+                      <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-[#A5C4B8]">
                         {msg.role === "assistant" && msg.germanSpeak && (
                           <button
                             type="button"
                             onClick={() => AudioManager.speakGerman(msg.germanSpeak!)}
-                            className="inline-flex cursor-pointer items-center gap-1 hover:text-[#5EEAD4]"
+                            className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 hover:text-[#5EEAD4]"
                           >
-                            <Volume2Icon className="size-3" /> Listen DE
+                            <Volume2Icon className="size-3.5" /> Listen DE
                           </button>
                         )}
                         {msg.role === "assistant" && (
@@ -855,15 +974,15 @@ export function AiTutorWorkspace({
                               setCopiedId(msg.id);
                               window.setTimeout(() => setCopiedId(null), 1600);
                             }}
-                            className="inline-flex cursor-pointer items-center gap-1 hover:text-[#F5F7F2]"
+                            className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 hover:text-[#F5F7F2]"
                           >
                             {copiedId === msg.id ? (
                               <>
-                                <CheckIcon className="size-3 text-emerald-400" /> Copied
+                                <CheckIcon className="size-3.5 text-emerald-400" /> Copied
                               </>
                             ) : (
                               <>
-                                <CopyIcon className="size-3" /> Copy
+                                <CopyIcon className="size-3.5" /> Copy
                               </>
                             )}
                           </button>
@@ -879,9 +998,9 @@ export function AiTutorWorkspace({
                                 void runAssistantResponse(lastUser.content, activeThread.mode, true);
                               }
                             }}
-                            className="inline-flex cursor-pointer items-center gap-1 hover:text-[#EAC36F]"
+                            className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 hover:text-[#EAC36F]"
                           >
-                            <RefreshCwIcon className="size-3" /> Regenerate
+                            <RefreshCwIcon className="size-3.5" /> Regenerate
                           </button>
                         )}
                         {msg.role === "user" && editingMsgId !== msg.id && (
@@ -891,9 +1010,9 @@ export function AiTutorWorkspace({
                               setEditingMsgId(msg.id);
                               setEditDraft(msg.content);
                             }}
-                            className="inline-flex cursor-pointer items-center gap-1 hover:text-[#F5F7F2]"
+                            className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 hover:text-[#F5F7F2]"
                           >
-                            <Edit3Icon className="size-3" /> Edit
+                            <Edit3Icon className="size-3.5" /> Edit
                           </button>
                         )}
                       </div>
@@ -906,8 +1025,8 @@ export function AiTutorWorkspace({
           </div>
         </div>
 
-        {/* Message Composer */}
-        <div className="border-t border-[#34D399]/20 bg-[#0D231B]/88 px-4 py-3 backdrop-blur-xl">
+        {/* Message Composer (Clean 44px single-line input + 44px controls — zero placeholder clipping!) */}
+        <div className="border-t border-[#34D399]/20 bg-[#0D231B]/92 px-3 py-2.5 backdrop-blur-xl sm:px-4 sm:py-3">
           <div className="mx-auto w-full max-w-3xl">
             {attachment && (
               <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-[#34D399]/40 bg-[#132E25] px-3 py-1 text-xs text-[#5EEAD4]">
@@ -929,7 +1048,7 @@ export function AiTutorWorkspace({
                 e.preventDefault();
                 handleSend();
               }}
-              className="flex items-end gap-2 rounded-2xl border border-[#34D399]/30 bg-[#0A1C16]/95 p-2 focus-within:border-[#EAC36F]"
+              className="flex items-center gap-1.5 rounded-2xl border border-[#34D399]/30 bg-[#0A1C16]/95 p-1.5 focus-within:border-[#EAC36F]"
             >
               <input
                 ref={fileInputRef}
@@ -942,23 +1061,18 @@ export function AiTutorWorkspace({
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 aria-label="Attach text or image"
-                className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-xl text-[#A5C4B8] hover:bg-white/10 hover:text-[#F5F7F2]"
+                className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-xl text-[#A5C4B8] hover:bg-white/10 hover:text-[#F5F7F2]"
               >
                 <PaperclipIcon className="size-4" />
               </button>
 
-              <textarea
+              <input
+                type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey) {
-                    e.preventDefault();
-                    handleSend();
-                  }
-                }}
-                rows={1}
-                placeholder={`Ask your German ${activeModeSpec.label}… (Enter to send)`}
-                className="max-h-32 min-h-[36px] flex-1 resize-none bg-transparent py-2 text-sm text-[#F5F7F2] placeholder:text-[#A5C4B8] focus:outline-none"
+                placeholder="Ask your German tutor…"
+                aria-label="Ask your German tutor"
+                className="h-11 min-w-0 flex-1 bg-transparent px-1 text-sm text-[#F5F7F2] placeholder:text-[#A5C4B8] focus:outline-none"
               />
 
               <button
@@ -966,7 +1080,7 @@ export function AiTutorWorkspace({
                 onClick={toggleVoiceInput}
                 aria-label={listening ? "Listening…" : "Voice input"}
                 className={cn(
-                  "grid size-9 shrink-0 cursor-pointer place-items-center rounded-xl transition-colors",
+                  "grid size-11 shrink-0 cursor-pointer place-items-center rounded-xl transition-colors",
                   listening
                     ? "bg-rose-500/25 text-rose-300"
                     : "text-[#A5C4B8] hover:bg-white/10 hover:text-[#5EEAD4]",
@@ -980,7 +1094,7 @@ export function AiTutorWorkspace({
                   type="button"
                   onClick={stopStreaming}
                   aria-label="Stop generating"
-                  className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-rose-500/25 px-3 text-xs font-semibold text-rose-200 hover:bg-rose-500/40"
+                  className="inline-flex h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-rose-500/25 px-3 text-xs font-semibold text-rose-200 hover:bg-rose-500/40"
                 >
                   <SquareIcon className="size-3.5" /> Stop
                 </button>
@@ -989,7 +1103,7 @@ export function AiTutorWorkspace({
                   type="submit"
                   disabled={!input.trim()}
                   aria-label="Send message"
-                  className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-xl bg-gradient-to-r from-[#10B981] to-[#059669] text-[#071712] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-xl bg-gradient-to-r from-[#10B981] to-[#059669] text-[#071712] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <SendIcon className="size-4" />
                 </button>

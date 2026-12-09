@@ -76,9 +76,15 @@ function speakGerman(text: string, rate = 0.94) {
 export default function PublicWorldExperience({
   fullscreen = false,
   compact = false,
+  onStartAcademy,
+  onOpenTutor,
+  onOpenDailyMission,
 }: {
   fullscreen?: boolean;
   compact?: boolean;
+  onStartAcademy?: () => void;
+  onOpenTutor?: () => void;
+  onOpenDailyMission?: () => void;
 }) {
   const [save, setSave] = useState<OpenWorldSaveState>(() =>
     typeof window !== "undefined" ? loadOpenWorldSave("guest") : defaultOpenWorldSave(),
@@ -247,46 +253,46 @@ export default function PublicWorldExperience({
 
   return (
     <div className={cn("relative flex flex-col", compact ? "h-full" : fullscreen ? "h-full gap-3" : "w-full gap-3")}>
-      {/* GTA-Style Top Command Bar (full bar standalone; slim corner pills in compact mode) */}
+      {/* GTA-Style Top Command Bar (desktop-only corner pills in compact mode so mobile never stacks 3 bars) */}
       {compact ? (
-        <div className="pointer-events-none absolute top-14 left-3 z-20 flex flex-wrap items-center gap-1.5">
+        <div className="pointer-events-none absolute top-16 left-4 z-20 hidden flex-wrap items-center gap-2 md:flex">
           <button
             type="button"
             onClick={() => setPanel((p) => (p === "map" ? "none" : "map"))}
             className={cn(
-              "pointer-events-auto inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold backdrop-blur-md transition-colors",
+              "pointer-events-auto inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold backdrop-blur-md transition-colors",
               panel === "map"
-                ? "border-sky-400 bg-sky-500/30 text-white"
-                : "border-white/15 bg-[#0B0E14]/80 text-[#DCE7F8] hover:border-sky-400/60",
+                ? "border-[#34D399] bg-[#10B981]/30 text-white"
+                : "border-[#34D399]/25 bg-[#0A1C16]/85 text-[#D8F3E8] hover:border-[#34D399]",
             )}
           >
-            <MapIcon className="size-3.5 text-[#38BDF8]" aria-hidden />
+            <MapIcon className="size-3.5 text-[#5EEAD4]" aria-hidden />
             Map ({save.discoveredDistricts.length}/8)
           </button>
           <button
             type="button"
             onClick={() => setPanel((p) => (p === "missions" ? "none" : "missions"))}
             className={cn(
-              "pointer-events-auto inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold backdrop-blur-md transition-colors",
+              "pointer-events-auto inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold backdrop-blur-md transition-colors",
               panel === "missions"
-                ? "border-amber-400 bg-amber-500/30 text-white"
-                : "border-white/15 bg-[#0B0E14]/80 text-[#DCE7F8] hover:border-amber-400/60",
+                ? "border-[#EAC36F] bg-[#EAC36F]/30 text-white"
+                : "border-[#34D399]/25 bg-[#0A1C16]/85 text-[#D8F3E8] hover:border-[#EAC36F]",
             )}
           >
-            <FlagIcon className="size-3.5 text-[#D7B56D]" aria-hidden />
+            <FlagIcon className="size-3.5 text-[#EAC36F]" aria-hidden />
             Missions ({save.completedMissions.length}/{WORLD_MISSIONS.length})
           </button>
           <button
             type="button"
             onClick={() => setPanel((p) => (p === "avatar" ? "none" : "avatar"))}
             className={cn(
-              "pointer-events-auto inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold backdrop-blur-md transition-colors",
+              "pointer-events-auto inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold backdrop-blur-md transition-colors",
               panel === "avatar"
-                ? "border-violet-400 bg-violet-500/30 text-white"
-                : "border-white/15 bg-[#0B0E14]/80 text-[#DCE7F8] hover:border-violet-400/60",
+                ? "border-[#5EEAD4] bg-[#10B981]/30 text-white"
+                : "border-[#34D399]/25 bg-[#0A1C16]/85 text-[#D8F3E8] hover:border-[#5EEAD4]",
             )}
           >
-            <UserRoundCogIcon className="size-3.5 text-[#A78BFA]" aria-hidden />
+            <UserRoundCogIcon className="size-3.5 text-[#34D399]" aria-hidden />
             Avatar
           </button>
         </div>
@@ -376,15 +382,21 @@ export default function PublicWorldExperience({
           )}
           fallback={
             <Public2DGameFallback
+              discoveredCount={save.discoveredDistricts.length}
+              completedMissionsCount={save.completedMissions.length}
               onTalkNpc={handleInteractNpc}
               onEnterInterior={(id, bId) => handleEnterInterior(id, bId)}
+              onOpenPanel={(next) => setPanel(next)}
+              onStartAcademy={onStartAcademy}
+              onOpenTutor={onOpenTutor}
+              onOpenDailyMission={onOpenDailyMission}
             />
           }
         />
 
         {/* Floating Overlay Drawer for NPC Dialogue, Interior Missions, Fast-Travel Map, Missions & Avatar */}
         {panel !== "none" && (
-          <div className="absolute inset-x-3 top-14 bottom-3 z-20 mx-auto flex max-w-lg flex-col overflow-hidden rounded-3xl border border-white/15 bg-card/96 text-card-foreground shadow-2xl backdrop-blur-xl sm:right-4 sm:left-auto sm:w-[420px]">
+          <div className="absolute inset-x-3 top-15 bottom-[72px] z-20 mx-auto flex max-w-lg flex-col overflow-hidden rounded-3xl border border-[#34D399]/30 bg-card/96 text-card-foreground shadow-2xl backdrop-blur-xl sm:right-4 sm:bottom-18 sm:left-auto sm:w-[420px]">
             {/* NPC LIVE GERMAN DIALOGUE & MISSION OVERLAY */}
             {panel === "npc" && activeNpc && (
               <div className="flex h-full flex-col justify-between gap-4 overflow-y-auto p-5">
@@ -964,68 +976,209 @@ export default function PublicWorldExperience({
 }
 
 function Public2DGameFallback({
+  discoveredCount,
+  completedMissionsCount,
   onTalkNpc,
   onEnterInterior,
+  onOpenPanel,
+  onStartAcademy,
+  onOpenTutor,
+  onOpenDailyMission,
 }: {
+  discoveredCount: number;
+  completedMissionsCount: number;
   onTalkNpc: (npc: WorldNpc) => void;
   onEnterInterior: (id: SimulatorId, buildingId: string) => void;
+  onOpenPanel: (panel: PublicPanel) => void;
+  onStartAcademy?: () => void;
+  onOpenTutor?: () => void;
+  onOpenDailyMission?: () => void;
 }) {
+  const [levelFilter, setLevelFilter] = useState<"ALL" | "A1" | "A2" | "B1" | "B2+">("ALL");
+
+  const filteredDistricts = WORLD_DISTRICTS.filter((d) => {
+    if (levelFilter === "ALL") return true;
+    if (levelFilter === "B2+") return d.level === "B2" || d.level === "C1" || d.level === "C2";
+    return d.level === levelFilter;
+  });
+
+  const starterNpc = WORLD_NPCS[0]!;
+
   return (
-    <div className="relative flex h-full flex-col justify-between overflow-y-auto bg-gradient-to-br from-[#0A1C16] via-[#133329] to-[#173C30] px-5 pt-26 pb-20 text-[#F5F7F2]">
+    <div className="relative flex h-full flex-col overflow-y-auto bg-gradient-to-br from-[#0A1C16] via-[#133329] to-[#173C30] px-4 pt-16 pb-24 text-[#F5F7F2] md:px-6 md:pt-28 md:pb-22">
       {/* Animated Living Emerald & Gold Ambient Background Orbs */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+      <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="animate-emerald-aurora absolute -top-24 -left-16 size-[460px] rounded-full bg-[radial-gradient(circle,rgba(16,185,129,0.28),transparent_70%)] blur-2xl" />
         <div className="animate-emerald-float absolute right-[-60px] bottom-[-40px] size-[480px] rounded-full bg-[radial-gradient(circle,rgba(234,195,111,0.22),transparent_70%)] blur-2xl" />
         <div className="animate-emerald-aurora absolute top-1/3 left-1/2 size-[380px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(94,234,212,0.16),transparent_70%)] blur-2xl" />
       </div>
 
-      <div className="relative z-10">
-        <span className="inline-flex rounded-full border border-[#EAC36F]/45 bg-[#EAC36F]/15 px-3 py-0.5 text-[10px] font-semibold tracking-[0.16em] text-[#EAC36F] uppercase">
-          DeutschAI German Open World · 8 Districts
-        </span>
-        <h2 className="mt-2 font-heading text-2xl font-semibold text-[#F5F7F2]">
-          Explore Berlin, Munich & Hamburg · Speak with 10 German NPCs
-        </h2>
-        <p className="mt-1 text-xs text-[#A5C4B8]">
-          Select any district resident for live German conversation or step directly inside a 3D interior.
-        </p>
-      </div>
-      <div className="relative z-10 mt-5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-        {WORLD_DISTRICTS.map((d) => {
-          const npc = WORLD_NPCS.find((n) => n.districtId === d.id);
-          const b = WORLD_BUILDINGS.find((x) => x.districtId === d.id && x.interiorId);
-          return (
-            <div
-              key={d.id}
-              className="rounded-2xl border border-[#34D399]/25 bg-[#0C221A]/85 p-3.5 backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-[#EAC36F]/60"
+      <div className="relative z-10 mx-auto w-full max-w-6xl space-y-5">
+        {/* STEP 1: CLEAR GUIDED LEARNING START CARD (Single unmistakable primary action) */}
+        <section className="rounded-3xl border border-[#34D399]/35 bg-[#0B2119]/90 p-4 shadow-[0_18px_48px_rgba(3,12,9,0.55)] backdrop-blur-xl sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#EAC36F]/45 bg-[#EAC36F]/15 px-3 py-1 text-[11px] font-semibold text-[#EAC36F]">
+              <SparklesIcon className="size-3.5" aria-hidden />
+              Recommended First Step · A1 Beginner
+            </span>
+            <span className="text-xs font-medium text-[#A5C4B8]">
+              100% Free · Instant Practice
+            </span>
+          </div>
+
+          <h1 className="mt-3 font-heading text-2xl leading-tight font-semibold text-[#F5F7F2] sm:text-3xl">
+            Willkommen! Start learning German in 3 minutes
+          </h1>
+          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#A5C4B8]">
+            Follow structured A1–C2 lessons, practice real German conversations with city residents,
+            or ask your personal AI Tutor anytime.
+          </p>
+
+          {/* Primary + Secondary Action Buttons (All >= 44px thumb-friendly targets) */}
+          <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
+            <button
+              type="button"
+              onClick={() => {
+                if (onStartAcademy) onStartAcademy();
+                else onTalkNpc(starterNpc);
+              }}
+              className="inline-flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#10B981] to-[#059669] px-5 text-sm font-bold text-[#071712] shadow-[0_10px_28px_rgba(16,185,129,0.35)] transition-transform active:scale-[0.99] sm:flex-none"
             >
-              <p lang="de" className="font-heading text-sm font-semibold text-[#F5F7F2]">
-                {d.nameDe} <span className="text-[#EAC36F]">({d.level})</span>
+              Start A1 Lesson 1 →
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (onOpenDailyMission) onOpenDailyMission();
+                else onTalkNpc(starterNpc);
+              }}
+              className="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-[#EAC36F]/45 bg-[#EAC36F]/15 px-4 text-sm font-semibold text-[#EAC36F] hover:bg-[#EAC36F]/25 sm:flex-none"
+            >
+              <FlagIcon className="size-4" aria-hidden />
+              Café Mission (+100 XP)
+            </button>
+
+            {onOpenTutor && (
+              <button
+                type="button"
+                onClick={onOpenTutor}
+                className="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-[#34D399]/35 bg-[#132E25] px-4 text-sm font-semibold text-[#D8F3E8] hover:border-[#5EEAD4] sm:flex-none"
+              >
+                <MessagesSquareIcon className="size-4 text-[#5EEAD4]" aria-hidden />
+                Ask AI Tutor
+              </button>
+            )}
+          </div>
+
+          {/* Tidy Mobile City Controls (Replaces the overlapping floating pill bar) */}
+          <div className="mt-4 grid grid-cols-3 gap-2 border-t border-[#34D399]/15 pt-3.5 md:hidden">
+            <button
+              type="button"
+              onClick={() => onOpenPanel("map")}
+              className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#34D399]/25 bg-[#0A1C16] px-2 text-xs font-semibold text-[#D8F3E8]"
+            >
+              <MapIcon className="size-3.5 text-[#5EEAD4]" aria-hidden />
+              Map ({discoveredCount}/8)
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenPanel("missions")}
+              className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#34D399]/25 bg-[#0A1C16] px-2 text-xs font-semibold text-[#D8F3E8]"
+            >
+              <FlagIcon className="size-3.5 text-[#EAC36F]" aria-hidden />
+              Missions ({completedMissionsCount})
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenPanel("avatar")}
+              className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#34D399]/25 bg-[#0A1C16] px-2 text-xs font-semibold text-[#D8F3E8]"
+            >
+              <UserRoundCogIcon className="size-3.5 text-[#34D399]" aria-hidden />
+              Avatar
+            </button>
+          </div>
+        </section>
+
+        {/* STEP 2: REAL-WORLD GERMAN DISTRICTS WITH LEVEL FILTER */}
+        <section className="space-y-3">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="font-heading text-lg font-semibold text-[#F5F7F2]">
+                Practice in Real German Locations
+              </h2>
+              <p className="text-xs text-[#A5C4B8]">
+                Filter by your CEFR level, talk to a local resident, or step inside to drill phrases.
               </p>
-              <p className="text-[11px] text-[#A5C4B8]">{d.nameEn}</p>
-              <div className="mt-2.5 flex flex-wrap gap-1.5">
-                {npc && (
-                  <button
-                    type="button"
-                    onClick={() => onTalkNpc(npc)}
-                    className="cursor-pointer rounded-full border border-[#34D399]/35 bg-[#132E25] px-2.5 py-1 text-[11px] font-medium text-[#D8F3E8] hover:border-[#5EEAD4] hover:bg-[#173C30]"
-                  >
-                    Talk: {npc.name}
-                  </button>
-                )}
-                {b?.interiorId && (
-                  <button
-                    type="button"
-                    onClick={() => b.interiorId && onEnterInterior(b.interiorId, b.id)}
-                    className="cursor-pointer rounded-full bg-gradient-to-r from-[#EAC36F] to-[#F59E0B] px-2.5 py-1 text-[11px] font-semibold text-[#0A1C16] hover:opacity-95"
-                  >
-                    Enter {b.nameEn}
-                  </button>
-                )}
-              </div>
             </div>
-          );
-        })}
+            <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
+              {(["ALL", "A1", "A2", "B1", "B2+"] as const).map((lvl) => (
+                <button
+                  key={lvl}
+                  type="button"
+                  onClick={() => setLevelFilter(lvl)}
+                  className={cn(
+                    "min-h-10 shrink-0 cursor-pointer rounded-full border px-3.5 text-xs font-semibold transition-colors",
+                    levelFilter === lvl
+                      ? "border-[#34D399] bg-[#10B981] text-[#071712]"
+                      : "border-[#34D399]/25 bg-[#0C221A]/85 text-[#A5C4B8] hover:text-white",
+                  )}
+                >
+                  {lvl === "ALL" ? "All Levels" : lvl}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {filteredDistricts.map((d) => {
+              const npc = WORLD_NPCS.find((n) => n.districtId === d.id);
+              const b = WORLD_BUILDINGS.find((x) => x.districtId === d.id && x.interiorId);
+              return (
+                <div
+                  key={d.id}
+                  className="flex flex-col justify-between rounded-2xl border border-[#34D399]/25 bg-[#0C221A]/88 p-4 backdrop-blur-md transition-all hover:border-[#EAC36F]/60"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="rounded-full bg-[#EAC36F]/20 px-2.5 py-0.5 text-[11px] font-bold text-[#EAC36F]">
+                        {d.level}
+                      </span>
+                      <span className="text-[11px] text-[#5EEAD4]">{d.nameEn}</span>
+                    </div>
+                    <p lang="de" className="mt-2 font-heading text-base font-semibold text-[#F5F7F2]">
+                      {d.nameDe}
+                    </p>
+                    <p className="mt-0.5 text-xs text-[#A5C4B8]">{d.inspiration}</p>
+                  </div>
+
+                  <div className="mt-3.5 grid gap-2">
+                    {npc && (
+                      <button
+                        type="button"
+                        onClick={() => onTalkNpc(npc)}
+                        className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#34D399]/35 bg-[#132E25] px-3 text-xs font-semibold text-[#D8F3E8] hover:border-[#5EEAD4] hover:bg-[#173C30]"
+                      >
+                        <MessagesSquareIcon className="size-3.5 text-[#5EEAD4]" aria-hidden />
+                        Talk to {npc.name}
+                      </button>
+                    )}
+                    {b?.interiorId && (
+                      <button
+                        type="button"
+                        onClick={() => b.interiorId && onEnterInterior(b.interiorId, b.id)}
+                        className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#EAC36F] to-[#D99B38] px-3 text-xs font-bold text-[#0A1C16] hover:opacity-95"
+                      >
+                        <DoorOpenIcon className="size-3.5" aria-hidden />
+                        Enter {b.nameEn}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
       </div>
     </div>
   );
