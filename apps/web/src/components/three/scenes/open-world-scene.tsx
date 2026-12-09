@@ -69,6 +69,8 @@ export interface OpenWorldSceneProps {
   teleportTarget: { x: number; z: number; id: number } | null;
   controlsLocked: boolean;
   celebrationTick: number;
+  /** When embedded inside UniversePlayground (Home `/`), offset HUD safely clear of top & bottom nav bars. */
+  embeddedInUniverse?: boolean;
   onDistrictChange: (districtId: DistrictId) => void;
   onPositionSave: (x: number, z: number) => void;
   onInteractNpc: (npc: WorldNpc) => void;
@@ -114,6 +116,7 @@ export default function OpenWorldScene({
   teleportTarget,
   controlsLocked,
   celebrationTick,
+  embeddedInUniverse = false,
   onDistrictChange,
   onPositionSave,
   onInteractNpc,
@@ -137,7 +140,12 @@ export default function OpenWorldScene({
   const cameraYawRef = useRef(0);
   const cameraPitchRef = useRef(0.32);
   const cameraDistRef = useRef(8.6);
-  const dragRef = useRef({ active: false, lastX: 0, lastY: 0 });
+  const dragRef = useRef<{ active: boolean; pointerId: number | null; lastX: number; lastY: number }>({
+    active: false,
+    pointerId: null,
+    lastX: 0,
+    lastY: 0,
+  });
   const mobileInputRef = useRef<MobileControlInput>({
     moveX: 0,
     moveY: 0,
@@ -190,12 +198,14 @@ export default function OpenWorldScene({
     if (!el) return;
     const onDown = (e: PointerEvent) => {
       if ((e.target as HTMLElement | null)?.closest("button,[data-hud-control]")) return;
+      if (dragRef.current.active) return;
       dragRef.current.active = true;
+      dragRef.current.pointerId = e.pointerId;
       dragRef.current.lastX = e.clientX;
       dragRef.current.lastY = e.clientY;
     };
     const onMove = (e: PointerEvent) => {
-      if (!dragRef.current.active) return;
+      if (!dragRef.current.active || dragRef.current.pointerId !== e.pointerId) return;
       const dx = e.clientX - dragRef.current.lastX;
       const dy = e.clientY - dragRef.current.lastY;
       dragRef.current.lastX = e.clientX;
@@ -203,8 +213,10 @@ export default function OpenWorldScene({
       cameraYawRef.current -= dx * 0.0075;
       cameraPitchRef.current = MathUtils.clamp(cameraPitchRef.current + dy * 0.005, 0.14, 0.78);
     };
-    const onUp = () => {
+    const onUp = (e: PointerEvent) => {
+      if (dragRef.current.pointerId !== e.pointerId) return;
       dragRef.current.active = false;
+      dragRef.current.pointerId = null;
     };
     const onWheel = (e: WheelEvent) => {
       if (Math.abs(e.deltaY) < 1) return;
@@ -235,11 +247,22 @@ export default function OpenWorldScene({
         return;
       }
       if (controlsLocked) return;
-      if (introActive && (e.code === "Space" || e.code === "Enter")) {
-        e.preventDefault();
+      if (
+        introActive &&
+        (e.code === "Space" ||
+          e.code === "Enter" ||
+          e.code === "KeyW" ||
+          e.code === "KeyA" ||
+          e.code === "KeyS" ||
+          e.code === "KeyD" ||
+          e.code.startsWith("Arrow"))
+      ) {
         GameEngine.markIntroSeen();
         setIntroActive(false);
-        return;
+        if (e.code === "Space" || e.code === "Enter") {
+          e.preventDefault();
+          return;
+        }
       }
       if (e.code === "KeyE") {
         if (nearby?.kind === "npc") {
@@ -253,6 +276,10 @@ export default function OpenWorldScene({
         setDriving((d) => !d);
       } else if (e.code === "KeyM") {
         onOpenMap();
+      } else if (e.code === "KeyC") {
+        // Recenter camera smoothly behind player
+        cameraYawRef.current = playerRef.current.heading + Math.PI;
+        cameraPitchRef.current = 0.32;
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -336,6 +363,7 @@ export default function OpenWorldScene({
           cameraYawRef={cameraYawRef}
           cameraPitchRef={cameraPitchRef}
           cameraDistRef={cameraDistRef}
+          dragRef={dragRef}
           driving={driving}
           focusNpc={activeNpc}
           reducedMotion={reducedMotion}
@@ -363,35 +391,45 @@ export default function OpenWorldScene({
         />
       </SceneCanvas>
 
-      {/* GTA-Style Aerial-to-Street Cinematic Intro Overlay */}
+      {/* Brief Emerald-Gold Aerial-to-Street Intro Overlay (safely clear of nav bars; skips on any input) */}
       {introActive && (
-        <div className="pointer-events-none absolute inset-0 z-30 flex flex-col justify-between bg-gradient-to-b from-[#0B0E14]/70 via-transparent to-[#0B0E14]/85 p-5 sm:p-8">
+        <div
+          onClick={() => {
+            GameEngine.markIntroSeen();
+            setIntroActive(false);
+          }}
+          className={cn(
+            "pointer-events-auto absolute inset-0 z-20 flex flex-col justify-between bg-gradient-to-b from-[#071611]/70 via-transparent to-[#071611]/85 px-4 sm:px-8",
+            embeddedInUniverse ? "pt-16 pb-20 md:pt-18 md:pb-20" : "py-5 sm:py-8",
+          )}
+        >
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-[11px] font-semibold tracking-[0.26em] text-[#38BDF8] uppercase">
-                DeutschAI · Grand Open World
+              <p className="text-[11px] font-semibold tracking-[0.22em] text-[#5EEAD4] uppercase">
+                DeutschAI · German Open World
               </p>
-              <p className="mt-1 font-heading text-2xl font-semibold text-[#F4F7FB] sm:text-4xl">
+              <p className="mt-1 font-heading text-2xl font-semibold text-[#F5F7F2] sm:text-4xl">
                 Willkommen in Berlin
               </p>
-              <p className="mt-0.5 text-xs text-[#D7B56D]">
+              <p className="mt-0.5 text-xs text-[#EAC36F]">
                 8 German Districts · 10 AI Residents · 6 CEFR Academy Buildings
               </p>
             </div>
             <button
               type="button"
-              onClick={() => {
+              onClick={(e) => {
+                e.stopPropagation();
                 GameEngine.markIntroSeen();
                 setIntroActive(false);
               }}
-              className="pointer-events-auto cursor-pointer rounded-full border border-sky-400/50 bg-[#0B0E14]/85 px-4 py-1.5 text-xs font-semibold text-[#F4F7FB] backdrop-blur-md transition-colors hover:bg-sky-500/30"
+              className="pointer-events-auto min-h-10 shrink-0 cursor-pointer rounded-full border border-[#34D399]/55 bg-[#0A1C16]/90 px-4 text-xs font-semibold text-[#F5F7F2] backdrop-blur-md transition-colors hover:bg-[#10B981]/30"
             >
-              Skip Intro (Space)
+              Skip Intro
             </button>
           </div>
-          <div className="flex items-center justify-between text-[11px] tracking-[0.18em] text-[#9AA7BD] uppercase">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] tracking-[0.14em] text-[#A5C4B8] uppercase">
             <span>Descending to Altstadt &amp; Zentrum…</span>
-            <span>WASD Move · F Drive · E Talk · Esc Pause</span>
+            <span className="hidden sm:inline">WASD Move · F Drive · E Talk · C Recenter</span>
           </div>
         </div>
       )}
@@ -452,32 +490,73 @@ export default function OpenWorldScene({
         ))}
       </div>
 
-      {/* TOP HUD: Current District Banner (left) + Atmosphere / Weather / Sound (right) */}
+      {/* TOP HUD: Current District Banner (left) + Atmosphere / Weather / Sound (right) — safely below top nav */}
       <div
-        className="pointer-events-none absolute inset-x-2.5 top-2.5 flex items-start justify-between gap-2 sm:inset-x-3.5 sm:top-3.5"
+        className={cn(
+          "pointer-events-none absolute inset-x-3 flex items-start justify-between gap-2 sm:inset-x-4",
+          embeddedInUniverse ? "top-15 sm:top-16" : "top-2.5 sm:top-3.5",
+        )}
         aria-hidden
       >
-        <div className="rounded-2xl border border-white/15 bg-sidebar/84 px-3 py-1.5 text-sidebar-foreground shadow-raised backdrop-blur-md">
+        <div className="rounded-2xl border border-[#34D399]/30 bg-[#0A1C16]/88 px-3 py-1.5 text-[#F5F7F2] shadow-raised backdrop-blur-md">
           <div className="flex items-center gap-1.5">
             <span
-              className="size-2 rounded-full"
+              className="size-2 shrink-0 rounded-full"
               style={{ backgroundColor: currentDistrict.accentColor }}
             />
             <span lang="de" className="font-heading text-xs font-semibold sm:text-sm">
               {currentDistrict.nameDe}
             </span>
-            <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold text-stamp">
+            <span className="rounded-full bg-[#EAC36F]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#EAC36F]">
               {currentDistrict.level}
             </span>
           </div>
-          <p className="text-[10px] text-sidebar-muted-foreground max-sm:hidden">
+          <p className="text-[10px] text-[#A5C4B8] max-sm:hidden">
             {currentDistrict.nameEn} · {currentDistrict.inspiration}
           </p>
         </div>
 
-        <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-1">
-          {/* Day/Night cycle */}
-          <div className="flex items-center gap-0.5 rounded-full border border-white/15 bg-sidebar/80 p-0.5 backdrop-blur-md">
+        <div className="pointer-events-auto flex items-center justify-end gap-1.5">
+          {/* Compact Single-Tap Time & Weather Cycle on Mobile; Full Selector on Desktop */}
+          <button
+            type="button"
+            tabIndex={-1}
+            title="Cycle time of day"
+            onClick={() => {
+              const order: SceneMood[] = ["evening", "night", "dawn"];
+              setMood(order[(order.indexOf(mood) + 1) % order.length]!);
+            }}
+            className="grid size-10 cursor-pointer place-items-center rounded-full border border-[#34D399]/30 bg-[#0A1C16]/88 text-[#EAC36F] backdrop-blur-md sm:hidden"
+          >
+            {mood === "night" ? (
+              <MoonIcon className="size-4" />
+            ) : mood === "dawn" ? (
+              <SunIcon className="size-4" />
+            ) : (
+              <SunriseIcon className="size-4" />
+            )}
+          </button>
+          <button
+            type="button"
+            tabIndex={-1}
+            title="Cycle weather"
+            onClick={() => {
+              const order: WeatherMode[] = ["clear", "rain", "snow"];
+              setWeather(order[(order.indexOf(weather) + 1) % order.length]!);
+            }}
+            className="grid size-10 cursor-pointer place-items-center rounded-full border border-[#34D399]/30 bg-[#0A1C16]/88 text-[#5EEAD4] backdrop-blur-md sm:hidden"
+          >
+            {weather === "rain" ? (
+              <CloudRainIcon className="size-4" />
+            ) : weather === "snow" ? (
+              <SnowflakeIcon className="size-4" />
+            ) : (
+              <SunIcon className="size-4" />
+            )}
+          </button>
+
+          {/* Desktop Day/Night cycle */}
+          <div className="hidden items-center gap-0.5 rounded-full border border-[#34D399]/25 bg-[#0A1C16]/88 p-1 backdrop-blur-md sm:flex">
             {MOOD_BTNS.map(({ id, icon: Icon, label }) => (
               <button
                 key={id}
@@ -486,19 +565,19 @@ export default function OpenWorldScene({
                 title={label}
                 onClick={() => setMood(id)}
                 className={cn(
-                  "inline-flex cursor-pointer items-center gap-1 rounded-full px-2 py-1 text-[10px] font-medium transition-colors",
+                  "inline-flex size-7 cursor-pointer items-center justify-center rounded-full transition-colors",
                   mood === id
-                    ? "bg-stamp text-stamp-foreground"
-                    : "text-sidebar-foreground/80 hover:bg-white/10",
+                    ? "bg-[#EAC36F] text-[#0A1C16]"
+                    : "text-[#A5C4B8] hover:bg-white/10 hover:text-white",
                 )}
               >
-                <Icon className="size-3" />
+                <Icon className="size-3.5" />
               </button>
             ))}
           </div>
 
-          {/* Weather cycle */}
-          <div className="flex items-center gap-0.5 rounded-full border border-white/15 bg-sidebar/80 p-0.5 backdrop-blur-md">
+          {/* Desktop Weather cycle */}
+          <div className="hidden items-center gap-0.5 rounded-full border border-[#34D399]/25 bg-[#0A1C16]/88 p-1 backdrop-blur-md sm:flex">
             {WEATHER_BTNS.map(({ id, icon: Icon, label }) => (
               <button
                 key={id}
@@ -507,13 +586,13 @@ export default function OpenWorldScene({
                 title={label}
                 onClick={() => setWeather(id)}
                 className={cn(
-                  "inline-flex cursor-pointer items-center gap-1 rounded-full px-2 py-1 text-[10px] font-medium transition-colors",
+                  "inline-flex size-7 cursor-pointer items-center justify-center rounded-full transition-colors",
                   weather === id
-                    ? "bg-stamp text-stamp-foreground"
-                    : "text-sidebar-foreground/80 hover:bg-white/10",
+                    ? "bg-[#10B981] text-[#071712]"
+                    : "text-[#A5C4B8] hover:bg-white/10 hover:text-white",
                 )}
               >
-                <Icon className="size-3" />
+                <Icon className="size-3.5" />
               </button>
             ))}
           </div>
@@ -524,41 +603,46 @@ export default function OpenWorldScene({
             onClick={toggleAmbience}
             title={ambienceOn ? "Mute city ambience" : "Play German city ambience"}
             className={cn(
-              "inline-flex cursor-pointer items-center rounded-full border p-1.5 backdrop-blur-md transition-colors",
+              "grid size-10 cursor-pointer place-items-center rounded-full border backdrop-blur-md transition-colors sm:size-9",
               ambienceOn
-                ? "border-stamp bg-stamp text-stamp-foreground"
-                : "border-white/15 bg-sidebar/80 text-sidebar-foreground hover:bg-sidebar",
+                ? "border-[#EAC36F] bg-[#EAC36F] text-[#0A1C16]"
+                : "border-[#34D399]/30 bg-[#0A1C16]/88 text-[#D8F3E8] hover:border-[#34D399]",
             )}
           >
-            {ambienceOn ? <Volume2Icon className="size-3.5" /> : <VolumeXIcon className="size-3.5" />}
+            {ambienceOn ? <Volume2Icon className="size-4" /> : <VolumeXIcon className="size-4" />}
           </button>
         </div>
       </div>
 
-      {/* CENTER-BOTTOM PROXIMITY INTERACTION PROMPT ("Press E or Tap") */}
+      {/* CENTER-BOTTOM PROXIMITY INTERACTION PROMPT ("Press E or Tap") — always above joystick & bottom nav */}
       {nearby && !controlsLocked && (
-        <div className="pointer-events-auto absolute bottom-20 left-1/2 -translate-x-1/2 sm:bottom-5">
+        <div
+          className={cn(
+            "pointer-events-auto absolute left-1/2 z-10 -translate-x-1/2",
+            embeddedInUniverse ? "bottom-[204px] md:bottom-[84px]" : "bottom-28 sm:bottom-6",
+          )}
+        >
           <button
             type="button"
             onClick={triggerNearbyInteraction}
-            className="flex cursor-pointer items-center gap-2 rounded-full border border-stamp bg-sidebar/94 px-4 py-2 text-xs font-semibold text-sidebar-foreground shadow-raised backdrop-blur-md transition-transform hover:scale-105 sm:text-sm"
+            className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-[#EAC36F] bg-[#0A1C16]/94 px-4 text-xs font-semibold text-[#F5F7F2] shadow-raised backdrop-blur-md transition-transform hover:scale-105 sm:text-sm"
           >
-            <span className="grid size-6 place-items-center rounded-full bg-stamp font-heading text-xs font-bold text-stamp-foreground">
+            <span className="grid size-6 place-items-center rounded-full bg-[#EAC36F] font-heading text-xs font-bold text-[#0A1C16]">
               E
             </span>
             {nearby.kind === "npc" ? (
               <>
-                <MessagesSquareIcon className="size-3.5 text-stamp" aria-hidden />
+                <MessagesSquareIcon className="size-4 text-[#5EEAD4]" aria-hidden />
                 <span>
                   Talk to <strong>{nearby.npc.name}</strong>{" "}
-                  <span lang="de" className="text-sidebar-muted-foreground max-sm:hidden">
+                  <span lang="de" className="text-[#A5C4B8] max-sm:hidden">
                     ({nearby.npc.roleDe})
                   </span>
                 </span>
               </>
             ) : (
               <>
-                <DoorOpenIcon className="size-3.5 text-stamp" aria-hidden />
+                <DoorOpenIcon className="size-4 text-[#EAC36F]" aria-hidden />
                 <span>
                   Enter <strong lang="de">{nearby.building.nameDe}</strong>
                 </span>
@@ -568,10 +652,13 @@ export default function OpenWorldScene({
         </div>
       )}
 
-      {/* BOTTOM-LEFT: GTA-Inspired Circular Radar Minimap (desktop) + Virtual Mobile Joystick (touch/mobile) */}
+      {/* BOTTOM-LEFT: Circular Radar Minimap (desktop) + Responsive Mobile Virtual Joystick (safely above bottom nav!) */}
       <div
         data-hud-control
-        className="pointer-events-auto absolute bottom-3 left-3 flex items-end gap-2.5"
+        className={cn(
+          "pointer-events-auto absolute left-3 z-10 flex items-end gap-2.5",
+          embeddedInUniverse ? "bottom-[76px] md:bottom-[74px]" : "bottom-3",
+        )}
       >
         <RadarMinimap
           playerX={radarState.x}
@@ -580,29 +667,53 @@ export default function OpenWorldScene({
           missionBeaconAt={missionBeaconAt}
           onClick={onOpenMap}
         />
-        <MobileVirtualJoystick mobileInputRef={mobileInputRef} />
+        <MobileVirtualJoystick
+          mobileInputRef={mobileInputRef}
+          onFirstTouch={() => {
+            if (introActive) {
+              GameEngine.markIntroSeen();
+              setIntroActive(false);
+            }
+          }}
+        />
       </div>
 
-      {/* BOTTOM-RIGHT: Drive/Walk Toggle + Speedometer + Controls + Mobile Touch Actions */}
+      {/* BOTTOM-RIGHT: Drive/Walk Toggle + Recenter + Jump + Map + Clean Controls Hint (safely above bottom nav!) */}
       <div
         data-hud-control
-        className="pointer-events-auto absolute right-3 bottom-3 flex flex-col items-end gap-2"
+        className={cn(
+          "pointer-events-auto absolute right-3 z-10 flex flex-col items-end gap-2",
+          embeddedInUniverse ? "bottom-[76px] md:bottom-[74px]" : "bottom-3",
+        )}
       >
         <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            aria-label="Recenter camera behind character"
+            title="Recenter Camera (C)"
+            onClick={() => {
+              cameraYawRef.current = playerRef.current.heading + Math.PI;
+              cameraPitchRef.current = 0.32;
+            }}
+            className="grid size-11 cursor-pointer place-items-center rounded-full border border-[#34D399]/30 bg-[#0A1C16]/88 text-[#5EEAD4] shadow-raised backdrop-blur-md hover:border-[#34D399] active:scale-95 sm:size-10"
+          >
+            <CompassIcon className="size-4" />
+          </button>
+
           <button
             type="button"
             onClick={() => setDriving((d) => !d)}
             title="Toggle Drive German Car / Walk (F)"
             className={cn(
-              "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold shadow-raised backdrop-blur-md transition-colors",
+              "inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold shadow-raised backdrop-blur-md transition-colors sm:min-h-10",
               driving
-                ? "border-stamp bg-stamp text-stamp-foreground"
-                : "border-white/20 bg-sidebar/88 text-sidebar-foreground hover:border-stamp",
+                ? "border-[#EAC36F] bg-[#EAC36F] text-[#0A1C16]"
+                : "border-[#34D399]/35 bg-[#0A1C16]/90 text-[#F5F7F2] hover:border-[#EAC36F]",
             )}
           >
-            {driving ? <CarFrontIcon className="size-3.5" /> : <FootprintsIcon className="size-3.5" />}
+            {driving ? <CarFrontIcon className="size-4" /> : <FootprintsIcon className="size-4 text-[#5EEAD4]" />}
             <span>
-              {driving ? `Driving · ${radarState.speedKmh} km/h` : "Drive Car (F)"}
+              {driving ? `${radarState.speedKmh} km/h` : "Drive"}
             </span>
           </button>
 
@@ -616,7 +727,7 @@ export default function OpenWorldScene({
                   e.stopPropagation();
                   mobileInputRef.current.jumpRequested = true;
                 }}
-                className="grid size-10 cursor-pointer place-items-center rounded-full border border-white/20 bg-sidebar/85 text-sidebar-foreground shadow-raised backdrop-blur-md active:scale-95"
+                className="grid size-11 cursor-pointer place-items-center rounded-full border border-[#34D399]/35 bg-[#0A1C16]/90 text-[#F5F7F2] shadow-raised backdrop-blur-md active:scale-95"
               >
                 <ArrowUpIcon className="size-4" />
               </button>
@@ -625,16 +736,16 @@ export default function OpenWorldScene({
               type="button"
               aria-label="Open City Map"
               onClick={onOpenMap}
-              className="grid size-10 cursor-pointer place-items-center rounded-full border border-stamp/60 bg-sidebar/85 text-stamp shadow-raised backdrop-blur-md active:scale-95"
+              className="grid size-11 cursor-pointer place-items-center rounded-full border border-[#EAC36F]/60 bg-[#0A1C16]/90 text-[#EAC36F] shadow-raised backdrop-blur-md active:scale-95"
             >
               <MapIcon className="size-4" />
             </button>
           </div>
         </div>
 
-        <div className="hidden items-center gap-1.5 rounded-full border border-white/12 bg-sidebar/78 px-3 py-1.5 text-[11px] text-sidebar-foreground/90 backdrop-blur-md lg:inline-flex">
-          <CompassIcon className="size-3 text-stamp" />
-          <span>WASD Move · F Drive Car · Shift Sprint · Space Jump · E Talk/Enter · M Map</span>
+        <div className="hidden items-center gap-1.5 rounded-full border border-[#34D399]/25 bg-[#0A1C16]/84 px-3 py-1.5 text-[11px] text-[#D8F3E8] backdrop-blur-md lg:inline-flex">
+          <CompassIcon className="size-3.5 text-[#EAC36F]" />
+          <span>WASD Move · Drag Orbit · F Drive · E Talk · C Recenter</span>
         </div>
       </div>
     </div>
@@ -647,11 +758,18 @@ const _camGoalLook = new Vector3();
 const _camPos = new Vector3();
 const _camLook = new Vector3();
 
+function shortestYawDelta(from: number, to: number): number {
+  let diff = (to - from + Math.PI) % (Math.PI * 2);
+  if (diff < 0) diff += Math.PI * 2;
+  return diff - Math.PI;
+}
+
 function ThirdPersonCameraRig({
   playerRef,
   cameraYawRef,
   cameraPitchRef,
   cameraDistRef,
+  dragRef,
   driving,
   focusNpc,
   reducedMotion,
@@ -663,6 +781,7 @@ function ThirdPersonCameraRig({
   cameraYawRef: RefObject<number>;
   cameraPitchRef: RefObject<number>;
   cameraDistRef: RefObject<number>;
+  dragRef: RefObject<{ active: boolean; lastX: number; lastY: number }>;
   driving: boolean;
   focusNpc: WorldNpc | null;
   reducedMotion: boolean;
@@ -677,10 +796,10 @@ function ThirdPersonCameraRig({
     const dt = Math.min(rawDelta, 0.08);
     const p = playerRef.current;
 
-    // Scene 2: GTA-V-style aerial-to-street descent into third-person view
+    // Brief aerial-to-street descent into third-person view (2.2s)
     if (introActive && !reducedMotion) {
       introElapsedRef.current += dt;
-      const t = Math.min(1, introElapsedRef.current / 4.6);
+      const t = Math.min(1, introElapsedRef.current / 2.2);
       const sample = CameraManager.sampleIntroCurve(t, p.x, p.z);
       _camPos.set(sample.pos[0], sample.pos[1], sample.pos[2]);
       _camLook.set(sample.lookAt[0], sample.lookAt[1], sample.lookAt[2]);
@@ -689,6 +808,13 @@ function ThirdPersonCameraRig({
       initialized.current = true;
       if (t >= 1) onIntroComplete();
       return;
+    }
+
+    // Gentle GTA-style auto-follow camera alignment behind player while walking or driving
+    if (!focusNpc && !dragRef.current.active && p.speed > 1.2) {
+      const behindYaw = p.heading + Math.PI;
+      const followRate = driving ? 2.4 : 0.95;
+      cameraYawRef.current += shortestYawDelta(cameraYawRef.current, behindYaw) * Math.min(1, dt * followRate);
     }
 
     // Optional Gamepad right-stick camera orbit
@@ -961,13 +1087,15 @@ function RadarMinimap({
 /** Touch-friendly translucent thumb joystick for mobile & tablet open-world navigation. */
 function MobileVirtualJoystick({
   mobileInputRef,
+  onFirstTouch,
 }: {
   mobileInputRef: RefObject<MobileControlInput>;
+  onFirstTouch?: () => void;
 }) {
   const padRef = useRef<HTMLDivElement>(null);
   const [knob, setKnob] = useState({ x: 0, y: 0, active: false });
   const pointerIdRef = useRef<number | null>(null);
-  const maxRadius = 32;
+  const maxRadius = 38;
 
   const updateFromClient = (clientX: number, clientY: number) => {
     const rect = padRef.current?.getBoundingClientRect();
@@ -1000,6 +1128,7 @@ function MobileVirtualJoystick({
       aria-label="Movement joystick"
       onPointerDown={(e) => {
         e.stopPropagation();
+        onFirstTouch?.();
         pointerIdRef.current = e.pointerId;
         (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
         updateFromClient(e.clientX, e.clientY);
@@ -1015,12 +1144,24 @@ function MobileVirtualJoystick({
         reset();
       }}
       onPointerCancel={reset}
-      className="relative grid size-24 touch-none place-items-center rounded-full border border-white/20 bg-sidebar/65 shadow-raised backdrop-blur-md lg:hidden"
+      className="relative grid size-28 touch-none place-items-center rounded-full border-2 border-[#34D399]/45 bg-[#0A1C16]/78 shadow-raised backdrop-blur-md lg:hidden"
     >
-      <div className="size-10 rounded-full border border-white/15" />
+      <span aria-hidden className="pointer-events-none absolute top-2 text-[9px] text-[#5EEAD4]/70">
+        ▲
+      </span>
+      <span aria-hidden className="pointer-events-none absolute bottom-2 text-[9px] text-[#5EEAD4]/70">
+        ▼
+      </span>
+      <span aria-hidden className="pointer-events-none absolute left-2 text-[9px] text-[#5EEAD4]/70">
+        ◄
+      </span>
+      <span aria-hidden className="pointer-events-none absolute right-2 text-[9px] text-[#5EEAD4]/70">
+        ►
+      </span>
+      <div className="size-11 rounded-full border border-[#34D399]/25" />
       <div
         className={cn(
-          "absolute size-10 rounded-full border border-stamp bg-stamp/90 shadow-md transition-transform duration-75",
+          "absolute size-11 rounded-full border-2 border-[#EAC36F] bg-gradient-to-br from-[#10B981] to-[#059669] shadow-lg transition-transform duration-75",
           knob.active && "scale-105",
         )}
         style={{ transform: `translate3d(${knob.x}px, ${knob.y}px, 0)` }}

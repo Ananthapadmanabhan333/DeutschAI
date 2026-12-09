@@ -242,6 +242,7 @@ export default function PublicWorldExperience({
     teleportTarget,
     controlsLocked: panel !== "none",
     celebrationTick,
+    embeddedInUniverse: compact,
     onDistrictChange: handleDistrictChange,
     onPositionSave: handlePositionSave,
     onInteractNpc: handleInteractNpc,
@@ -253,9 +254,18 @@ export default function PublicWorldExperience({
 
   return (
     <div className={cn("relative flex flex-col", compact ? "h-full" : fullscreen ? "h-full gap-3" : "w-full gap-3")}>
-      {/* GTA-Style Top Command Bar (desktop-only corner pills in compact mode so mobile never stacks 3 bars) */}
+      {/* GTA-Style Top Command Bar (desktop-only corner pills positioned cleanly below the District badge) */}
       {compact ? (
-        <div className="pointer-events-none absolute top-16 left-4 z-20 hidden flex-wrap items-center gap-2 md:flex">
+        <div className="pointer-events-none absolute top-[122px] left-4 z-20 hidden flex-wrap items-center gap-2 md:flex">
+          {onStartAcademy && (
+            <button
+              type="button"
+              onClick={onStartAcademy}
+              className="pointer-events-auto inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-gradient-to-r from-[#10B981] to-[#059669] px-3.5 text-xs font-bold text-[#071712] shadow-md hover:opacity-95"
+            >
+              Start A1 Lesson →
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setPanel((p) => (p === "map" ? "none" : "map"))}
@@ -1005,7 +1015,7 @@ function Public2DGameFallback({
   const starterNpc = WORLD_NPCS[0]!;
 
   return (
-    <div className="relative flex h-full flex-col overflow-y-auto bg-gradient-to-br from-[#0A1C16] via-[#133329] to-[#173C30] px-4 pt-16 pb-24 text-[#F5F7F2] md:px-6 md:pt-28 md:pb-22">
+    <div className="relative flex h-full flex-col overflow-y-auto bg-gradient-to-br from-[#0A1C16] via-[#133329] to-[#173C30] px-4 pt-16 pb-24 text-[#F5F7F2] md:px-6 md:pt-44 md:pb-24">
       {/* Animated Living Emerald & Gold Ambient Background Orbs */}
       <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="animate-emerald-aurora absolute -top-24 -left-16 size-[460px] rounded-full bg-[radial-gradient(circle,rgba(16,185,129,0.28),transparent_70%)] blur-2xl" />
@@ -1076,26 +1086,26 @@ function Public2DGameFallback({
             <button
               type="button"
               onClick={() => onOpenPanel("map")}
-              className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#34D399]/25 bg-[#0A1C16] px-2 text-xs font-semibold text-[#D8F3E8]"
+              className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-1 rounded-xl border border-[#34D399]/25 bg-[#0A1C16] px-2 text-[11px] font-semibold whitespace-nowrap text-[#D8F3E8]"
             >
-              <MapIcon className="size-3.5 text-[#5EEAD4]" aria-hidden />
-              Map ({discoveredCount}/8)
+              <MapIcon className="size-3.5 shrink-0 text-[#5EEAD4]" aria-hidden />
+              <span>Map ({discoveredCount}/8)</span>
             </button>
             <button
               type="button"
               onClick={() => onOpenPanel("missions")}
-              className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#34D399]/25 bg-[#0A1C16] px-2 text-xs font-semibold text-[#D8F3E8]"
+              className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-1 rounded-xl border border-[#34D399]/25 bg-[#0A1C16] px-2 text-[11px] font-semibold whitespace-nowrap text-[#D8F3E8]"
             >
-              <FlagIcon className="size-3.5 text-[#EAC36F]" aria-hidden />
-              Missions ({completedMissionsCount})
+              <FlagIcon className="size-3.5 shrink-0 text-[#EAC36F]" aria-hidden />
+              <span>Quests ({completedMissionsCount})</span>
             </button>
             <button
               type="button"
               onClick={() => onOpenPanel("avatar")}
-              className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#34D399]/25 bg-[#0A1C16] px-2 text-xs font-semibold text-[#D8F3E8]"
+              className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-1 rounded-xl border border-[#34D399]/25 bg-[#0A1C16] px-2 text-[11px] font-semibold whitespace-nowrap text-[#D8F3E8]"
             >
-              <UserRoundCogIcon className="size-3.5 text-[#34D399]" aria-hidden />
-              Avatar
+              <UserRoundCogIcon className="size-3.5 shrink-0 text-[#34D399]" aria-hidden />
+              <span>Avatar</span>
             </button>
           </div>
         </section>
